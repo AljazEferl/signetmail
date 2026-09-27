@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- WinExe: brez konzolnega okna, ko ga zažene Scheduled Task ob prijavi. Dnevnik gre v datoteko. -->
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>SignetMail.Agent</RootNamespace>
+    <AssemblyName>SignetMail.Agent</AssemblyName>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+
+  <!-- dotnet publish -r win-x64 → en sam .exe brez odvisnosti od nameščenega .NET -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SignetMail.Core\SignetMail.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="signetmail-agent.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SignetMail.Agent.Tests" />
+  </ItemGroup>
+
+</Project>

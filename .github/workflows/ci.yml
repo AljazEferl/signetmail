@@ -33,3 +33,16 @@ jobs:
         with:
           name: test-results
           path: TestResults
+
+      # Windows agent: en sam self-contained .exe + namestitveni skripti, pripravljeno za Intune/GPO.
+      - name: Publish agent (win-x64)
+        run: |
+          dotnet publish src/SignetMail.Agent/SignetMail.Agent.csproj \
+            --configuration Release --runtime win-x64 --output artifacts/agent
+          cp deploy/agent/*.ps1 artifacts/agent/
+
+      - name: Upload agent
+        uses: actions/upload-artifact@v4
+        with:
+          name: signetmail-agent-win-x64
+          path: artifacts/agent
