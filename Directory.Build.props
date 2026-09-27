@@ -6,6 +6,8 @@
     <LangVersion>latest</LangVersion>
     <!-- packages.lock.json se ustvari ob prvem restore; commitaj ga za ponovljive buildne. -->
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <!-- Paket z znano visoko (NU1903) ali kritično (NU1904) ranljivostjo ustavi build. -->
+    <WarningsAsErrors>$(WarningsAsErrors);NU1903;NU1904</WarningsAsErrors>
     <Authors>Aljaž Eferl</Authors>
     <Product>SignetMail</Product>
   </PropertyGroup>

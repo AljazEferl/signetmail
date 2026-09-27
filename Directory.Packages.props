@@ -7,6 +7,8 @@
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageFloatingVersionsEnabled>true</CentralPackageFloatingVersionsEnabled>
+    <!-- Verzije spodaj veljajo tudi za posredne (tranzitivne) odvisnosti — tako lahko zakrpamo ranljivost v paketu, ki ga ne uporabljamo neposredno. -->
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
   <ItemGroup>
     <!-- Core -->
@@ -16,6 +18,9 @@
     <PackageVersion Include="Azure.Identity" Version="1.*" />
     <PackageVersion Include="Microsoft.Identity.Web" Version="3.*" />
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.Negotiate" Version="10.0.*" />
+    <!-- Varnost: posredna odvisnost Microsoft.Graph. < 1.22.0 ob 3xx preusmeritvi pošlje piškotke in headerje
+         na tuj strežnik (GHSA-7j59-v9qr-6fq9 / CVE-2026-44503). -->
+    <PackageVersion Include="Microsoft.Kiota.Abstractions" Version="1.22.0" />
     <!-- Testi -->
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.*" />
     <PackageVersion Include="xunit" Version="2.9.*" />
