@@ -1,0 +1,9 @@
+{
+  "apiBaseUrl": "https://signetmail.example.local/",
+  "signatureName": "SignetMail",
+  "replySignatureName": "SignetMail Reply",
+  "setAsDefault": true,
+  "disableRoamingSignatures": true,
+  "officeVersion": "16.0",
+  "timeoutSeconds": 30
+}

@@ -9,13 +9,16 @@ prek treh kanalov: Outlook add-in, Windows agent in (kasneje) transportno pravil
 ```
 signetmail/
   src/
-    SignetMail.Core/          modeli, Liquid renderer, pravila za izbiro predloge (deli ga API in agent)
-    SignetMail.Api/           ASP.NET Core API: sinhronizacija imenika, /api/v1/signature, /health
-      templates/default/ predloga podpisa (Liquid)
-      sample-users.json  testni uporabniki za lokalni razvoj
+    SignetMail.Core/            modeli, Liquid renderer, pravila za izbiro predloge (deli ga API in agent)
+    SignetMail.Api/             ASP.NET Core API: sinhronizacija imenika, /api/v1/signature, /health
+      templates/default/        predloga podpisa (Liquid)
+      sample-users.json         testni uporabniki za lokalni razvoj
+    SignetMail.Agent/           Windows agent za klasični Outlook
   tests/
-    SignetMail.Core.Tests/    xUnit testi rendererja in predlog
-  .github/workflows/     CI (build + test ob vsakem pushu)
+    SignetMail.Core.Tests/      testi rendererja in predlog
+    SignetMail.Agent.Tests/     testi agenta (formati, zapis datotek, sinhronizacija)
+  deploy/agent/                 install.ps1 / uninstall.ps1 (Scheduled Task)
+  .github/workflows/            CI: build, testi, objava agenta kot artefakt
 ```
 
 ## Lokalni zagon
@@ -110,11 +113,63 @@ Katero predlogo dobi kdo, določajo `SignetMail:Rules` (prvo ujemanje zmaga):
 ]
 ```
 
+## Windows agent
+
+Agent za **klasični Outlook** na računalnikih v domeni. Ob vsakem zagonu:
+
+1. pokliče `GET /api/v1/signature?kind=new` in `?kind=reply` kot prijavljeni uporabnik (Kerberos, brez gesel)
+2. če se `hash` spremeni ali datoteke manjkajo, zapiše v `%APPDATA%\Microsoft\Signatures`:
+   `SignetMail.htm` (UTF-8), `SignetMail.txt` (UTF-16) in `SignetMail.rtf`, enako za `SignetMail Reply`
+3. v `HKCU\Software\Microsoft\Office\16.0\Common\MailSettings` nastavi `NewSignature` in `ReplySignature`
+4. v `HKCU\Software\Microsoft\Office\16.0\Outlook\Setup` nastavi `DisableRoamingSignaturesTemporaryToggle = 1`,
+   da Outlook podpisov ne prepiše iz oblaka
+
+Vse je v HKCU in profilu uporabnika, zato agent ne rabi admin pravic.
+Dnevnik in stanje: `%LOCALAPPDATA%\SignetMail\agent.log`, `state.json`.
+
+### Objava in namestitev
+
+```bash
+dotnet publish src/SignetMail.Agent -c Release -r win-x64 -o artifacts/agent
+```
+
+Dobiš en sam `SignetMail.Agent.exe` (brez odvisnosti od nameščenega .NET). CI ga ob vsakem pushu objavi
+kot artefakt `signetmail-agent-win-x64` skupaj s skriptama. Namestitev (kot admin):
+
+```powershell
+.\install.ps1 -ApiUrl https://signetmail.dem.local/
+```
+
+Skripta skopira agenta v `C:\Program Files\SignetMail\Agent` in ustvari task `\SignetMail\SignetMail Agent`,
+ki za vsakega uporabnika teče ob prijavi in nato vsake 4 ure. Za Intune: Win32 app z ukazom
+`powershell -ExecutionPolicy Bypass -File install.ps1 -ApiUrl …`, odstranitev z `uninstall.ps1`.
+
+Ročni preizkus na svojem računalniku:
+
+```cmd
+SignetMail.Agent.exe --api-url https://signetmail.dem.local/ --dry-run
+type %LOCALAPPDATA%\SignetMail\agent.log
+```
+
+Argumenti: `--config pot`, `--api-url url`, `--force` (zapiši ne glede na hash), `--dry-run` (nič ne spremeni).
+
+### Kerberos na strani API-ja
+
+Da Windows odjemalec dobi Kerberos vstopnico za API, mora imeti servisni račun, pod katerim teče API,
+registriran SPN za ime, ki ga agent kliče:
+
+```cmd
+setspn -S HTTP/signetmail.dem.local Primer\svc-signetmail
+```
+
+Na Linuxu API potrebuje še keytab za ta SPN (`KRB5_KTNAME`). Brez SPN Windows pade na NTLM ali pa prijava ne uspe.
+
 ## Načrt
 
 - [x] Jedro: renderer, pravila, sinhronizacija iz Graph, `/signature`, `/health`
-- [ ] Windows agent (`SignetMail.Agent`): zapis v `%APPDATA%\Microsoft\Signatures`, register, Scheduled Task
+- [x] Windows agent (`SignetMail.Agent`): zapis v `%APPDATA%\Microsoft\Signatures`, register, Scheduled Task
 - [ ] Outlook add-in (`signetmail-addin`): `OnNewMessageCompose` + `setSignatureAsync`
 - [ ] PostgreSQL za predloge in pravila, admin portal (React + Fluent UI)
 - [ ] Transportno pravilo z izjemo `X-SignetMail` za mobilne naprave
+- [ ] Slike v podpisih kot lokalne datoteke (`Ime_files`) za agenta
 - [ ] Docker image + Kerberos keytab za Linux gostovanje
