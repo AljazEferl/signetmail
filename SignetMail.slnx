@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SignetMail.Api/SignetMail.Api.csproj" />
+    <Project Path="src/SignetMail.Core/SignetMail.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SignetMail.Core.Tests/SignetMail.Core.Tests.csproj" />
+  </Folder>
+</Solution>

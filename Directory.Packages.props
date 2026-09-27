@@ -1,0 +1,24 @@
+<Project>
+  <!--
+    Centralno upravljanje verzij paketov.
+    Plavajoče verzije (npr. 5.*) + packages.lock.json: prvi restore izbere najnovejšo
+    verzijo v okviru major verzije, lock datoteka jo nato zaklene.
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageFloatingVersionsEnabled>true</CentralPackageFloatingVersionsEnabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Core -->
+    <PackageVersion Include="Fluid.Core" Version="2.*" />
+    <!-- Api -->
+    <PackageVersion Include="Microsoft.Graph" Version="5.*" />
+    <PackageVersion Include="Azure.Identity" Version="1.*" />
+    <PackageVersion Include="Microsoft.Identity.Web" Version="3.*" />
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.Negotiate" Version="10.0.*" />
+    <!-- Testi -->
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.*" />
+    <PackageVersion Include="xunit" Version="2.9.*" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.*" />
+  </ItemGroup>
+</Project>

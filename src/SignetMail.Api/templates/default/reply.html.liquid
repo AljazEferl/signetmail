@@ -1,0 +1,13 @@
+{%- comment -%} Kratek podpis za odgovor/posredovanje: ena vrstica. {%- endcomment -%}
+{%- assign accent = org.accentColor | default: "#0f766e" -%}
+{%- assign company = user.companyName | default: org.name -%}
+<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:18px;color:#1f2937;">
+  <tr>
+    <td style="padding:0;">
+      <span style="font-weight:bold;color:#111827;">{{ user.displayName }}</span>
+      {%- if user.jobTitle %}<span style="color:#9ca3af;"> | </span><span style="color:#4b5563;">{{ user.jobTitle }}</span>{% endif %}
+      {%- if company %}<span style="color:#9ca3af;"> | </span><span style="color:{{ accent }};">{{ company }}</span>{% endif %}
+      {%- if user.businessPhone %}<span style="color:#9ca3af;"> | </span><a href="tel:{{ user.businessPhone | remove: ' ' }}" style="color:#1f2937;text-decoration:none;">{{ user.businessPhone }}</a>{% endif %}
+    </td>
+  </tr>
+</table>

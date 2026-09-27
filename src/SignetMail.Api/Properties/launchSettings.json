@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "SignetMail.Api": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "launchUrl": "dev/preview?upn=ana.novak@primer.si",
+      "applicationUrl": "https://localhost:7180;http://localhost:5180",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

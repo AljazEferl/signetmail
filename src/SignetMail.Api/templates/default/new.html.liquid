@@ -1,0 +1,49 @@
+{%- comment -%}
+  Polni podpis za nov mail.
+  Pravila za Outlook (Wordov pogon za prikaz):
+  - postavitev samo s tabelami, brez flexbox/grid in CSS razredov
+  - ves slog inline
+  - slike z absolutnim https URL-jem ter width/height
+  - varni fonti (Arial)
+  Vrednosti {{ … }} se samodejno HTML-kodirajo.
+{%- endcomment -%}
+{%- assign accent = org.accentColor | default: "#0f766e" -%}
+{%- assign company = user.companyName | default: org.name -%}
+<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:18px;color:#1f2937;">
+  <tr>
+    {%- if org.logoUrl %}
+    <td valign="top" style="padding:0 16px 0 0;">
+      <img src="{{ org.logoUrl }}" width="80" height="80" alt="{{ company }}" style="display:block;border:0;">
+    </td>
+    {%- endif %}
+    <td valign="top" style="padding:0 0 0 14px;border-left:3px solid {{ accent }};">
+      <div style="font-size:15px;line-height:20px;font-weight:bold;color:#111827;">{{ user.displayName }}</div>
+      {%- if user.jobTitle %}
+      <div style="color:#4b5563;">{{ user.jobTitle }}</div>
+      {%- endif %}
+      {%- if user.department %}
+      <div style="color:#6b7280;">{{ user.department }}</div>
+      {%- endif %}
+      <div style="padding-top:8px;">
+        {%- if user.businessPhone %}
+        <span style="color:{{ accent }};font-weight:bold;">T</span>&nbsp;<a href="tel:{{ user.businessPhone | remove: ' ' }}" style="color:#1f2937;text-decoration:none;">{{ user.businessPhone }}</a><br>
+        {%- endif %}
+        {%- if user.mobilePhone %}
+        <span style="color:{{ accent }};font-weight:bold;">M</span>&nbsp;<a href="tel:{{ user.mobilePhone | remove: ' ' }}" style="color:#1f2937;text-decoration:none;">{{ user.mobilePhone }}</a><br>
+        {%- endif %}
+        {%- if user.mail %}
+        <span style="color:{{ accent }};font-weight:bold;">E</span>&nbsp;<a href="mailto:{{ user.mail }}" style="color:#1f2937;text-decoration:none;">{{ user.mail }}</a>
+        {%- endif %}
+      </div>
+      {%- if company %}
+      <div style="padding-top:8px;font-weight:bold;color:{{ accent }};">{{ company }}</div>
+      {%- endif %}
+      {%- if org.address %}
+      <div style="color:#6b7280;">{{ org.address }}</div>
+      {%- endif %}
+      {%- if org.website %}
+      <div><a href="{{ org.websiteUrl | default: org.website }}" style="color:{{ accent }};text-decoration:none;">{{ org.website }}</a></div>
+      {%- endif %}
+    </td>
+  </tr>
+</table>

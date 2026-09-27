@@ -1,0 +1,27 @@
+{%- assign company = user.companyName | default: org.name -%}
+{{ user.displayName }}
+{%- if user.jobTitle %}
+{{ user.jobTitle }}
+{%- endif %}
+{%- if user.department %}
+{{ user.department }}
+{%- endif %}
+{%- if user.businessPhone %}
+T {{ user.businessPhone }}
+{%- endif %}
+{%- if user.mobilePhone %}
+M {{ user.mobilePhone }}
+{%- endif %}
+{%- if user.mail %}
+E {{ user.mail }}
+{%- endif %}
+{%- if company %}
+
+{{ company }}
+{%- endif %}
+{%- if org.address %}
+{{ org.address }}
+{%- endif %}
+{%- if org.website %}
+{{ org.website }}
+{%- endif %}
