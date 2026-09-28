@@ -1,0 +1,15 @@
+{%- assign company = user.companyName | default: org.name -%}
+{{ user.displayName }}{% if user.jobTitle %} · {{ user.jobTitle }}{% endif %}
+{%- assign contacts = "" -%}
+{%- if user.businessPhone %}{% assign contacts = user.businessPhone %}{% endif %}
+{%- if user.mobilePhone %}{% if contacts != "" %}{% assign contacts = contacts | append: " | " %}{% endif %}{% assign contacts = contacts | append: user.mobilePhone %}{% endif %}
+{%- if user.mail %}{% if contacts != "" %}{% assign contacts = contacts | append: " | " %}{% endif %}{% assign contacts = contacts | append: user.mail %}{% endif %}
+{%- if contacts != "" %}
+{{ contacts }}
+{%- endif %}
+{%- if company %}
+{{ company }}{% if org.website %} · {{ org.website }}{% endif %}
+{%- endif %}
+{%- if org.address %}
+{{ org.address }}
+{%- endif %}

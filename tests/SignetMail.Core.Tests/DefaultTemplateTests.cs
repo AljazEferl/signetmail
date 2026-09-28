@@ -7,6 +7,7 @@ namespace SignetMail.Core.Tests;
 public sealed class DefaultTemplateTests
 {
     private static readonly string TemplateDir = Path.Combine(AppContext.BaseDirectory, "templates", "default");
+    private static readonly string CompactDir = Path.Combine(AppContext.BaseDirectory, "templates", "compact");
 
     private static readonly Dictionary<string, string> Org = new()
     {
@@ -15,15 +16,18 @@ public sealed class DefaultTemplateTests
         ["websiteUrl"] = "https://www.primer.si",
     };
 
-    private static CompiledSignatureTemplate Load(LiquidSignatureRenderer renderer) =>
-        renderer.Compile(new SignatureTemplateSource
+    private static CompiledSignatureTemplate Load(LiquidSignatureRenderer renderer, string? directory = null)
+    {
+        var dir = directory ?? TemplateDir;
+        return renderer.Compile(new SignatureTemplateSource
         {
-            Id = "default",
-            NewHtml = File.ReadAllText(Path.Combine(TemplateDir, "new.html.liquid")),
-            NewText = File.ReadAllText(Path.Combine(TemplateDir, "new.txt.liquid")),
-            ReplyHtml = File.ReadAllText(Path.Combine(TemplateDir, "reply.html.liquid")),
-            ReplyText = File.ReadAllText(Path.Combine(TemplateDir, "reply.txt.liquid")),
+            Id = Path.GetFileName(dir),
+            NewHtml = File.ReadAllText(Path.Combine(dir, "new.html.liquid")),
+            NewText = File.ReadAllText(Path.Combine(dir, "new.txt.liquid")),
+            ReplyHtml = File.ReadAllText(Path.Combine(dir, "reply.html.liquid")),
+            ReplyText = File.ReadAllText(Path.Combine(dir, "reply.txt.liquid")),
         });
+    }
 
     private static readonly UserProfile Marko = new()
     {
@@ -66,5 +70,44 @@ public sealed class DefaultTemplateTests
         var result = await renderer.RenderAsync(Load(renderer), SignatureKind.Reply, Marko, Org);
 
         Assert.Equal("Marko Kranjc | Inženir | Primer d.o.o. | +386 2 300 50 10", result.Text);
+    }
+
+    [Fact]
+    public async Task Compact_html_uses_literal_separators_and_organization_logo()
+    {
+        var renderer = new LiquidSignatureRenderer();
+        var org = new Dictionary<string, string>(Org) { ["logoUrl"] = "https://cdn.primer.si/logo.png" };
+        var user = Marko with { MobilePhone = "+386 41 000 000" };
+
+        var result = await renderer.RenderAsync(Load(renderer, CompactDir), SignatureKind.New, user, org);
+
+        Assert.Equal("compact", result.TemplateId);
+        Assert.Contains("&nbsp;&nbsp;|&nbsp;&nbsp;", result.Html);
+        Assert.DoesNotContain("&amp;nbsp;", result.Html);
+        Assert.Contains("src=\"https://cdn.primer.si/logo.png\"", result.Html);
+        Assert.Contains("Primer d.o.o.", result.Html);
+    }
+
+    [Fact]
+    public async Task Compact_html_has_no_leading_separator_without_business_phone()
+    {
+        var renderer = new LiquidSignatureRenderer();
+        var user = Marko with { BusinessPhone = null };
+
+        var result = await renderer.RenderAsync(Load(renderer, CompactDir), SignatureKind.New, user, Org);
+
+        var contacts = result.Html[result.Html.IndexOf("padding:4px 0 0 0", StringComparison.Ordinal)..];
+        Assert.StartsWith("mailto:", contacts[(contacts.IndexOf("<a href=\"", StringComparison.Ordinal) + 9)..]);
+    }
+
+    [Fact]
+    public async Task Compact_text_signature()
+    {
+        var renderer = new LiquidSignatureRenderer();
+        var result = await renderer.RenderAsync(Load(renderer, CompactDir), SignatureKind.New, Marko, Org);
+
+        Assert.Equal(
+            "Marko Kranjc · Inženir\n+386 2 300 50 10 | marko.kranjc@primer.si\nPrimer d.o.o. · www.primer.si",
+            result.Text.Replace("\r\n", "\n"));
     }
 }

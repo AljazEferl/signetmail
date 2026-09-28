@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Lokalni testni uporabniki (SignetMail:Directory:LocalSampleFile)
+sample-users.local.json

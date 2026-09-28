@@ -22,6 +22,7 @@
          na tuj strežnik (GHSA-7j59-v9qr-6fq9 / CVE-2026-44503). -->
     <PackageVersion Include="Microsoft.Kiota.Abstractions" Version="1.22.0" />
     <!-- Testi -->
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.*" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.*" />
     <PackageVersion Include="xunit" Version="2.9.*" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="3.*" />
