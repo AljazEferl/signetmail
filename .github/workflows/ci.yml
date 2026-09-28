@@ -91,3 +91,12 @@ jobs:
         with:
           name: signetmail-addin-dev
           path: src/signetmail-addin/dist
+
+  scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PowerShell scripts
+        shell: pwsh
+        run: ./.github/scripts/test-powershell.ps1

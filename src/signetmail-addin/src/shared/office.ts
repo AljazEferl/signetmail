@@ -11,6 +11,8 @@ import {
   kindFromComposeType,
   parseCache,
   resolveSignature,
+  SIGNATURE_HEADER,
+  signatureHeaderValue,
   type ResolvedSignature,
   type SignatureKind,
 } from "./signature";
@@ -92,6 +94,15 @@ export async function insertSignature(kind?: SignatureKind): Promise<InsertResul
     await asPromise<void>((cb) => item.disableClientSignatureAsync(cb));
   } catch {
     // Ni kritično (npr. starejši odjemalec).
+  }
+
+  // Označi sporočilo, da ima podpis SignetMail (glej SIGNATURE_HEADER). Mailbox 1.8+.
+  try {
+    await asPromise<void>((cb) =>
+      item.internetHeaders.setAsync({ [SIGNATURE_HEADER]: signatureHeaderValue(resolvedKind, signature.hash) }, cb),
+    );
+  } catch {
+    // Brez glave bi transportno pravilo podpis dodalo še enkrat — vseeno ne prekinjamo pisanja.
   }
 
   if (!signature.fromCache) {

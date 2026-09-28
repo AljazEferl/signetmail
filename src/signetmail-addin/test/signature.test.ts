@@ -9,6 +9,8 @@ import {
   parseCache,
   resolveSignature,
   SignatureApiError,
+  SIGNATURE_HEADER,
+  signatureHeaderValue,
   type AddinConfig,
   type RenderedSignature,
 } from "../src/shared/signature";
@@ -157,5 +159,21 @@ describe("resolveSignature", () => {
         "new",
       ),
     ).rejects.toThrow("API ni dosegljiv");
+  });
+});
+
+describe("signature header", () => {
+  it("is named X-SignetMail", () => {
+    expect(SIGNATURE_HEADER).toBe("X-SignetMail");
+  });
+
+  it("contains kind and hash", () => {
+    expect(signatureHeaderValue("new", "5c2c163350483afe")).toBe("new; 5c2c163350483afe");
+    expect(signatureHeaderValue("reply", "abc")).toBe("reply; abc");
+  });
+
+  it("never contains characters that could break a MIME header", () => {
+    expect(signatureHeaderValue("new", "ab\r\nBcc: x@y.si")).toBe("new; abBccxysi");
+    expect(signatureHeaderValue("new", "")).toBe("new; unknown");
   });
 });
