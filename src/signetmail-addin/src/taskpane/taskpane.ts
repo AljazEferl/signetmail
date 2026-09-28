@@ -4,8 +4,8 @@
  */
 
 import { config } from "../config";
-import { insertSignature } from "../shared/office";
-import { describe, type SignatureKind } from "../shared/signature";
+import { getComposeKind, getUserEmail, insertSignature } from "../shared/office";
+import { describe, fetchSignature, type SignatureKind } from "../shared/signature";
 
 function element<T extends HTMLElement>(id: string): T {
   const found = document.getElementById(id);
@@ -48,6 +48,18 @@ async function onInsert(kind: SignatureKind): Promise<void> {
   }
 }
 
+/** Ob odprtju podokna pokaže podpis, ki velja za to sporočilo, brez vstavljanja. */
+async function loadPreview(): Promise<void> {
+  try {
+    const kind = await getComposeKind();
+    const signature = await fetchSignature((input, init) => fetch(input, init), config, getUserEmail(), kind);
+    showPreview(signature.html);
+    setStatus(`Trenutni ${kind === "reply" ? "kratek " : ""}podpis · hash ${signature.hash}`);
+  } catch (error) {
+    setStatus(describe(error), "error");
+  }
+}
+
 Office.onReady(() => {
   element("user").textContent = Office.context.mailbox?.userProfile?.emailAddress || "neznan uporabnik";
   element("api").textContent = config.apiBaseUrl + (config.devAuth ? " (razvojna prijava)" : "");
@@ -58,4 +70,6 @@ Office.onReady(() => {
   insertReply.addEventListener("click", () => void onInsert("reply"));
   insertNew.disabled = false;
   insertReply.disabled = false;
+
+  void loadPreview();
 });
