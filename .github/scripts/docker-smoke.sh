@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Dimni preizkus Docker imagea: zažene API v vsebniku (HTTP in HTTPS) in preveri ključne odgovore.
+# Uporaba: .github/scripts/docker-smoke.sh <image>
+set -uo pipefail
+image=$1
+failures=()
+
+fail() { failures+=("$1"); echo "FAIL: $1"; }
+
+wait_healthy() { # url, container
+  for _ in $(seq 1 60); do
+    code=$(curl -sk -o /dev/null -w '%{http_code}' "$1/health" || true)
+    [ "$code" = "200" ] && return 0
+    sleep 1
+  done
+  fail "$2: /health ni vrnil 200 v 60 s (zadnji: $code)"
+  echo "--- docker logs $2"; docker logs "$2" 2>&1 | tail -n 40
+  return 1
+}
+
+expect_status() { # url, expected, label
+  code=$(curl -sk -o /dev/null -w '%{http_code}' "$1" || true)
+  [ "$code" = "$2" ] && echo "OK   $3 ($code)" || fail "$3: pričakovano $2, dobljeno $code"
+}
+
+# ---------- HTTP (privzeto) ----------
+docker run -d --name smoke-http -p 18080:8080 "$image" >/dev/null
+if wait_healthy http://localhost:18080 smoke-http; then
+  expect_status http://localhost:18080/health 200 "health"
+  expect_status http://localhost:18080/api/v1/signature 401 "podpis brez prijave"
+  www=$(curl -s -D - -o /dev/null http://localhost:18080/api/v1/signature | tr -d '\r' | grep -i '^www-authenticate:' || true)
+  [[ "$www" == *Negotiate* ]] && echo "OK   izziv Negotiate" || fail "manjka WWW-Authenticate: Negotiate (dobljeno: '$www')"
+  expect_status http://localhost:18080/dev 404 "razvojni endpointi izklopljeni v Production"
+  expect_status http://localhost:18080/assets/logo-primer.png 200 "statični logo"
+  uid=$(docker exec smoke-http id -u)
+  [ "$uid" != "0" ] && echo "OK   teče kot uid $uid (ne root)" || fail "vsebnik teče kot root"
+  docker exec smoke-http sh -c 'ls /usr/lib/x86_64-linux-gnu/libgssapi_krb5.so.2' >/dev/null 2>&1 \
+    && echo "OK   GSSAPI knjižnica" || fail "manjka libgssapi_krb5 (Kerberos)"
+fi
+
+# ---------- HTTPS kot v docker-compose.yml ----------
+certdir=$(mktemp -d)
+openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=localhost" \
+  -keyout "$certdir/key.pem" -out "$certdir/cert.pem" 2>/dev/null
+openssl pkcs12 -export -out "$certdir/signetmail.pfx" -inkey "$certdir/key.pem" -in "$certdir/cert.pem" -passout pass:smoke
+chmod 644 "$certdir/signetmail.pfx"
+
+docker run -d --name smoke-https -p 18443:8443 \
+  -e ASPNETCORE_HTTP_PORTS= -e ASPNETCORE_HTTPS_PORTS=8443 \
+  -e ASPNETCORE_Kestrel__Certificates__Default__Path=/certs/signetmail.pfx \
+  -e ASPNETCORE_Kestrel__Certificates__Default__Password=smoke \
+  -v "$certdir:/certs:ro" "$image" >/dev/null
+if wait_healthy https://localhost:18443 smoke-https; then
+  expect_status https://localhost:18443/health 200 "health prek HTTPS"
+  issuer=$(echo | openssl s_client -connect localhost:18443 2>/dev/null | openssl x509 -noout -subject 2>/dev/null || true)
+  [[ "$issuer" == *localhost* ]] && echo "OK   uporablja priklopljen certifikat" || fail "HTTPS ne uporablja priklopljenega certifikata ($issuer)"
+fi
+
+docker rm -f smoke-http smoke-https >/dev/null 2>&1
+
+if [ ${#failures[@]} -gt 0 ]; then
+  msg=$(printf '%s%%0A' "${failures[@]}")
+  echo "::error title=Docker smoke test::$msg"
+  exit 1
+fi
+echo "Vsi dimni preizkusi uspešni."
