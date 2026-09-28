@@ -173,6 +173,7 @@ Add-in za **novi Outlook za Windows, Outlook na spletu in Mac**, kjer agent ne d
   ki pridobi podpis z API-ja in ga vstavi z `setSignatureAsync` (nov mail = polni, odgovor = kratek podpis)
 - **Ročno:** gumb *Podpis* v traku med pisanjem odpre podokno s predogledom in gumboma za vstavljanje
 - **Brez povezave:** zadnji podpis se shrani v `roamingSettings`; če API ni dosegljiv, se vstavi shranjeni
+- **Glava `X-SignetMail`:** označi sporočilo s podpisom, da ga transportno pravilo ne podpiše še enkrat
 - uporabnikov ročni Outlook podpis se izklopi (`disableClientSignatureAsync`), da nista dva
 
 Trenutna verzija se v API prijavlja z razvojno glavo (e-pošta iz Outlooka) in je namenjena samo razvoju.
@@ -216,6 +217,30 @@ $env:SIGNETMAIL_ADDIN_URL="https://addin.primer.si"; $env:SIGNETMAIL_API_URL="ht
 `dist/manifest.xml` ima potem vse URL-je nastavljene na ta naslov. CI ob vsakem pushu add-in preveri
 (typecheck, testi, Microsoftova validacija manifesta) in objavi `dist/` kot artefakt `signetmail-addin-dev`.
 
+## Podpis za sporočila s telefona (transportno pravilo)
+
+Outlook za iOS/Android in vgrajene poštne aplikacije add-inov ne zaženejo. Za taka sporočila lahko
+Exchange Online podpis doda na strežniku:
+
+- add-in vsakemu sporočilu, ki mu vstavi podpis, doda glavo `X-SignetMail: new; <hash>`
+- pravilo `deploy/exchange/Set-SignetMailTransportRule.ps1` doda podpis samo sporočilom **brez** te glave,
+  zato nobeno sporočilo nima dveh podpisov
+
+```powershell
+Connect-ExchangeOnline
+# najprej v načinu Audit (samo beleži v sledenju sporočil) in samo za pilotno skupino
+.\deploy\exchange\Set-SignetMailTransportRule.ps1 -SenderGroup signetmail-pilot@primer.si -Mode Audit -WhatIf
+.\deploy\exchange\Set-SignetMailTransportRule.ps1 -SenderGroup signetmail-pilot@primer.si -Mode Audit
+```
+
+Omejitve, ki jih določa Exchange:
+- podpis pride na **dno celotnega sporočila** (tudi pod citirano besedilo) in ga pošiljatelj ne vidi
+- žetoni (`%%DisplayName%%`, `%%Title%%`, `%%Phone%%`, `%%MobilePhone%%` …) prazno polje pustijo prazno;
+  skripta zavrne neznane žetone in HTML nad 5000 znakov
+- podpisana/šifrirana sporočila ostanejo brez podpisa (`ApplyHtmlDisclaimerFallbackAction Ignore`)
+- **uporabnikov Windows agenta ne vključi** — agent glave ne more dodati, zato bi dobili dva podpisa.
+  Pravilo omeji z `-SenderGroup` na uporabnike, ki imajo add-in (ta deluje tudi v klasičnem Outlooku).
+
 ## Načrt
 
 - [x] Jedro: renderer, pravila, sinhronizacija iz Graph, `/signature`, `/health`
@@ -223,6 +248,6 @@ $env:SIGNETMAIL_ADDIN_URL="https://addin.primer.si"; $env:SIGNETMAIL_API_URL="ht
 - [x] Outlook add-in (`signetmail-addin`): `OnNewMessageCompose` + `setSignatureAsync`, podokno, predpomnilnik
 - [ ] Prijava add-ina z Entra ID (NAA) namesto razvojne glave
 - [ ] PostgreSQL za predloge in pravila, admin portal (React + Fluent UI)
-- [ ] Transportno pravilo z izjemo `X-SignetMail` za mobilne naprave
+- [x] Transportno pravilo z izjemo `X-SignetMail` za mobilne naprave
 - [ ] Slike v podpisih kot lokalne datoteke (`Ime_files`) za agenta
 - [ ] Docker image + Kerberos keytab za Linux gostovanje

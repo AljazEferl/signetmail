@@ -24,6 +24,19 @@ export interface AddinConfig {
 }
 
 export const DEV_USER_HEADER = "X-SignetMail-Dev-User";
+
+/**
+ * Glava, ki jo add-in doda poslanemu sporočilu, ko vstavi podpis.
+ * Transportno pravilo v Exchangeu z izjemo za to glavo doda podpis samo sporočilom
+ * brez nje (npr. poslanim s telefona), da nobeno sporočilo nima dveh podpisov.
+ */
+export const SIGNATURE_HEADER = "X-SignetMail";
+
+/** Vrednost glave: vrsta in hash podpisa, npr. "new; 5c2c163350483afe" (za diagnostiko v sledenju sporočil). */
+export function signatureHeaderValue(kind: SignatureKind, hash: string): string {
+  const safeHash = hash.replace(/[^0-9a-zA-Z]/g, "").slice(0, 64) || "unknown";
+  return `${kind}; ${safeHash}`;
+}
 export const CACHE_KEY = "signetmail.cache.v1";
 
 /**
