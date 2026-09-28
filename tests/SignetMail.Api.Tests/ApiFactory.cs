@@ -1,10 +1,15 @@
 using System.Net;
 using System.Net.Http.Json;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Connections.Features;
+using System.Text.Encodings.Web;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Negotiate;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace SignetMail.Api.Tests;
 
@@ -23,26 +28,26 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         // Lokalna datoteka razvijalca ne sme vplivati na teste.
         builder.UseSetting("SignetMail:Directory:LocalSampleFile", "");
 
-        // Negotiate (Kerberos) handler zahteva IConnectionItemsFeature, ki ga ima Kestrel, TestServer pa ne.
-        builder.ConfigureServices(services => services.AddSingleton<IStartupFilter, ConnectionItemsStartupFilter>());
+        // Pravi Negotiate (Kerberos) handler deluje samo na Kestrelu/IIS. V TestServerju ga nadomestimo
+        // s handlerjem, ki se obnaša kot pravi brez Kerberos vstopnice: brez identitete, izziv 401 Negotiate.
+        builder.ConfigureTestServices(services => services.Configure<AuthenticationOptions>(options =>
+            options.Schemes.Single(s => s.Name == NegotiateDefaults.AuthenticationScheme).HandlerType =
+                typeof(NoTicketNegotiateHandler)));
     }
 
-    private sealed class ConnectionItemsStartupFilter : IStartupFilter
+    private sealed class NoTicketNegotiateHandler(
+        IOptionsMonitor<AuthenticationSchemeOptions> options,
+        ILoggerFactory logger,
+        UrlEncoder encoder) : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
     {
-        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+        protected override Task<AuthenticateResult> HandleAuthenticateAsync() => Task.FromResult(AuthenticateResult.NoResult());
+
+        protected override Task HandleChallengeAsync(AuthenticationProperties properties)
         {
-            app.Use((context, nextMiddleware) =>
-            {
-                context.Features.Set<IConnectionItemsFeature>(new ConnectionItems());
-                return nextMiddleware(context);
-            });
-            next(app);
-        };
-    }
-
-    private sealed class ConnectionItems : IConnectionItemsFeature
-    {
-        public IDictionary<object, object?> Items { get; set; } = new Dictionary<object, object?>();
+            Response.StatusCode = StatusCodes.Status401Unauthorized;
+            Response.Headers.WWWAuthenticate = "Negotiate";
+            return Task.CompletedTask;
+        }
     }
 
     /// <summary>Počaka, da se prva sinhronizacija imenika konča (health = 200).</summary>
