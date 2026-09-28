@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+.git/
+.github/
+tests/
+src/signetmail-addin/
+src/SignetMail.Agent/
+**/sample-users.local.json
+**/*.pfx
+**/*.keytab

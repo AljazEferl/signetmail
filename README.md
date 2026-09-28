@@ -19,6 +19,8 @@ signetmail/
     SignetMail.Core.Tests/      testi rendererja in predlog
     SignetMail.Agent.Tests/     testi agenta (formati, zapis datotek, sinhronizacija)
   deploy/agent/                 install.ps1 / uninstall.ps1 (Scheduled Task)
+  deploy/exchange/              transportno pravilo za sporočila brez add-ina
+  deploy/docker/                Dockerfile in primer docker-compose za API
   .github/workflows/            CI: build, testi, objava agenta kot artefakt
 ```
 
@@ -241,6 +243,25 @@ Omejitve, ki jih določa Exchange:
 - **uporabnikov Windows agenta ne vključi** — agent glave ne more dodati, zato bi dobili dva podpisa.
   Pravilo omeji z `-SenderGroup` na uporabnike, ki imajo add-in (ta deluje tudi v klasičnem Outlooku).
 
+## Docker
+
+API je na voljo kot Docker image (Linux, neprivilegiran uporabnik, GSSAPI za Kerberos):
+
+```bash
+docker build -f deploy/docker/Dockerfile -t signetmail-api .
+docker run --rm -p 8080:8080 signetmail-api      # vzorčni uporabniki, http://localhost:8080/health
+```
+
+CI ob vsakem PR-ju image zgradi in zažene dimni preizkus (HTTP in HTTPS s priklopljenim certifikatom,
+`/health`, 401 z izzivom Negotiate, izklopljeni razvojni endpointi, statični logo, ne teče kot root).
+Po združitvi v `main` ga objavi v GitHub Container Registry kot
+`ghcr.io/aljazeferl/signetmail-api:latest` in `:sha-<commit>`.
+
+Produkcijska postavitev: `deploy/docker/docker-compose.yml` (TLS neposredno v Kestrelu, Entra ID/Graph,
+Kerberos keytab, lastna konfiguracija in predloge prek priklopljenih datotek) in `.env.example`.
+Ker je repozitorij zaseben, je zaseben tudi image: na strežniku se prijavi z
+`docker login ghcr.io` in osebnim žetonom s pravico `read:packages`.
+
 ## Načrt
 
 - [x] Jedro: renderer, pravila, sinhronizacija iz Graph, `/signature`, `/health`
@@ -250,4 +271,4 @@ Omejitve, ki jih določa Exchange:
 - [ ] PostgreSQL za predloge in pravila, admin portal (React + Fluent UI)
 - [x] Transportno pravilo z izjemo `X-SignetMail` za mobilne naprave
 - [ ] Slike v podpisih kot lokalne datoteke (`Ime_files`) za agenta
-- [ ] Docker image + Kerberos keytab za Linux gostovanje
+- [x] Docker image + Kerberos keytab za Linux gostovanje

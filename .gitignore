@@ -483,3 +483,8 @@ $RECYCLE.BIN/
 
 # Lokalni testni uporabniki (SignetMail:Directory:LocalSampleFile)
 sample-users.local.json
+
+# Docker postavitev: skrivnosti
+deploy/docker/.env
+deploy/docker/certs/
+deploy/docker/krb5/
