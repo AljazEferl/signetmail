@@ -8,6 +8,9 @@
 #   config/appsettings.Production.json   pravila, organizacije, CORS (glej appsettings.json v src/SignetMail.Api)
 #   templates/                     neobvezno: lastne predloge (povozijo vgrajene)
 #
+# Vsebnik teče kot neprivilegiran uporabnik (uid 1654, "app"): mape certs/, krb5/, config/ in datoteke v njih
+# morajo biti zanj berljive, npr. chmod 755 za mape in 644 za datoteke (ali chown 1654). Sicer se TLS ne zažene.
+#
 # Zagon: docker compose up -d   ·   Stanje: https://signetmail.dem.local/health
 
 services:
