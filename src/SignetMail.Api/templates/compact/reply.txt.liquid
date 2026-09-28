@@ -1,0 +1,2 @@
+{%- assign company = user.companyName | default: org.name -%}
+{{ user.displayName }}{% if user.jobTitle %} | {{ user.jobTitle }}{% endif %}{% if company %} | {{ company }}{% endif %}{% if user.businessPhone %} | {{ user.businessPhone }}{% endif %}

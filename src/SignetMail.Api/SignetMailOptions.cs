@@ -21,6 +21,12 @@ public sealed class SignetMailOptions
     public Dictionary<string, string> Organization { get; set; } = [];
 
     /// <summary>
+    /// Dodatni profili organizacij (npr. hčerinska podjetja). Pravilo jih izbere z <c>OrganizationId</c>;
+    /// vrednosti povozijo ali dopolnijo <see cref="Organization"/>.
+    /// </summary>
+    public Dictionary<string, Dictionary<string, string>> Organizations { get; set; } = [];
+
+    /// <summary>
     /// Dovoli prijavo z glavo X-SignetMail-Dev-User. Deluje SAMO v okolju Development,
     /// ne glede na to nastavitev.
     /// </summary>
@@ -39,6 +45,9 @@ public sealed class DirectoryOptions
     public string Source { get; set; } = "Sample";
 
     public string SampleFile { get; set; } = "sample-users.json";
+
+    /// <summary>Neobvezna lokalna dopolnitev (ni v gitu) — tja dodaj sebe za preizkus agenta in add-ina.</summary>
+    public string? LocalSampleFile { get; set; } = "sample-users.local.json";
 
     public int SyncIntervalMinutes { get; set; } = 60;
 }

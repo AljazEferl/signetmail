@@ -1,12 +1,16 @@
+using System.Net;
+using System.Text;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authentication.Negotiate;
 using Microsoft.Identity.Web;
+using Microsoft.Extensions.Options;
 using SignetMail.Api;
 using SignetMail.Api.Auth;
 using SignetMail.Api.Signatures;
 using SignetMail.Api.Users;
+using SignetMail.Core.Assignment;
 using SignetMail.Core.Models;
 using SignetMail.Core.Rendering;
 
@@ -93,8 +97,18 @@ builder.Services.AddCors(options => options.AddPolicy(CorsPolicy, policy => poli
 
 var app = builder.Build();
 
-// Predloge prevedi takoj ob zagonu, da se napaka v predlogi pokaže pred prvim klicem.
-_ = app.Services.GetRequiredService<TemplateCatalog>();
+// Predloge prevedi in konfiguracijo preveri takoj ob zagonu, da se napaka pokaže pred prvim klicem.
+var catalog = app.Services.GetRequiredService<TemplateCatalog>();
+var configErrors = ConfigurationValidator.Validate(
+    app.Services.GetRequiredService<IOptions<SignetMailOptions>>().Value, catalog.TemplateIds);
+if (configErrors.Count > 0)
+{
+    throw new InvalidOperationException("Napaka v konfiguraciji SignetMail:" + Environment.NewLine + string.Join(Environment.NewLine, configErrors));
+}
+
+// wwwroot/: logotipi in slike za podpise (npr. /assets/logo.png). Prejemniki jih naložijo neposredno,
+// zato morajo biti na javno dosegljivem naslovu.
+app.UseStaticFiles();
 
 // CORS pred avtentikacijo: preflight (OPTIONS) nima žetona in mora uspeti brez prijave.
 app.UseCors(CorsPolicy);
@@ -154,8 +168,11 @@ if (app.Environment.IsDevelopment())
         profile = resolver.Resolve(http.User),
     }));
 
-    // Predogled podpisa v brskalniku brez prijave: /dev/preview?upn=ana.novak@primer.si&kind=new
-    app.MapGet("/dev/preview", async (string upn, string? kind, UserDirectory directory, SignatureService signatures) =>
+    // Predogled podpisa v brskalniku brez prijave:
+    //   /dev/preview?upn=ana.novak@primer.si&kind=new|reply&template=compact&org=primer-energija
+    // template in org sta neobvezna in povozita pravila (za preizkus predlog).
+    app.MapGet("/dev/preview", async (string upn, string? kind, string? template, string? org,
+        UserDirectory directory, SignatureService signatures) =>
     {
         var user = directory.FindByUpn(upn);
         if (user is null)
@@ -163,13 +180,52 @@ if (app.Environment.IsDevelopment())
             return Results.NotFound($"Uporabnika {upn} ni v imeniku.");
         }
 
-        var rendered = await signatures.RenderAsync(user, kind == "reply" ? SignatureKind.Reply : SignatureKind.New);
-        var page = $"<!doctype html><meta charset=\"utf-8\"><title>Predogled: {System.Net.WebUtility.HtmlEncode(upn)}</title>"
+        RenderedSignature rendered;
+        try
+        {
+            rendered = await signatures.RenderAsync(user, kind == "reply" ? SignatureKind.Reply : SignatureKind.New, template, org);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return Results.NotFound(ex.Message);
+        }
+
+        var page = $"<!doctype html><meta charset=\"utf-8\"><title>Predogled: {WebUtility.HtmlEncode(upn)}</title>"
                    + $"<body style=\"margin:32px;background:#fff\"><p style=\"font:12px sans-serif;color:#888\">"
-                   + $"Predloga: {rendered.TemplateId} · hash: {rendered.Hash}</p><hr>"
+                   + $"<a href=\"/dev\">← vsi predogledi</a> · Predloga: {WebUtility.HtmlEncode(rendered.TemplateId)} · hash: {rendered.Hash}</p><hr>"
                    + $"<p style=\"font:14px Arial\">Lep pozdrav,</p>{rendered.Html}<hr>"
-                   + $"<pre style=\"font:12px monospace\">{System.Net.WebUtility.HtmlEncode(rendered.Text)}</pre></body>";
+                   + $"<pre style=\"font:12px monospace\">{WebUtility.HtmlEncode(rendered.Text)}</pre></body>";
         return Results.Content(page, "text/html; charset=utf-8");
+    }).AllowAnonymous();
+
+    // Kazalo: vsak uporabnik × vsaka predloga, za hiter pregled predlog.
+    app.MapGet("/dev", (UserDirectory directory, TemplateCatalog templates, IOptions<SignetMailOptions> options) =>
+    {
+        var html = new StringBuilder("<!doctype html><meta charset=\"utf-8\"><title>SignetMail predogledi</title>")
+            .Append("<body style=\"font:14px system-ui,sans-serif;margin:32px\"><h1 style=\"font-size:20px\">SignetMail predogledi</h1>")
+            .Append("<table cellpadding=\"6\" style=\"border-collapse:collapse\"><tr><th align=\"left\">Uporabnik</th>")
+            .Append("<th align=\"left\">Po pravilih</th><th align=\"left\">Vse predloge</th></tr>");
+
+        foreach (var user in directory.All)
+        {
+            var upn = Uri.EscapeDataString(user.UserPrincipalName);
+            var selected = TemplateAssignment.Select(user, options.Value.Rules, options.Value.DefaultTemplate);
+            html.Append("<tr style=\"border-top:1px solid #ddd\"><td>").Append(WebUtility.HtmlEncode(user.DisplayName))
+                .Append("<br><small>").Append(WebUtility.HtmlEncode(user.UserPrincipalName)).Append("</small></td><td>")
+                .Append($"<a href=\"/dev/preview?upn={upn}\">{WebUtility.HtmlEncode(selected.TemplateId)}</a>")
+                .Append(selected.OrganizationId is null ? "" : $" · {WebUtility.HtmlEncode(selected.OrganizationId)}")
+                .Append($" (<a href=\"/dev/preview?upn={upn}&kind=reply\">odgovor</a>)</td><td>");
+
+            foreach (var id in templates.TemplateIds.Order(StringComparer.OrdinalIgnoreCase))
+            {
+                var tid = Uri.EscapeDataString(id);
+                html.Append($"<a href=\"/dev/preview?upn={upn}&template={tid}\">{WebUtility.HtmlEncode(id)}</a> ");
+            }
+
+            html.Append("</td></tr>");
+        }
+
+        return Results.Content(html.Append("</table></body>").ToString(), "text/html; charset=utf-8");
     }).AllowAnonymous();
 }
 

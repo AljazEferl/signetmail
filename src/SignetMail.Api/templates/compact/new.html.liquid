@@ -1,0 +1,42 @@
+{%- comment -%}
+  Kompaktna predloga: ime in funkcija v eni vrstici, kontakti v drugi, podjetje v tretji.
+  Primerna za podjetja, ki želijo nizek podpis brez velikega logotipa.
+  Enaka pravila za Outlook kot pri "default": tabele, inline slog, absolutni https URL-ji slik.
+{%- endcomment -%}
+{%- assign accent = org.accentColor | default: "#0f766e" -%}
+{%- assign company = user.companyName | default: org.name -%}
+<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:17px;color:#1f2937;">
+  <tr>
+    <td style="padding:0 0 4px 0;border-bottom:2px solid {{ accent }};">
+      <span style="font-size:14px;font-weight:bold;color:#111827;">{{ user.displayName }}</span>
+      {%- if user.jobTitle %}<span style="color:#6b7280;">&nbsp;&nbsp;·&nbsp;&nbsp;{{ user.jobTitle }}</span>{% endif %}
+    </td>
+  </tr>
+  <tr>
+    <td style="padding:4px 0 0 0;color:#374151;">
+      {%- comment -%} Ločilo je besedilo predloge, ne vrednost — vrednosti se HTML-kodirajo (&nbsp; bi postal &amp;nbsp;). {%- endcomment -%}
+      {%- assign first = true -%}
+      {%- if user.businessPhone %}<a href="tel:{{ user.businessPhone | remove: ' ' }}" style="color:#374151;text-decoration:none;">{{ user.businessPhone }}</a>{% assign first = false %}{% endif %}
+      {%- if user.mobilePhone %}{% unless first %}&nbsp;&nbsp;|&nbsp;&nbsp;{% endunless %}<a href="tel:{{ user.mobilePhone | remove: ' ' }}" style="color:#374151;text-decoration:none;">{{ user.mobilePhone }}</a>{% assign first = false %}{% endif %}
+      {%- if user.mail %}{% unless first %}&nbsp;&nbsp;|&nbsp;&nbsp;{% endunless %}<a href="mailto:{{ user.mail }}" style="color:{{ accent }};text-decoration:none;">{{ user.mail }}</a>{% endif %}
+    </td>
+  </tr>
+  <tr>
+    <td style="padding:6px 0 0 0;">
+      <table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;">
+        <tr>
+          {%- if org.logoUrl %}
+          <td valign="middle" style="padding:0 8px 0 0;">
+            <img src="{{ org.logoUrl }}" width="24" height="24" alt="{{ company }}" style="display:block;border:0;">
+          </td>
+          {%- endif %}
+          <td valign="middle" style="font-size:12px;line-height:16px;">
+            {%- if company %}<span style="font-weight:bold;color:{{ accent }};">{{ company }}</span>{% endif %}
+            {%- if org.website %}<span style="color:#9ca3af;">&nbsp;&nbsp;·&nbsp;&nbsp;</span><a href="{{ org.websiteUrl | default: org.website }}" style="color:{{ accent }};text-decoration:none;">{{ org.website }}</a>{% endif %}
+            {%- if org.address %}<br><span style="color:#6b7280;">{{ org.address }}</span>{% endif %}
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>

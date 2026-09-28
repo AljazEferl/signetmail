@@ -19,13 +19,13 @@ jobs:
           global-json-file: global.json
 
       - name: Restore
-        run: dotnet restore
+        run: .github/scripts/run.sh Restore dotnet restore
 
       - name: Build
-        run: dotnet build --no-restore --configuration Release
+        run: .github/scripts/run.sh Build dotnet build --no-restore --configuration Release
 
       - name: Test
-        run: dotnet test --no-build --configuration Release --logger "trx" --results-directory TestResults
+        run: .github/scripts/run.sh Test dotnet test --no-build --configuration Release --logger "trx" --results-directory TestResults
 
       - name: Upload test results
         if: always()

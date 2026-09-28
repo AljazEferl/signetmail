@@ -12,6 +12,10 @@ public sealed class UserDirectory
     private Snapshot _snapshot = Snapshot.Empty;
 
     public int Count => _snapshot.ById.Count;
+
+    /// <summary>Vsi uporabniki trenutnega posnetka, urejeni po imenu.</summary>
+    public IReadOnlyList<UserProfile> All =>
+        [.. _snapshot.ById.Values.OrderBy(u => u.DisplayName, StringComparer.CurrentCulture)];
     public DateTimeOffset? LastSyncUtc { get; private set; }
     public string? LastError { get; private set; }
 
