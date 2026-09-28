@@ -46,3 +46,39 @@ jobs:
         with:
           name: signetmail-agent-win-x64
           path: artifacts/agent
+
+  addin:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/signetmail-addin
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/signetmail-addin/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      # Microsoftova uradna validacija manifesta (shema + pravila trgovine AppSource).
+      - name: Validate manifest
+        run: npm run validate
+
+      - name: Upload add-in
+        uses: actions/upload-artifact@v4
+        with:
+          name: signetmail-addin-dev
+          path: src/signetmail-addin/dist

@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SignetMail Outlook add-in (add-in only manifest).
+  {{ADDIN_URL}} ob buildu zamenja scripts/build.mjs (privzeto https://localhost:3000).
+  Za sideload uporabi dist/manifest.xml, ne te datoteke.
+-->
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+  xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="MailApp">
+  <Id>329995c5-9f94-4107-9fce-43c57c34659d</Id>
+  <Version>0.1.0.0</Version>
+  <ProviderName>SignetMail</ProviderName>
+  <DefaultLocale>sl-SI</DefaultLocale>
+  <DisplayName DefaultValue="SignetMail"/>
+  <Description DefaultValue="Centralno upravljani e-poštni podpisi."/>
+  <IconUrl DefaultValue="{{ADDIN_URL}}/assets/icon-64.png"/>
+  <HighResolutionIconUrl DefaultValue="{{ADDIN_URL}}/assets/icon-128.png"/>
+  <SupportUrl DefaultValue="https://github.com/AljazEferl/signetmail"/>
+  <AppDomains>
+    <AppDomain>{{ADDIN_URL}}</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Mailbox"/>
+  </Hosts>
+  <Requirements>
+    <Sets DefaultMinVersion="1.1">
+      <Set Name="Mailbox"/>
+    </Sets>
+  </Requirements>
+  <FormSettings>
+    <Form xsi:type="ItemRead">
+      <DesktopSettings>
+        <SourceLocation DefaultValue="{{ADDIN_URL}}/taskpane.html"/>
+        <RequestedHeight>250</RequestedHeight>
+      </DesktopSettings>
+    </Form>
+  </FormSettings>
+  <!-- ReadWriteItem zadošča za setSignatureAsync in samodejni zagon; do ostalih sporočil nimamo dostopa. -->
+  <Permissions>ReadWriteItem</Permissions>
+  <Rule xsi:type="RuleCollection" Mode="Or">
+    <Rule xsi:type="ItemIs" ItemType="Message" FormType="Edit"/>
+  </Rule>
+  <DisableEntityHighlighting>true</DisableEntityHighlighting>
+
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides/1.1" xsi:type="VersionOverridesV1_1">
+      <Description resid="AppDescription"/>
+
+      <!-- 1.10: setSignatureAsync, disableClientSignatureAsync, getComposeTypeAsync in samodejni zagon -->
+      <Requirements>
+        <bt:Sets DefaultMinVersion="1.10">
+          <bt:Set Name="Mailbox"/>
+        </bt:Sets>
+      </Requirements>
+
+      <Hosts>
+        <Host xsi:type="MailHost">
+          <Runtimes>
+            <!-- HTML runtime za novi Outlook, splet in Mac; JS-only runtime za klasični Outlook. -->
+            <Runtime resid="Commands.Url">
+              <Override type="javascript" resid="CommandsJs.Url"/>
+            </Runtime>
+          </Runtimes>
+
+          <DesktopFormFactor>
+            <ExtensionPoint xsi:type="MessageComposeCommandSurface">
+              <OfficeTab id="TabDefault">
+                <Group id="SignetMailComposeGroup">
+                  <Label resid="Group.Label"/>
+                  <Control xsi:type="Button" id="SignetMailTaskpaneButton">
+                    <Label resid="TaskpaneButton.Label"/>
+                    <Supertip>
+                      <Title resid="TaskpaneButton.Label"/>
+                      <Description resid="TaskpaneButton.Tooltip"/>
+                    </Supertip>
+                    <Icon>
+                      <bt:Image size="16" resid="Icon.16"/>
+                      <bt:Image size="32" resid="Icon.32"/>
+                      <bt:Image size="80" resid="Icon.80"/>
+                    </Icon>
+                    <Action xsi:type="ShowTaskpane">
+                      <SourceLocation resid="Taskpane.Url"/>
+                    </Action>
+                  </Control>
+                </Group>
+              </OfficeTab>
+            </ExtensionPoint>
+
+            <ExtensionPoint xsi:type="LaunchEvent">
+              <LaunchEvents>
+                <LaunchEvent Type="OnNewMessageCompose" FunctionName="onNewMessageComposeHandler"/>
+              </LaunchEvents>
+              <SourceLocation resid="Commands.Url"/>
+            </ExtensionPoint>
+          </DesktopFormFactor>
+        </Host>
+      </Hosts>
+
+      <Resources>
+        <bt:Images>
+          <bt:Image id="Icon.16" DefaultValue="{{ADDIN_URL}}/assets/icon-16.png"/>
+          <bt:Image id="Icon.32" DefaultValue="{{ADDIN_URL}}/assets/icon-32.png"/>
+          <bt:Image id="Icon.80" DefaultValue="{{ADDIN_URL}}/assets/icon-80.png"/>
+        </bt:Images>
+        <bt:Urls>
+          <bt:Url id="Taskpane.Url" DefaultValue="{{ADDIN_URL}}/taskpane.html"/>
+          <bt:Url id="Commands.Url" DefaultValue="{{ADDIN_URL}}/commands.html"/>
+          <bt:Url id="CommandsJs.Url" DefaultValue="{{ADDIN_URL}}/commands.js"/>
+        </bt:Urls>
+        <bt:ShortStrings>
+          <bt:String id="Group.Label" DefaultValue="SignetMail"/>
+          <bt:String id="TaskpaneButton.Label" DefaultValue="Podpis"/>
+        </bt:ShortStrings>
+        <bt:LongStrings>
+          <bt:String id="AppDescription" DefaultValue="Centralno upravljani e-poštni podpisi."/>
+          <bt:String id="TaskpaneButton.Tooltip" DefaultValue="Vstavi podpis SignetMail in prikaži predogled."/>
+        </bt:LongStrings>
+      </Resources>
+    </VersionOverrides>
+  </VersionOverrides>
+</OfficeApp>

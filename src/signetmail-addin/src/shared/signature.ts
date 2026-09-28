@@ -1,0 +1,177 @@
+/**
+ * Čista logika add-ina (brez Office.js), zato jo lahko testiramo z vitest.
+ */
+
+export type SignatureKind = "new" | "reply";
+
+/** Odgovor API-ja GET /api/v1/signature (JSON serializacija RenderedSignature). */
+export interface RenderedSignature {
+  templateId: string;
+  kind: string;
+  html: string;
+  text: string;
+  hash: string;
+}
+
+export interface AddinConfig {
+  /** Naslov SignetMail API-ja, npr. https://localhost:7180/ */
+  apiBaseUrl: string;
+  /**
+   * SAMO razvoj: identiteto pošlje v glavi X-SignetMail-Dev-User (e-pošta iz Outlooka).
+   * V produkciji se nadomesti z Entra žetonom (NAA).
+   */
+  devAuth: boolean;
+}
+
+export const DEV_USER_HEADER = "X-SignetMail-Dev-User";
+export const CACHE_KEY = "signetmail.cache.v1";
+
+/**
+ * Nov mail dobi polni podpis, odgovor in posredovanje pa kratkega.
+ * Vrednosti so Office.MailboxEnums.ComposeType ("newMail", "reply", "forward").
+ */
+export function kindFromComposeType(composeType: string | undefined): SignatureKind {
+  return composeType === "reply" || composeType === "forward" ? "reply" : "new";
+}
+
+export function buildSignatureUrl(apiBaseUrl: string, kind: SignatureKind): string {
+  const base = apiBaseUrl.endsWith("/") ? apiBaseUrl : `${apiBaseUrl}/`;
+  return new URL(`api/v1/signature?kind=${kind}`, base).toString();
+}
+
+export class SignatureApiError extends Error {
+  constructor(
+    message: string,
+    readonly status?: number,
+  ) {
+    super(message);
+    this.name = "SignatureApiError";
+  }
+}
+
+export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
+
+export async function fetchSignature(
+  fetchFn: FetchLike,
+  config: AddinConfig,
+  userEmail: string,
+  kind: SignatureKind,
+  accessToken?: string,
+): Promise<RenderedSignature> {
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (accessToken) {
+    headers.Authorization = `Bearer ${accessToken}`;
+  } else if (config.devAuth) {
+    headers[DEV_USER_HEADER] = userEmail;
+  }
+
+  let response: Response;
+  try {
+    response = await fetchFn(buildSignatureUrl(config.apiBaseUrl, kind), { method: "GET", headers });
+  } catch (error) {
+    throw new SignatureApiError(`API ni dosegljiv (${config.apiBaseUrl}): ${describe(error)}`);
+  }
+
+  if (!response.ok) {
+    const detail = await readProblemDetail(response);
+    throw new SignatureApiError(`API je vrnil ${response.status}${detail ? `: ${detail}` : ""}`, response.status);
+  }
+
+  const body = (await response.json()) as Partial<RenderedSignature>;
+  if (typeof body?.html !== "string" || typeof body.hash !== "string") {
+    throw new SignatureApiError("API je vrnil nepričakovan odgovor (manjka html ali hash).");
+  }
+
+  return body as RenderedSignature;
+}
+
+// ---------- Predpomnilnik v Office roamingSettings ----------
+// Zadnji podpis shranimo, da ga lahko vstavimo takoj, tudi ko API ni dosegljiv.
+
+export interface CachedSignature {
+  html: string;
+  hash: string;
+}
+
+export type SignatureCache = Partial<Record<SignatureKind, CachedSignature>>;
+
+export function parseCache(raw: unknown): SignatureCache {
+  if (!raw || typeof raw !== "object") {
+    return {};
+  }
+
+  const result: SignatureCache = {};
+  for (const kind of ["new", "reply"] as const) {
+    const entry = (raw as Record<string, unknown>)[kind] as Partial<CachedSignature> | undefined;
+    if (entry && typeof entry.html === "string" && typeof entry.hash === "string") {
+      result[kind] = { html: entry.html, hash: entry.hash };
+    }
+  }
+
+  return result;
+}
+
+export function withCached(cache: SignatureCache, kind: SignatureKind, signature: RenderedSignature): SignatureCache {
+  return { ...cache, [kind]: { html: signature.html, hash: signature.hash } };
+}
+
+/** roamingSettings ima omejitev 32 KB za vse skupaj — prevelikega podpisa ne shranimo. */
+export const MAX_CACHE_BYTES = 30_000;
+
+export function fitsInCache(cache: SignatureCache): boolean {
+  return new TextEncoder().encode(JSON.stringify(cache)).length <= MAX_CACHE_BYTES;
+}
+
+export interface ResolvedSignature {
+  html: string;
+  hash: string;
+  fromCache: boolean;
+  error?: string;
+}
+
+/**
+ * Najprej poskusi API; če ne uspe, uporabi zadnji znani podpis iz predpomnilnika.
+ * Napako vrže samo, če ni ne API-ja ne predpomnilnika.
+ */
+export async function resolveSignature(
+  load: () => Promise<RenderedSignature>,
+  cache: SignatureCache,
+  kind: SignatureKind,
+): Promise<{ signature: ResolvedSignature; cache: SignatureCache }> {
+  try {
+    const fresh = await load();
+    return {
+      signature: { html: fresh.html, hash: fresh.hash, fromCache: false },
+      cache: withCached(cache, kind, fresh),
+    };
+  } catch (error) {
+    const cached = cache[kind];
+    if (!cached) {
+      throw error;
+    }
+
+    return {
+      signature: { ...cached, fromCache: true, error: describe(error) },
+      cache,
+    };
+  }
+}
+
+async function readProblemDetail(response: Response): Promise<string | undefined> {
+  try {
+    const text = await response.text();
+    if (!text) return undefined;
+    try {
+      const problem = JSON.parse(text) as { detail?: string; title?: string };
+      return problem.detail ?? problem.title ?? text.slice(0, 200);
+    } catch {
+      return text.slice(0, 200);
+    }
+  } catch {
+    return undefined;
+  }
+}
+
+export function describe(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}

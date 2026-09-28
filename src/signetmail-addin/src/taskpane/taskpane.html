@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="sl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SignetMail</title>
+    <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+    <link rel="stylesheet" href="taskpane.css" />
+  </head>
+  <body>
+    <header>
+      <img src="assets/icon-32.png" width="24" height="24" alt="" />
+      <h1>SignetMail</h1>
+    </header>
+
+    <p class="muted">Prijavljen kot <strong id="user">…</strong></p>
+
+    <div class="actions">
+      <button id="insert-new" type="button" disabled>Vstavi podpis</button>
+      <button id="insert-reply" type="button" class="secondary" disabled>Vstavi kratek podpis</button>
+    </div>
+
+    <p id="status" role="status" class="status"></p>
+
+    <section>
+      <h2>Predogled</h2>
+      <!-- sandbox="": HTML podpisa se prikaže brez skript in brez dostopa do add-ina -->
+      <iframe id="preview" sandbox="" title="Predogled podpisa"></iframe>
+    </section>
+
+    <footer class="muted">
+      API: <span id="api"></span>
+    </footer>
+
+    <script src="taskpane.js"></script>
+  </body>
+</html>
