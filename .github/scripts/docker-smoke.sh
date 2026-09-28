@@ -13,8 +13,8 @@ wait_healthy() { # url, container
     [ "$code" = "200" ] && return 0
     sleep 1
   done
-  fail "$2: /health ni vrnil 200 v 60 s (zadnji: $code)"
-  echo "--- docker logs $2"; docker logs "$2" 2>&1 | tail -n 40
+  logs=$(docker logs "$2" 2>&1 | grep -vE '^\s*$' | tail -n 15 | tr '\n' ' ' | cut -c1-1200)
+  fail "$2: /health ni vrnil 200 v 60 s (zadnji: $code). Dnevnik: $logs"
   return 1
 }
 
@@ -43,6 +43,8 @@ certdir=$(mktemp -d)
 openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=localhost" \
   -keyout "$certdir/key.pem" -out "$certdir/cert.pem" 2>/dev/null
 openssl pkcs12 -export -out "$certdir/signetmail.pfx" -inkey "$certdir/key.pem" -in "$certdir/cert.pem" -passout pass:smoke
+# Vsebnik teče kot neprivilegiran uporabnik: mapa in datoteka morata biti berljivi zanj.
+chmod 755 "$certdir"
 chmod 644 "$certdir/signetmail.pfx"
 
 docker run -d --name smoke-https -p 18443:8443 \
