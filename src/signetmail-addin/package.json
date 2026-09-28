@@ -1,0 +1,24 @@
+{
+  "name": "signetmail-addin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SignetMail Outlook add-in: samodejno vstavljanje podpisa v novi Outlook, Outlook na spletu in Mac.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "serve": "node scripts/serve.mjs",
+    "start": "npm run build && npm run serve",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "validate": "office-addin-manifest validate dist/manifest.xml"
+  },
+  "devDependencies": {
+    "@types/office-js": "^1.0.610",
+    "esbuild": "^0.28.2",
+    "office-addin-dev-certs": "^3.0.1",
+    "office-addin-manifest": "^3.0.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.2"
+  }
+}

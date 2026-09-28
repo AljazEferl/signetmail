@@ -25,6 +25,12 @@ public sealed class SignetMailOptions
     /// ne glede na to nastavitev.
     /// </summary>
     public bool EnableDevelopmentAuth { get; set; }
+
+    /// <summary>
+    /// Izvori (origin), ki smejo klicati API iz brskalnika — Outlook add-in in admin portal,
+    /// npr. "https://addin.signetmail.si". Prazno = CORS izklopljen.
+    /// </summary>
+    public List<string> CorsOrigins { get; set; } = [];
 }
 
 public sealed class DirectoryOptions

@@ -83,11 +83,21 @@ if (devAuthEnabled)
 
 builder.Services.AddAuthorization();
 
+// ---------- CORS (Outlook add-in in admin portal tečeta v brskalniku na drugem izvoru) ----------
+const string CorsPolicy = "SignetMailClients";
+builder.Services.AddCors(options => options.AddPolicy(CorsPolicy, policy => policy
+    .WithOrigins([.. signetmail.CorsOrigins])
+    .WithMethods("GET")
+    .WithHeaders("Authorization", DevHeaderAuthenticationHandler.HeaderName)
+    .SetPreflightMaxAge(TimeSpan.FromHours(1))));
+
 var app = builder.Build();
 
 // Predloge prevedi takoj ob zagonu, da se napaka v predlogi pokaže pred prvim klicem.
 _ = app.Services.GetRequiredService<TemplateCatalog>();
 
+// CORS pred avtentikacijo: preflight (OPTIONS) nima žetona in mora uspeti brez prijave.
+app.UseCors(CorsPolicy);
 app.UseAuthentication();
 app.UseAuthorization();
 

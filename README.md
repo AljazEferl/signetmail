@@ -14,6 +14,7 @@ signetmail/
       templates/default/        predloga podpisa (Liquid)
       sample-users.json         testni uporabniki za lokalni razvoj
     SignetMail.Agent/           Windows agent za klasični Outlook
+    signetmail-addin/           Outlook add-in (TypeScript) za novi Outlook, splet in Mac
   tests/
     SignetMail.Core.Tests/      testi rendererja in predlog
     SignetMail.Agent.Tests/     testi agenta (formati, zapis datotek, sinhronizacija)
@@ -164,11 +165,63 @@ setspn -S HTTP/signetmail.dem.local Primer\svc-signetmail
 
 Na Linuxu API potrebuje še keytab za ta SPN (`KRB5_KTNAME`). Brez SPN Windows pade na NTLM ali pa prijava ne uspe.
 
+## Outlook add-in
+
+Add-in za **novi Outlook za Windows, Outlook na spletu in Mac**, kjer agent ne deluje.
+
+- **Samodejno:** ob novem mailu, odgovoru ali posredovanju Outlook zažene `onNewMessageComposeHandler`,
+  ki pridobi podpis z API-ja in ga vstavi z `setSignatureAsync` (nov mail = polni, odgovor = kratek podpis)
+- **Ročno:** gumb *Podpis* v traku med pisanjem odpre podokno s predogledom in gumboma za vstavljanje
+- **Brez povezave:** zadnji podpis se shrani v `roamingSettings`; če API ni dosegljiv, se vstavi shranjeni
+- uporabnikov ročni Outlook podpis se izklopi (`disableClientSignatureAsync`), da nista dva
+
+Trenutna verzija se v API prijavlja z razvojno glavo (e-pošta iz Outlooka) in je namenjena samo razvoju.
+Prijava z Entra ID (NAA) pride pred produkcijo.
+
+### Lokalni preizkus z osebnim @outlook.com računom
+
+Potrebuješ Node.js 22 in API, ki teče lokalno.
+
+1. **Dodaj se v `src/SignetMail.Api/sample-users.json`** z `userPrincipalName` = tvoj @outlook.com naslov
+   (samo lokalno, ne commitaj), nato zaženi API:
+   ```powershell
+   dotnet run --project src\SignetMail.Api --launch-profile SignetMail.Api
+   ```
+   Certifikat API-ja mora biti zaupanja vreden: `dotnet dev-certs https --trust`.
+
+2. **Zgradi in zaženi add-in** (drug terminal):
+   ```powershell
+   cd src\signetmail-addin
+   npm install
+   npm start
+   ```
+   Ob prvem zagonu te Windows vpraša, ali zaupaš razvojnemu certifikatu za `localhost` — potrdi.
+   Preveri, da se `https://localhost:3000/taskpane.html` odpre v brskalniku brez opozorila.
+
+3. **Naloži add-in (sideload)** v Outlook na spletu (`outlook.live.com`) ali novi Outlook z @outlook.com računom:
+   *Aplikacije / Get Add-ins → My add-ins → Custom add-ins → Add a custom add-in → Add from file* →
+   `src\signetmail-addin\dist\manifest.xml`.
+
+4. **Nov mail → gumb Podpis** v traku → *Vstavi podpis*. Podokno pokaže predogled in hash.
+   Samodejno vstavljanje ob novem mailu je odvisno od odjemalca in vrste računa; gumb deluje povsod.
+
+Gmail računi v novem Outlooku add-inov ne podpirajo.
+
+### Build za drug naslov
+
+```powershell
+$env:SIGNETMAIL_ADDIN_URL="https://addin.primer.si"; $env:SIGNETMAIL_API_URL="https://signetmail.primer.si/"; npm run build
+```
+
+`dist/manifest.xml` ima potem vse URL-je nastavljene na ta naslov. CI ob vsakem pushu add-in preveri
+(typecheck, testi, Microsoftova validacija manifesta) in objavi `dist/` kot artefakt `signetmail-addin-dev`.
+
 ## Načrt
 
 - [x] Jedro: renderer, pravila, sinhronizacija iz Graph, `/signature`, `/health`
 - [x] Windows agent (`SignetMail.Agent`): zapis v `%APPDATA%\Microsoft\Signatures`, register, Scheduled Task
-- [ ] Outlook add-in (`signetmail-addin`): `OnNewMessageCompose` + `setSignatureAsync`
+- [x] Outlook add-in (`signetmail-addin`): `OnNewMessageCompose` + `setSignatureAsync`, podokno, predpomnilnik
+- [ ] Prijava add-ina z Entra ID (NAA) namesto razvojne glave
 - [ ] PostgreSQL za predloge in pravila, admin portal (React + Fluent UI)
 - [ ] Transportno pravilo z izjemo `X-SignetMail` za mobilne naprave
 - [ ] Slike v podpisih kot lokalne datoteke (`Ime_files`) za agenta

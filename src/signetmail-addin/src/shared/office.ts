@@ -1,0 +1,106 @@
+/**
+ * Tanke obloge okoli Office.js (callback → Promise) in skupni tok vstavljanja podpisa,
+ * ki ga uporabljata podokno in samodejni zagon ob novem mailu.
+ */
+
+import { config } from "../config";
+import {
+  CACHE_KEY,
+  fetchSignature,
+  fitsInCache,
+  kindFromComposeType,
+  parseCache,
+  resolveSignature,
+  type ResolvedSignature,
+  type SignatureKind,
+} from "./signature";
+
+function asPromise<T>(invoke: (callback: (result: Office.AsyncResult<T>) => void) => void): Promise<T> {
+  return new Promise((resolve, reject) => {
+    invoke((result) => {
+      if (result.status === Office.AsyncResultStatus.Succeeded) {
+        resolve(result.value);
+      } else {
+        reject(new Error(result.error?.message ?? "Office.js klic ni uspel"));
+      }
+    });
+  });
+}
+
+function composeItem(): Office.MessageCompose {
+  const item = Office.context.mailbox?.item as Office.MessageCompose | undefined;
+  if (!item?.body) {
+    throw new Error("Podpis lahko vstavim samo med pisanjem sporočila.");
+  }
+
+  return item;
+}
+
+export async function getComposeKind(): Promise<SignatureKind> {
+  const item = composeItem();
+  const info = await asPromise<{ composeType: string }>((cb) => item.getComposeTypeAsync(cb as never));
+  return kindFromComposeType(info.composeType);
+}
+
+export function getUserEmail(): string {
+  return Office.context.mailbox?.userProfile?.emailAddress ?? "";
+}
+
+function loadCache() {
+  try {
+    return parseCache(Office.context.roamingSettings?.get(CACHE_KEY));
+  } catch {
+    return {};
+  }
+}
+
+async function saveCache(cache: ReturnType<typeof loadCache>): Promise<void> {
+  const settings = Office.context.roamingSettings;
+  if (!settings || !fitsInCache(cache)) {
+    return;
+  }
+
+  settings.set(CACHE_KEY, cache);
+  await asPromise<void>((cb) => settings.saveAsync(cb));
+}
+
+export interface InsertResult extends ResolvedSignature {
+  kind: SignatureKind;
+}
+
+/**
+ * Pridobi podpis (API → predpomnilnik) in ga vstavi v trenutno sporočilo.
+ * @param kind če ni podan, se določi iz vrste sporočila (nov mail / odgovor).
+ */
+export async function insertSignature(kind?: SignatureKind): Promise<InsertResult> {
+  const item = composeItem();
+  const resolvedKind = kind ?? (await getComposeKind());
+  const email = getUserEmail();
+
+  const { signature, cache } = await resolveSignature(
+    () => fetchSignature((input, init) => fetch(input, init), config, email, resolvedKind),
+    loadCache(),
+    resolvedKind,
+  );
+
+  await asPromise<void>((cb) =>
+    item.body.setSignatureAsync(signature.html, { coercionType: Office.CoercionType.Html }, cb),
+  );
+
+  // Izklopi uporabnikov ročni podpis v Outlooku, sicer bi imel sporočilo dva.
+  try {
+    await asPromise<void>((cb) => item.disableClientSignatureAsync(cb));
+  } catch {
+    // Ni kritično (npr. starejši odjemalec).
+  }
+
+  if (!signature.fromCache) {
+    try {
+      await saveCache(cache);
+    } catch {
+      // Predpomnilnik je samo pomoč; podpis je že vstavljen.
+    }
+  }
+
+  return { ...signature, kind: resolvedKind };
+}
