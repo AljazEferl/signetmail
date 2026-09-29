@@ -21,7 +21,7 @@ public sealed class PortalTests(ApiFactory factory) : IClassFixture<ApiFactory>
     private sealed record Created(Guid Id);
     private sealed record TemplateSummary(Guid Id, string Slug, string Name, string Status, int? PublishedVersion, bool HasUnpublishedChanges, bool ReviewRequested, string Role);
     private sealed record Template(TemplateSummary Summary, string NewHtml, string NewText, string? ReplyHtml, string? ReplyText);
-    private sealed record Version(int Version, string? Comment, bool IsLive);
+    private sealed record VersionItem(int Version, string? Comment, bool IsLive);
     private sealed record Me(string Upn, bool IsOwner, bool HasAnyAccess);
     private sealed record Preview(string Html, string Text, string Hash, string UserUpn, string OrganizationName);
     private sealed record Signature(string TemplateId, string Html);
@@ -186,7 +186,7 @@ public sealed class PortalTests(ApiFactory factory) : IClassFixture<ApiFactory>
         // Povrnitev verzije 1 v osnutek in ponovna objava (verzija 3).
         await Post(spela, $"/api/portal/templates/{templateId}/versions/1/restore");
         await Post(marko, $"/api/portal/templates/{templateId}/publish", new { comment = "Nazaj na V1" });
-        var versions = await Read<List<Version>>(await spela.GetAsync($"/api/portal/templates/{templateId}/versions"));
+        var versions = await Read<List<VersionItem>>(await spela.GetAsync($"/api/portal/templates/{templateId}/versions"));
         Assert.Equal(new[] { 3, 2, 1 }, versions.Select(v => v.Version));
         Assert.True(versions[0].IsLive);
         Assert.Contains("V1 Marko Kranjc", (await Read<Signature>(await marko.GetAsync("/api/v1/signature"))).Html);
