@@ -104,6 +104,8 @@ export function PersonPicker({
   const { api } = usePortal();
   const [query, setQuery] = useState(value);
   const [options, setOptions] = useState<DirectoryUser[]>([]);
+  // Seznam predlogov krmilimo sami: odpre se ob vsaki spremembi besedila (tudi lepljenju), ne le ob tipkah.
+  const [open, setOpen] = useState(false);
 
   useEffect(() => setQuery(value), [value]);
 
@@ -123,14 +125,18 @@ export function PersonPicker({
         freeform={allowFreeform}
         placeholder={placeholder}
         value={query}
+        open={open && options.length > 0}
+        onOpenChange={(_, data) => setOpen(data.open)}
         onChange={(e) => {
           setQuery(e.target.value);
+          setOpen(true);
           if (allowFreeform) onChange(e.target.value.trim());
         }}
         onOptionSelect={(_, data) => {
           const user = options.find((o) => o.upn === data.optionValue);
           if (data.optionValue) {
             setQuery(data.optionValue);
+            setOpen(false);
             onChange(data.optionValue, user);
           }
         }}
