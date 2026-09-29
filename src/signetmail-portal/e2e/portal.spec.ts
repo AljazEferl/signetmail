@@ -59,8 +59,8 @@ test("upravljanje podpisa od prijave do revizijske sledi", async ({ page }) => {
   // 6. Kdo dobi kateri podpis: Marko dobi novi podpis s svojim imenom.
   await page.getByRole("link", { name: "Kdo dobi kateri podpis" }).click();
   const person = page.getByRole("combobox");
-  await person.fill("marko.kranjc@primer.si");
-  await page.keyboard.press("Escape");
+  await person.fill("marko");
+  await page.getByRole("option", { name: /marko\.kranjc@primer\.si/ }).click();
   await page.getByRole("button", { name: "Preveri" }).click();
   await expect(page.getByText(templateName)).toBeVisible();
   await expect(page.frameLocator("iframe").locator("body")).toContainText("E2E Marko Kranjc");
@@ -68,10 +68,11 @@ test("upravljanje podpisa od prijave do revizijske sledi", async ({ page }) => {
 
   // 7. Dostop: Špela postane urednica na ravni sistema.
   await page.getByRole("link", { name: "Dostopi" }).click();
-  await page.getByRole("combobox").fill("spela.zupan@primer.si");
-  await page.keyboard.press("Escape");
+  await page.getByRole("combobox").fill("spela");
+  await page.getByRole("option", { name: /spela\.zupan@primer\.si/ }).click();
   await page.getByRole("button", { name: "Dodeli" }).click();
-  await expect(page.getByRole("cell", { name: /spela\.zupan@primer\.si/ })).toBeVisible();
+  // Izbrana iz imenika, zato je prikazano ime (UPN pod njim).
+  await expect(page.getByRole("cell", { name: /Špela Žužek-Čeh/ })).toBeVisible();
   await snap(page, "06-dostopi");
 
   // 8. Revizijska sled vsebuje objavo z opombo.
