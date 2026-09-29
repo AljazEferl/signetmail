@@ -36,7 +36,7 @@ test("upravljanje podpisa od prijave do revizijske sledi", async ({ page }) => {
 
   // 4. Shrani in objavi.
   await page.getByRole("button", { name: "Shrani osnutek" }).click();
-  await expect(page.getByText("Osnutek shranjen")).toBeVisible();
+  await expect(page.getByText("Osnutek shranjen").first()).toBeVisible();
   await page.getByRole("button", { name: "Objavi" }).click();
   await page.getByRole("dialog").getByRole("textbox").fill("Prva objava iz testa");
   await page.getByRole("dialog").getByRole("button", { name: "Objavi" }).click();
