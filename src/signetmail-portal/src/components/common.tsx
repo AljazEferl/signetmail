@@ -107,7 +107,17 @@ export function PersonPicker({
   // Seznam predlogov krmilimo sami: odpre se ob vsaki spremembi besedila (tudi lepljenju), ne le ob tipkah.
   const [open, setOpen] = useState(false);
 
-  useEffect(() => setQuery(value), [value]);
+  // Spremembo vrednosti od starša (npr. izpraznitev po dodelitvi) zaznamo MED IZRISOM, ne v efektu:
+  // efekt ob prvem prikazu se izvede z zamikom in bi prepisal besedilo, ki ga je uporabnik medtem že vpisal.
+  const [lastValue, setLastValue] = useState(value);
+  if (value !== lastValue) {
+    setLastValue(value);
+    setQuery(value);
+  }
+  const emit = (upn: string, user?: DirectoryUser) => {
+    setLastValue(upn);
+    onChange(upn, user);
+  };
 
   useEffect(() => {
     const handle = setTimeout(() => {
@@ -130,14 +140,14 @@ export function PersonPicker({
         onChange={(e) => {
           setQuery(e.target.value);
           setOpen(true);
-          if (allowFreeform) onChange(e.target.value.trim());
+          if (allowFreeform) emit(e.target.value.trim());
         }}
         onOptionSelect={(_, data) => {
           const user = options.find((o) => o.upn === data.optionValue);
           if (data.optionValue) {
             setQuery(data.optionValue);
             setOpen(false);
-            onChange(data.optionValue, user);
+            emit(data.optionValue, user);
           }
         }}
       >

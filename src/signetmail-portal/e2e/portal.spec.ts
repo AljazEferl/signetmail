@@ -6,10 +6,18 @@ const shots = "e2e/screenshots";
 mkdirSync(shots, { recursive: true });
 const snap = (page: Page, name: string) => page.screenshot({ path: `${shots}/${name}.png` });
 
-const unique = Date.now().toString(36);
-const templateName = `E2E podpis ${unique}`;
+// Pospravi pravila za Marka tudi po neuspelem zagonu, da vsaka ponovitev začne z enakim stanjem.
+test.afterEach(async ({ request }) => {
+  const headers = { "X-SignetMail-Dev-User": "ana.novak@primer.si" };
+  const rules = (await (await request.get("/api/portal/rules", { headers })).json()) as { id: string; upnSuffix: string | null }[];
+  for (const rule of rules.filter((r) => r.upnSuffix === "marko.kranjc@primer.si")) {
+    await request.delete(`/api/portal/rules/${rule.id}`, { headers });
+  }
+});
 
-test("upravljanje podpisa od prijave do revizijske sledi", async ({ page }) => {
+test("upravljanje podpisa od prijave do revizijske sledi", async ({ page }, testInfo) => {
+  // Unikatno ime na zagon, da je test ponovljiv (--repeat-each) na isti bazi.
+  const templateName = `E2E podpis ${Date.now().toString(36)}${testInfo.repeatEachIndex}`;
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -53,11 +61,12 @@ test("upravljanje podpisa od prijave do revizijske sledi", async ({ page }) => {
   await dialog.getByRole("spinbutton").fill("1");
   await dialog.getByRole("spinbutton").press("Tab");
   await dialog.getByRole("button", { name: "Shrani" }).click();
-  await expect(page.getByRole("cell", { name: "e-pošta konča z marko.kranjc@primer.si" })).toBeVisible();
+  await expect(page.getByRole("row").filter({ hasText: templateName }).getByRole("cell", { name: "e-pošta konča z marko.kranjc@primer.si" })).toBeVisible();
   await snap(page, "04-pravila");
 
   // 6. Kdo dobi kateri podpis: Marko dobi novi podpis s svojim imenom.
   await page.getByRole("link", { name: "Kdo dobi kateri podpis" }).click();
+  await expect(page.getByRole("heading", { name: "Kdo dobi kateri podpis" })).toBeVisible();
   const person = page.getByRole("combobox");
   await person.fill("marko");
   await page.getByRole("option", { name: /marko\.kranjc@primer\.si/ }).click();
@@ -68,6 +77,8 @@ test("upravljanje podpisa od prijave do revizijske sledi", async ({ page }) => {
 
   // 7. Dostop: Špela postane urednica na ravni sistema.
   await page.getByRole("link", { name: "Dostopi" }).click();
+  // Počakamo novo stran: tudi prejšnja ima polje "Oseba" in vpis bi sicer šel tja.
+  await expect(page.getByRole("heading", { name: "Dostopi" })).toBeVisible();
   await page.getByRole("combobox", { name: /^Oseba/ }).fill("spela");
   await page.getByRole("option", { name: /spela\.zupan@primer\.si/ }).click();
   await page.getByRole("button", { name: "Dodeli" }).click();
@@ -77,10 +88,11 @@ test("upravljanje podpisa od prijave do revizijske sledi", async ({ page }) => {
 
   // 8. Revizijska sled vsebuje objavo z opombo.
   await page.getByRole("link", { name: "Revizijska sled" }).click();
-  await expect(page.getByText(/Objavljena verzija 1 podpisa .*Prva objava iz testa/)).toBeVisible();
+  await expect(page.getByText(`Objavljena verzija 1 podpisa ${templateName}: Prva objava iz testa`)).toBeVisible();
   await snap(page, "07-revizija");
 
   expect(errors).toEqual([]);
+
 });
 
 test("oseba brez vloge vidi sporočilo o dostopu", async ({ page }) => {

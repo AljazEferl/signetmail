@@ -173,7 +173,8 @@ jobs:
       - name: End-to-end (Playwright)
         run: |
           npx playwright install --with-deps chromium
-          ../../.github/scripts/run.sh "Portal e2e" npx playwright test
+          # Trikrat zapored: nestabilen (časovno odvisen) test naj pade takoj, ne občasno.
+          ../../.github/scripts/run.sh "Portal e2e" npx playwright test --repeat-each=3
 
       # Posnetki zaslona na veji ci-artifacts (za pregled videza brez prenašanja artefaktov).
       - name: Publish screenshots
@@ -182,11 +183,13 @@ jobs:
           [ -d e2e/screenshots ] || exit 0
           target="pr-${{ github.event.pull_request.number }}"
           cp -r e2e/screenshots /tmp/shots
-          [ -d test-results ] && find test-results -name '*.png' -exec cp {} /tmp/shots/ \; || true
+          [ -d test-results ] && find test-results -name '*.png' -exec cp --backup=numbered {} /tmp/shots/ \; || true
+          # Playwright sled neuspešnega testa (omrežje, konzola, DOM) za razhroščevanje.
+          [ -d test-results ] && find test-results -name 'trace.zip' | head -1 | xargs -r -I{} cp {} /tmp/shots/trace.zip || true
           cd "$RUNNER_TEMP"
           git init -q artifacts && cd artifacts
           git config user.name "github-actions" && git config user.email "actions@github.com"
           git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           git fetch -q --depth 1 origin ci-artifacts && git checkout -q ci-artifacts || git checkout -q --orphan ci-artifacts
-          rm -rf "$target" && mkdir -p "$target" && cp /tmp/shots/*.png "$target"/
+          rm -rf "$target" && mkdir -p "$target" && cp /tmp/shots/* "$target"/
           git add -A && git commit -qm "Portal screenshots for $target (${GITHUB_SHA::7})" && git push -q origin ci-artifacts

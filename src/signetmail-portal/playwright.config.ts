@@ -12,6 +12,6 @@ export default defineConfig({
     baseURL: process.env.PORTAL_URL ?? "http://localhost:5180",
     viewport: { width: 1440, height: 900 },
     screenshot: "only-on-failure",
-    trace: "off",
+    trace: "retain-on-failure",
   },
 });
