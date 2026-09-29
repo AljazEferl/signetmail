@@ -15,9 +15,11 @@ signetmail/
       sample-users.json         testni uporabniki za lokalni razvoj
     SignetMail.Agent/           Windows agent za klasični Outlook
     signetmail-addin/           Outlook add-in (TypeScript) za novi Outlook, splet in Mac
+    signetmail-portal/          upravljavski portal (React + Fluent UI), streže ga API pod /portal/
   tests/
     SignetMail.Core.Tests/      testi rendererja in predlog
     SignetMail.Agent.Tests/     testi agenta (formati, zapis datotek, sinhronizacija)
+    SignetMail.Api.Tests/       integracijski testi API-ja in portala (pravice, delovni tok, verzije)
   deploy/agent/                 install.ps1 / uninstall.ps1 (Scheduled Task)
   deploy/exchange/              transportno pravilo za sporočila brez add-ina
   deploy/docker/                Dockerfile in primer docker-compose za API
@@ -88,6 +90,79 @@ Uporabnik se v imeniku poišče po `oid` → UPN → `DOMENA\sAMAccountName`.
 Na Windows strežniku lahko namesto datoteke uporabiš `CertificateThumbprint` (shramba `My`).
 Gesel in odtisov ne commitaj — za lokalni razvoj uporabi `dotnet user-secrets`.
 
+## Portal
+
+Spletni portal za upravljanje podpisov na `https://<api>/portal/`.
+
+- **Organizacije v drevesu** (npr. Skupina Primer → Primer, Vzorec …). Podatki (`org.*` v predlogah: ime, naslov,
+  logo, barva, poljubna polja) se dedujejo: podrejena organizacija nastavi samo, kar se razlikuje.
+- **Podpisi z verzijami.** Urejanje spreminja samo osnutek; uporabniki vedno dobijo **objavljeno** verzijo.
+  Urednik pošlje osnutek v pregled, admin ga objavi s komentarjem. Vsaka objava je nespremenljiva verzija,
+  ki jo lahko pogledaš in povrneš. Izklopljen podpis se preskoči in velja naslednje pravilo.
+- **Predogled v živo** med tipkanjem, za katerokoli osebo iz imenika in katerokoli organizacijo.
+- **Pravila**: kdo (podjetje, oddelek, konec e-pošte) dobi kateri podpis s podatki katere organizacije.
+  Stran *Kdo dobi kateri podpis* pokaže rezultat za izbrano osebo, preden kaj spremeniš.
+- **Dostopi na treh ravneh**: celoten sistem, organizacija (velja tudi za vse pod njo) ali posamezen podpis.
+
+| Vloga | Sme |
+|---|---|
+| Bralec | ogled podpisov, pravil, predogledov |
+| Urednik | urejanje osnutkov, pošiljanje v pregled, povrnitev verzije v osnutek |
+| Admin | objava, izklop, brisanje, pravila, podatki organizacije, podrejene organizacije, dostopi (do Admin) |
+| Lastnik | vse, tudi organizacije na najvišji ravni in globalni dostopi (samo globalna vloga) |
+
+- **Revizijska sled**: vsaka sprememba (kdo, kdaj, kaj) za lastnika in admine organizacij.
+
+Podatki so v bazi (privzeto SQLite `src/SignetMail.Api/data/signetmail.db`, za produkcijo tudi PostgreSQL:
+`SignetMail:Database:Provider = Postgres`). Ob prvem zagonu se prazna baza napolni iz mape `templates/` in
+nastavitev `Organization`, `Organizations`, `Rules`; kasneje se te nastavitve ne uporabljajo več.
+Lastniki iz `SignetMail:Portal:Owners` dobijo vlogo Lastnik ob vsakem zagonu (tako se v nov sistem sploh prijaviš).
+
+### Lokalno
+
+```powershell
+cd src\signetmail-portal
+npm install
+npm run build              # zgradi v src\SignetMail.Api\wwwroot\portal
+cd ..\..
+dotnet run --project src\SignetMail.Api --launch-profile SignetMail.Api
+```
+
+Odpri `https://localhost:7180/portal/` in se prijavi kot `ana.novak@primer.si` (lastnik v `appsettings.Development.json`;
+razvojna prijava brez gesla deluje samo v okolju Development). Za razvoj z vročim osveževanjem: `npm run dev`
+(`http://localhost:5173/portal/`, klici gredo prek proxyja na API).
+
+### Prijava z Entra ID
+
+Ena registracija aplikacije zadošča za portal in API:
+
+1. **Entra ID → App registrations → New registration**: ime `SignetMail`, *Accounts in this organizational directory only*.
+2. **Authentication → Add a platform → Single-page application**: redirect URI `https://<api>/portal/`.
+3. **Expose an API**: Application ID URI `api://<client-id>`, scope `access_as_user`
+   (*Admins and users*, npr. "Dostop do SignetMail").
+4. **API permissions → Add → My APIs → SignetMail → access_as_user**, nato *Grant admin consent*.
+5. **Manifest**: `"requestedAccessTokenVersion": 2` (v2 žetoni vsebujejo `preferred_username`).
+6. Nastavitve API-ja:
+
+```json
+"AzureAd": {
+  "Instance": "https://login.microsoftonline.com/",
+  "TenantId": "<tenant-id>",
+  "ClientId": "<client-id>"
+},
+"SignetMail": {
+  "Portal": {
+    "Owners": [ "tvoje.ime@podjetje.si" ],
+    "ClientId": "<client-id>",
+    "TenantId": "<tenant-id>",
+    "ApiScope": "api://<client-id>/access_as_user"
+  }
+}
+```
+
+Portal te nastavitve prebere iz `/portal/config.json`, zato je isti build uporaben v vseh okoljih.
+Vloge se ne upravljajo v Entra ID, ampak v portalu (*Dostopi*), vezane na UPN ali Entra object id.
+
 ## Predloge
 
 Vsaka predloga je mapa v `src/SignetMail.Api/templates/`:
@@ -98,6 +173,8 @@ Vsaka predloga je mapa v `src/SignetMail.Api/templates/`:
 | `new.txt.liquid` | obvezno — tekstovna verzija |
 | `reply.html.liquid` | neobvezno — kratek podpis za odgovor |
 | `reply.txt.liquid` | neobvezno |
+
+Od uvedbe portala se predloge urejajo v portalu; mapa `templates/` služi samo za začetno polnjenje prazne baze.
 
 Na voljo so `user.*` (`displayName`, `jobTitle`, `department`, `companyName`, `officeLocation`,
 `mail`, `mobilePhone`, `businessPhone`, `ext.ext1`…`ext.ext15`) in `org.*` (iz `SignetMail:Organization`).
@@ -257,6 +334,8 @@ CI ob vsakem PR-ju image zgradi in zažene dimni preizkus (HTTP in HTTPS s prikl
 Po združitvi v `main` ga objavi v GitHub Container Registry kot
 `ghcr.io/aljazeferl/signetmail-api:latest` in `:sha-<commit>`.
 
+Image vsebuje tudi portal (`/portal/`); baza je v `/app/data` (volume).
+
 Produkcijska postavitev: `deploy/docker/docker-compose.yml` (TLS neposredno v Kestrelu, Entra ID/Graph,
 Kerberos keytab, lastna konfiguracija in predloge prek priklopljenih datotek) in `.env.example`.
 Ker je repozitorij zaseben, je zaseben tudi image: na strežniku se prijavi z
@@ -268,7 +347,10 @@ Ker je repozitorij zaseben, je zaseben tudi image: na strežniku se prijavi z
 - [x] Windows agent (`SignetMail.Agent`): zapis v `%APPDATA%\Microsoft\Signatures`, register, Scheduled Task
 - [x] Outlook add-in (`signetmail-addin`): `OnNewMessageCompose` + `setSignatureAsync`, podokno, predpomnilnik
 - [ ] Prijava add-ina z Entra ID (NAA) namesto razvojne glave
-- [ ] PostgreSQL za predloge in pravila, admin portal (React + Fluent UI)
+- [x] Portal: organizacije z dedovanjem, podpisi z verzijami in potrjevanjem, pravila, vloge, revizija (SQLite/PostgreSQL)
+- [ ] Migracije sheme baze (zdaj EnsureCreated — ob spremembi modela je potrebna nova baza)
+- [ ] Vloge prek Entra skupin (zdaj posamezni UPN/object id)
+- [ ] Nalaganje slik (logotipov) v portal namesto zunanjih URL-jev
 - [x] Transportno pravilo z izjemo `X-SignetMail` za mobilne naprave
 - [ ] Slike v podpisih kot lokalne datoteke (`Ime_files`) za agenta
 - [x] Docker image + Kerberos keytab za Linux gostovanje
