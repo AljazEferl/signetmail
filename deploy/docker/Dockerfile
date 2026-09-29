@@ -24,6 +24,11 @@ RUN apt-get update \
 WORKDIR /app
 COPY --from=build /app .
 
+# SQLite baza portala (privzeto data/signetmail.db): mapa mora biti zapisljiva za uporabnika "app".
+# V produkciji jo priklopi kot volume ali uporabi PostgreSQL (SignetMail__Database__Provider=Postgres).
+RUN mkdir -p /app/data && chown "$APP_UID" /app/data
+VOLUME /app/data
+
 # Privzeto HTTP na 8080 (za TLS glej deploy/docker/docker-compose.yml). Teče kot neprivilegiran uporabnik "app".
 ENV ASPNETCORE_HTTP_PORTS=8080
 EXPOSE 8080

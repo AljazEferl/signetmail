@@ -18,6 +18,8 @@
     <PackageVersion Include="Azure.Identity" Version="1.*" />
     <PackageVersion Include="Microsoft.Identity.Web" Version="3.*" />
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.Negotiate" Version="10.0.*" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.*" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.*" />
     <!-- Varnost: posredna odvisnost Microsoft.Graph. < 1.22.0 ob 3xx preusmeritvi pošlje piškotke in headerje
          na tuj strežnik (GHSA-7j59-v9qr-6fq9 / CVE-2026-44503). -->
     <PackageVersion Include="Microsoft.Kiota.Abstractions" Version="1.22.0" />

@@ -7,6 +7,8 @@ public sealed class SignetMailOptions
     public const string SectionName = "SignetMail";
 
     public DirectoryOptions Directory { get; set; } = new();
+    public DatabaseOptions Database { get; set; } = new();
+    public PortalOptions Portal { get; set; } = new();
     public GraphOptions Graph { get; set; } = new();
 
     /// <summary>Mapa s predlogami, relativno na content root.</summary>
@@ -64,4 +66,34 @@ public sealed class GraphOptions
 
     /// <summary>Odtis certifikata v Windows shrambi (CurrentUser\My ali LocalMachine\My).</summary>
     public string? CertificateThumbprint { get; set; }
+}
+
+public sealed class DatabaseOptions
+{
+    /// <summary>"Sqlite" (privzeto, ena datoteka) ali "Postgres".</summary>
+    public string Provider { get; set; } = "Sqlite";
+
+    /// <summary>Relativna pot SQLite datoteke se razreši glede na content root.</summary>
+    public string ConnectionString { get; set; } = "Data Source=data/signetmail.db";
+}
+
+public sealed class PortalOptions
+{
+    /// <summary>
+    /// UPN-ji, ki ob zagonu dobijo vlogo Lastnik (Owner) na ravni celotnega sistema, če je še nimajo.
+    /// Tako se v prazen sistem sploh lahko prijaviš; ostale dostope nato urejaš v portalu.
+    /// </summary>
+    public List<string> Owners { get; set; } = [];
+
+    /// <summary>Slug korenske organizacije, ustvarjene iz <see cref="SignetMailOptions.Organization"/> ob prvem zagonu.</summary>
+    public string RootOrganizationSlug { get; set; } = "default";
+
+    /// <summary>Client ID registracije portala (SPA) v Entra ID. Prazno = Entra prijava izklopljena.</summary>
+    public string? ClientId { get; set; }
+
+    /// <summary>Tenant ID ali "organizations" za več tenantov.</summary>
+    public string? TenantId { get; set; }
+
+    /// <summary>Scope API-ja, npr. api://&lt;client-id-API-ja&gt;/access_as_user.</summary>
+    public string? ApiScope { get; set; }
 }

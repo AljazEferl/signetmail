@@ -19,6 +19,15 @@ namespace SignetMail.Api.Tests;
 /// </summary>
 public sealed class ApiFactory : WebApplicationFactory<Program>
 {
+    public string DatabasePath { get; } = Path.Combine(Path.GetTempPath(), $"signetmail-test-{Guid.NewGuid():N}.db");
+
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        try { File.Delete(DatabasePath); } catch (IOException) { }
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
@@ -27,6 +36,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         builder.UseContentRoot(FindApiProjectDirectory());
         // Lokalna datoteka razvijalca ne sme vplivati na teste.
         builder.UseSetting("SignetMail:Directory:LocalSampleFile", "");
+        // Vsaka tovarna (testni razred) ima svojo, prazno bazo.
+        builder.UseSetting("SignetMail:Database:ConnectionString", $"Data Source={DatabasePath}");
 
         // Pravi Negotiate (Kerberos) handler deluje samo na Kestrelu/IIS. V TestServerju ga nadomestimo
         // s handlerjem, ki se obnaša kot pravi brez Kerberos vstopnice: brez identitete, izziv 401 Negotiate.
@@ -48,6 +59,14 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
             Response.Headers.WWWAuthenticate = "Negotiate";
             return Task.CompletedTask;
         }
+    }
+
+    /// <summary>Odjemalec, prijavljen kot <paramref name="upn"/> (razvojna glava).</summary>
+    public async Task<HttpClient> CreateUserClientAsync(string upn)
+    {
+        var client = await CreateReadyClientAsync();
+        client.DefaultRequestHeaders.Add("X-SignetMail-Dev-User", upn);
+        return client;
     }
 
     /// <summary>Počaka, da se prva sinhronizacija imenika konča (health = 200).</summary>
