@@ -23,7 +23,7 @@ test("upravljanje podpisa od prijave do revizijske sledi", async ({ page }) => {
 
   // 2. Nov podpis v korenski organizaciji.
   await page.getByRole("button", { name: "Nov podpis" }).click();
-  await page.getByRole("dialog").getByLabel("Ime", { exact: true }).fill(templateName);
+  await page.getByRole("dialog").getByRole("textbox", { name: /^Ime/ }).fill(templateName);
   await page.getByRole("dialog").getByRole("button", { name: "Ustvari" }).click();
   await expect(page.getByRole("heading", { name: templateName })).toBeVisible();
 
@@ -48,7 +48,7 @@ test("upravljanje podpisa od prijave do revizijske sledi", async ({ page }) => {
   await page.getByRole("link", { name: "Pravila" }).click();
   await page.getByRole("button", { name: "Novo pravilo" }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByLabel("Podpis", { exact: true }).selectOption({ label: templateName });
+  await dialog.getByRole("combobox", { name: /^Podpis/ }).selectOption({ label: templateName });
   await dialog.getByLabel("E-pošta se konča z").fill("marko.kranjc@primer.si");
   await dialog.getByRole("spinbutton").fill("1");
   await dialog.getByRole("spinbutton").press("Tab");
