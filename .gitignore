@@ -488,3 +488,6 @@ sample-users.local.json
 deploy/docker/.env
 deploy/docker/certs/
 deploy/docker/krb5/
+
+# Lokalna SQLite baza portala
+src/SignetMail.Api/data/

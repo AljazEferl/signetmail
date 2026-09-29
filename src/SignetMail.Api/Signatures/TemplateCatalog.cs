@@ -15,10 +15,12 @@ namespace SignetMail.Api.Signatures;
 ///     reply.txt.liquid   (neobvezno, sicer new)
 /// </code>
 /// Napaka v predlogi ustavi zagon — bolje kot tiho pokvarjeni podpisi v produkciji.
+/// Od uvedbe portala se predloge iz mape uporabijo samo za začetno polnjenje prazne baze.
 /// </summary>
 public sealed class TemplateCatalog
 {
     private readonly Dictionary<string, CompiledSignatureTemplate> _templates;
+    private readonly List<SignatureTemplateSource> _sources;
 
     public TemplateCatalog(LiquidSignatureRenderer renderer, IOptions<SignetMailOptions> options, IHostEnvironment environment)
     {
@@ -29,6 +31,7 @@ public sealed class TemplateCatalog
         }
 
         _templates = new Dictionary<string, CompiledSignatureTemplate>(StringComparer.OrdinalIgnoreCase);
+        _sources = [];
         foreach (var dir in System.IO.Directory.EnumerateDirectories(root))
         {
             var source = new SignatureTemplateSource
@@ -40,10 +43,14 @@ public sealed class TemplateCatalog
                 ReplyText = ReadOptional(Path.Combine(dir, "reply.txt.liquid")),
             };
             _templates[source.Id] = renderer.Compile(source);
+            _sources.Add(source);
         }
     }
 
     public IReadOnlyCollection<string> TemplateIds => _templates.Keys;
+
+    /// <summary>Izvorna besedila predlog iz mape — za začetno polnjenje baze.</summary>
+    public IReadOnlyList<SignatureTemplateSource> Sources => _sources;
 
     public CompiledSignatureTemplate? Get(string id) => _templates.GetValueOrDefault(id);
 

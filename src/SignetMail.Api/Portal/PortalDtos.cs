@@ -1,0 +1,99 @@
+using SignetMail.Api.Data;
+using SignetMail.Core.Models;
+
+namespace SignetMail.Api.Portal;
+
+public sealed record MeDto(string Upn, string DisplayName, PortalRole GlobalRole, bool IsOwner, bool HasAnyAccess);
+
+public sealed record OrganizationDto(
+    Guid Id,
+    string Slug,
+    string Name,
+    Guid? ParentId,
+    Dictionary<string, string> Fields,
+    Dictionary<string, string> EffectiveFields,
+    PortalRole Role,
+    int TemplateCount,
+    DateTime UpdatedUtc);
+
+public sealed record OrganizationInput(string Name, string? Slug = null, Guid? ParentId = null, Dictionary<string, string>? Fields = null);
+
+public sealed record TemplateSummaryDto(
+    Guid Id,
+    Guid OrganizationId,
+    string Slug,
+    string Name,
+    string? Description,
+    TemplateStatus Status,
+    int? PublishedVersion,
+    bool HasUnpublishedChanges,
+    bool ReviewRequested,
+    string? ReviewRequestedBy,
+    DateTime UpdatedUtc,
+    string UpdatedBy,
+    PortalRole Role);
+
+public sealed record TemplateDto(
+    TemplateSummaryDto Summary,
+    string NewHtml,
+    string NewText,
+    string? ReplyHtml,
+    string? ReplyText);
+
+public sealed record TemplateCreateInput(string Slug, string Name, string? Description = null, Guid? CopyFromTemplateId = null);
+
+public sealed record TemplateUpdateInput(string Name, string? Description, string NewHtml, string NewText, string? ReplyHtml, string? ReplyText);
+
+public sealed record PublishInput(string? Comment = null);
+
+public sealed record VersionDto(int Version, string? Comment, DateTime PublishedUtc, string PublishedBy, bool IsLive);
+
+public sealed record PreviewInput(
+    string? Upn = null,
+    SignatureKind Kind = SignatureKind.New,
+    string Source = "draft",
+    int? Version = null,
+    Guid? OrganizationId = null);
+
+public sealed record PreviewDto(string Html, string Text, string Hash, string UserUpn, string UserDisplayName, string OrganizationName);
+
+public sealed record RuleDto(
+    Guid Id,
+    Guid OrganizationId,
+    string OrganizationName,
+    Guid TemplateId,
+    string TemplateName,
+    int Priority,
+    bool Enabled,
+    string? Description,
+    string? Department,
+    string? CompanyName,
+    string? UpnSuffix,
+    bool CanEdit);
+
+public sealed record RuleInput(
+    Guid TemplateId,
+    int? Priority = null,
+    bool Enabled = true,
+    string? Description = null,
+    string? Department = null,
+    string? CompanyName = null,
+    string? UpnSuffix = null);
+
+public sealed record AccessDto(Guid Id, string Principal, string? DisplayName, PortalRole Role, ScopeType ScopeType, Guid? ScopeId, DateTime CreatedUtc, string CreatedBy);
+
+public sealed record AccessInput(string Principal, PortalRole Role, ScopeType ScopeType, Guid? ScopeId = null, string? DisplayName = null);
+
+public sealed record DirectoryUserDto(string Upn, string DisplayName, string? JobTitle, string? Department, string? CompanyName);
+
+public sealed record ResolveDto(
+    string Upn,
+    string DisplayName,
+    string? TemplateSlug,
+    string? TemplateName,
+    string? OrganizationSlug,
+    string? OrganizationName,
+    string? Html,
+    string? Message);
+
+public sealed record AuditDto(Guid Id, DateTime TimestampUtc, string Actor, string Action, string EntityType, Guid? EntityId, Guid? OrganizationId, string Summary);

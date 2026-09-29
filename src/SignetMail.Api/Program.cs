@@ -5,9 +5,12 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authentication.Negotiate;
 using Microsoft.Identity.Web;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using SignetMail.Api;
 using SignetMail.Api.Auth;
+using SignetMail.Api.Data;
+using SignetMail.Api.Portal;
 using SignetMail.Api.Signatures;
 using SignetMail.Api.Users;
 using SignetMail.Core.Assignment;
@@ -43,9 +46,26 @@ else
 
 builder.Services.AddHostedService<DirectorySyncService>();
 
+// ---------- Baza (portal: organizacije, podpisi, verzije, pravila, dostopi, revizija) ----------
+// Nastavitve se preberejo ob ustvarjanju konteksta (ne ob zagonu), da jih lahko povozijo testi in okolje.
+builder.Services.AddDbContext<SignetMailDbContext>((services, options) =>
+{
+    var database = services.GetRequiredService<IOptions<SignetMailOptions>>().Value.Database;
+    if (database.Provider.Equals("Postgres", StringComparison.OrdinalIgnoreCase))
+    {
+        options.UseNpgsql(database.ConnectionString);
+    }
+    else
+    {
+        options.UseSqlite(SqlitePaths.Resolve(database.ConnectionString, services.GetRequiredService<IHostEnvironment>().ContentRootPath));
+    }
+});
+builder.Services.AddScoped<DatabaseInitializer>();
+
 // ---------- Predloge in podpisi ----------
 builder.Services.AddSingleton<LiquidSignatureRenderer>();
 builder.Services.AddSingleton<TemplateCatalog>();
+builder.Services.AddSingleton<SignatureConfigCache>();
 builder.Services.AddSingleton<SignatureService>();
 
 // ---------- Avtentikacija ----------
@@ -97,13 +117,10 @@ builder.Services.AddCors(options => options.AddPolicy(CorsPolicy, policy => poli
 
 var app = builder.Build();
 
-// Predloge prevedi in konfiguracijo preveri takoj ob zagonu, da se napaka pokaže pred prvim klicem.
-var catalog = app.Services.GetRequiredService<TemplateCatalog>();
-var configErrors = ConfigurationValidator.Validate(
-    app.Services.GetRequiredService<IOptions<SignetMailOptions>>().Value, catalog.TemplateIds);
-if (configErrors.Count > 0)
+// Shema baze, začetno polnjenje iz konfiguracije (samo prazna baza) in lastniki portala.
+await using (var scope = app.Services.CreateAsyncScope())
 {
-    throw new InvalidOperationException("Napaka v konfiguraciji SignetMail:" + Environment.NewLine + string.Join(Environment.NewLine, configErrors));
+    await scope.ServiceProvider.GetRequiredService<DatabaseInitializer>().InitializeAsync();
 }
 
 // wwwroot/: logotipi in slike za podpise (npr. /assets/logo.png). Prejemniki jih naložijo neposredno,
@@ -154,8 +171,36 @@ api.MapGet("/signature", async (string? kind, HttpContext http, UserResolver res
         return Results.Problem("Prijavljenega uporabnika ni v imeniku.", statusCode: StatusCodes.Status404NotFound);
     }
 
-    return Results.Ok(await signatures.RenderAsync(user, parsed.Value));
+    try
+    {
+        return Results.Ok(await signatures.RenderAsync(user, parsed.Value, cancellationToken: http.RequestAborted));
+    }
+    catch (KeyNotFoundException ex)
+    {
+        return Results.Problem(ex.Message, statusCode: StatusCodes.Status404NotFound);
+    }
 });
+
+// ---------- Portal ----------
+app.MapPortalApi();
+
+// Nastavitve prijave za spletni portal (SPA je enak za vsa okolja; kaj uporabi, pove ta datoteka).
+app.MapGet("/portal/config.json", (IOptions<SignetMailOptions> options) =>
+{
+    var portal = options.Value.Portal;
+    var entra = !string.IsNullOrWhiteSpace(portal.ClientId);
+    return Results.Ok(new
+    {
+        authMode = entra ? "entra" : devAuthEnabled ? "dev" : "none",
+        clientId = portal.ClientId,
+        authority = entra ? $"https://login.microsoftonline.com/{(string.IsNullOrWhiteSpace(portal.TenantId) ? "organizations" : portal.TenantId)}" : null,
+        apiScope = portal.ApiScope,
+        devUserHeader = devAuthEnabled ? DevHeaderAuthenticationHandler.HeaderName : null,
+    });
+}).AllowAnonymous();
+
+// SPA: vse poti pod /portal/, ki niso datoteke, vrnejo index.html (usmerjanje v brskalniku).
+app.MapFallbackToFile("portal/{*path:nonfile}", "portal/index.html");
 
 // Pomoč pri razvoju: kdo sem po mnenju API-ja in kateri profil je bil najden.
 if (app.Environment.IsDevelopment())
@@ -198,25 +243,29 @@ if (app.Environment.IsDevelopment())
         return Results.Content(page, "text/html; charset=utf-8");
     }).AllowAnonymous();
 
-    // Kazalo: vsak uporabnik × vsaka predloga, za hiter pregled predlog.
-    app.MapGet("/dev", (UserDirectory directory, TemplateCatalog templates, IOptions<SignetMailOptions> options) =>
+    // Kazalo: vsak uporabnik × vsak objavljen podpis, za hiter pregled.
+    app.MapGet("/dev", async (UserDirectory directory, SignatureConfigCache cache) =>
     {
+        var snapshot = await cache.GetAsync();
         var html = new StringBuilder("<!doctype html><meta charset=\"utf-8\"><title>SignetMail predogledi</title>")
             .Append("<body style=\"font:14px system-ui,sans-serif;margin:32px\"><h1 style=\"font-size:20px\">SignetMail predogledi</h1>")
+            .Append("<p><a href=\"/portal/\">Odpri portal</a></p>")
             .Append("<table cellpadding=\"6\" style=\"border-collapse:collapse\"><tr><th align=\"left\">Uporabnik</th>")
-            .Append("<th align=\"left\">Po pravilih</th><th align=\"left\">Vse predloge</th></tr>");
+            .Append("<th align=\"left\">Po pravilih</th><th align=\"left\">Vsi objavljeni podpisi</th></tr>");
 
         foreach (var user in directory.All)
         {
             var upn = Uri.EscapeDataString(user.UserPrincipalName);
-            var selected = TemplateAssignment.Select(user, options.Value.Rules, options.Value.DefaultTemplate);
+            var selected = SignatureService.Select(snapshot, user);
             html.Append("<tr style=\"border-top:1px solid #ddd\"><td>").Append(WebUtility.HtmlEncode(user.DisplayName))
                 .Append("<br><small>").Append(WebUtility.HtmlEncode(user.UserPrincipalName)).Append("</small></td><td>")
-                .Append($"<a href=\"/dev/preview?upn={upn}\">{WebUtility.HtmlEncode(selected.TemplateId)}</a>")
-                .Append(selected.OrganizationId is null ? "" : $" · {WebUtility.HtmlEncode(selected.OrganizationId)}")
-                .Append($" (<a href=\"/dev/preview?upn={upn}&kind=reply\">odgovor</a>)</td><td>");
+                .Append(selected is null
+                    ? "<i>brez podpisa</i>"
+                    : $"<a href=\"/dev/preview?upn={upn}\">{WebUtility.HtmlEncode(selected.TemplateId)}</a> · {WebUtility.HtmlEncode(selected.OrganizationId ?? "")}"
+                      + $" (<a href=\"/dev/preview?upn={upn}&kind=reply\">odgovor</a>)")
+                .Append("</td><td>");
 
-            foreach (var id in templates.TemplateIds.Order(StringComparer.OrdinalIgnoreCase))
+            foreach (var id in snapshot.LiveTemplates.Keys.Order(StringComparer.OrdinalIgnoreCase))
             {
                 var tid = Uri.EscapeDataString(id);
                 html.Append($"<a href=\"/dev/preview?upn={upn}&template={tid}\">{WebUtility.HtmlEncode(id)}</a> ");

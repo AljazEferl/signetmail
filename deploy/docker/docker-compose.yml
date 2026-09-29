@@ -35,6 +35,10 @@ services:
       # Kerberos za Windows agenta
       KRB5_KTNAME: /krb5/signetmail.keytab
     volumes:
+      # Baza portala (SQLite). Za več instanc ali večjo namestitev uporabi PostgreSQL:
+      #   SignetMail__Database__Provider: Postgres
+      #   SignetMail__Database__ConnectionString: Host=db;Database=signetmail;Username=...;Password=...
+      - ./data:/app/data
       - ./certs:/certs:ro
       - ./krb5:/krb5:ro
       - ./config/appsettings.Production.json:/app/appsettings.Production.json:ro

@@ -1,0 +1,173 @@
+using System.Text.Json;
+
+namespace SignetMail.Api.Data;
+
+// Namerno brez navigacijskih lastnosti: odnosi so tuji ključi, celovitost preverja koda portala.
+// Časi so vedno UTC DateTime (SQLite ne zna urejati po DateTimeOffset).
+
+/// <summary>
+/// Organizacija (podjetje) v drevesu, npr. Skupina Primer → Primer. Polja (<c>org.*</c> v predlogi)
+/// se dedujejo od staršev: otrok nastavi samo tisto, kar se razlikuje.
+/// </summary>
+public sealed class Organization
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    /// <summary>Kratko unikatno ime za URL-je in konfiguracijo, npr. "acme".</summary>
+    public string Slug { get; set; } = "";
+
+    public string Name { get; set; } = "";
+    public Guid? ParentId { get; set; }
+
+    /// <summary>Polja organizacije kot JSON objekt (name, address, website, logoUrl, accentColor …).</summary>
+    public string FieldsJson { get; set; } = "{}";
+
+    public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
+    public DateTime UpdatedUtc { get; set; } = DateTime.UtcNow;
+
+    public Dictionary<string, string> GetFields() =>
+        JsonSerializer.Deserialize<Dictionary<string, string>>(FieldsJson) ?? [];
+
+    public void SetFields(IReadOnlyDictionary<string, string> fields) =>
+        FieldsJson = JsonSerializer.Serialize(fields.Where(f => !string.IsNullOrWhiteSpace(f.Key))
+            .ToDictionary(f => f.Key.Trim(), f => f.Value ?? ""));
+}
+
+/// <summary>Stanje objave. Zahteva za pregled osnutka je ločena (<see cref="SignatureTemplate.ReviewRequested"/>).</summary>
+public enum TemplateStatus
+{
+    /// <summary>Še nikoli objavljen.</summary>
+    Draft,
+
+    /// <summary>Objavljena verzija se uporablja v podpisih.</summary>
+    Live,
+
+    /// <summary>Izklopljen: pravila, ki kažejo nanj, se preskočijo.</summary>
+    Disabled,
+}
+
+/// <summary>
+/// Podpis (predloga). Uporabniki vedno dobijo OBJAVLJENO verzijo (<see cref="PublishedVersion"/>);
+/// urejanje spreminja samo osnutek, zato se nedokončane spremembe nikoli ne pokažejo.
+/// </summary>
+public sealed class SignatureTemplate
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid OrganizationId { get; set; }
+
+    /// <summary>Unikatno kratko ime, npr. "default" (tudi <c>TemplateId</c> v odgovoru API-ja).</summary>
+    public string Slug { get; set; } = "";
+
+    public string Name { get; set; } = "";
+    public string? Description { get; set; }
+    public TemplateStatus Status { get; set; } = TemplateStatus.Draft;
+
+    // Osnutek
+    public string NewHtml { get; set; } = "";
+    public string NewText { get; set; } = "";
+    public string? ReplyHtml { get; set; }
+    public string? ReplyText { get; set; }
+
+    /// <summary>Številka objavljene verzije, ki jo dobijo uporabniki; null = nikoli objavljen.</summary>
+    public int? PublishedVersion { get; set; }
+
+    /// <summary>Osnutek se razlikuje od objavljene verzije.</summary>
+    public bool HasUnpublishedChanges { get; set; } = true;
+
+    /// <summary>Urednik je osnutek poslal v pregled; admin ga lahko objavi. Vsaka nova sprememba zahtevo prekliče.</summary>
+    public bool ReviewRequested { get; set; }
+
+    public string? ReviewRequestedBy { get; set; }
+
+    public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
+    public DateTime UpdatedUtc { get; set; } = DateTime.UtcNow;
+    public string UpdatedBy { get; set; } = "";
+}
+
+/// <summary>Nespremenljiv posnetek objavljene vsebine — zgodovina in povrnitev.</summary>
+public sealed class TemplateVersion
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid TemplateId { get; set; }
+    public int Version { get; set; }
+    public string NewHtml { get; set; } = "";
+    public string NewText { get; set; } = "";
+    public string? ReplyHtml { get; set; }
+    public string? ReplyText { get; set; }
+    public string? Comment { get; set; }
+    public DateTime PublishedUtc { get; set; } = DateTime.UtcNow;
+    public string PublishedBy { get; set; } = "";
+}
+
+/// <summary>
+/// Pravilo: uporabniki, ki ustrezajo kriterijem, dobijo podpis <see cref="TemplateId"/>
+/// s podatki organizacije <see cref="OrganizationId"/>. Pravila se preverjajo po <see cref="Priority"/>.
+/// </summary>
+public sealed class AssignmentRule
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid OrganizationId { get; set; }
+    public Guid TemplateId { get; set; }
+    public int Priority { get; set; }
+    public bool Enabled { get; set; } = true;
+    public string? Description { get; set; }
+
+    public string? Department { get; set; }
+    public string? CompanyName { get; set; }
+    public string? UpnSuffix { get; set; }
+
+    public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
+}
+
+public enum PortalRole
+{
+    None = 0,
+
+    /// <summary>Ogled podpisov, pravil in predogledov.</summary>
+    Viewer = 1,
+
+    /// <summary>Urejanje osnutkov in pošiljanje v pregled.</summary>
+    Editor = 2,
+
+    /// <summary>Objava, pravila, dostopi in podatki organizacije (tudi hčerinskih).</summary>
+    Admin = 3,
+
+    /// <summary>Vse, vključno z organizacijami na najvišji ravni in globalnimi dostopi.</summary>
+    Owner = 4,
+}
+
+public enum ScopeType
+{
+    Global,
+    Organization,
+    Template,
+}
+
+/// <summary>Vloga osebe na ravni celotnega sistema, organizacije (z vsemi pod njo) ali enega podpisa.</summary>
+public sealed class RoleAssignment
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    /// <summary>UPN (male črke) ali Entra object id.</summary>
+    public string Principal { get; set; } = "";
+
+    public string? DisplayName { get; set; }
+    public PortalRole Role { get; set; }
+    public ScopeType ScopeType { get; set; }
+    public Guid? ScopeId { get; set; }
+    public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
+    public string CreatedBy { get; set; } = "";
+}
+
+/// <summary>Revizijska sled: kdo je kdaj kaj spremenil.</summary>
+public sealed class AuditEntry
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public DateTime TimestampUtc { get; set; } = DateTime.UtcNow;
+    public string Actor { get; set; } = "";
+    public string Action { get; set; } = "";
+    public string EntityType { get; set; } = "";
+    public Guid? EntityId { get; set; }
+    public Guid? OrganizationId { get; set; }
+    public string Summary { get; set; } = "";
+}
