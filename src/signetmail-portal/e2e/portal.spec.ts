@@ -41,7 +41,7 @@ test("upravljanje podpisa od prijave do revizijske sledi", async ({ page }) => {
   await page.getByRole("dialog").getByRole("textbox").fill("Prva objava iz testa");
   await page.getByRole("dialog").getByRole("button", { name: "Objavi" }).click();
   await expect(page.getByText("Objavljen · v1")).toBeVisible();
-  await expect(page.getByText("Prva objava iz testa")).toBeVisible();
+  await expect(page.getByText("Prva objava iz testa").first()).toBeVisible();
   await snap(page, "03-objavljeno");
 
   // 5. Pravilo samo za Marka, z najvišjo prioriteto.
