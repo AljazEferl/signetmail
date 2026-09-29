@@ -48,12 +48,16 @@ public sealed record PublishInput(string? Comment = null);
 
 public sealed record VersionDto(int Version, string? Comment, DateTime PublishedUtc, string PublishedBy, bool IsLive);
 
+/// <param name="Content">Neshranjena vsebina iz urejevalnika; če je podana, ima prednost pred Source/Version.</param>
 public sealed record PreviewInput(
     string? Upn = null,
     SignatureKind Kind = SignatureKind.New,
     string Source = "draft",
     int? Version = null,
-    Guid? OrganizationId = null);
+    Guid? OrganizationId = null,
+    PreviewContent? Content = null);
+
+public sealed record PreviewContent(string NewHtml, string NewText, string? ReplyHtml = null, string? ReplyText = null);
 
 public sealed record PreviewDto(string Html, string Text, string Hash, string UserUpn, string UserDisplayName, string OrganizationName);
 

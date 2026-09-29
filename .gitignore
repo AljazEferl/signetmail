@@ -491,3 +491,6 @@ deploy/docker/krb5/
 
 # Lokalna SQLite baza portala
 src/SignetMail.Api/data/
+
+# Build portala (npm run build v src/signetmail-portal)
+src/SignetMail.Api/wwwroot/portal/

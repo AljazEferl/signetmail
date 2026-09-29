@@ -32,6 +32,10 @@ if wait_healthy http://localhost:18080 smoke-http; then
   [[ "$www" == *Negotiate* ]] && echo "OK   izziv Negotiate" || fail "manjka WWW-Authenticate: Negotiate (dobljeno: '$www')"
   expect_status http://localhost:18080/dev 404 "razvojni endpointi izklopljeni v Production"
   expect_status http://localhost:18080/assets/logo-primer.png 200 "statični logo"
+  expect_status http://localhost:18080/portal/ 200 "portal"
+  expect_status http://localhost:18080/portal/rules 200 "portal: usmerjanje v brskalniku (SPA fallback)"
+  expect_status http://localhost:18080/portal/config.json 200 "nastavitve portala"
+  curl -s http://localhost:18080/portal/ | grep -q '<div id="root">' && echo "OK   portal index.html" || fail "portal ne vrne index.html"
   uid=$(docker exec smoke-http id -u)
   [ "$uid" != "0" ] && echo "OK   teče kot uid $uid (ne root)" || fail "vsebnik teče kot root"
   docker exec smoke-http sh -c 'ls /usr/lib/x86_64-linux-gnu/libgssapi_krb5.so.2' >/dev/null 2>&1 \

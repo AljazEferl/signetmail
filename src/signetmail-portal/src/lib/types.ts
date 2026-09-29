@@ -1,0 +1,144 @@
+// Tipi odgovorov /api/portal (zrcalo PortalDtos.cs).
+
+export type PortalRole = "None" | "Viewer" | "Editor" | "Admin" | "Owner";
+export type ScopeType = "Global" | "Organization" | "Template";
+export type TemplateStatus = "Draft" | "Live" | "Disabled";
+export type SignatureKind = "New" | "Reply";
+
+export interface Me {
+  upn: string;
+  displayName: string;
+  globalRole: PortalRole;
+  isOwner: boolean;
+  hasAnyAccess: boolean;
+}
+
+export interface Organization {
+  id: string;
+  slug: string;
+  name: string;
+  parentId: string | null;
+  fields: Record<string, string>;
+  effectiveFields: Record<string, string>;
+  role: PortalRole;
+  templateCount: number;
+  updatedUtc: string;
+}
+
+export interface TemplateSummary {
+  id: string;
+  organizationId: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  status: TemplateStatus;
+  publishedVersion: number | null;
+  hasUnpublishedChanges: boolean;
+  reviewRequested: boolean;
+  reviewRequestedBy: string | null;
+  updatedUtc: string;
+  updatedBy: string;
+  role: PortalRole;
+}
+
+export interface TemplateContent {
+  newHtml: string;
+  newText: string;
+  replyHtml: string | null;
+  replyText: string | null;
+}
+
+export interface Template extends TemplateContent {
+  summary: TemplateSummary;
+}
+
+export interface TemplateVersion {
+  version: number;
+  comment: string | null;
+  publishedUtc: string;
+  publishedBy: string;
+  isLive: boolean;
+}
+
+export interface Preview {
+  html: string;
+  text: string;
+  hash: string;
+  userUpn: string;
+  userDisplayName: string;
+  organizationName: string;
+}
+
+export interface Rule {
+  id: string;
+  organizationId: string;
+  organizationName: string;
+  templateId: string;
+  templateName: string;
+  priority: number;
+  enabled: boolean;
+  description: string | null;
+  department: string | null;
+  companyName: string | null;
+  upnSuffix: string | null;
+  canEdit: boolean;
+}
+
+export interface RuleInput {
+  templateId: string;
+  priority?: number | null;
+  enabled: boolean;
+  description?: string | null;
+  department?: string | null;
+  companyName?: string | null;
+  upnSuffix?: string | null;
+}
+
+export interface AccessEntry {
+  id: string;
+  principal: string;
+  displayName: string | null;
+  role: PortalRole;
+  scopeType: ScopeType;
+  scopeId: string | null;
+  createdUtc: string;
+  createdBy: string;
+}
+
+export interface DirectoryUser {
+  upn: string;
+  displayName: string;
+  jobTitle: string | null;
+  department: string | null;
+  companyName: string | null;
+}
+
+export interface Resolved {
+  upn: string;
+  displayName: string;
+  templateSlug: string | null;
+  templateName: string | null;
+  organizationSlug: string | null;
+  organizationName: string | null;
+  html: string | null;
+  message: string | null;
+}
+
+export interface AuditEntry {
+  id: string;
+  timestampUtc: string;
+  actor: string;
+  action: string;
+  entityType: string;
+  entityId: string | null;
+  organizationId: string | null;
+  summary: string;
+}
+
+export interface PortalConfig {
+  authMode: "entra" | "dev" | "none";
+  clientId: string | null;
+  authority: string | null;
+  apiScope: string | null;
+  devUserHeader: string | null;
+}
