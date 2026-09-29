@@ -1,0 +1,7 @@
+# Caddy sam pridobi in obnavlja certifikat Let's Encrypt za SIGNETMAIL_HOST.
+# Pogoj: zapis DNS A (in AAAA) kaže na ta strežnik, vrata 80 in 443 so odprta.
+{$SIGNETMAIL_HOST} {
+	encode zstd gzip
+	# Host ostane nespremenjen, X-Forwarded-Proto/For doda Caddy sam.
+	reverse_proxy signetmail-api:8080
+}

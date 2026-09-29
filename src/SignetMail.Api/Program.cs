@@ -8,6 +8,7 @@ using Microsoft.Identity.Web;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using SignetMail.Api;
+using SignetMail.Api.Addin;
 using SignetMail.Api.Auth;
 using SignetMail.Api.Data;
 using SignetMail.Api.Portal;
@@ -198,6 +199,8 @@ app.MapGet("/portal/config.json", (IOptions<SignetMailOptions> options) =>
         devUserHeader = devAuthEnabled ? DevHeaderAuthenticationHandler.HeaderName : null,
     });
 }).AllowAnonymous();
+
+app.MapAddin(devAuthEnabled);
 
 // SPA: vse poti pod /portal/, ki niso datoteke, vrnejo index.html (usmerjanje v brskalniku).
 app.MapFallbackToFile("portal/{*path:nonfile}", "portal/index.html");

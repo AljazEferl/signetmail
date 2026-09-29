@@ -98,6 +98,32 @@ export async function fetchSignature(
   return body as RenderedSignature;
 }
 
+/**
+ * Podpis za prijavljenega uporabnika: z Entra žetonom, če je prijava nastavljena.
+ * Če žetona ni mogoče dobiti, se v razvoju uporabi razvojna glava, sicer napaka
+ * (klicatelj nato vstavi podpis iz predpomnilnika).
+ */
+export async function fetchSignatureForUser(
+  fetchFn: FetchLike,
+  config: AddinConfig,
+  userEmail: string,
+  kind: SignatureKind,
+  getToken?: () => Promise<string>,
+): Promise<RenderedSignature> {
+  let token: string | undefined;
+  if (getToken) {
+    try {
+      token = await getToken();
+    } catch (error) {
+      if (!config.devAuth) {
+        throw error;
+      }
+    }
+  }
+
+  return fetchSignature(fetchFn, config, userEmail, kind, token);
+}
+
 // ---------- Predpomnilnik v Office roamingSettings ----------
 // Zadnji podpis shranimo, da ga lahko vstavimo takoj, tudi ko API ni dosegljiv.
 

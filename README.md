@@ -22,7 +22,8 @@ signetmail/
     SignetMail.Api.Tests/       integracijski testi API-ja in portala (pravice, delovni tok, verzije)
   deploy/agent/                 install.ps1 / uninstall.ps1 (Scheduled Task)
   deploy/exchange/              transportno pravilo za sporočila brez add-ina
-  deploy/docker/                Dockerfile in primer docker-compose za API
+  deploy/docker/                Dockerfile in docker-compose za strežnik v domeni (Kerberos)
+  deploy/cloud/                 docker-compose s Caddyjem za javni strežnik (Let's Encrypt)
   .github/workflows/            CI: build, testi, objava agenta kot artefakt
 ```
 
@@ -255,8 +256,21 @@ Add-in za **novi Outlook za Windows, Outlook na spletu in Mac**, kjer agent ne d
 - **Glava `X-SignetMail`:** označi sporočilo s podpisom, da ga transportno pravilo ne podpiše še enkrat
 - uporabnikov ročni Outlook podpis se izklopi (`disableClientSignatureAsync`), da nista dva
 
-Trenutna verzija se v API prijavlja z razvojno glavo (e-pošta iz Outlooka) in je namenjena samo razvoju.
-Prijava z Entra ID (NAA) pride pred produkcijo.
+**Prijava:** add-in se v API prijavi z **Nested App Auth** (MSAL v Outlooku): uporabi račun, s katerim je
+uporabnik že prijavljen v Outlook, brez dodatnega okna. Samodejni zagon ob novem mailu poskusi samo tiho;
+podokno lahko odpre okno za prijavo. Klasični Outlook (JS-only runtime) NAA ne podpira — tam podpis vstavlja
+Windows agent. Brez prijave (lokalno) se uporabi razvojna glava z e-pošto iz Outlooka.
+
+Add-in ob zagonu prebere `config.json` poleg svojih strani (naslov API-ja, prijava). Na strežniku ga
+sestavi API iz istih nastavitev kot portal, zato ista zgradba deluje na vsakem naslovu.
+
+### Namestitev v tenant (gostovano na API-ju)
+
+1. V registraciji aplikacije **Authentication → Single-page application** dodaj redirect URI
+   `brk-multihub://<ime strežnika>` (npr. `brk-multihub://app.signetmail.si`). To je pogoj za NAA.
+2. **Microsoft 365 admin center → Settings → Integrated apps → Upload custom apps → Office Add-in →
+   Provide link to the manifest file:** `https://<ime strežnika>/addin/manifest.xml`, dodeli uporabnikom ali skupini.
+   Prikaz v Outlooku lahko traja do nekaj ur (za hiter preizkus: *Get Add-ins → My add-ins → Add from URL*).
 
 ### Lokalni preizkus z osebnim @outlook.com računom
 
@@ -341,12 +355,36 @@ Kerberos keytab, lastna konfiguracija in predloge prek priklopljenih datotek) in
 Ker je repozitorij zaseben, je zaseben tudi image: na strežniku se prijavi z
 `docker login ghcr.io` in osebnim žetonom s pravico `read:packages`.
 
+## Objava v oblaku (npr. Hetzner)
+
+`deploy/cloud/`: Caddy s samodejnim certifikatom Let's Encrypt pred API-jem. Streže API, portal (`/portal/`)
+in Outlook add-in (`/addin/`) na enem naslovu. Brez Kerberosa (za Windows agenta v domeni glej `deploy/docker`).
+
+1. **DNS:** zapis `A` (in `AAAA`) `app.<domena>` → IP strežnika. Vrata 80 in 443 odprta.
+2. **Na strežniku** (Docker z vtičnikom compose):
+   ```bash
+   mkdir -p ~/signetmail && cd ~/signetmail
+   # iz repozitorija: deploy/cloud/docker-compose.yml, Caddyfile, .env.example, setup.sh
+   cp .env.example .env && nano .env        # SIGNETMAIL_HOST, ENTRA_*, PORTAL_OWNER, GRAPH_CERT_PASSWORD
+   ./setup.sh                               # data/ in certs/graph.pfx + graph.cer
+   docker login ghcr.io                     # osebni žeton s pravico read:packages (zaseben image)
+   docker compose up -d
+   ```
+3. **Entra ID** (registracija SignetMail):
+   - *Certificates & secrets → Upload* `certs/graph.cer` (branje imenika prek Graph, `User.Read.All`)
+   - *Authentication → Single-page application*: `https://<ime>/portal/` in `brk-multihub://<ime>`
+4. Preveri `https://<ime>/health` (število uporabnikov iz tenanta), prijavo v `https://<ime>/portal/`
+   in add-in iz `https://<ime>/addin/manifest.xml`.
+
+Posodobitev: `docker compose pull && docker compose up -d`. Baza je v `data/` — to mapo varnostno kopiraj.
+
 ## Načrt
 
 - [x] Jedro: renderer, pravila, sinhronizacija iz Graph, `/signature`, `/health`
 - [x] Windows agent (`SignetMail.Agent`): zapis v `%APPDATA%\Microsoft\Signatures`, register, Scheduled Task
 - [x] Outlook add-in (`signetmail-addin`): `OnNewMessageCompose` + `setSignatureAsync`, podokno, predpomnilnik
-- [ ] Prijava add-ina z Entra ID (NAA) namesto razvojne glave
+- [x] Prijava add-ina z Entra ID (NAA) namesto razvojne glave
+- [x] Objava v oblaku: Caddy + Let's Encrypt, add-in gostovan na API-ju (`/addin/manifest.xml`)
 - [x] Portal: organizacije z dedovanjem, podpisi z verzijami in potrjevanjem, pravila, vloge, revizija (SQLite/PostgreSQL)
 - [ ] Migracije sheme baze (zdaj EnsureCreated — ob spremembi modela je potrebna nova baza)
 - [ ] Vloge prek Entra skupin (zdaj posamezni UPN/object id)

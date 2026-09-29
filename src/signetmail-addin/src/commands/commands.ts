@@ -1,18 +1,17 @@
 /**
- * Samodejni zagon (event-based activation): Outlook pokliče onNewMessageComposeHandler,
- * ko uporabnik odpre nov mail, odgovor ali posredovanje — brez klika na gumb.
+ * Samodejni zagon (event-based activation) v HTML runtimu — novi Outlook, Outlook na spletu, Mac:
+ * Outlook pokliče onNewMessageComposeHandler, ko uporabnik odpre nov mail, odgovor ali posredovanje.
+ * Prijava je samo tiha (okna za prijavo v samodejnem zagonu ni); brez žetona se vstavi podpis iz predpomnilnika.
  *
- * Datoteka teče v dveh okoljih:
- *  - HTML runtime (novi Outlook, Outlook na spletu, Mac) prek commands.html
- *  - JavaScript-only runtime (klasični Outlook za Windows) neposredno kot commands.js
- * Zato tu ne sme biti dostopa do DOM-a.
+ * Klasični Outlook za Windows (JS-only runtime) uporablja commands-classic.ts.
  */
 
+import { getSignatureContext } from "../shared/context";
 import { insertSignature } from "../shared/office";
 
 async function onNewMessageComposeHandler(event: Office.AddinCommands.Event): Promise<void> {
   try {
-    await insertSignature();
+    await insertSignature(await getSignatureContext(false));
   } catch (error) {
     // Brez API-ja in brez predpomnilnika uporabnika ne motimo — sporočilo ostane brez podpisa.
     console.error("SignetMail: podpisa ni bilo mogoče vstaviti", error);

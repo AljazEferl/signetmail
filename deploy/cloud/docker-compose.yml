@@ -1,0 +1,59 @@
+# SignetMail v oblaku (npr. Hetzner VPS) za Microsoft 365 brez lokalne domene:
+# Caddy spredaj (samodejni certifikat Let's Encrypt), API za njim. Brez Kerberosa — klasični Outlook v domeni
+# uporablja deploy/docker/docker-compose.yml na strežniku v domeni.
+#
+# Mapa poleg te datoteke:
+#   .env              spremenljivke (glej .env.example)
+#   Caddyfile         (iz repozitorija)
+#   certs/graph.pfx   certifikat Entra aplikacije za Microsoft Graph (branje imenika)
+#   data/             baza portala (ustvari se sama)
+#
+# Zagon: docker compose up -d   ·   Stanje: https://<SIGNETMAIL_HOST>/health
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SIGNETMAIL_HOST: ${SIGNETMAIL_HOST}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - signetmail-api
+
+  signetmail-api:
+    image: ghcr.io/aljazeferl/signetmail-api:${SIGNETMAIL_VERSION:-latest}
+    restart: unless-stopped
+    expose:
+      - "8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      # Caddy pošlje X-Forwarded-Proto: https → pravilni naslovi v manifestu in preusmeritvah.
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+      SignetMail__PublicUrl: https://${SIGNETMAIL_HOST}
+      # Prijava (portal in add-in) — ena registracija aplikacije v Entra ID
+      AzureAd__TenantId: ${ENTRA_TENANT_ID}
+      AzureAd__ClientId: ${ENTRA_CLIENT_ID}
+      SignetMail__Portal__TenantId: ${ENTRA_TENANT_ID}
+      SignetMail__Portal__ClientId: ${ENTRA_CLIENT_ID}
+      SignetMail__Portal__ApiScope: api://${ENTRA_CLIENT_ID}/access_as_user
+      SignetMail__Portal__Owners__0: ${PORTAL_OWNER}
+      # Imenik iz Entra ID prek Microsoft Graph (certifikat, brez client secreta)
+      SignetMail__Directory__Source: Graph
+      SignetMail__Graph__TenantId: ${ENTRA_TENANT_ID}
+      SignetMail__Graph__ClientId: ${ENTRA_CLIENT_ID}
+      SignetMail__Graph__CertificatePath: /certs/graph.pfx
+      SignetMail__Graph__CertificatePassword: ${GRAPH_CERT_PASSWORD}
+    volumes:
+      - ./data:/app/data
+      - ./certs:/certs:ro
+
+volumes:
+  caddy_data:
+  caddy_config:

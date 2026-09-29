@@ -106,7 +106,7 @@
         <bt:Urls>
           <bt:Url id="Taskpane.Url" DefaultValue="{{ADDIN_URL}}/taskpane.html"/>
           <bt:Url id="Commands.Url" DefaultValue="{{ADDIN_URL}}/commands.html"/>
-          <bt:Url id="CommandsJs.Url" DefaultValue="{{ADDIN_URL}}/commands.js"/>
+          <bt:Url id="CommandsJs.Url" DefaultValue="{{ADDIN_URL}}/commands-classic.js"/>
         </bt:Urls>
         <bt:ShortStrings>
           <bt:String id="Group.Label" DefaultValue="SignetMail"/>

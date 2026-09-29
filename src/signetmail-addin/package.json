@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:hosted": "node scripts/build.mjs --hosted",
     "watch": "node scripts/build.mjs --watch",
     "serve": "node scripts/serve.mjs",
     "start": "npm run build && npm run serve",
@@ -20,5 +21,8 @@
     "office-addin-manifest": "^3.0.1",
     "typescript": "^7.0.2",
     "vitest": "^5.0.2"
+  },
+  "dependencies": {
+    "@azure/msal-browser": "^5.23.0"
   }
 }

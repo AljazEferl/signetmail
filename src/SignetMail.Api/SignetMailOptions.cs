@@ -39,6 +39,12 @@ public sealed class SignetMailOptions
     /// npr. "https://addin.signetmail.si". Prazno = CORS izklopljen.
     /// </summary>
     public List<string> CorsOrigins { get; set; } = [];
+
+    /// <summary>
+    /// Javni naslov strežnika, npr. https://app.signetmail.si (za manifest add-ina in config.json).
+    /// Prazno = iz zahteve (za reverse proxyjem vklopi ASPNETCORE_FORWARDEDHEADERS_ENABLED=true).
+    /// </summary>
+    public string? PublicUrl { get; set; }
 }
 
 public sealed class DirectoryOptions

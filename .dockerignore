@@ -5,7 +5,6 @@
 .git/
 .github/
 tests/
-src/signetmail-addin/
 src/SignetMail.Agent/
 **/sample-users.local.json
 **/*.pfx

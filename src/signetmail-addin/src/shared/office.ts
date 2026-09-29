@@ -3,10 +3,10 @@
  * ki ga uporabljata podokno in samodejni zagon ob novem mailu.
  */
 
-import { config } from "../config";
+import type { AddinRuntimeConfig } from "./runtimeConfig";
 import {
   CACHE_KEY,
-  fetchSignature,
+  fetchSignatureForUser,
   fitsInCache,
   kindFromComposeType,
   parseCache,
@@ -70,17 +70,28 @@ export interface InsertResult extends ResolvedSignature {
   kind: SignatureKind;
 }
 
+/** Od kod add-in dobi nastavitve in žeton — HTML runtime (NAA) in klasični Outlook se razlikujeta. */
+export interface SignatureContext {
+  config: AddinRuntimeConfig;
+  /** Žeton za API; brez tega se uporabi razvojna prijava (če je vklopljena). */
+  getToken?: () => Promise<string>;
+}
+
+/** Podpis za trenutnega uporabnika iz API-ja (brez predpomnilnika). */
+export function loadSignature(context: SignatureContext, kind: SignatureKind) {
+  return fetchSignatureForUser((input, init) => fetch(input, init), context.config, getUserEmail(), kind, context.getToken);
+}
+
 /**
  * Pridobi podpis (API → predpomnilnik) in ga vstavi v trenutno sporočilo.
  * @param kind če ni podan, se določi iz vrste sporočila (nov mail / odgovor).
  */
-export async function insertSignature(kind?: SignatureKind): Promise<InsertResult> {
+export async function insertSignature(context: SignatureContext, kind?: SignatureKind): Promise<InsertResult> {
   const item = composeItem();
   const resolvedKind = kind ?? (await getComposeKind());
-  const email = getUserEmail();
 
   const { signature, cache } = await resolveSignature(
-    () => fetchSignature((input, init) => fetch(input, init), config, email, resolvedKind),
+    () => loadSignature(context, resolvedKind),
     loadCache(),
     resolvedKind,
   );

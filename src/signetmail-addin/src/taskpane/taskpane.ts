@@ -3,9 +3,9 @@
  * Uporabno za preizkus in kot rezerva, kadar samodejni zagon ni na voljo.
  */
 
-import { config } from "../config";
-import { getComposeKind, getUserEmail, insertSignature } from "../shared/office";
-import { describe, fetchSignature, type SignatureKind } from "../shared/signature";
+import { getSignatureContext } from "../shared/context";
+import { getComposeKind, insertSignature, loadSignature } from "../shared/office";
+import { describe, type SignatureKind } from "../shared/signature";
 
 function element<T extends HTMLElement>(id: string): T {
   const found = document.getElementById(id);
@@ -34,7 +34,7 @@ async function onInsert(kind: SignatureKind): Promise<void> {
   setStatus("Pridobivam podpis …");
 
   try {
-    const result = await insertSignature(kind);
+    const result = await insertSignature(await getSignatureContext(true), kind);
     showPreview(result.html);
     if (result.fromCache) {
       setStatus(`Vstavljen shranjen podpis (API ni dosegljiv: ${result.error ?? "neznana napaka"}).`, "error");
@@ -52,7 +52,8 @@ async function onInsert(kind: SignatureKind): Promise<void> {
 async function loadPreview(): Promise<void> {
   try {
     const kind = await getComposeKind();
-    const signature = await fetchSignature((input, init) => fetch(input, init), config, getUserEmail(), kind);
+    // Tiho: okno za prijavo brez klika uporabnika bi brskalnik blokiral.
+    const signature = await loadSignature(await getSignatureContext(false), kind);
     showPreview(signature.html);
     setStatus(`Trenutni ${kind === "reply" ? "kratek " : ""}podpis · hash ${signature.hash}`);
   } catch (error) {
@@ -62,7 +63,10 @@ async function loadPreview(): Promise<void> {
 
 Office.onReady(() => {
   element("user").textContent = Office.context.mailbox?.userProfile?.emailAddress || "neznan uporabnik";
-  element("api").textContent = config.apiBaseUrl + (config.devAuth ? " (razvojna prijava)" : "");
+  void getSignatureContext(true).then(({ config }) => {
+    const mode = config.auth ? " (prijava Entra ID)" : config.devAuth ? " (razvojna prijava)" : " (brez prijave)";
+    element("api").textContent = config.apiBaseUrl + mode;
+  });
 
   const insertNew = element<HTMLButtonElement>("insert-new");
   const insertReply = element<HTMLButtonElement>("insert-reply");

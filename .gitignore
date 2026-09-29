@@ -494,3 +494,6 @@ src/SignetMail.Api/data/
 
 # Build portala (npm run build v src/signetmail-portal)
 src/SignetMail.Api/wwwroot/portal/
+
+# Build add-ina za gostovanje na API-ju (npm run build:hosted v src/signetmail-addin)
+src/SignetMail.Api/wwwroot/addin/

@@ -115,6 +115,15 @@ jobs:
       - name: Smoke test
         run: .github/scripts/docker-smoke.sh signetmail-api:ci
 
+      - name: Cloud deploy config
+        run: |
+          cd deploy/cloud
+          cp .env.example .env
+          ../../.github/scripts/run.sh "Cloud compose" docker compose config -q
+          ../../.github/scripts/run.sh "Caddyfile" docker run --rm -e SIGNETMAIL_HOST=app.example.com \
+            -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+          rm .env
+
       # Objava v GitHub Container Registry samo z main (po združitvi PR-ja).
       - name: Publish to GHCR
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

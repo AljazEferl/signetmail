@@ -36,10 +36,24 @@ if wait_healthy http://localhost:18080 smoke-http; then
   expect_status http://localhost:18080/portal/rules 200 "portal: usmerjanje v brskalniku (SPA fallback)"
   expect_status http://localhost:18080/portal/config.json 200 "nastavitve portala"
   curl -s http://localhost:18080/portal/ | grep -q '<div id="root">' && echo "OK   portal index.html" || fail "portal ne vrne index.html"
+  expect_status http://localhost:18080/addin/taskpane.html 200 "add-in: podokno"
+  expect_status http://localhost:18080/addin/commands-classic.js 200 "add-in: klasični Outlook"
+  expect_status http://localhost:18080/addin/config.json 200 "add-in: nastavitve"
+  manifest=$(curl -s http://localhost:18080/addin/manifest.xml)
+  [[ "$manifest" == *"http://localhost:18080/addin/taskpane.html"* && "$manifest" != *"{{ADDIN_URL}}"* ]] \
+    && echo "OK   add-in: manifest z naslovom strežnika" || fail "add-in: manifest nima pravih URL-jev"
   uid=$(docker exec smoke-http id -u)
   [ "$uid" != "0" ] && echo "OK   teče kot uid $uid (ne root)" || fail "vsebnik teče kot root"
   docker exec smoke-http sh -c 'ls /usr/lib/x86_64-linux-gnu/libgssapi_krb5.so.2' >/dev/null 2>&1 \
     && echo "OK   GSSAPI knjižnica" || fail "manjka libgssapi_krb5 (Kerberos)"
+fi
+
+# ---------- Za reverse proxyjem (Caddy) kot v deploy/cloud ----------
+docker run -d --name smoke-proxy -p 18081:8080 -e ASPNETCORE_FORWARDEDHEADERS_ENABLED=true "$image" >/dev/null
+if wait_healthy http://localhost:18081 smoke-proxy; then
+  manifest=$(curl -s -H "Host: app.signetmail.si" -H "X-Forwarded-Proto: https" http://localhost:18081/addin/manifest.xml)
+  [[ "$manifest" == *"https://app.signetmail.si/addin/commands.html"* ]] \
+    && echo "OK   za proxyjem: https naslov iz X-Forwarded-Proto" || fail "za proxyjem manifest nima https://app.signetmail.si/addin"
 fi
 
 # ---------- HTTPS kot v docker-compose.yml ----------
@@ -62,7 +76,7 @@ if wait_healthy https://localhost:18443 smoke-https; then
   [[ "$issuer" == *localhost* ]] && echo "OK   uporablja priklopljen certifikat" || fail "HTTPS ne uporablja priklopljenega certifikata ($issuer)"
 fi
 
-docker rm -f smoke-http smoke-https >/dev/null 2>&1
+docker rm -f smoke-http smoke-https smoke-proxy >/dev/null 2>&1
 
 if [ ${#failures[@]} -gt 0 ]; then
   msg=$(printf '%s%%0A' "${failures[@]}")

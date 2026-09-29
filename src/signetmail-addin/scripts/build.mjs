@@ -1,11 +1,16 @@
-// Build add-ina v dist/: esbuild za TypeScript, kopija HTML/CSS/ikon, manifest z vstavljenim URL-jem.
+// Build add-ina: esbuild za TypeScript, kopija HTML/CSS/ikon, manifest in config.json.
 //
-// Okoljske spremenljivke:
+// Lokalni razvoj (privzeto) → dist/, manifest z vstavljenim URL-jem, config.json iz okolja:
 //   SIGNETMAIL_ADDIN_URL  kje gostimo add-in             (privzeto https://localhost:3000)
 //   SIGNETMAIL_API_URL    naslov SignetMail API-ja        (privzeto https://localhost:7180/)
 //   SIGNETMAIL_DEV_AUTH   "true" = razvojna prijava z glavo X-SignetMail-Dev-User (privzeto true)
+//   SIGNETMAIL_CLIENT_ID  Entra aplikacija za prijavo (Nested App Auth); brez tega ni prave prijave
+//   SIGNETMAIL_TENANT_ID  tenant (privzeto "organizations")
+//   SIGNETMAIL_API_SCOPE  (privzeto api://<client-id>/access_as_user)
 //
-// Argument --watch: ob spremembi ponovno zgradi.
+// --hosted → ../SignetMail.Api/wwwroot/addin/ za gostovanje na API-ju (/addin/): manifest ostane predloga
+//            (manifest.template.xml), config.json in manifest.xml sestavi API iz svojih nastavitev.
+// --watch  → ob spremembi ponovno zgradi.
 
 import { build, context } from "esbuild";
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -13,12 +18,16 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const dist = path.join(root, "dist");
+const hosted = process.argv.includes("--hosted");
+const watch = process.argv.includes("--watch");
+const dist = hosted ? path.resolve(root, "../SignetMail.Api/wwwroot/addin") : path.join(root, "dist");
 
 const addinUrl = (process.env.SIGNETMAIL_ADDIN_URL ?? "https://localhost:3000").replace(/\/+$/, "");
 const apiUrl = process.env.SIGNETMAIL_API_URL ?? "https://localhost:7180/";
-const devAuth = (process.env.SIGNETMAIL_DEV_AUTH ?? "true").toLowerCase() === "true";
-const watch = process.argv.includes("--watch");
+const devAuth = (process.env.SIGNETMAIL_DEV_AUTH ?? (hosted ? "false" : "true")).toLowerCase() === "true";
+const clientId = process.env.SIGNETMAIL_CLIENT_ID ?? "";
+const tenantId = process.env.SIGNETMAIL_TENANT_ID || "organizations";
+const apiScope = process.env.SIGNETMAIL_API_SCOPE || (clientId ? `api://${clientId}/access_as_user` : "");
 
 /** @type {import("esbuild").BuildOptions} */
 const options = {
@@ -26,6 +35,8 @@ const options = {
   entryPoints: {
     taskpane: "src/taskpane/taskpane.ts",
     commands: "src/commands/commands.ts",
+    // Klasični Outlook (JS-only runtime): brez MSAL-a in brez relativnih URL-jev.
+    "commands-classic": "src/commands/commands-classic.ts",
   },
   outdir: dist,
   bundle: true,
@@ -49,17 +60,34 @@ async function copyStatic() {
   }
 
   const manifest = await readFile(path.join(root, "manifest.xml"), "utf8");
+  if (hosted) {
+    await writeFile(path.join(dist, "manifest.template.xml"), manifest);
+    return;
+  }
+
   await writeFile(path.join(dist, "manifest.xml"), manifest.replaceAll("{{ADDIN_URL}}", addinUrl));
+  const runtimeConfig = {
+    apiBaseUrl: apiUrl,
+    devAuth,
+    auth: clientId
+      ? { clientId, authority: `https://login.microsoftonline.com/${tenantId}`, scope: apiScope }
+      : undefined,
+  };
+  await writeFile(path.join(dist, "config.json"), `${JSON.stringify(runtimeConfig, null, 2)}\n`);
 }
 
 await rm(dist, { recursive: true, force: true });
 await copyStatic();
 
+const summary = hosted
+  ? `${dist} (gostovano na API-ju, nastavitve iz API-ja)`
+  : `dist/ · add-in: ${addinUrl} · API: ${apiUrl} · devAuth: ${devAuth} · prijava: ${clientId ? "Entra (NAA)" : "ne"}`;
+
 if (watch) {
   const ctx = await context(options);
   await ctx.watch();
-  console.log(`Opazujem spremembe … add-in: ${addinUrl}, API: ${apiUrl}, devAuth: ${devAuth}`);
+  console.log(`Opazujem spremembe … ${summary}`);
 } else {
   await build(options);
-  console.log(`dist/ pripravljen · add-in: ${addinUrl} · API: ${apiUrl} · devAuth: ${devAuth}`);
+  console.log(summary);
 }
