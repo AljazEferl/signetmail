@@ -71,7 +71,7 @@ public sealed class PortalTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Contains(organizations, o => o.Slug == "default" && o.ParentId is null);
         var energy = organizations.Single(o => o.Slug == "primer-energija");
         Assert.Equal("Primer Energija d.o.o.", energy.EffectiveFields["name"]);
-        Assert.Equal("Obrežna ulica 170, 2000 Maribor", energy.EffectiveFields["address"]);
+        Assert.Equal("Tržaška cesta 1, 1000 Ljubljana", energy.EffectiveFields["address"]);
     }
 
     [Fact]
