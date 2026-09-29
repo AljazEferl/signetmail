@@ -68,7 +68,7 @@ test("upravljanje podpisa od prijave do revizijske sledi", async ({ page }) => {
 
   // 7. Dostop: Špela postane urednica na ravni sistema.
   await page.getByRole("link", { name: "Dostopi" }).click();
-  await page.getByRole("combobox").fill("spela");
+  await page.getByRole("combobox", { name: /^Oseba/ }).fill("spela");
   await page.getByRole("option", { name: /spela\.zupan@primer\.si/ }).click();
   await page.getByRole("button", { name: "Dodeli" }).click();
   // Izbrana iz imenika, zato je prikazano ime (UPN pod njim).
