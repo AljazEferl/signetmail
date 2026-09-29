@@ -24,6 +24,7 @@ signetmail/
   deploy/exchange/              transportno pravilo za sporočila brez add-ina
   deploy/docker/                Dockerfile in docker-compose za strežnik v domeni (Kerberos)
   deploy/cloud/                 docker-compose s Caddyjem za javni strežnik (Let's Encrypt)
+  deploy/local/                 docker-compose za Docker Desktop na svojem računalniku (localhost:8443)
   .github/workflows/            CI: build, testi, objava agenta kot artefakt
 ```
 
@@ -354,6 +355,25 @@ Produkcijska postavitev: `deploy/docker/docker-compose.yml` (TLS neposredno v Ke
 Kerberos keytab, lastna konfiguracija in predloge prek priklopljenih datotek) in `.env.example`.
 Ker je repozitorij zaseben, je zaseben tudi image: na strežniku se prijavi z
 `docker login ghcr.io` in osebnim žetonom s pravico `read:packages`.
+
+## Docker na svojem računalniku (s pravim tenantom)
+
+`deploy/local/`: API, portal in add-in v Dockerju na `https://localhost:8443` z zaupanja vrednim razvojnim
+certifikatom. Image se zgradi iz kopije repozitorija, brez GHCR. Za preizkus v Outlooku na istem računalniku
+(Outlook na spletu ali novi Outlook); logotipov s `localhost` prejemniki ne vidijo.
+
+```powershell
+cd deploy\local
+.\setup.ps1 -TenantId <tenant-id> -ClientId <client-id> -Owner <tvoj UPN>
+docker compose up -d --build
+```
+
+Skripta ustvari `certs\https.pfx` (localhost), `certs\graph.pfx` + `graph.cer` (Graph) in `.env`, nato izpiše,
+kaj dodati v Entra: `graph.cer` pod *Certificates*, pod *Single-page application* pa
+`https://localhost:8443/portal/` in `brk-multihub://localhost:8443`.
+Add-in: prenesi `https://localhost:8443/addin/manifest.xml` in ga v Outlooku dodaj kot datoteko
+(*Add from URL* ne deluje, ker Microsoft `localhost` ne doseže). Posodobitev: `git pull`, nato
+`docker compose up -d --build`; baza ostane v volumnu `signetmail-data`.
 
 ## Objava v oblaku (npr. Hetzner)
 

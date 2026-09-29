@@ -123,6 +123,10 @@ jobs:
           ../../.github/scripts/run.sh "Caddyfile" docker run --rm -e SIGNETMAIL_HOST=app.example.com \
             -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
           rm .env
+          cd ../local
+          cp .env.example .env
+          ../../.github/scripts/run.sh "Local compose" docker compose config -q
+          rm .env
 
       # Objava v GitHub Container Registry samo z main (po združitvi PR-ja).
       - name: Publish to GHCR

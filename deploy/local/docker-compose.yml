@@ -1,0 +1,44 @@
+# SignetMail v Dockerju na tvojem računalniku (Docker Desktop), s pravim tenantom:
+# API, portal in Outlook add-in na https://localhost:8443 z zaupanja vrednim razvojnim certifikatom.
+# Image se zgradi iz te kopije repozitorija (brez GHCR prijave).
+#
+# Priprava (enkrat):  .\setup.ps1 -TenantId ... -ClientId ... -Owner ...
+# Zagon:              docker compose up -d --build
+# Stanje:             https://localhost:8443/health   ·   dnevnik: docker compose logs -f
+
+services:
+  signetmail:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    image: signetmail-api:local
+    restart: unless-stopped
+    ports:
+      - "${SIGNETMAIL_PORT:-8443}:8443"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: ""
+      ASPNETCORE_HTTPS_PORTS: "8443"
+      ASPNETCORE_Kestrel__Certificates__Default__Path: /certs/https.pfx
+      ASPNETCORE_Kestrel__Certificates__Default__Password: ${HTTPS_CERT_PASSWORD}
+      SignetMail__PublicUrl: https://localhost:${SIGNETMAIL_PORT:-8443}
+      # Prijava (portal in add-in) — ista registracija aplikacije kot za lokalni razvoj
+      AzureAd__TenantId: ${ENTRA_TENANT_ID}
+      AzureAd__ClientId: ${ENTRA_CLIENT_ID}
+      SignetMail__Portal__TenantId: ${ENTRA_TENANT_ID}
+      SignetMail__Portal__ClientId: ${ENTRA_CLIENT_ID}
+      SignetMail__Portal__ApiScope: api://${ENTRA_CLIENT_ID}/access_as_user
+      SignetMail__Portal__Owners__0: ${PORTAL_OWNER}
+      # Imenik iz Entra ID prek Microsoft Graph
+      SignetMail__Directory__Source: Graph
+      SignetMail__Graph__TenantId: ${ENTRA_TENANT_ID}
+      SignetMail__Graph__ClientId: ${ENTRA_CLIENT_ID}
+      SignetMail__Graph__CertificatePath: /certs/graph.pfx
+      SignetMail__Graph__CertificatePassword: ${GRAPH_CERT_PASSWORD}
+    volumes:
+      # Imenovani volume: baza ostane med posodobitvami, brez težav z dovoljenji na Windows.
+      - signetmail-data:/app/data
+      - ./certs:/certs:ro
+
+volumes:
+  signetmail-data:
