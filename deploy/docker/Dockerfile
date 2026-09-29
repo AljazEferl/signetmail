@@ -1,6 +1,14 @@
 # SignetMail API — večstopenjski build. Zgradi iz korena repozitorija:
 #   docker build -f deploy/docker/Dockerfile -t signetmail-api .
 
+# Spletni portal (React) → src/SignetMail.Api/wwwroot/portal
+FROM node:22-alpine AS portal
+WORKDIR /src/src/signetmail-portal
+COPY src/signetmail-portal/package.json src/signetmail-portal/package-lock.json ./
+RUN npm ci
+COPY src/signetmail-portal/ ./
+RUN npm run build
+
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
@@ -12,6 +20,7 @@ RUN dotnet restore src/SignetMail.Api/SignetMail.Api.csproj
 
 COPY src/SignetMail.Core/ src/SignetMail.Core/
 COPY src/SignetMail.Api/ src/SignetMail.Api/
+COPY --from=portal /src/src/SignetMail.Api/wwwroot/portal src/SignetMail.Api/wwwroot/portal
 RUN dotnet publish src/SignetMail.Api/SignetMail.Api.csproj --configuration Release --no-restore --output /app
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime

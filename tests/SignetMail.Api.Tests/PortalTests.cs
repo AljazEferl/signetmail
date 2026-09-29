@@ -258,6 +258,24 @@ public sealed class PortalTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Preview_of_unsaved_content_does_not_change_the_draft_and_reports_liquid_errors()
+    {
+        var owner = await As(Owner);
+        var root = await RootId(owner);
+        var templateId = await CreateTemplate(owner, root, Unique("live-edit"));
+
+        var preview = await Read<Preview>(await Post(owner, $"/api/portal/templates/{templateId}/preview",
+            new { upn = Marko, content = new { newHtml = "<i>{{ user.jobTitle }}</i>", newText = "x" } }));
+        var broken = await Post(owner, $"/api/portal/templates/{templateId}/preview",
+            new { content = new { newHtml = "{% if %}", newText = "x" } });
+        var stored = await Read<Template>(await owner.GetAsync($"/api/portal/templates/{templateId}"));
+
+        Assert.Equal("<i>Inženir informacijske infrastrukture</i>", preview.Html);
+        Assert.Equal(HttpStatusCode.BadRequest, broken.StatusCode);
+        Assert.DoesNotContain("<i>", stored.NewHtml);
+    }
+
+    [Fact]
     public async Task Resolve_explains_which_signature_a_person_gets()
     {
         var owner = await As(Owner);

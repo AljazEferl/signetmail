@@ -1,0 +1,126 @@
+import type { AuthClient } from "./auth";
+import type {
+  AccessEntry,
+  AuditEntry,
+  DirectoryUser,
+  Me,
+  Organization,
+  PortalConfig,
+  PortalRole,
+  Preview,
+  Resolved,
+  Rule,
+  RuleInput,
+  ScopeType,
+  SignatureKind,
+  Template,
+  TemplateContent,
+  TemplateSummary,
+  TemplateVersion,
+} from "./types";
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+export type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
+
+/** Iz odgovora ProblemDetails naredi berljivo sporočilo. */
+export async function errorMessage(response: Response): Promise<string> {
+  const text = await response.text().catch(() => "");
+  try {
+    const problem = JSON.parse(text) as { detail?: string; title?: string };
+    if (problem.detail || problem.title) return problem.detail ?? problem.title!;
+  } catch {
+    // ni JSON
+  }
+
+  switch (response.status) {
+    case 401:
+      return "Prijava je potekla. Prijavite se znova.";
+    case 403:
+      return "Za to dejanje nimate dovoljenja.";
+    default:
+      return text.slice(0, 300) || `Napaka ${response.status}`;
+  }
+}
+
+export async function loadConfig(fetchFn: Fetch = fetch): Promise<PortalConfig> {
+  const response = await fetchFn("/portal/config.json");
+  if (!response.ok) throw new ApiError(await errorMessage(response), response.status);
+  return (await response.json()) as PortalConfig;
+}
+
+export class PortalApi {
+  constructor(
+    private readonly auth: AuthClient,
+    private readonly fetchFn: Fetch = (input, init) => fetch(input, init),
+  ) {}
+
+  private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
+    const headers: Record<string, string> = { Accept: "application/json", ...(await this.auth.headers()) };
+    if (body !== undefined) headers["Content-Type"] = "application/json";
+
+    const response = await this.fetchFn(`/api/portal${path}`, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+
+    if (!response.ok) throw new ApiError(await errorMessage(response), response.status);
+    if (response.status === 204) return undefined as T;
+    const text = await response.text();
+    return (text ? JSON.parse(text) : undefined) as T;
+  }
+
+  me = () => this.request<Me>("GET", "/me");
+
+  organizations = () => this.request<Organization[]>("GET", "/organizations");
+  createOrganization = (input: { name: string; slug: string; parentId: string | null; fields?: Record<string, string> }) =>
+    this.request<{ id: string }>("POST", "/organizations", input);
+  updateOrganization = (id: string, input: { name: string; parentId: string | null; fields: Record<string, string> }) =>
+    this.request<void>("PUT", `/organizations/${id}`, input);
+  deleteOrganization = (id: string) => this.request<void>("DELETE", `/organizations/${id}`);
+
+  templates = (organizationId: string) => this.request<TemplateSummary[]>("GET", `/organizations/${organizationId}/templates`);
+  createTemplate = (organizationId: string, input: { slug: string; name: string; description?: string; copyFromTemplateId?: string | null }) =>
+    this.request<{ id: string }>("POST", `/organizations/${organizationId}/templates`, input);
+  template = (id: string) => this.request<Template>("GET", `/templates/${id}`);
+  saveTemplate = (id: string, input: TemplateContent & { name: string; description: string | null }) =>
+    this.request<TemplateSummary>("PUT", `/templates/${id}`, input);
+  deleteTemplate = (id: string) => this.request<void>("DELETE", `/templates/${id}`);
+  submitTemplate = (id: string) => this.request<TemplateSummary>("POST", `/templates/${id}/submit`);
+  publishTemplate = (id: string, comment: string) => this.request<TemplateSummary>("POST", `/templates/${id}/publish`, { comment });
+  disableTemplate = (id: string) => this.request<TemplateSummary>("POST", `/templates/${id}/disable`);
+  enableTemplate = (id: string) => this.request<TemplateSummary>("POST", `/templates/${id}/enable`);
+  versions = (id: string) => this.request<TemplateVersion[]>("GET", `/templates/${id}/versions`);
+  restoreVersion = (id: string, version: number) => this.request<TemplateSummary>("POST", `/templates/${id}/versions/${version}/restore`);
+  preview = (
+    id: string,
+    input: { upn?: string | null; kind?: SignatureKind; source?: "draft" | "live"; version?: number | null; organizationId?: string | null; content?: TemplateContent | null },
+  ) => this.request<Preview>("POST", `/templates/${id}/preview`, input);
+
+  rules = () => this.request<Rule[]>("GET", "/rules");
+  createRule = (organizationId: string, input: RuleInput) => this.request<{ id: string }>("POST", `/organizations/${organizationId}/rules`, input);
+  updateRule = (id: string, input: RuleInput) => this.request<void>("PUT", `/rules/${id}`, input);
+  deleteRule = (id: string) => this.request<void>("DELETE", `/rules/${id}`);
+
+  access = (scopeType?: ScopeType, scopeId?: string | null) => {
+    const query = scopeType ? `?scopeType=${scopeType}${scopeId ? `&scopeId=${scopeId}` : ""}` : "";
+    return this.request<AccessEntry[]>("GET", `/access${query}`);
+  };
+  grant = (input: { principal: string; role: PortalRole; scopeType: ScopeType; scopeId: string | null; displayName?: string | null }) =>
+    this.request<AccessEntry>("POST", "/access", input);
+  revoke = (id: string) => this.request<void>("DELETE", `/access/${id}`);
+
+  directory = (q: string, take = 20) => this.request<DirectoryUser[]>("GET", `/directory/users?q=${encodeURIComponent(q)}&take=${take}`);
+  resolve = (upn: string) => this.request<Resolved>("GET", `/resolve?upn=${encodeURIComponent(upn)}`);
+  audit = (organizationId?: string | null, take = 200) =>
+    this.request<AuditEntry[]>("GET", `/audit?take=${take}${organizationId ? `&organizationId=${organizationId}` : ""}`);
+}

@@ -125,3 +125,68 @@ jobs:
             docker tag signetmail-api:ci "$repo:$tag"
             docker push "$repo:$tag"
           done
+
+  portal:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: src/signetmail-portal
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/signetmail-portal/package-lock.json
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: ../../.github/scripts/run.sh Typecheck npm run typecheck
+
+      - name: Unit tests
+        run: ../../.github/scripts/run.sh "Portal tests" npm test
+
+      - name: Build (v src/SignetMail.Api/wwwroot/portal)
+        run: npm run build
+
+      - name: Start API (Development, vzorčni uporabniki)
+        working-directory: .
+        run: |
+          ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://localhost:5180 \
+            dotnet run --project src/SignetMail.Api --no-launch-profile > api.log 2>&1 &
+          for i in $(seq 1 90); do
+            curl -sf http://localhost:5180/health > /dev/null && exit 0
+            sleep 2
+          done
+          echo "::error title=API::API se ni zagnal%0A$(tail -n 30 api.log | sed ':a;N;$!ba;s/\n/%0A/g')"
+          exit 1
+
+      - name: End-to-end (Playwright)
+        run: |
+          npx playwright install --with-deps chromium
+          ../../.github/scripts/run.sh "Portal e2e" npx playwright test
+
+      # Posnetki zaslona na veji ci-artifacts (za pregled videza brez prenašanja artefaktov).
+      - name: Publish screenshots
+        if: always() && github.event_name == 'pull_request'
+        run: |
+          [ -d e2e/screenshots ] || exit 0
+          target="pr-${{ github.event.pull_request.number }}"
+          cp -r e2e/screenshots /tmp/shots
+          [ -d test-results ] && find test-results -name '*.png' -exec cp {} /tmp/shots/ \; || true
+          cd "$RUNNER_TEMP"
+          git init -q artifacts && cd artifacts
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth 1 origin ci-artifacts && git checkout -q ci-artifacts || git checkout -q --orphan ci-artifacts
+          rm -rf "$target" && mkdir -p "$target" && cp /tmp/shots/*.png "$target"/
+          git add -A && git commit -qm "Portal screenshots for $target (${GITHUB_SHA::7})" && git push -q origin ci-artifacts

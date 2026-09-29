@@ -487,15 +487,26 @@ public static partial class PortalEndpoints
         if (t is null) return Problem(404, "Podpis ne obstaja.");
         if (access.RoleForTemplate(id) < PortalRole.Viewer) return Forbidden();
 
-        var live = string.Equals(input.Source, "live", StringComparison.OrdinalIgnoreCase);
+        var live = input.Content is null && string.Equals(input.Source, "live", StringComparison.OrdinalIgnoreCase);
         if (live && input.Version is null && t.PublishedVersion is null)
         {
             return Problem(404, "Podpis še ni objavljen.");
         }
 
         SignatureTemplateSource source;
-        var wanted = input.Version ?? (live ? t.PublishedVersion : null);
-        if (wanted is { } versionNumber)
+        var wanted = input.Content is null ? input.Version ?? (live ? t.PublishedVersion : null) : null;
+        if (input.Content is { } content)
+        {
+            source = new SignatureTemplateSource
+            {
+                Id = t.Slug,
+                NewHtml = content.NewHtml ?? "",
+                NewText = content.NewText ?? "",
+                ReplyHtml = string.IsNullOrWhiteSpace(content.ReplyHtml) ? null : content.ReplyHtml,
+                ReplyText = string.IsNullOrWhiteSpace(content.ReplyText) ? null : content.ReplyText,
+            };
+        }
+        else if (wanted is { } versionNumber)
         {
             var v = await db.TemplateVersions.AsNoTracking().FirstOrDefaultAsync(x => x.TemplateId == id && x.Version == versionNumber, ct);
             if (v is null) return Problem(404, "Verzija ne obstaja (podpis morda še ni objavljen).");
@@ -757,7 +768,7 @@ public static partial class PortalEndpoints
     }
 
     /// <summary>"Kateri podpis dobi ta oseba in zakaj" — za preverjanje pravil pred spremembo.</summary>
-    private static async Task<IResult> Resolve(string upn, HttpContext http, UserDirectory directory, SignatureConfigCache cache, SignatureService signatures, CancellationToken ct)
+    private static async Task<IResult> Resolve(string upn, HttpContext http, UserDirectory directory, SignatureConfigCache cache, SignatureService signatures, SignetMailDbContext db, CancellationToken ct)
     {
         var access = Access(http);
         if (!access.HasAnyRole) return Forbidden();
@@ -774,7 +785,8 @@ public static partial class PortalEndpoints
 
         var rendered = await signatures.RenderAsync(user, SignatureKind.New, cancellationToken: ct);
         var organization = access.Tree.All.FirstOrDefault(o => o.Slug == selection.OrganizationId);
-        return Results.Ok(new ResolveDto(user.UserPrincipalName, user.DisplayName, selection.TemplateId, selection.TemplateId,
+        var templateName = await db.Templates.AsNoTracking().Where(t => t.Slug == selection.TemplateId).Select(t => t.Name).FirstOrDefaultAsync(ct);
+        return Results.Ok(new ResolveDto(user.UserPrincipalName, user.DisplayName, selection.TemplateId, templateName ?? selection.TemplateId,
             selection.OrganizationId, organization?.Name, rendered.Html, null));
     }
 

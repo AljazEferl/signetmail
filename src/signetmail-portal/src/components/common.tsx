@@ -1,0 +1,233 @@
+import {
+  Badge,
+  Button,
+  Combobox,
+  Dialog,
+  DialogActions,
+  DialogBody,
+  DialogContent,
+  DialogSurface,
+  DialogTitle,
+  Field,
+  Option,
+  Textarea,
+  Tree,
+  TreeItem,
+  TreeItemLayout,
+} from "@fluentui/react-components";
+import { BuildingRegular } from "@fluentui/react-icons";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { usePortal } from "../lib/context";
+import { buildTree, statusLabels, type OrganizationNode } from "../lib/roles";
+import type { DirectoryUser, TemplateSummary } from "../lib/types";
+
+/**
+ * Prikaz HTML podpisa v iframe (sandbox brez skript). allow-same-origin omogoči merjenje višine,
+ * skripte v podpisu pa se ne izvedejo, ker allow-scripts ni dovoljen.
+ */
+export function SignatureFrame({ html, minHeight = 120, title = "Podpis" }: { html: string; minHeight?: number; title?: string }) {
+  const ref = useRef<HTMLIFrameElement>(null);
+  const [height, setHeight] = useState(minHeight);
+  const doc = `<!doctype html><meta charset="utf-8"><body style="margin:16px;background:#fff;color:#1f2937">${html}</body>`;
+
+  const measure = () => {
+    const body = ref.current?.contentDocument?.body;
+    if (body) setHeight(Math.max(minHeight, body.scrollHeight + 32));
+  };
+
+  return <iframe ref={ref} className="preview-frame" sandbox="allow-same-origin" srcDoc={doc} title={title} style={{ height }} onLoad={measure} />;
+}
+
+export function StatusBadges({ template }: { template: TemplateSummary }) {
+  const color = template.status === "Live" ? "success" : template.status === "Disabled" ? "danger" : "informative";
+  return (
+    <div className="badges">
+      <Badge appearance="filled" color={color}>
+        {statusLabels[template.status]}
+        {template.publishedVersion ? ` · v${template.publishedVersion}` : ""}
+      </Badge>
+      {template.reviewRequested && (
+        <Badge appearance="tint" color="warning">
+          V pregledu
+        </Badge>
+      )}
+      {template.hasUnpublishedChanges && template.publishedVersion !== null && !template.reviewRequested && (
+        <Badge appearance="tint" color="informative">
+          Neobjavljene spremembe
+        </Badge>
+      )}
+    </div>
+  );
+}
+
+export function OrganizationTree({ selectedId, onSelect }: { selectedId?: string; onSelect: (id: string) => void }) {
+  const { organizations } = usePortal();
+  const roots = buildTree(organizations);
+
+  const renderNode = (node: OrganizationNode): ReactNode => (
+    <TreeItem key={node.id} itemType={node.children.length ? "branch" : "leaf"} value={node.id}>
+      <TreeItemLayout
+        iconBefore={<BuildingRegular />}
+        aside={<span className="muted">{node.templateCount || ""}</span>}
+        onClick={() => onSelect(node.id)}
+        style={node.id === selectedId ? { fontWeight: 600, background: "var(--colorNeutralBackground1Selected)" } : undefined}
+      >
+        {node.name}
+      </TreeItemLayout>
+      {node.children.length > 0 && <Tree>{node.children.map(renderNode)}</Tree>}
+    </TreeItem>
+  );
+
+  if (roots.length === 0) return <p className="muted">Ni organizacij.</p>;
+
+  return (
+    <Tree aria-label="Organizacije" defaultOpenItems={organizations.map((o) => o.id)}>
+      {roots.map(renderNode)}
+    </Tree>
+  );
+}
+
+/** Iskanje oseb v imeniku (Entra ID / AD). Dovoljen je tudi poljuben vpis UPN. */
+export function PersonPicker({
+  value,
+  onChange,
+  label = "Oseba",
+  placeholder = "Ime, priimek ali e-pošta",
+  allowFreeform = true,
+}: {
+  value: string;
+  onChange: (upn: string, user?: DirectoryUser) => void;
+  label?: string;
+  placeholder?: string;
+  allowFreeform?: boolean;
+}) {
+  const { api } = usePortal();
+  const [query, setQuery] = useState(value);
+  const [options, setOptions] = useState<DirectoryUser[]>([]);
+
+  useEffect(() => setQuery(value), [value]);
+
+  useEffect(() => {
+    const handle = setTimeout(() => {
+      api
+        .directory(query, 15)
+        .then(setOptions)
+        .catch(() => setOptions([]));
+    }, 200);
+    return () => clearTimeout(handle);
+  }, [api, query]);
+
+  return (
+    <Field label={label}>
+      <Combobox
+        freeform={allowFreeform}
+        placeholder={placeholder}
+        value={query}
+        onChange={(e) => {
+          setQuery(e.target.value);
+          if (allowFreeform) onChange(e.target.value.trim());
+        }}
+        onOptionSelect={(_, data) => {
+          const user = options.find((o) => o.upn === data.optionValue);
+          if (data.optionValue) {
+            setQuery(data.optionValue);
+            onChange(data.optionValue, user);
+          }
+        }}
+      >
+        {options.map((user) => (
+          <Option key={user.upn} value={user.upn} text={user.upn}>
+            <div>
+              <div>{user.displayName}</div>
+              <div className="muted" style={{ fontSize: 12 }}>
+                {user.upn}
+                {user.jobTitle ? ` · ${user.jobTitle}` : ""}
+              </div>
+            </div>
+          </Option>
+        ))}
+      </Combobox>
+    </Field>
+  );
+}
+
+export function ConfirmDialog({
+  open,
+  title,
+  children,
+  confirmLabel = "Potrdi",
+  danger = false,
+  onConfirm,
+  onCancel,
+}: {
+  open: boolean;
+  title: string;
+  children: ReactNode;
+  confirmLabel?: string;
+  danger?: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={(_, d) => !d.open && onCancel()}>
+      <DialogSurface>
+        <DialogBody>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogContent>{children}</DialogContent>
+          <DialogActions>
+            <Button onClick={onCancel}>Prekliči</Button>
+            <Button
+              appearance="primary"
+              style={danger ? { background: "var(--colorPaletteRedBackground3)" } : undefined}
+              onClick={onConfirm}
+            >
+              {confirmLabel}
+            </Button>
+          </DialogActions>
+        </DialogBody>
+      </DialogSurface>
+    </Dialog>
+  );
+}
+
+export function CommentDialog({
+  open,
+  title,
+  label,
+  confirmLabel,
+  onConfirm,
+  onCancel,
+}: {
+  open: boolean;
+  title: string;
+  label: string;
+  confirmLabel: string;
+  onConfirm: (comment: string) => void;
+  onCancel: () => void;
+}) {
+  const [comment, setComment] = useState("");
+  useEffect(() => {
+    if (open) setComment("");
+  }, [open]);
+
+  return (
+    <Dialog open={open} onOpenChange={(_, d) => !d.open && onCancel()}>
+      <DialogSurface>
+        <DialogBody>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogContent>
+            <Field label={label}>
+              <Textarea value={comment} onChange={(_, d) => setComment(d.value)} resize="vertical" />
+            </Field>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={onCancel}>Prekliči</Button>
+            <Button appearance="primary" onClick={() => onConfirm(comment)}>
+              {confirmLabel}
+            </Button>
+          </DialogActions>
+        </DialogBody>
+      </DialogSurface>
+    </Dialog>
+  );
+}
