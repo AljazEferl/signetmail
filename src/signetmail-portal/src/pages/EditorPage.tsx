@@ -31,35 +31,36 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { CommentDialog, ConfirmDialog, PersonPicker, SignatureFrame, StatusBadges } from "../components/common";
 import { errorText, useLoad, usePortal } from "../lib/context";
-import { atLeast, formatDate, roleLabels } from "../lib/roles";
+import { useI18n, type MessageKey } from "../i18n";
+import { atLeast, roleLabelKeys } from "../lib/roles";
 import type { Preview, SignatureKind, Template, TemplateContent, TemplateSummary } from "../lib/types";
 
 type Part = keyof TemplateContent;
 
-const parts: { key: Part; label: string }[] = [
-  { key: "newHtml", label: "Nov mail · HTML" },
-  { key: "newText", label: "Nov mail · besedilo" },
-  { key: "replyHtml", label: "Odgovor · HTML" },
-  { key: "replyText", label: "Odgovor · besedilo" },
+const parts: { key: Part; label: MessageKey }[] = [
+  { key: "newHtml", label: "editor.part.newHtml" },
+  { key: "newText", label: "editor.part.newText" },
+  { key: "replyHtml", label: "editor.part.replyHtml" },
+  { key: "replyText", label: "editor.part.replyText" },
 ];
 
 /** Polja, ki jih predloga lahko uporabi — klik vstavi na mesto kazalca. */
-const fields: { code: string; label: string }[] = [
-  { code: "{{ user.displayName }}", label: "Ime in priimek" },
-  { code: "{{ user.jobTitle }}", label: "Funkcija" },
-  { code: "{{ user.department }}", label: "Oddelek" },
-  { code: "{{ user.companyName }}", label: "Podjetje (AD)" },
-  { code: "{{ user.businessPhone }}", label: "Telefon" },
-  { code: "{{ user.mobilePhone }}", label: "Mobitel" },
-  { code: "{{ user.mail }}", label: "E-pošta" },
-  { code: "{{ user.officeLocation }}", label: "Pisarna" },
+const fields: { code: string; label: MessageKey | string }[] = [
+  { code: "{{ user.displayName }}", label: "editor.field.displayName" },
+  { code: "{{ user.jobTitle }}", label: "editor.field.jobTitle" },
+  { code: "{{ user.department }}", label: "editor.field.department" },
+  { code: "{{ user.companyName }}", label: "editor.field.company" },
+  { code: "{{ user.businessPhone }}", label: "editor.field.businessPhone" },
+  { code: "{{ user.mobilePhone }}", label: "editor.field.mobilePhone" },
+  { code: "{{ user.mail }}", label: "editor.field.mail" },
+  { code: "{{ user.officeLocation }}", label: "editor.field.office" },
   { code: "{{ user.ext.ext1 }}", label: "extensionAttribute1" },
-  { code: "{{ org.name }}", label: "Ime organizacije" },
-  { code: "{{ org.address }}", label: "Naslov" },
-  { code: "{{ org.website }}", label: "Splet" },
+  { code: "{{ org.name }}", label: "editor.field.orgName" },
+  { code: "{{ org.address }}", label: "editor.field.orgAddress" },
+  { code: "{{ org.website }}", label: "editor.field.orgWebsite" },
   { code: "{{ org.logoUrl }}", label: "Logo URL" },
-  { code: "{{ org.accentColor }}", label: "Barva" },
-  { code: "{% if user.mobilePhone %}M {{ user.mobilePhone }}{% endif %}", label: "Pogoj: samo če obstaja" },
+  { code: "{{ org.accentColor }}", label: "editor.field.orgAccent" },
+  { code: "{% if user.mobilePhone %}M {{ user.mobilePhone }}{% endif %}", label: "editor.field.conditional" },
 ];
 
 function contentOf(template: Template): TemplateContent {
@@ -70,6 +71,7 @@ export function EditorPage() {
   const { templateId } = useParams();
   const { api, fail, notify, organizations, me, reloadOrganizations } = usePortal();
   const navigate = useNavigate();
+  const { t, formatDateTime } = useI18n();
 
   const loaded = useLoad(() => api.template(templateId!), [templateId]);
   const versions = useLoad(() => api.versions(templateId!), [templateId]);
@@ -95,13 +97,13 @@ export function EditorPage() {
 
   useEffect(() => {
     if (!loaded.data) return;
-    const t = loaded.data;
-    setSummary(t.summary);
-    setName(t.summary.name);
-    setDescription(t.summary.description ?? "");
-    setContent(contentOf(t));
-    setSaved(JSON.stringify({ ...contentOf(t), name: t.summary.name, description: t.summary.description ?? "" }));
-    setPreviewOrg(t.summary.organizationId);
+    const tpl = loaded.data;
+    setSummary(tpl.summary);
+    setName(tpl.summary.name);
+    setDescription(tpl.summary.description ?? "");
+    setContent(contentOf(tpl));
+    setSaved(JSON.stringify({ ...contentOf(tpl), name: tpl.summary.name, description: tpl.summary.description ?? "" }));
+    setPreviewOrg(tpl.summary.organizationId);
   }, [loaded.data]);
 
   const dirty = useMemo(
@@ -169,7 +171,7 @@ export function EditorPage() {
       const result = await api.saveTemplate(summary.id, { ...content, name, description: description || null });
       setSaved(JSON.stringify({ ...content, name, description }));
       return result;
-    }, "Osnutek shranjen");
+    }, t("editor.saved"));
   };
 
   const insert = (code: string) => {
@@ -185,7 +187,7 @@ export function EditorPage() {
     });
   };
 
-  if (loaded.loading && !summary) return <div className="page"><Spinner label="Nalagam podpis …" /></div>;
+  if (loaded.loading && !summary) return <div className="page"><Spinner label={t("editor.loading")} /></div>;
   if (loaded.error) {
     return (
       <div className="page">
@@ -204,69 +206,69 @@ export function EditorPage() {
       <div className="page-header">
         <div className="stack" style={{ gap: 6 }}>
           <Link to={`/organizations/${summary.organizationId}`} className="muted" style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
-            <ArrowLeftRegular /> {organization?.name ?? "Podpisi"}
+            <ArrowLeftRegular /> {organization?.name ?? t("editor.backFallback")}
           </Link>
           <h1>{summary.name}</h1>
           <div className="row" style={{ gap: 8, alignItems: "center" }}>
             <StatusBadges template={summary} />
             <Caption1 className="muted">
-              {summary.slug} · vaša vloga: {roleLabels[role]}
-              {summary.reviewRequestedBy ? ` · v pregled poslal ${summary.reviewRequestedBy}` : ""}
+              {t("editor.roleLine", { slug: summary.slug, role: t(roleLabelKeys[role]) })}
+              {summary.reviewRequestedBy ? t("editor.reviewSentBy", { name: summary.reviewRequestedBy }) : ""}
             </Caption1>
           </div>
         </div>
         <div className="toolbar">
           {canEdit && (
             <Button appearance={dirty ? "primary" : "secondary"} icon={<SaveRegular />} disabled={!dirty || busy} onClick={() => void save()}>
-              Shrani osnutek
+              {t("editor.saveDraft")}
             </Button>
           )}
           {canEdit && !canPublish && (
-            <Tooltip content="Admin bo osnutek pregledal in objavil." relationship="description">
+            <Tooltip content={t("editor.submitTooltip")} relationship="description">
               <Button
                 icon={<SendRegular />}
                 disabled={dirty || busy || !summary.hasUnpublishedChanges || summary.reviewRequested}
-                onClick={() => void run(() => api.submitTemplate(summary.id), "Poslano v pregled")}
+                onClick={() => void run(() => api.submitTemplate(summary.id), t("editor.submitted"))}
               >
-                Pošlji v pregled
+                {t("editor.submit")}
               </Button>
             </Tooltip>
           )}
           {canPublish && (
-            <Tooltip content={dirty ? "Najprej shranite osnutek." : "Uporabniki dobijo to verzijo ob naslednjem mailu."} relationship="description">
+            <Tooltip content={dirty ? t("editor.publishTooltipDirty") : t("editor.publishTooltip")} relationship="description">
               <Button
                 appearance={!dirty && summary.hasUnpublishedChanges ? "primary" : "secondary"}
                 icon={<CheckmarkCircleRegular />}
                 disabled={dirty || busy || !summary.hasUnpublishedChanges}
                 onClick={() => setDialog("publish")}
               >
-                Objavi
+                {t("editor.publish")}
               </Button>
             </Tooltip>
           )}
           {canPublish && summary.status === "Live" && (
-            <Button icon={<PauseCircleRegular />} disabled={busy} onClick={() => void run(() => api.disableTemplate(summary.id), "Podpis izklopljen")}>
-              Izklopi
+            <Button icon={<PauseCircleRegular />} disabled={busy} onClick={() => void run(() => api.disableTemplate(summary.id), t("editor.disabled"))}>
+              {t("editor.disable")}
             </Button>
           )}
           {canPublish && summary.status === "Disabled" && (
-            <Button icon={<PlayCircleRegular />} disabled={busy} onClick={() => void run(() => api.enableTemplate(summary.id), "Podpis vklopljen")}>
-              Vklopi
+            <Button icon={<PlayCircleRegular />} disabled={busy} onClick={() => void run(() => api.enableTemplate(summary.id), t("editor.enabled"))}>
+              {t("editor.enable")}
             </Button>
           )}
           {canPublish && (
             <Button icon={<PersonKeyRegular />} onClick={() => navigate(`/access?scopeType=Template&scopeId=${summary.id}`)}>
-              Dostopi
+              {t("editor.access")}
             </Button>
           )}
-          {canPublish && <Button icon={<DeleteRegular />} disabled={busy} onClick={() => setDialog("delete")} aria-label="Izbriši" />}
+          {canPublish && <Button icon={<DeleteRegular />} disabled={busy} onClick={() => setDialog("delete")} aria-label={t("editor.delete")} />}
         </div>
       </div>
 
       {summary.reviewRequested && canPublish && (
         <MessageBar intent="warning" style={{ marginBottom: 16 }}>
           <MessageBarBody>
-            <b>{summary.reviewRequestedBy}</b> je poslal osnutek v pregled. Preverite predogled (vir "Trenutno urejanje") in objavite.
+            <b>{summary.reviewRequestedBy}</b> {t("editor.reviewBanner")}
           </MessageBarBody>
         </MessageBar>
       )}
@@ -274,10 +276,10 @@ export function EditorPage() {
       <div className="editor">
         <div className="stack">
           <div className="row">
-            <Field label="Ime" style={{ flex: 1, minWidth: 200 }}>
+            <Field label={t("editor.name")} style={{ flex: 1, minWidth: 200 }}>
               <Input value={name} disabled={!canEdit} onChange={(_, d) => setName(d.value)} />
             </Field>
-            <Field label="Opis" style={{ flex: 2, minWidth: 200 }}>
+            <Field label={t("editor.description")} style={{ flex: 2, minWidth: 200 }}>
               <Input value={description} disabled={!canEdit} onChange={(_, d) => setDescription(d.value)} />
             </Field>
           </div>
@@ -285,7 +287,7 @@ export function EditorPage() {
           <TabList selectedValue={part} onTabSelect={(_, d) => setPart(d.value as Part)} size="small">
             {parts.map((p) => (
               <Tab key={p.key} value={p.key}>
-                {p.label}
+                {t(p.label)}
               </Tab>
             ))}
           </TabList>
@@ -297,23 +299,23 @@ export function EditorPage() {
             disabled={!canEdit}
             resize="vertical"
             spellCheck={false}
-            placeholder={part.startsWith("reply") ? "Prazno = enako kot za nov mail" : ""}
+            placeholder={part.startsWith("reply") ? t("editor.replyPlaceholder") : ""}
             onChange={(_, d) => setContent({ ...content, [part]: d.value })}
-            aria-label={parts.find((p) => p.key === part)?.label}
+            aria-label={t(parts.find((p) => p.key === part)!.label)}
           />
 
           {canEdit && (
             <div className="stack" style={{ gap: 6 }}>
-              <Caption1 className="muted">Vstavi polje (vrednosti iz Entra ID / AD in organizacije):</Caption1>
+              <Caption1 className="muted">{t("editor.insertField")}</Caption1>
               <div className="field-chips">
                 {fields.map((f) => (
                   <Button key={f.code} size="small" appearance="outline" onClick={() => insert(f.code)} title={f.code}>
-                    {f.label}
+                    {f.label.startsWith("editor.") ? t(f.label as MessageKey) : f.label}
                   </Button>
                 ))}
               </div>
               <Caption1 className="muted">
-                Za Outlook: postavitev s tabelami, ves slog inline, slike z absolutnim https:// naslovom ter width/height.
+                {t("editor.outlookHint")}
               </Caption1>
             </div>
           )}
@@ -322,9 +324,9 @@ export function EditorPage() {
         <div className="stack">
           <div className="row">
             <div style={{ flex: 2, minWidth: 220 }}>
-              <PersonPicker label="Predogled za" value={previewUpn} onChange={(upn) => setPreviewUpn(upn)} />
+              <PersonPicker label={t("editor.previewFor")} value={previewUpn} onChange={(upn) => setPreviewUpn(upn)} />
             </div>
-            <Field label="Organizacija" style={{ flex: 1, minWidth: 160 }}>
+            <Field label={t("editor.organization")} style={{ flex: 1, minWidth: 160 }}>
               <Select value={previewOrg} onChange={(_, d) => setPreviewOrg(d.value)}>
                 {organizations.map((o) => (
                   <option key={o.id} value={o.id}>
@@ -336,24 +338,24 @@ export function EditorPage() {
           </div>
           <div className="row" style={{ alignItems: "center" }}>
             <ToggleButton size="small" checked={previewKind === "New"} onClick={() => setPreviewKind("New")}>
-              Nov mail
+              {t("editor.kindNew")}
             </ToggleButton>
             <ToggleButton size="small" checked={previewKind === "Reply"} onClick={() => setPreviewKind("Reply")}>
-              Odgovor
+              {t("editor.kindReply")}
             </ToggleButton>
             <Select
               size="small"
               value={String(previewSource)}
               onChange={(_, d) => setPreviewSource(d.value === "editor" || d.value === "live" ? d.value : Number(d.value))}
-              aria-label="Vir predogleda"
+              aria-label={t("editor.sourceLabel")}
             >
-              <option value="editor">Trenutno urejanje{dirty ? " (neshranjeno)" : ""}</option>
-              {summary.publishedVersion && <option value="live">Objavljena verzija v{summary.publishedVersion}</option>}
+              <option value="editor">{dirty ? t("editor.source.editingUnsaved") : t("editor.source.editing")}</option>
+              {summary.publishedVersion && <option value="live">{t("editor.source.live", { version: summary.publishedVersion })}</option>}
               {versions.data
                 ?.filter((v) => v.version !== summary.publishedVersion)
                 .map((v) => (
                   <option key={v.version} value={v.version}>
-                    Verzija {v.version}
+                    {t("editor.source.version", { version: v.version })}
                   </option>
                 ))}
             </Select>
@@ -364,11 +366,11 @@ export function EditorPage() {
               <MessageBarBody>{previewError}</MessageBarBody>
             </MessageBar>
           ) : null}
-          <div className="preview-box">{preview && <SignatureFrame html={preview.html} minHeight={180} title="Predogled podpisa" />}</div>
+          <div className="preview-box">{preview && <SignatureFrame html={preview.html} minHeight={180} title={t("editor.previewTitle")} />}</div>
           {preview && (
             <details>
               <summary className="muted" style={{ cursor: "pointer" }}>
-                Besedilna verzija · hash {preview.hash}
+                {t("editor.textVersion", { hash: preview.hash })}
               </summary>
               <pre className="code panel panel-pad" style={{ whiteSpace: "pre-wrap", margin: "8px 0 0" }}>
                 {preview.text}
@@ -377,20 +379,20 @@ export function EditorPage() {
           )}
 
           <div className="panel panel-pad stack">
-            <Subtitle2>Zgodovina objav</Subtitle2>
-            {versions.data?.length === 0 && <Body1 className="muted">Podpis še ni bil objavljen.</Body1>}
+            <Subtitle2>{t("editor.history")}</Subtitle2>
+            {versions.data?.length === 0 && <Body1 className="muted">{t("editor.historyEmpty")}</Body1>}
             {versions.data?.map((v) => (
               <div key={v.version} className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
                 <div>
                   <Body1>
                     <b>v{v.version}</b>
-                    {v.isLive ? " · objavljena" : ""} · {formatDate(v.publishedUtc)} · {v.publishedBy}
+                    {v.isLive ? t("editor.liveSuffix") : ""} · {formatDateTime(v.publishedUtc)} · {v.publishedBy}
                   </Body1>
                   {v.comment && <Caption1 className="muted" style={{ display: "block" }}>{v.comment}</Caption1>}
                 </div>
                 <div className="toolbar">
                   <Button size="small" icon={<EyeRegular />} onClick={() => setPreviewSource(v.isLive ? "live" : v.version)}>
-                    Predogled
+                    {t("editor.preview")}
                   </Button>
                   {canEdit && (
                     <Button
@@ -402,10 +404,10 @@ export function EditorPage() {
                           const result = await api.restoreVersion(summary.id, v.version);
                           loaded.reload();
                           return result;
-                        }, `Verzija ${v.version} povrnjena v osnutek`)
+                        }, t("editor.restored", { version: v.version }))
                       }
                     >
-                      Povrni
+                      {t("editor.restore")}
                     </Button>
                   )}
                 </div>
@@ -417,34 +419,34 @@ export function EditorPage() {
 
       <CommentDialog
         open={dialog === "publish"}
-        title={`Objavi ${summary.name}`}
-        label="Kaj se je spremenilo? (vidno v zgodovini in revizijski sledi)"
-        confirmLabel="Objavi"
+        title={t("editor.publishTitle", { name: summary.name })}
+        label={t("editor.publishComment")}
+        confirmLabel={t("editor.publish")}
         onCancel={() => setDialog(null)}
         onConfirm={(comment) => {
           setDialog(null);
-          void run(() => api.publishTemplate(summary.id, comment), "Objavljeno — uporabniki dobijo novo verzijo");
+          void run(() => api.publishTemplate(summary.id, comment), t("editor.published"));
         }}
       />
       <ConfirmDialog
         open={dialog === "delete"}
-        title="Izbriši podpis?"
+        title={t("editor.deleteTitle")}
         danger
-        confirmLabel="Izbriši"
+        confirmLabel={t("editor.delete")}
         onCancel={() => setDialog(null)}
         onConfirm={() => {
           setDialog(null);
           void api
             .deleteTemplate(summary.id)
             .then(async () => {
-              notify("Podpis izbrisan");
+              notify(t("editor.deleted"));
               await reloadOrganizations();
               navigate(`/organizations/${summary.organizationId}`);
             })
             .catch(fail);
         }}
       >
-        Podpis <b>{summary.name}</b> in vsa njegova zgodovina bosta trajno izbrisana. Podpisa, ki ga uporablja pravilo, ni mogoče izbrisati.
+        {t("editor.deleteBodyPre")} <b>{summary.name}</b> {t("editor.deleteBodyPost")}
       </ConfirmDialog>
     </div>
   );

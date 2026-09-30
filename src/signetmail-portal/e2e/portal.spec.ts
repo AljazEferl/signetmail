@@ -67,7 +67,7 @@ test("upravljanje podpisa od prijave do revizijske sledi", async ({ page }, test
   // 6. Kdo dobi kateri podpis: Marko dobi novi podpis s svojim imenom.
   await page.getByRole("link", { name: "Kdo dobi kateri podpis" }).click();
   await expect(page.getByRole("heading", { name: "Kdo dobi kateri podpis" })).toBeVisible();
-  const person = page.getByRole("combobox");
+  const person = page.getByRole("main").getByRole("combobox");
   await person.fill("marko");
   await page.getByRole("option", { name: /marko\.kranjc@primer\.si/ }).click();
   await page.getByRole("button", { name: "Preveri" }).click();

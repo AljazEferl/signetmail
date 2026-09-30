@@ -21,20 +21,22 @@ import {
 import { AddRegular, DeleteRegular, EditRegular } from "@fluentui/react-icons";
 import { useEffect, useState } from "react";
 import { ConfirmDialog } from "../components/common";
+import { useI18n, type I18n } from "../i18n";
 import { useLoad, usePortal } from "../lib/context";
 import { ancestors, atLeast, buildTree, flattenTree } from "../lib/roles";
 import type { Rule, RuleInput, TemplateSummary } from "../lib/types";
 
-function criteria(rule: Rule): string {
+function criteria(rule: Rule, t: I18n["t"]): string {
   const parts = [
-    rule.companyName && `podjetje = ${rule.companyName}`,
-    rule.department && `oddelek = ${rule.department}`,
-    rule.upnSuffix && `e-pošta konča z ${rule.upnSuffix}`,
+    rule.companyName && t("rules.criteria.company", { value: rule.companyName }),
+    rule.department && t("rules.criteria.department", { value: rule.department }),
+    rule.upnSuffix && t("rules.criteria.upnSuffix", { value: rule.upnSuffix }),
   ].filter(Boolean);
-  return parts.length ? parts.join(" in ") : "vsi uporabniki";
+  return parts.length ? parts.join(t("rules.criteria.and")) : t("rules.criteria.all");
 }
 
 export function RulesPage() {
+  const { t } = useI18n();
   const { api, organizations, notify, fail } = usePortal();
   const rules = useLoad(() => api.rules(), []);
   const [editing, setEditing] = useState<Rule | "new" | null>(null);
@@ -45,14 +47,14 @@ export function RulesPage() {
     <div className="page">
       <div className="page-header">
         <div>
-          <h1>Pravila</h1>
+          <h1>{t("rules.title")}</h1>
           <Caption1 className="muted">
-            Pravila se preverjajo od najmanjše prioritete navzgor; velja prvo, ki se ujema in ima objavljen podpis.
+            {t("rules.intro")}
           </Caption1>
         </div>
         {canCreate && (
           <Button appearance="primary" icon={<AddRegular />} onClick={() => setEditing("new")}>
-            Novo pravilo
+            {t("rules.new")}
           </Button>
         )}
       </div>
@@ -63,18 +65,18 @@ export function RulesPage() {
           <MessageBarBody>{rules.error}</MessageBarBody>
         </MessageBar>
       )}
-      {rules.data?.length === 0 && <Body1 className="muted">Ni pravil, ki bi jih lahko videli.</Body1>}
+      {rules.data?.length === 0 && <Body1 className="muted">{t("rules.empty")}</Body1>}
 
       {rules.data && rules.data.length > 0 && (
         <div className="panel">
           <table className="simple">
             <thead>
               <tr>
-                <th style={{ width: 90 }}>Prioriteta</th>
-                <th>Kdo</th>
-                <th>Podpis</th>
-                <th>Podatki organizacije</th>
-                <th>Stanje</th>
+                <th style={{ width: 90 }}>{t("rules.col.priority")}</th>
+                <th>{t("rules.col.who")}</th>
+                <th>{t("rules.col.signature")}</th>
+                <th>{t("rules.col.organization")}</th>
+                <th>{t("rules.col.state")}</th>
                 <th />
               </tr>
             </thead>
@@ -83,7 +85,7 @@ export function RulesPage() {
                 <tr key={rule.id}>
                   <td>{rule.priority}</td>
                   <td>
-                    {criteria(rule)}
+                    {criteria(rule, t)}
                     {rule.description && (
                       <Caption1 className="muted" style={{ display: "block" }}>
                         {rule.description}
@@ -94,14 +96,14 @@ export function RulesPage() {
                   <td>{rule.organizationName}</td>
                   <td>
                     <Badge appearance="tint" color={rule.enabled ? "success" : "subtle"}>
-                      {rule.enabled ? "Vklopljeno" : "Izklopljeno"}
+                      {rule.enabled ? t("rules.enabled") : t("rules.disabled")}
                     </Badge>
                   </td>
                   <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                     {rule.canEdit && (
                       <>
-                        <Button size="small" appearance="subtle" icon={<EditRegular />} aria-label="Uredi" onClick={() => setEditing(rule)} />
-                        <Button size="small" appearance="subtle" icon={<DeleteRegular />} aria-label="Izbriši" onClick={() => setDeleting(rule)} />
+                        <Button size="small" appearance="subtle" icon={<EditRegular />} aria-label={t("rules.edit")} onClick={() => setEditing(rule)} />
+                        <Button size="small" appearance="subtle" icon={<DeleteRegular />} aria-label={t("rules.delete")} onClick={() => setDeleting(rule)} />
                       </>
                     )}
                   </td>
@@ -122,9 +124,9 @@ export function RulesPage() {
       />
       <ConfirmDialog
         open={deleting !== null}
-        title="Izbriši pravilo?"
+        title={t("rules.deleteTitle")}
         danger
-        confirmLabel="Izbriši"
+        confirmLabel={t("rules.delete")}
         onCancel={() => setDeleting(null)}
         onConfirm={() => {
           const rule = deleting!;
@@ -132,13 +134,13 @@ export function RulesPage() {
           api
             .deleteRule(rule.id)
             .then(() => {
-              notify("Pravilo izbrisano");
+              notify(t("rules.deleted"));
               rules.reload();
             })
             .catch(fail);
         }}
       >
-        Uporabniki, ki jih pokriva to pravilo ({deleting && criteria(deleting)}), bodo dobili podpis po naslednjem ujemajočem pravilu.
+        {deleting ? t("rules.deleteBody", { criteria: criteria(deleting, t) }) : ""}
       </ConfirmDialog>
     </div>
   );
@@ -146,6 +148,7 @@ export function RulesPage() {
 
 function RuleDialog({ rule, onClose, onSaved }: { rule: Rule | "new" | null; onClose: () => void; onSaved: () => void }) {
   const { api, organizations, fail, notify } = usePortal();
+  const { t } = useI18n();
   const administered = flattenTree(buildTree(organizations)).filter((o) => atLeast(o.role, "Admin"));
   const existing = rule !== "new" ? rule : null;
 
@@ -184,7 +187,7 @@ function RuleDialog({ rule, onClose, onSaved }: { rule: Rule | "new" | null; onC
     try {
       if (existing) await api.updateRule(existing.id, input);
       else await api.createRule(organizationId, input);
-      notify("Pravilo shranjeno");
+      notify(t("rules.saved"));
       onSaved();
     } catch (error) {
       fail(error);
@@ -197,9 +200,9 @@ function RuleDialog({ rule, onClose, onSaved }: { rule: Rule | "new" | null; onC
     <Dialog open={rule !== null} onOpenChange={(_, d) => !d.open && onClose()}>
       <DialogSurface>
         <DialogBody>
-          <DialogTitle>{existing ? "Uredi pravilo" : "Novo pravilo"}</DialogTitle>
+          <DialogTitle>{existing ? t("rules.editTitle") : t("rules.new")}</DialogTitle>
           <DialogContent className="stack">
-            <Field label="Organizacija" hint="Njeni podatki (ime, naslov, logo …) se uporabijo v podpisu.">
+            <Field label={t("rules.field.organization")} hint={t("rules.field.organizationHint")}>
               <Select value={organizationId} disabled={!!existing} onChange={(_, d) => setOrganizationId(d.value)}>
                 {administered.map((o) => (
                   <option key={o.id} value={o.id}>
@@ -209,31 +212,31 @@ function RuleDialog({ rule, onClose, onSaved }: { rule: Rule | "new" | null; onC
                 ))}
               </Select>
             </Field>
-            <Field label="Podpis" required>
+            <Field label={t("rules.field.signature")} required>
               <Select value={input.templateId} onChange={(_, d) => set({ templateId: d.value })}>
-                <option value="">Izberite …</option>
-                {templates.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                    {t.status !== "Live" ? " (ni objavljen)" : ""}
+                <option value="">{t("rules.choose")}</option>
+                {templates.map((tpl) => (
+                  <option key={tpl.id} value={tpl.id}>
+                    {tpl.name}
+                    {tpl.status !== "Live" ? t("rules.notPublished") : ""}
                   </option>
                 ))}
               </Select>
             </Field>
-            <Caption1 className="muted">Kdo dobi ta podpis (prazna polja = vsi):</Caption1>
+            <Caption1 className="muted">{t("rules.whoGets")}</Caption1>
             <div className="row">
-              <Field label="Podjetje (companyName)" style={{ flex: 1 }}>
+              <Field label={t("rules.field.company")} style={{ flex: 1 }}>
                 <Input value={input.companyName ?? ""} onChange={(_, d) => set({ companyName: d.value })} />
               </Field>
-              <Field label="Oddelek" style={{ flex: 1 }}>
+              <Field label={t("rules.field.department")} style={{ flex: 1 }}>
                 <Input value={input.department ?? ""} onChange={(_, d) => set({ department: d.value })} />
               </Field>
             </div>
-            <Field label="E-pošta se konča z" hint="npr. @primer.si ali celoten naslov za eno osebo">
+            <Field label={t("rules.field.upnSuffix")} hint={t("rules.field.upnSuffixHint")}>
               <Input value={input.upnSuffix ?? ""} onChange={(_, d) => set({ upnSuffix: d.value })} />
             </Field>
             <div className="row">
-              <Field label="Prioriteta" hint="Manjša = prej. Prazno = na konec.">
+              <Field label={t("rules.field.priority")} hint={t("rules.field.priorityHint")}>
                 <SpinButton
                   value={input.priority ?? null}
                   displayValue={input.priority == null ? "" : undefined}
@@ -245,16 +248,16 @@ function RuleDialog({ rule, onClose, onSaved }: { rule: Rule | "new" | null; onC
                   }}
                 />
               </Field>
-              <Switch label="Vklopljeno" checked={input.enabled} onChange={(_, d) => set({ enabled: d.checked })} />
+              <Switch label={t("rules.enabled")} checked={input.enabled} onChange={(_, d) => set({ enabled: d.checked })} />
             </div>
-            <Field label="Opis">
+            <Field label={t("rules.field.description")}>
               <Input value={input.description ?? ""} onChange={(_, d) => set({ description: d.value })} />
             </Field>
           </DialogContent>
           <DialogActions>
-            <Button onClick={onClose}>Prekliči</Button>
+            <Button onClick={onClose}>{t("common.cancel")}</Button>
             <Button appearance="primary" disabled={!input.templateId || !organizationId} onClick={() => void save()}>
-              Shrani
+              {t("rules.save")}
             </Button>
           </DialogActions>
         </DialogBody>

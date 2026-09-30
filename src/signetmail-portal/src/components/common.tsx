@@ -17,15 +17,17 @@ import {
 } from "@fluentui/react-components";
 import { BuildingRegular } from "@fluentui/react-icons";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useI18n } from "../i18n";
 import { usePortal } from "../lib/context";
-import { buildTree, statusLabels, type OrganizationNode } from "../lib/roles";
+import { buildTree, statusLabelKeys, type OrganizationNode } from "../lib/roles";
 import type { DirectoryUser, TemplateSummary } from "../lib/types";
 
 /**
  * Prikaz HTML podpisa v iframe (sandbox brez skript). allow-same-origin omogoči merjenje višine,
  * skripte v podpisu pa se ne izvedejo, ker allow-scripts ni dovoljen.
  */
-export function SignatureFrame({ html, minHeight = 120, title = "Podpis" }: { html: string; minHeight?: number; title?: string }) {
+export function SignatureFrame({ html, minHeight = 120, title }: { html: string; minHeight?: number; title?: string }) {
+  const { t } = useI18n();
   const ref = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(minHeight);
   const doc = `<!doctype html><meta charset="utf-8"><body style="margin:16px;background:#fff;color:#1f2937">${html}</body>`;
@@ -35,25 +37,26 @@ export function SignatureFrame({ html, minHeight = 120, title = "Podpis" }: { ht
     if (body) setHeight(Math.max(minHeight, body.scrollHeight + 32));
   };
 
-  return <iframe ref={ref} className="preview-frame" sandbox="allow-same-origin" srcDoc={doc} title={title} style={{ height }} onLoad={measure} />;
+  return <iframe ref={ref} className="preview-frame" sandbox="allow-same-origin" srcDoc={doc} title={title ?? t("frame.defaultTitle")} style={{ height }} onLoad={measure} />;
 }
 
 export function StatusBadges({ template }: { template: TemplateSummary }) {
+  const { t } = useI18n();
   const color = template.status === "Live" ? "success" : template.status === "Disabled" ? "danger" : "informative";
   return (
     <div className="badges">
       <Badge appearance="filled" color={color}>
-        {statusLabels[template.status]}
+        {t(statusLabelKeys[template.status])}
         {template.publishedVersion ? ` · v${template.publishedVersion}` : ""}
       </Badge>
       {template.reviewRequested && (
         <Badge appearance="tint" color="warning">
-          V pregledu
+          {t("badge.inReview")}
         </Badge>
       )}
       {template.hasUnpublishedChanges && template.publishedVersion !== null && !template.reviewRequested && (
         <Badge appearance="tint" color="informative">
-          Neobjavljene spremembe
+          {t("badge.unpublishedChanges")}
         </Badge>
       )}
     </div>
@@ -62,6 +65,7 @@ export function StatusBadges({ template }: { template: TemplateSummary }) {
 
 export function OrganizationTree({ selectedId, onSelect }: { selectedId?: string; onSelect: (id: string) => void }) {
   const { organizations } = usePortal();
+  const { t } = useI18n();
   const roots = buildTree(organizations);
 
   const renderNode = (node: OrganizationNode): ReactNode => (
@@ -78,10 +82,10 @@ export function OrganizationTree({ selectedId, onSelect }: { selectedId?: string
     </TreeItem>
   );
 
-  if (roots.length === 0) return <p className="muted">Ni organizacij.</p>;
+  if (roots.length === 0) return <p className="muted">{t("tree.empty")}</p>;
 
   return (
-    <Tree aria-label="Organizacije" defaultOpenItems={organizations.map((o) => o.id)}>
+    <Tree aria-label={t("tree.label")} defaultOpenItems={organizations.map((o) => o.id)}>
       {roots.map(renderNode)}
     </Tree>
   );
@@ -91,8 +95,8 @@ export function OrganizationTree({ selectedId, onSelect }: { selectedId?: string
 export function PersonPicker({
   value,
   onChange,
-  label = "Oseba",
-  placeholder = "Ime, priimek ali e-pošta",
+  label,
+  placeholder,
   allowFreeform = true,
 }: {
   value: string;
@@ -102,6 +106,7 @@ export function PersonPicker({
   allowFreeform?: boolean;
 }) {
   const { api } = usePortal();
+  const { t } = useI18n();
   const [query, setQuery] = useState(value);
   const [options, setOptions] = useState<DirectoryUser[]>([]);
   // Seznam predlogov krmilimo sami: odpre se ob vsaki spremembi besedila (tudi lepljenju), ne le ob tipkah.
@@ -130,10 +135,10 @@ export function PersonPicker({
   }, [api, query]);
 
   return (
-    <Field label={label}>
+    <Field label={label ?? t("picker.label")}>
       <Combobox
         freeform={allowFreeform}
-        placeholder={placeholder}
+        placeholder={placeholder ?? t("picker.placeholder")}
         value={query}
         open={open && options.length > 0}
         onOpenChange={(_, data) => setOpen(data.open)}
@@ -171,7 +176,7 @@ export function ConfirmDialog({
   open,
   title,
   children,
-  confirmLabel = "Potrdi",
+  confirmLabel,
   danger = false,
   onConfirm,
   onCancel,
@@ -184,6 +189,7 @@ export function ConfirmDialog({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <Dialog open={open} onOpenChange={(_, d) => !d.open && onCancel()}>
       <DialogSurface>
@@ -191,13 +197,13 @@ export function ConfirmDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogContent>{children}</DialogContent>
           <DialogActions>
-            <Button onClick={onCancel}>Prekliči</Button>
+            <Button onClick={onCancel}>{t("common.cancel")}</Button>
             <Button
               appearance="primary"
               style={danger ? { background: "var(--colorPaletteRedBackground3)" } : undefined}
               onClick={onConfirm}
             >
-              {confirmLabel}
+              {confirmLabel ?? t("common.confirm")}
             </Button>
           </DialogActions>
         </DialogBody>
@@ -221,6 +227,7 @@ export function CommentDialog({
   onConfirm: (comment: string) => void;
   onCancel: () => void;
 }) {
+  const { t } = useI18n();
   const [comment, setComment] = useState("");
   useEffect(() => {
     if (open) setComment("");
@@ -237,7 +244,7 @@ export function CommentDialog({
             </Field>
           </DialogContent>
           <DialogActions>
-            <Button onClick={onCancel}>Prekliči</Button>
+            <Button onClick={onCancel}>{t("common.cancel")}</Button>
             <Button appearance="primary" onClick={() => onConfirm(comment)}>
               {confirmLabel}
             </Button>

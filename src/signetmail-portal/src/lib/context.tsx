@@ -9,6 +9,7 @@ import {
 } from "@fluentui/react-components";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { PortalApi } from "./api";
+import { useI18n } from "../i18n";
 import type { AuthClient } from "./auth";
 import type { Me, Organization } from "./types";
 
@@ -38,6 +39,7 @@ export function errorText(error: unknown): string {
 export function PortalProvider({ auth, me, children }: { auth: AuthClient; me: Me; children: ReactNode }) {
   const api = useMemo(() => new PortalApi(auth), [auth]);
   const [organizations, setOrganizations] = useState<Organization[]>([]);
+  const { t } = useI18n();
   const toasterId = useId("toaster");
   const { dispatchToast } = useToastController(toasterId);
 
@@ -53,7 +55,7 @@ export function PortalProvider({ auth, me, children }: { auth: AuthClient; me: M
     [dispatchToast],
   );
 
-  const fail = useCallback((error: unknown) => notify("Napaka", "error", errorText(error)), [notify]);
+  const fail = useCallback((error: unknown) => notify(t("app.error"), "error", errorText(error)), [notify, t]);
 
   const reloadOrganizations = useCallback(async () => {
     try {

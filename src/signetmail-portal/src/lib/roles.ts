@@ -1,3 +1,4 @@
+import type { MessageKey } from "../i18n";
 import type { Organization, PortalRole, TemplateStatus } from "./types";
 
 const order: Record<PortalRole, number> = { None: 0, Viewer: 1, Editor: 2, Admin: 3, Owner: 4 };
@@ -7,25 +8,25 @@ export function atLeast(role: PortalRole | undefined, required: PortalRole): boo
   return order[role ?? "None"] >= order[required];
 }
 
-export const roleLabels: Record<PortalRole, string> = {
-  None: "Brez vloge",
-  Viewer: "Bralec",
-  Editor: "Urednik",
-  Admin: "Admin",
-  Owner: "Lastnik",
+export const roleLabelKeys: Record<PortalRole, MessageKey> = {
+  None: "role.None",
+  Viewer: "role.Viewer",
+  Editor: "role.Editor",
+  Admin: "role.Admin",
+  Owner: "role.Owner",
 };
 
-export const roleDescriptions: Record<Exclude<PortalRole, "None">, string> = {
-  Viewer: "Ogled podpisov, pravil in predogledov",
-  Editor: "Urejanje osnutkov in pošiljanje v pregled",
-  Admin: "Objava, pravila, dostopi in podatki organizacije (tudi podrejenih)",
-  Owner: "Vse, v vseh organizacijah",
+export const roleDescriptionKeys: Record<Exclude<PortalRole, "None">, MessageKey> = {
+  Viewer: "role.desc.Viewer",
+  Editor: "role.desc.Editor",
+  Admin: "role.desc.Admin",
+  Owner: "role.desc.Owner",
 };
 
-export const statusLabels: Record<TemplateStatus, string> = {
-  Draft: "Osnutek",
-  Live: "Objavljen",
-  Disabled: "Izklopljen",
+export const statusLabelKeys: Record<TemplateStatus, MessageKey> = {
+  Draft: "status.Draft",
+  Live: "status.Live",
+  Disabled: "status.Disabled",
 };
 
 export interface OrganizationNode extends Organization {
@@ -90,9 +91,4 @@ export function slugify(value: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 63);
-}
-
-export function formatDate(iso: string): string {
-  const date = new Date(iso.endsWith("Z") || iso.includes("+") ? iso : `${iso}Z`);
-  return date.toLocaleString("sl-SI", { dateStyle: "short", timeStyle: "short" });
 }

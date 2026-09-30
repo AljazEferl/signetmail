@@ -2,11 +2,13 @@ import { Body1, Button, Caption1, MessageBar, MessageBarBody, Subtitle2 } from "
 import { SearchRegular } from "@fluentui/react-icons";
 import { useState } from "react";
 import { PersonPicker, SignatureFrame } from "../components/common";
+import { useI18n } from "../i18n";
 import { errorText, usePortal } from "../lib/context";
 import type { Resolved } from "../lib/types";
 
 /** Kateri podpis dobi posamezna oseba in iz katere organizacije — za preverjanje pravil. */
 export function CheckPage() {
+  const { t } = useI18n();
   const { api, me } = usePortal();
   const [upn, setUpn] = useState(me.upn);
   const [result, setResult] = useState<Resolved | null>(null);
@@ -26,8 +28,8 @@ export function CheckPage() {
     <div className="page">
       <div className="page-header">
         <div>
-          <h1>Kdo dobi kateri podpis</h1>
-          <Caption1 className="muted">Preverite učinek pravil za katerokoli osebo iz imenika — tako, kot ga bo videl Outlook.</Caption1>
+          <h1>{t("check.title")}</h1>
+          <Caption1 className="muted">{t("check.subtitle")}</Caption1>
         </div>
       </div>
 
@@ -43,7 +45,7 @@ export function CheckPage() {
           <PersonPicker value={upn} onChange={(value) => setUpn(value)} />
         </div>
         <Button appearance="primary" icon={<SearchRegular />} type="submit" disabled={!upn}>
-          Preveri
+          {t("check.submit")}
         </Button>
       </form>
 
@@ -62,7 +64,7 @@ export function CheckPage() {
             </MessageBar>
           ) : (
             <Body1>
-              Podpis <b>{result.templateName}</b> s podatki organizacije <b>{result.organizationName}</b>.
+              {t("check.resultPrefix")} <b>{result.templateName}</b> {t("check.resultMiddle")} <b>{result.organizationName}</b>.
             </Body1>
           )}
           {result.html && (

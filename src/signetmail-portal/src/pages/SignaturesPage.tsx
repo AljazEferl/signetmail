@@ -20,11 +20,13 @@ import { AddRegular } from "@fluentui/react-icons";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { OrganizationTree, SignatureFrame, StatusBadges } from "../components/common";
+import { useI18n } from "../i18n";
 import { usePortal, useLoad } from "../lib/context";
-import { atLeast, formatDate, roleLabels, slugify } from "../lib/roles";
+import { atLeast, roleLabelKeys, slugify } from "../lib/roles";
 import type { TemplateSummary } from "../lib/types";
 
 export function SignaturesPage() {
+  const { t } = useI18n();
   const { organizations, api } = usePortal();
   const params = useParams();
   const navigate = useNavigate();
@@ -37,8 +39,8 @@ export function SignaturesPage() {
     <div className="page">
       <div className="page-header">
         <div>
-          <h1>Podpisi</h1>
-          <Caption1 className="muted">Izberite organizacijo; podpisi višjih organizacij so na voljo tudi podrejenim.</Caption1>
+          <h1>{t("signatures.title")}</h1>
+          <Caption1 className="muted">{t("signatures.subtitle")}</Caption1>
         </div>
       </div>
 
@@ -53,24 +55,24 @@ export function SignaturesPage() {
               <div>
                 <Subtitle2>{organization.name}</Subtitle2>
                 <Caption1 className="muted" style={{ display: "block" }}>
-                  Vaša vloga: {roleLabels[organization.role]}
+                  {t("signatures.yourRole", { role: t(roleLabelKeys[organization.role]) })}
                 </Caption1>
               </div>
               {atLeast(organization.role, "Editor") && (
                 <Button appearance="primary" icon={<AddRegular />} onClick={() => setCreating(true)}>
-                  Nov podpis
+                  {t("signatures.new")}
                 </Button>
               )}
             </div>
           )}
 
-          {templates.loading && <Spinner label="Nalagam podpise …" />}
+          {templates.loading && <Spinner label={t("signatures.loading")} />}
           {templates.error && (
             <MessageBar intent="error">
               <MessageBarBody>{templates.error}</MessageBarBody>
             </MessageBar>
           )}
-          {templates.data && templates.data.length === 0 && <Body1 className="muted">V tej organizaciji ni podpisov, ki bi jih lahko videli.</Body1>}
+          {templates.data && templates.data.length === 0 && <Body1 className="muted">{t("signatures.empty")}</Body1>}
 
           <div className="signature-grid">
             {templates.data?.map((template) => (
@@ -93,6 +95,7 @@ export function SignaturesPage() {
 }
 
 function SignatureCard({ template, onOpen }: { template: TemplateSummary; onOpen: () => void }) {
+  const { t, formatDateTime } = useI18n();
   const { api } = usePortal();
   const preview = useLoad(
     () => api.preview(template.id, { source: template.publishedVersion ? "live" : "draft" }),
@@ -106,7 +109,7 @@ function SignatureCard({ template, onOpen }: { template: TemplateSummary; onOpen
       tabIndex={0}
       onClick={onOpen}
       onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onOpen()}
-      aria-label={`Odpri podpis ${template.name}`}
+      aria-label={t("signatures.openAria", { name: template.name })}
     >
       <div className="thumb">{preview.data ? <SignatureFrame html={preview.data.html} minHeight={227} title={template.name} /> : preview.error ? <p className="muted" style={{ padding: 16 }}>{preview.error}</p> : null}</div>
       <div className="meta">
@@ -114,7 +117,7 @@ function SignatureCard({ template, onOpen }: { template: TemplateSummary; onOpen
         {template.description && <Caption1 className="muted">{template.description}</Caption1>}
         <StatusBadges template={template} />
         <Caption1 className="muted">
-          Spremenjeno {formatDate(template.updatedUtc)}
+          {t("signatures.modified", { date: formatDateTime(template.updatedUtc) })}
           {template.updatedBy ? ` · ${template.updatedBy}` : ""}
         </Caption1>
       </div>
@@ -133,6 +136,7 @@ function NewTemplateDialog({
   onClose: () => void;
   onCreated: (id: string) => void;
 }) {
+  const { t } = useI18n();
   const { api, organizations, fail, reloadOrganizations } = usePortal();
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
@@ -172,19 +176,19 @@ function NewTemplateDialog({
     <Dialog open={open} onOpenChange={(_, d) => !d.open && onClose()}>
       <DialogSurface>
         <DialogBody>
-          <DialogTitle>Nov podpis</DialogTitle>
+          <DialogTitle>{t("signatures.dialog.title")}</DialogTitle>
           <DialogContent className="stack">
-            <Field label="Ime" required>
+            <Field label={t("signatures.dialog.name")} required>
               <Input
                 value={name}
                 onChange={(_, d) => {
                   setName(d.value);
                   if (!slugTouched) setSlug(slugify(d.value));
                 }}
-                placeholder="npr. Primer vizitka – slovensko"
+                placeholder={t("signatures.dialog.namePlaceholder")}
               />
             </Field>
-            <Field label="Kratko ime (slug)" hint="Unikatno; male črke, številke in vezaji." required>
+            <Field label={t("signatures.dialog.slug")} hint={t("signatures.dialog.slugHint")} required>
               <Input
                 value={slug}
                 onChange={(_, d) => {
@@ -193,12 +197,12 @@ function NewTemplateDialog({
                 }}
               />
             </Field>
-            <Field label="Opis">
+            <Field label={t("signatures.dialog.description")}>
               <Input value={description} onChange={(_, d) => setDescription(d.value)} />
             </Field>
-            <Field label="Začni iz" hint="Kopija obstoječega podpisa ali prazen začetni podpis.">
+            <Field label={t("signatures.dialog.startFrom")} hint={t("signatures.dialog.startFromHint")}>
               <Select value={copyFrom} onChange={(_, d) => setCopyFrom(d.value)}>
-                <option value="">Začetni podpis</option>
+                <option value="">{t("signatures.dialog.blank")}</option>
                 {sources.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name} ({s.slug})
@@ -208,9 +212,9 @@ function NewTemplateDialog({
             </Field>
           </DialogContent>
           <DialogActions>
-            <Button onClick={onClose}>Prekliči</Button>
+            <Button onClick={onClose}>{t("common.cancel")}</Button>
             <Button appearance="primary" disabled={!name.trim() || !slug.trim() || busy} onClick={() => void create()}>
-              Ustvari
+              {t("signatures.dialog.create")}
             </Button>
           </DialogActions>
         </DialogBody>

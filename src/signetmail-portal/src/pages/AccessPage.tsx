@@ -12,13 +12,15 @@ import {
 import { AddRegular, DeleteRegular } from "@fluentui/react-icons";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useI18n } from "../i18n";
 import { ConfirmDialog, PersonPicker } from "../components/common";
 import { useLoad, usePortal } from "../lib/context";
-import { atLeast, buildTree, flattenTree, formatDate, roleDescriptions, roleLabels } from "../lib/roles";
+import { atLeast, buildTree, flattenTree, roleDescriptionKeys, roleLabelKeys } from "../lib/roles";
 import type { AccessEntry, PortalRole, ScopeType, TemplateSummary } from "../lib/types";
 
 export function AccessPage() {
   const { api, organizations, me, notify, fail } = usePortal();
+  const { t, formatDateTime } = useI18n();
   const [params, setParams] = useSearchParams();
   const administered = flattenTree(buildTree(organizations)).filter((o) => atLeast(o.role, "Admin"));
 
@@ -41,7 +43,7 @@ export function AccessPage() {
     if (!org) return;
     api
       .templates(org)
-      .then((list) => setTemplates(list.filter((t) => atLeast(t.role, "Admin"))))
+      .then((list) => setTemplates(list.filter((tpl) => atLeast(tpl.role, "Admin"))))
       .catch(() => setTemplates([]));
   }, [api, organizations, scopeType, templateOrg]);
 
@@ -59,7 +61,7 @@ export function AccessPage() {
   const grant = async () => {
     try {
       await api.grant({ principal, role, scopeType, scopeId: scopeType === "Global" ? null : scopeId, displayName });
-      notify(`Dostop dodeljen: ${principal}`);
+      notify(t("access.toast.granted", { principal }));
       setPrincipal("");
       setDisplayName(null);
       entries.reload();
@@ -72,24 +74,24 @@ export function AccessPage() {
     <div className="page">
       <div className="page-header">
         <div>
-          <h1>Dostopi</h1>
+          <h1>{t("access.title")}</h1>
           <Caption1 className="muted">
-            Vloga na organizaciji velja tudi za vse podrejene organizacije. Vloga na podpisu velja samo za ta podpis.
+            {t("access.intro")}
           </Caption1>
         </div>
       </div>
 
       <div className="panel panel-pad stack" style={{ marginBottom: 20 }}>
         <div className="row">
-          <Field label="Obseg">
+          <Field label={t("access.scope")}>
             <Select value={scopeType} onChange={(_, d) => setScope(d.value as ScopeType, d.value === "Organization" ? (administered[0]?.id ?? null) : null)}>
-              {me.isOwner && <option value="Global">Celoten sistem</option>}
-              <option value="Organization">Organizacija</option>
-              <option value="Template">Posamezen podpis</option>
+              {me.isOwner && <option value="Global">{t("access.scope.global")}</option>}
+              <option value="Organization">{t("access.scope.organization")}</option>
+              <option value="Template">{t("access.scope.template")}</option>
             </Select>
           </Field>
           {scopeType === "Organization" && (
-            <Field label="Organizacija" style={{ minWidth: 260 }}>
+            <Field label={t("access.organization")} style={{ minWidth: 260 }}>
               <Select value={scopeId ?? ""} onChange={(_, d) => setScope("Organization", d.value)}>
                 {administered.map((o) => (
                   <option key={o.id} value={o.id}>
@@ -102,7 +104,7 @@ export function AccessPage() {
           )}
           {scopeType === "Template" && (
             <>
-              <Field label="Organizacija" style={{ minWidth: 220 }}>
+              <Field label={t("access.organization")} style={{ minWidth: 220 }}>
                 <Select value={templateOrg} onChange={(_, d) => setTemplateOrg(d.value)}>
                   {organizations.map((o) => (
                     <option key={o.id} value={o.id}>
@@ -111,12 +113,12 @@ export function AccessPage() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Podpis" style={{ minWidth: 220 }}>
+              <Field label={t("access.signature")} style={{ minWidth: 220 }}>
                 <Select value={scopeId ?? ""} onChange={(_, d) => setScope("Template", d.value)}>
-                  <option value="">Izberite …</option>
-                  {templates.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name}
+                  <option value="">{t("access.select")}</option>
+                  {templates.map((tpl) => (
+                    <option key={tpl.id} value={tpl.id}>
+                      {tpl.name}
                     </option>
                   ))}
                 </Select>
@@ -129,7 +131,7 @@ export function AccessPage() {
       {(scopeType === "Global" || scopeId) && (
         <div className="stack">
           <div className="panel panel-pad stack">
-            <Subtitle2>Dodeli dostop</Subtitle2>
+            <Subtitle2>{t("access.grantTitle")}</Subtitle2>
             <div className="row">
               <div style={{ flex: 2, minWidth: 260 }}>
                 <PersonPicker
@@ -138,23 +140,23 @@ export function AccessPage() {
                     setPrincipal(upn);
                     setDisplayName(user?.displayName ?? null);
                   }}
-                  placeholder="UPN ali ime iz imenika"
+                  placeholder={t("access.principalPlaceholder")}
                 />
               </div>
-              <Field label="Vloga" style={{ minWidth: 160 }}>
+              <Field label={t("access.role")} style={{ minWidth: 160 }}>
                 <Select value={role} onChange={(_, d) => setRole(d.value as PortalRole)}>
                   {allowedRoles.map((r) => (
                     <option key={r} value={r}>
-                      {roleLabels[r]}
+                      {t(roleLabelKeys[r])}
                     </option>
                   ))}
                 </Select>
               </Field>
               <Button appearance="primary" icon={<AddRegular />} disabled={!principal} onClick={() => void grant()}>
-                Dodeli
+                {t("access.grant")}
               </Button>
             </div>
-            <Caption1 className="muted">{role !== "None" && roleDescriptions[role as Exclude<PortalRole, "None">]}</Caption1>
+            <Caption1 className="muted">{role !== "None" && t(roleDescriptionKeys[role as Exclude<PortalRole, "None">])}</Caption1>
           </div>
 
           {entries.loading && <Spinner />}
@@ -163,15 +165,15 @@ export function AccessPage() {
               <MessageBarBody>{entries.error}</MessageBarBody>
             </MessageBar>
           )}
-          {entries.data?.length === 0 && <Body1 className="muted">Na tem obsegu ni dodeljenih dostopov.</Body1>}
+          {entries.data?.length === 0 && <Body1 className="muted">{t("access.empty")}</Body1>}
           {entries.data && entries.data.length > 0 && (
             <div className="panel">
               <table className="simple">
                 <thead>
                   <tr>
-                    <th>Oseba</th>
-                    <th>Vloga</th>
-                    <th>Dodelil</th>
+                    <th>{t("access.col.person")}</th>
+                    <th>{t("access.col.role")}</th>
+                    <th>{t("access.col.grantedBy")}</th>
                     <th />
                   </tr>
                 </thead>
@@ -186,15 +188,15 @@ export function AccessPage() {
                           </Caption1>
                         )}
                       </td>
-                      <td>{roleLabels[entry.role]}</td>
+                      <td>{t(roleLabelKeys[entry.role])}</td>
                       <td>
                         {entry.createdBy}
                         <Caption1 className="muted" style={{ display: "block" }}>
-                          {formatDate(entry.createdUtc)}
+                          {formatDateTime(entry.createdUtc)}
                         </Caption1>
                       </td>
                       <td style={{ textAlign: "right" }}>
-                        <Button size="small" appearance="subtle" icon={<DeleteRegular />} aria-label={`Odvzemi ${entry.principal}`} onClick={() => setRevoking(entry)} />
+                        <Button size="small" appearance="subtle" icon={<DeleteRegular />} aria-label={t("access.revokeAria", { principal: entry.principal })} onClick={() => setRevoking(entry)} />
                       </td>
                     </tr>
                   ))}
@@ -207,9 +209,9 @@ export function AccessPage() {
 
       <ConfirmDialog
         open={revoking !== null}
-        title="Odvzemi dostop?"
+        title={t("access.revokeTitle")}
         danger
-        confirmLabel="Odvzemi"
+        confirmLabel={t("access.revoke")}
         onCancel={() => setRevoking(null)}
         onConfirm={() => {
           const entry = revoking!;
@@ -217,13 +219,13 @@ export function AccessPage() {
           api
             .revoke(entry.id)
             .then(() => {
-              notify("Dostop odvzet");
+              notify(t("access.toast.revoked"));
               entries.reload();
             })
             .catch(fail);
         }}
       >
-        {revoking?.principal} izgubi vlogo {revoking && roleLabels[revoking.role]} na tem obsegu.
+        {revoking && t("access.revokeBody", { principal: revoking.principal, role: t(roleLabelKeys[revoking.role]) })}
       </ConfirmDialog>
     </div>
   );

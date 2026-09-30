@@ -2,6 +2,7 @@ import { FluentProvider, webDarkTheme, webLightTheme } from "@fluentui/react-com
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+import { LanguageProvider, translate, readStoredLang } from "./i18n";
 import { loadConfig } from "./lib/api";
 import { createAuthClient } from "./lib/auth";
 import "./styles.css";
@@ -37,9 +38,11 @@ async function start() {
     const auth = await createAuthClient(config);
     root.render(
       <StrictMode>
-        <Root>
-          <App auth={auth} />
-        </Root>
+        <LanguageProvider>
+          <Root>
+            <App auth={auth} />
+          </Root>
+        </LanguageProvider>
       </StrictMode>,
     );
   } catch (error) {
@@ -47,7 +50,7 @@ async function start() {
       <Root>
         <div className="fatal">
           <h1>SignetMail</h1>
-          <p>Portala ni bilo mogoče zagnati: {error instanceof Error ? error.message : String(error)}</p>
+          <p>{translate(readStoredLang(), "app.fatal", { error: error instanceof Error ? error.message : String(error) })}</p>
         </div>
       </Root>,
     );
