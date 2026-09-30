@@ -201,6 +201,7 @@ app.MapGet("/portal/config.json", (IOptions<SignetMailOptions> options) =>
 }).AllowAnonymous();
 
 app.MapAddin(devAuthEnabled);
+app.MapUploads();
 
 // SPA: vse poti pod /portal/, ki niso datoteke, vrnejo index.html (usmerjanje v brskalniku).
 app.MapFallbackToFile("portal/{*path:nonfile}", "portal/index.html");

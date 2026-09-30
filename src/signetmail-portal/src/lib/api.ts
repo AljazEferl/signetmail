@@ -88,6 +88,14 @@ export class PortalApi {
     this.request<void>("PUT", `/organizations/${id}`, input);
   deleteOrganization = (id: string) => this.request<void>("DELETE", `/organizations/${id}`);
 
+  /** Naloži logotip (PNG, JPEG ali GIF, do 1 MB); vrne javni naslov slike. Telo je sama slika, ne obrazec. */
+  async uploadLogo(id: string, file: Blob): Promise<{ url: string }> {
+    const headers: Record<string, string> = { Accept: "application/json", ...(await this.auth.headers()), "Content-Type": file.type };
+    const response = await this.fetchFn(`/api/portal/organizations/${id}/logo`, { method: "POST", headers, body: file });
+    if (!response.ok) throw new ApiError(await errorMessage(response), response.status);
+    return (await response.json()) as { url: string };
+  }
+
   templates = (organizationId: string) => this.request<TemplateSummary[]>("GET", `/organizations/${organizationId}/templates`);
   createTemplate = (organizationId: string, input: { slug: string; name: string; description?: string; copyFromTemplateId?: string | null }) =>
     this.request<{ id: string }>("POST", `/organizations/${organizationId}/templates`, input);

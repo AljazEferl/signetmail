@@ -94,6 +94,12 @@ public sealed class PortalOptions
     /// <summary>Slug korenske organizacije, ustvarjene iz <see cref="SignetMailOptions.Organization"/> ob prvem zagonu.</summary>
     public string RootOrganizationSlug { get; set; } = "default";
 
+    /// <summary>
+    /// Mapa za naložene logotipe (relativno glede na content root). V Dockerju naj bo znotraj volumna /app/data.
+    /// Datoteke streže javni naslov /uploads/, ker jih prejemniki e-pošte naložijo neposredno.
+    /// </summary>
+    public string UploadsPath { get; set; } = "data/uploads";
+
     /// <summary>Client ID registracije portala (SPA) v Entra ID. Prazno = Entra prijava izklopljena.</summary>
     public string? ClientId { get; set; }
 

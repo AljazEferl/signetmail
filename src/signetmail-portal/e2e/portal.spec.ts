@@ -102,3 +102,29 @@ test("oseba brez vloge vidi sporočilo o dostopu", async ({ page }) => {
   await expect(page.getByText("Nimate dostopa")).toBeVisible();
   await snap(page, "08-brez-dostopa");
 });
+
+test("logotip organizacije se naloži iz portala", async ({ page }) => {
+  await page.goto("/portal/");
+  await page.getByLabel("Prijavi se kot (UPN)").fill("ana.novak@primer.si");
+  await page.getByRole("button", { name: "Prijava" }).click();
+  await expect(page.getByRole("heading", { name: "Podpisi" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Organizacije" }).click();
+  await expect(page.getByRole("heading", { name: "Organizacije" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Naloži sliko" })).toBeVisible();
+
+  // 1×1 px PNG; samo v obrazcu, ne shranimo, da test ne spreminja podatkov.
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+  await page.getByLabel("Datoteka z logotipom").setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: png });
+
+  await expect(page.getByText("Logotip naložen").first()).toBeVisible();
+  const preview = page.getByAltText("Predogled logotipa");
+  await expect(preview).toHaveAttribute("src", /\/uploads\/[0-9a-f]{32}\.png$/);
+
+  // Naslov je javno dosegljiv (brez prijave), kot ga naloži prejemnik pošte.
+  const src = await preview.getAttribute("src");
+  const response = await page.request.get(src!, { headers: {} });
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toBe("image/png");
+  await snap(page, "09-logotip");
+});

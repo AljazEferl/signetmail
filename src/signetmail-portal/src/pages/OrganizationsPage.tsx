@@ -13,8 +13,8 @@ import {
   Select,
   Subtitle2,
 } from "@fluentui/react-components";
-import { AddRegular, DeleteRegular, SaveRegular } from "@fluentui/react-icons";
-import { useEffect, useMemo, useState } from "react";
+import { AddRegular, ArrowUploadRegular, DeleteRegular, SaveRegular } from "@fluentui/react-icons";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ConfirmDialog, OrganizationTree } from "../components/common";
 import { usePortal } from "../lib/context";
 import { atLeast, buildTree, flattenTree, roleLabels, slugify } from "../lib/roles";
@@ -26,7 +26,7 @@ const knownFields: { key: string; label: string; hint?: string }[] = [
   { key: "address", label: "Naslov" },
   { key: "website", label: "Splet (prikaz)", hint: "npr. www.primer.si" },
   { key: "websiteUrl", label: "Splet (povezava)", hint: "https://www.primer.si" },
-  { key: "logoUrl", label: "Logo URL", hint: "Absolutni https:// naslov, javno dosegljiv" },
+  { key: "logoUrl", label: "Logo", hint: "Naložite sliko ali vpišite javni https:// naslov" },
   { key: "accentColor", label: "Barva", hint: "npr. #0f766e" },
 ];
 
@@ -114,6 +114,22 @@ function OrganizationEditor({ organization, onCreateChild, onDeleted }: { organi
   };
 
   const setField = (key: string, value: string) => setFields({ ...fields, [key]: value });
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+
+  const upload = async (file: File) => {
+    setUploading(true);
+    try {
+      const { url } = await api.uploadLogo(organization.id, file);
+      // Samo v obrazcu; v podpisih velja šele po "Shrani".
+      setField("logoUrl", url);
+      notify("Logotip naložen. Shranite organizacijo, da začne veljati.");
+    } catch (error) {
+      fail(error);
+    } finally {
+      setUploading(false);
+    }
+  };
   const removeField = (key: string) => {
     const next = { ...fields };
     delete next[key];
@@ -163,7 +179,38 @@ function OrganizationEditor({ organization, onCreateChild, onDeleted }: { organi
       <Caption1 className="muted">Prazno polje uporabi podedovano vrednost (sivo).</Caption1>
       <div className="kv-grid">
         {knownFields.map((f) => (
-          <FieldRow key={f.key} label={f.label} code={`org.${f.key}`} hint={f.hint} value={fields[f.key] ?? ""} inherited={inherited[f.key]} disabled={!canEdit} onChange={(v) => setField(f.key, v)} />
+          <FieldRow
+            key={f.key}
+            label={f.label}
+            code={`org.${f.key}`}
+            hint={f.hint}
+            value={fields[f.key] ?? ""}
+            inherited={inherited[f.key]}
+            disabled={!canEdit}
+            onChange={(v) => setField(f.key, v)}
+            extra={
+              f.key === "logoUrl" && canEdit ? (
+                <>
+                  <input
+                    ref={fileInput}
+                    type="file"
+                    accept="image/png,image/jpeg,image/gif"
+                    aria-label="Datoteka z logotipom"
+                    hidden
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = "";
+                      if (file) void upload(file);
+                    }}
+                  />
+                  <Button icon={<ArrowUploadRegular />} disabled={uploading} onClick={() => fileInput.current?.click()}>
+                    Naloži sliko
+                  </Button>
+                  {fields.logoUrl && <img src={fields.logoUrl} alt="Predogled logotipa" style={{ maxHeight: 40, maxWidth: 120, objectFit: "contain" }} />}
+                </>
+              ) : undefined
+            }
+          />
         ))}
         {customKeys.map((key) => (
           <FieldRow key={key} label={key} code={`org.${key}`} value={fields[key] ?? ""} inherited={inherited[key]} disabled={!canEdit} onChange={(v) => setField(key, v)} onRemove={() => removeField(key)} />
@@ -220,6 +267,7 @@ function FieldRow({
   disabled,
   onChange,
   onRemove,
+  extra,
 }: {
   label: string;
   code: string;
@@ -229,6 +277,7 @@ function FieldRow({
   disabled: boolean;
   onChange: (value: string) => void;
   onRemove?: () => void;
+  extra?: ReactNode;
 }) {
   return (
     <>
@@ -239,7 +288,13 @@ function FieldRow({
         </Caption1>
       </div>
       <Input value={value} disabled={disabled} placeholder={inherited || hint || ""} onChange={(_, d) => onChange(d.value)} />
-      {onRemove && !disabled ? <Button size="small" appearance="subtle" icon={<DeleteRegular />} aria-label={`Odstrani ${label}`} onClick={onRemove} /> : <span />}
+      {extra ? (
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>{extra}</div>
+      ) : onRemove && !disabled ? (
+        <Button size="small" appearance="subtle" icon={<DeleteRegular />} aria-label={`Odstrani ${label}`} onClick={onRemove} />
+      ) : (
+        <span />
+      )}
     </>
   );
 }

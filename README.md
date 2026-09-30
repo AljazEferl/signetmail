@@ -119,6 +119,14 @@ Podatki so v bazi (privzeto SQLite `src/SignetMail.Api/data/signetmail.db`, za p
 `SignetMail:Database:Provider = Postgres`). Ob prvem zagonu se prazna baza napolni iz mape `templates/` in
 nastavitev `Organization`, `Organizations`, `Rules`; kasneje se te nastavitve ne uporabljajo več.
 Lastniki iz `SignetMail:Portal:Owners` dobijo vlogo Lastnik ob vsakem zagonu (tako se v nov sistem sploh prijaviš).
+Nova namestitev (Production) se začne z eno organizacijo **Moje podjetje**, ki jo v portalu preimenuješ in izpolniš
+(*Organizacije*); vzorčni organizaciji »Primer« in pravila so samo v `appsettings.Development.json`.
+
+**Logotip:** pri organizaciji klikni *Naloži sliko* (PNG, JPEG ali GIF do 1 MB; SVG ni podprt, ker ga poštni odjemalci
+ne prikažejo), nato *Shrani*. Slika se shrani v `data/uploads/` (`SignetMail:Portal:UploadsPath`, v Dockerju znotraj
+volumna) in je javno na `https://<strežnik>/uploads/<hash>.png`, ker jo prejemnik pošte naloži neposredno — zato mora
+biti strežnik dosegljiv z interneta (na `localhost` logotipa prejemniki ne vidijo). Slike se ob brisanju organizacije
+ne brišejo; ime je vsebinski hash, zato se enaka slika ne podvaja.
 
 ### Lokalno
 
@@ -408,7 +416,7 @@ Posodobitev: `docker compose pull && docker compose up -d`. Baza je v `data/` �
 - [x] Portal: organizacije z dedovanjem, podpisi z verzijami in potrjevanjem, pravila, vloge, revizija (SQLite/PostgreSQL)
 - [ ] Migracije sheme baze (zdaj EnsureCreated — ob spremembi modela je potrebna nova baza)
 - [ ] Vloge prek Entra skupin (zdaj posamezni UPN/object id)
-- [ ] Nalaganje slik (logotipov) v portal namesto zunanjih URL-jev
+- [x] Nalaganje logotipov v portal (`/uploads/`) namesto zunanjih URL-jev
 - [x] Transportno pravilo z izjemo `X-SignetMail` za mobilne naprave
 - [ ] Slike v podpisih kot lokalne datoteke (`Ime_files`) za agenta
 - [x] Docker image + Kerberos keytab za Linux gostovanje

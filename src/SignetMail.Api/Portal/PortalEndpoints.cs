@@ -38,6 +38,7 @@ public static partial class PortalEndpoints
         portal.MapPost("/organizations", CreateOrganization);
         portal.MapPut("/organizations/{id:guid}", UpdateOrganization);
         portal.MapDelete("/organizations/{id:guid}", DeleteOrganization);
+        portal.MapPost("/organizations/{id:guid}/logo", UploadLogo);
 
         portal.MapGet("/organizations/{id:guid}/templates", ListTemplates);
         portal.MapPost("/organizations/{id:guid}/templates", CreateTemplate);
@@ -241,6 +242,52 @@ public static partial class PortalEndpoints
         await db.SaveChangesAsync(ct);
         cache.Invalidate();
         return Results.NoContent();
+    }
+
+    /// <summary>
+    /// Nalaganje logotipa: telo zahteve je slika (Content-Type image/*), ne obrazec. Vrsta, ki ni "simple request",
+    /// sproži CORS preflight, zato je ni mogoče zlorabiti prek tujega obrazca (CSRF) z Negotiate prijavo.
+    /// </summary>
+    private static async Task<IResult> UploadLogo(
+        Guid id, HttpContext http, SignetMailDbContext db, Microsoft.Extensions.Options.IOptions<SignetMailOptions> options,
+        IHostEnvironment environment, CancellationToken ct)
+    {
+        var access = Access(http);
+        var organization = await db.Organizations.FindAsync([id], ct);
+        if (organization is null) return Problem(404, "Organizacija ne obstaja.");
+        if (access.RoleForOrganization(id) < PortalRole.Admin) return Forbidden("Za nalaganje logotipa potrebujete vlogo Admin.");
+
+        if (http.Request.ContentType?.StartsWith("image/", StringComparison.OrdinalIgnoreCase) != true)
+        {
+            return Problem(415, "Pošljite sliko (Content-Type image/png, image/jpeg ali image/gif).");
+        }
+
+        if (http.Request.ContentLength > LogoUploads.MaxBytes)
+        {
+            return Problem(413, "Slika je prevelika (največ 1 MB).");
+        }
+
+        using var buffer = new MemoryStream();
+        var chunk = new byte[16 * 1024];
+        int read;
+        while ((read = await http.Request.Body.ReadAsync(chunk, ct)) > 0)
+        {
+            buffer.Write(chunk, 0, read);
+            if (buffer.Length > LogoUploads.MaxBytes) return Problem(413, "Slika je prevelika (največ 1 MB).");
+        }
+
+        var data = buffer.ToArray();
+        if (LogoUploads.Detect(data) is not { } kind)
+        {
+            return Problem(415, "Podprti so samo PNG, JPEG in GIF.");
+        }
+
+        var name = await LogoUploads.SaveAsync(LogoUploads.Directory(options, environment), data, kind.Extension, ct);
+        db.AddAudit(Actor(access), "organization.logo", "Organization", id, id, $"Naložen logotip za {organization.Name} ({name})");
+        await db.SaveChangesAsync(ct);
+
+        var url = $"{Addin.AddinEndpoints.PublicBaseUrl(http, options.Value)}{LogoUploads.RoutePrefix}{name}";
+        return Results.Ok(new { url });
     }
 
     private static async Task<IResult> DeleteOrganization(Guid id, HttpContext http, SignetMailDbContext db, SignatureConfigCache cache, CancellationToken ct)

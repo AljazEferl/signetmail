@@ -21,11 +21,14 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
 {
     public string DatabasePath { get; } = Path.Combine(Path.GetTempPath(), $"signetmail-test-{Guid.NewGuid():N}.db");
 
+    public string UploadsPath { get; } = Path.Combine(Path.GetTempPath(), $"signetmail-uploads-{Guid.NewGuid():N}");
+
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
         try { File.Delete(DatabasePath); } catch (IOException) { }
+        try { Directory.Delete(UploadsPath, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -38,6 +41,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("SignetMail:Directory:LocalSampleFile", "");
         // Vsaka tovarna (testni razred) ima svojo, prazno bazo.
         builder.UseSetting("SignetMail:Database:ConnectionString", $"Data Source={DatabasePath}");
+        builder.UseSetting("SignetMail:Portal:UploadsPath", UploadsPath);
 
         // Pravi Negotiate (Kerberos) handler deluje samo na Kestrelu/IIS. V TestServerju ga nadomestimo
         // s handlerjem, ki se obnaša kot pravi brez Kerberos vstopnice: brez identitete, izziv 401 Negotiate.

@@ -67,3 +67,28 @@ describe("errorMessage", () => {
     expect(await errorMessage(new Response("", { status: 403 }))).toMatch(/nimate dovoljenja/);
   });
 });
+
+describe("PortalApi.uploadLogo", () => {
+  const auth = { headers: async () => ({ "X-SignetMail-Dev-User": "ana.novak@primer.si" }) } as never;
+
+  it("sends the image itself as the body with its own content type", async () => {
+    const fetchFn = vi.fn().mockResolvedValue(new Response(JSON.stringify({ url: "https://app.signetmail.si/uploads/x.png" })));
+    const file = new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], { type: "image/png" });
+
+    const result = await new PortalApi(auth, fetchFn).uploadLogo("org-1", file);
+
+    expect(result.url).toBe("https://app.signetmail.si/uploads/x.png");
+    const [url, init] = fetchFn.mock.calls[0];
+    expect(url).toBe("/api/portal/organizations/org-1/logo");
+    expect(init.method).toBe("POST");
+    expect(init.body).toBe(file);
+    expect(init.headers["Content-Type"]).toBe("image/png");
+    expect(init.headers["X-SignetMail-Dev-User"]).toBe("ana.novak@primer.si");
+  });
+
+  it("shows the server's message when the image is rejected", async () => {
+    const fetchFn = vi.fn().mockResolvedValue(new Response(JSON.stringify({ detail: "Podprti so samo PNG, JPEG in GIF." }), { status: 415 }));
+
+    await expect(new PortalApi(auth, fetchFn).uploadLogo("org-1", new Blob(["x"], { type: "image/png" }))).rejects.toThrow("Podprti so samo PNG, JPEG in GIF.");
+  });
+});

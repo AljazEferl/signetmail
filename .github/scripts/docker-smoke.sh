@@ -36,6 +36,7 @@ if wait_healthy http://localhost:18080 smoke-http; then
   expect_status http://localhost:18080/portal/rules 200 "portal: usmerjanje v brskalniku (SPA fallback)"
   expect_status http://localhost:18080/portal/config.json 200 "nastavitve portala"
   curl -s http://localhost:18080/portal/ | grep -q '<div id="root">' && echo "OK   portal index.html" || fail "portal ne vrne index.html"
+  expect_status http://localhost:18080/uploads/00000000000000000000000000000000.png 404 "naložene slike: neobstoječa datoteka"
   expect_status http://localhost:18080/addin/taskpane.html 200 "add-in: podokno"
   expect_status http://localhost:18080/addin/commands-classic.js 200 "add-in: klasični Outlook"
   expect_status http://localhost:18080/addin/config.json 200 "add-in: nastavitve"
