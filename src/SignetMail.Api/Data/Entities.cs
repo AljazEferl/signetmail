@@ -154,6 +154,14 @@ public sealed class Campaign
 
     public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
     public string CreatedBy { get; set; } = "";
+
+    /// <summary>
+    /// Kdo je kampanjo potrdil (Admin). Prazno = čaka na potrditev in se ne vstavlja v podpise.
+    /// Kampanjo lahko pripravi Editor (npr. marketing), v živo jo spusti Admin; vsaka vsebinska sprememba Editorja potrditev razveljavi.
+    /// </summary>
+    public string? ApprovedBy { get; set; }
+
+    public DateTime? ApprovedUtc { get; set; }
 }
 
 /// <summary>

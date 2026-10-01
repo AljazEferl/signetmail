@@ -11,6 +11,8 @@ export interface Me {
   globalRole: PortalRole;
   isOwner: boolean;
   hasAnyAccess: boolean;
+  /** Žeton vsebuje preveč skupin, zato se vloge, dodeljene skupinam, ne ujemajo. */
+  groupsOverage?: boolean;
 }
 
 export interface Organization {
@@ -165,7 +167,7 @@ export interface PortalConfig {
   devUserHeader: string | null;
 }
 
-export type CampaignState = "Active" | "Scheduled" | "Ended" | "Disabled";
+export type CampaignState = "Pending" | "Active" | "Scheduled" | "Ended" | "Disabled";
 
 export interface Campaign {
   id: string;
@@ -186,6 +188,10 @@ export interface Campaign {
   endsUtc: string | null;
   state: CampaignState;
   canEdit: boolean;
+  canDelete: boolean;
+  /** Admin sme kampanjo potrditi. */
+  canApprove: boolean;
+  approvedBy: string | null;
   /** Vstavitve v nova sporočila (pošiljateljeva stran). */
   served: number;
   /** Kliki ljudi na pasico. */

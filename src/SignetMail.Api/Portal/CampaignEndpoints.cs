@@ -27,7 +27,10 @@ public sealed record CampaignDto(
     string State,
     bool CanEdit,
     long Served,
-    long Clicks);
+    long Clicks,
+    string? ApprovedBy = null,
+    bool CanApprove = false,
+    bool CanDelete = false);
 
 public sealed record CampaignInput(
     string Name,
@@ -56,10 +59,12 @@ public static partial class PortalEndpoints
         portal.MapPost("/organizations/{id:guid}/campaigns", CreateCampaign);
         portal.MapPut("/campaigns/{id:guid}", UpdateCampaign);
         portal.MapDelete("/campaigns/{id:guid}", DeleteCampaign);
+        portal.MapPost("/campaigns/{id:guid}/approve", ApproveCampaign);
         portal.MapGet("/campaigns/{id:guid}/stats", CampaignStats);
         portal.MapGet("/campaigns/{id:guid}/stats.csv", CampaignStatsCsv);
     }
 
+    public const string CampaignPending = "Pending";
     public const string CampaignActive = "Active";
     public const string CampaignScheduled = "Scheduled";
     public const string CampaignEnded = "Ended";
@@ -68,6 +73,7 @@ public static partial class PortalEndpoints
     private static string CampaignState(Campaign c, DateTimeOffset now)
     {
         if (RuleSchedule.ToOffset(c.EndsUtc) is { } end && end <= now) return CampaignEnded;
+        if (c.ApprovedBy is null) return CampaignPending;
         if (!c.Enabled) return CampaignDisabled;
         if (RuleSchedule.ToOffset(c.StartsUtc) is { } start && start > now) return CampaignScheduled;
         return CampaignActive;
@@ -94,7 +100,9 @@ public static partial class PortalEndpoints
                 c.Id, c.OrganizationId, access.Tree.Find(c.OrganizationId)?.Name ?? "?", c.Name, c.BannerUrl, c.TargetUrl, c.AltText,
                 c.UtmCampaign, c.IncludeInReplies, c.Priority, c.Enabled, c.Department, c.CompanyName, c.UpnSuffix,
                 RuleSchedule.AsUtc(c.StartsUtc), RuleSchedule.AsUtc(c.EndsUtc), CampaignState(c, now),
-                access.RoleForOrganization(c.OrganizationId) >= PortalRole.Admin, served, clicks);
+                access.RoleForOrganization(c.OrganizationId) >= PortalRole.Editor, served, clicks,
+                c.ApprovedBy, access.RoleForOrganization(c.OrganizationId) >= PortalRole.Admin,
+                access.RoleForOrganization(c.OrganizationId) >= PortalRole.Admin || (c.ApprovedBy is null && access.RoleForOrganization(c.OrganizationId) >= PortalRole.Editor));
         }));
     }
 
@@ -131,7 +139,8 @@ public static partial class PortalEndpoints
     {
         var access = Access(http);
         if (access.Tree.Find(id) is null) return Problem(404, "Organizacija ne obstaja.");
-        if (access.RoleForOrganization(id) < PortalRole.Admin) return Forbidden("Kampanje ureja Admin organizacije.");
+        var role = access.RoleForOrganization(id);
+        if (role < PortalRole.Editor) return Forbidden("Kampanje pripravlja Editor ali Admin organizacije.");
         if (ValidateCampaign(input, time) is { } error) return Problem(400, error);
 
         var campaign = new Campaign
@@ -141,8 +150,16 @@ public static partial class PortalEndpoints
             CreatedBy = Actor(access),
         };
         Apply(campaign, input);
+        // Admin kampanjo takoj potrdi; Editorjeva čaka na Adminovo potrditev in se do takrat ne vstavlja v podpise.
+        if (role >= PortalRole.Admin)
+        {
+            campaign.ApprovedBy = Actor(access);
+            campaign.ApprovedUtc = time.GetUtcNow().UtcDateTime;
+        }
+
         db.Campaigns.Add(campaign);
-        db.AddAudit(Actor(access), "campaign.create", "Campaign", campaign.Id, id, $"Nova kampanja {campaign.Name}{ScheduleText(campaign)}");
+        db.AddAudit(Actor(access), "campaign.create", "Campaign", campaign.Id, id,
+            $"Nova kampanja {campaign.Name}{ScheduleText(campaign)}{(campaign.ApprovedBy is null ? " (čaka na potrditev)" : "")}");
         await db.SaveChangesAsync(ct);
         cache.Invalidate();
         return Results.Created($"/api/portal/campaigns/{campaign.Id}", new { campaign.Id });
@@ -153,12 +170,22 @@ public static partial class PortalEndpoints
         var access = Access(http);
         var campaign = await db.Campaigns.FindAsync([id], ct);
         if (campaign is null) return Problem(404, "Kampanja ne obstaja.");
-        if (access.RoleForOrganization(campaign.OrganizationId) < PortalRole.Admin) return Forbidden("Kampanje ureja Admin organizacije.");
+        var role = access.RoleForOrganization(campaign.OrganizationId);
+        if (role < PortalRole.Editor) return Forbidden("Kampanje ureja Editor ali Admin organizacije.");
         if (ValidateCampaign(input, time) is { } error) return Problem(400, error);
 
         Apply(campaign, input);
         campaign.Priority = input.Priority ?? campaign.Priority;
-        db.AddAudit(Actor(access), "campaign.update", "Campaign", id, campaign.OrganizationId, $"Posodobljena kampanja {campaign.Name}{ScheduleText(campaign)}");
+        // Editorjeva sprememba razveljavi potrditev: nova vsebina mora skozi Admina, preden gre med podpise.
+        var revoked = role < PortalRole.Admin && campaign.ApprovedBy is not null;
+        if (role < PortalRole.Admin)
+        {
+            campaign.ApprovedBy = null;
+            campaign.ApprovedUtc = null;
+        }
+
+        db.AddAudit(Actor(access), "campaign.update", "Campaign", id, campaign.OrganizationId,
+            $"Posodobljena kampanja {campaign.Name}{ScheduleText(campaign)}{(revoked ? " (potrditev razveljavljena, čaka na Admina)" : "")}");
         await db.SaveChangesAsync(ct);
         cache.Invalidate();
         return Results.NoContent();
@@ -169,11 +196,31 @@ public static partial class PortalEndpoints
         var access = Access(http);
         var campaign = await db.Campaigns.FindAsync([id], ct);
         if (campaign is null) return Problem(404, "Kampanja ne obstaja.");
-        if (access.RoleForOrganization(campaign.OrganizationId) < PortalRole.Admin) return Forbidden("Kampanje ureja Admin organizacije.");
+        var role = access.RoleForOrganization(campaign.OrganizationId);
+        if (role < PortalRole.Admin && !(role >= PortalRole.Editor && campaign.ApprovedBy is null))
+        {
+            return Forbidden("Potrjeno kampanjo izbriše Admin; Editor lahko briše samo kampanje, ki čakajo na potrditev.");
+        }
 
         db.CampaignStats.RemoveRange(db.CampaignStats.Where(s => s.CampaignId == id));
         db.Campaigns.Remove(campaign);
         db.AddAudit(Actor(access), "campaign.delete", "Campaign", id, campaign.OrganizationId, $"Izbrisana kampanja {campaign.Name} (skupaj s statistiko)");
+        await db.SaveChangesAsync(ct);
+        cache.Invalidate();
+        return Results.NoContent();
+    }
+
+    private static async Task<IResult> ApproveCampaign(Guid id, HttpContext http, SignetMailDbContext db, SignatureConfigCache cache, TimeProvider time, CancellationToken ct)
+    {
+        var access = Access(http);
+        var campaign = await db.Campaigns.FindAsync([id], ct);
+        if (campaign is null) return Problem(404, "Kampanja ne obstaja.");
+        if (access.RoleForOrganization(campaign.OrganizationId) < PortalRole.Admin) return Forbidden("Kampanjo potrdi Admin organizacije.");
+        if (campaign.ApprovedBy is not null) return Results.NoContent();
+
+        campaign.ApprovedBy = Actor(access);
+        campaign.ApprovedUtc = time.GetUtcNow().UtcDateTime;
+        db.AddAudit(Actor(access), "campaign.approve", "Campaign", id, campaign.OrganizationId, $"Potrjena kampanja {campaign.Name} (pripravil {campaign.CreatedBy})");
         await db.SaveChangesAsync(ct);
         cache.Invalidate();
         return Results.NoContent();

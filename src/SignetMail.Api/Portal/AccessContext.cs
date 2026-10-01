@@ -5,12 +5,32 @@ using SignetMail.Api.Data;
 namespace SignetMail.Api.Portal;
 
 /// <summary>Prijavljena oseba v portalu. Vloge se ujemajo po UPN (male črke) ali Entra object id.</summary>
-public sealed record PortalUser(string Upn, string? ObjectId, string DisplayName)
+public sealed record PortalUser(string Upn, string? ObjectId, string DisplayName, IReadOnlyList<string>? GroupIds = null, bool GroupsOverage = false)
 {
     private const string ObjectIdClaim = "http://schemas.microsoft.com/identity/claims/objectidentifier";
 
+    /// <summary>
+    /// Po čem se ujemajo dodeljene vloge: UPN, Entra object id in object id-ji varnostnih skupin iz žetona
+    /// (zahteva zahtevek "groups" v registraciji aplikacije). Tako lahko vlogo dodelimo skupini, ne vsakemu posebej.
+    /// </summary>
     public IReadOnlyList<string> PrincipalKeys =>
-        ObjectId is null ? [Upn] : [Upn, ObjectId];
+        BuildKeys();
+
+    private List<string> BuildKeys()
+    {
+        var keys = new List<string> { Upn };
+        if (ObjectId is not null)
+        {
+            keys.Add(ObjectId);
+        }
+
+        if (GroupIds is not null)
+        {
+            keys.AddRange(GroupIds);
+        }
+
+        return keys;
+    }
 
     public static PortalUser? From(ClaimsPrincipal principal)
     {
@@ -25,7 +45,15 @@ public sealed record PortalUser(string Upn, string? ObjectId, string DisplayName
 
         var objectId = principal.FindFirstValue(ObjectIdClaim) ?? principal.FindFirstValue("oid");
         var name = principal.FindFirstValue("name") ?? upn;
-        return new PortalUser(upn.Trim().ToLowerInvariant(), objectId?.Trim().ToLowerInvariant(), name);
+        var groups = principal.FindAll("groups")
+            .Select(c => c.Value.Trim().ToLowerInvariant())
+            .Where(v => Guid.TryParse(v, out _))
+            .Distinct()
+            .ToList();
+        // Pri zelo velikem številu skupin Entra zahtevek "groups" izpusti in vstavi "_claim_names" (preseganje omejitve).
+        var overage = principal.HasClaim(c => c.Type == "_claim_names" && c.Value.Contains("groups", StringComparison.OrdinalIgnoreCase))
+                      || principal.HasClaim("hasgroups", "true");
+        return new PortalUser(upn.Trim().ToLowerInvariant(), objectId?.Trim().ToLowerInvariant(), name, groups, overage);
     }
 }
 

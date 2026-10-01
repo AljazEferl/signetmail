@@ -167,7 +167,7 @@ public static partial class PortalEndpoints
     private static IResult GetMe(HttpContext http)
     {
         var access = Access(http);
-        return Results.Ok(new MeDto(access.User.Upn, access.User.DisplayName, access.GlobalRole, access.IsOwner, access.HasAnyRole));
+        return Results.Ok(new MeDto(access.User.Upn, access.User.DisplayName, access.GlobalRole, access.IsOwner, access.HasAnyRole, access.User.GroupsOverage));
     }
 
     // ---------------------------------------------------------------- organizacije
@@ -806,7 +806,7 @@ public static partial class PortalEndpoints
         var principal = input.Principal?.Trim().ToLowerInvariant();
         if (string.IsNullOrWhiteSpace(principal) || (!principal.Contains('@') && !Guid.TryParse(principal, out _)))
         {
-            return Problem(400, "Oseba je UPN (ime@podjetje.si) ali Entra object id.");
+            return Problem(400, "Oseba je UPN (ime@podjetje.si), Entra object id osebe ali object id varnostne skupine.");
         }
 
         if (input.Role is PortalRole.None) return Problem(400, "Izberite vlogo.");

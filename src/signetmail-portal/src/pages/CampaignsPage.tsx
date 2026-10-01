@@ -19,7 +19,7 @@ import {
   Subtitle2,
   Switch,
 } from "@fluentui/react-components";
-import { AddRegular, ArrowDownloadRegular, ArrowUploadRegular, DataBarVerticalRegular, DeleteRegular, EditRegular } from "@fluentui/react-icons";
+import { AddRegular, ArrowDownloadRegular, CheckmarkRegular, ArrowUploadRegular, DataBarVerticalRegular, DeleteRegular, EditRegular } from "@fluentui/react-icons";
 import { useEffect, useRef, useState } from "react";
 import { ConfirmDialog } from "../components/common";
 import { useI18n, type I18n } from "../i18n";
@@ -28,7 +28,8 @@ import { atLeast, buildTree, flattenTree } from "../lib/roles";
 import { fromLocalInput, toLocalInput } from "../lib/schedule";
 import type { Campaign, CampaignInput, CampaignState, CampaignStats } from "../lib/types";
 
-const stateColors: Record<CampaignState, "success" | "informative" | "danger" | "subtle"> = {
+const stateColors: Record<CampaignState, "success" | "informative" | "danger" | "subtle" | "warning"> = {
+  Pending: "warning",
   Active: "success",
   Scheduled: "informative",
   Ended: "danger",
@@ -61,7 +62,15 @@ export function CampaignsPage() {
   const [editing, setEditing] = useState<Campaign | "new" | null>(null);
   const [deleting, setDeleting] = useState<Campaign | null>(null);
   const [viewing, setViewing] = useState<Campaign | null>(null);
-  const canCreate = organizations.some((o) => atLeast(o.role, "Admin"));
+  const approve = (campaign: Campaign) =>
+    api
+      .approveCampaign(campaign.id)
+      .then(() => {
+        notify(t("campaigns.approved"));
+        campaigns.reload();
+      })
+      .catch(fail);
+  const canCreate = organizations.some((o) => atLeast(o.role, "Editor"));
 
   return (
     <div className="page">
@@ -120,6 +129,16 @@ export function CampaignsPage() {
                     <Badge appearance="tint" color={stateColors[c.state]}>
                       {t(`campaigns.state.${c.state}`)}
                     </Badge>
+                    {c.state === "Pending" && (
+                      <Caption1 className="muted" style={{ display: "block" }}>
+                        {t("campaigns.pendingHint")}
+                      </Caption1>
+                    )}
+                    {c.approvedBy && c.approvedBy !== "system" && (
+                      <Caption1 className="muted" style={{ display: "block" }}>
+                        {t("campaigns.approvedBy", { name: c.approvedBy })}
+                      </Caption1>
+                    )}
                     {windowText(c, t, formatDateTime) && (
                       <Caption1 className="muted" style={{ display: "block" }}>
                         {windowText(c, t, formatDateTime)}
@@ -132,12 +151,13 @@ export function CampaignsPage() {
                   <td style={{ textAlign: "right" }}>{clickRate(c.clicks, c.served, locale)}</td>
                   <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                     <Button size="small" appearance="subtle" icon={<DataBarVerticalRegular />} aria-label={t("campaigns.stats")} onClick={() => setViewing(c)} />
-                    {c.canEdit && (
-                      <>
-                        <Button size="small" appearance="subtle" icon={<EditRegular />} aria-label={t("campaigns.edit")} onClick={() => setEditing(c)} />
-                        <Button size="small" appearance="subtle" icon={<DeleteRegular />} aria-label={t("campaigns.delete")} onClick={() => setDeleting(c)} />
-                      </>
+                    {c.canApprove && c.state === "Pending" && (
+                      <Button size="small" appearance="primary" icon={<CheckmarkRegular />} onClick={() => approve(c)}>
+                        {t("campaigns.approve")}
+                      </Button>
                     )}
+                    {c.canEdit && <Button size="small" appearance="subtle" icon={<EditRegular />} aria-label={t("campaigns.edit")} onClick={() => setEditing(c)} />}
+                    {c.canDelete && <Button size="small" appearance="subtle" icon={<DeleteRegular />} aria-label={t("campaigns.delete")} onClick={() => setDeleting(c)} />}
                   </td>
                 </tr>
               ))}
@@ -184,7 +204,7 @@ const emptyInput: CampaignInput = { name: "", bannerUrl: "", targetUrl: "", altT
 function CampaignDialog({ campaign, onClose, onSaved }: { campaign: Campaign | "new" | null; onClose: () => void; onSaved: () => void }) {
   const { api, organizations, fail, notify } = usePortal();
   const { t } = useI18n();
-  const administered = flattenTree(buildTree(organizations)).filter((o) => atLeast(o.role, "Admin"));
+  const administered = flattenTree(buildTree(organizations)).filter((o) => atLeast(o.role, "Editor"));
   const existing = campaign !== "new" ? campaign : null;
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const fileInput = useRef<HTMLInputElement>(null);
@@ -241,6 +261,7 @@ function CampaignDialog({ campaign, onClose, onSaved }: { campaign: Campaign | "
     }
   };
 
+  const isAdmin = atLeast(organizations.find((o) => o.id === organizationId)?.role, "Admin");
   const ready = input.name.trim() && input.bannerUrl.trim() && input.targetUrl.trim() && input.altText.trim() && organizationId;
 
   return (
@@ -249,6 +270,11 @@ function CampaignDialog({ campaign, onClose, onSaved }: { campaign: Campaign | "
         <DialogBody>
           <DialogTitle>{existing ? t("campaigns.editTitle") : t("campaigns.new")}</DialogTitle>
           <DialogContent className="stack">
+            {organizationId && !isAdmin && (
+              <MessageBar intent="info">
+                <MessageBarBody>{t("campaigns.editorNote")}</MessageBarBody>
+              </MessageBar>
+            )}
             <Field label={t("campaigns.field.organization")}>
               <Select value={organizationId} disabled={!!existing} onChange={(_, d) => setOrganizationId(d.value)}>
                 {administered.map((o) => (

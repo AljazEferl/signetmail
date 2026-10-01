@@ -141,7 +141,7 @@ public sealed partial class SignatureConfigCache(
         var root = organizations.FirstOrDefault(o => o.ParentId is null)?.Slug ?? "";
         var allCampaigns = await db.Campaigns.AsNoTracking().ToListAsync(cancellationToken);
         var campaigns = allCampaigns
-            .Where(c => c.Enabled)
+            .Where(c => c.Enabled && c.ApprovedBy != null)
             .OrderBy(c => c.Priority).ThenBy(c => c.CreatedUtc)
             .Select(c => new CampaignDefinition
             {

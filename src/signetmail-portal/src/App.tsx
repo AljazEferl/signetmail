@@ -149,7 +149,14 @@ function Shell({ children }: { children: ReactNode }) {
           <LanguageSwitcher />
         </div>
       </nav>
-      <main className="main">{children}</main>
+      <main className="main">
+        {me.groupsOverage && (
+          <MessageBar intent="warning">
+            <MessageBarBody>{t("app.groupsOverage")}</MessageBarBody>
+          </MessageBar>
+        )}
+        {children}
+      </main>
     </div>
   );
 }

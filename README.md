@@ -108,10 +108,24 @@ Spletni portal za upravljanje podpisov na `https://<api>/portal/`.
 
 | Vloga | Sme |
 |---|---|
-| Bralec | ogled podpisov, pravil, predogledov |
-| Urednik | urejanje osnutkov, pošiljanje v pregled, povrnitev verzije v osnutek |
-| Admin | objava, izklop, brisanje, pravila, podatki organizacije, podrejene organizacije, dostopi (do Admin) |
+| Bralec | ogled podpisov, pravil, kampanj in statistike, predogledi |
+| Urednik | urejanje osnutkov, pošiljanje v pregled, povrnitev verzije v osnutek, **priprava kampanj** (potrdi jih Admin) |
+| Admin | objava, izklop, brisanje, pravila, **potrjevanje kampanj**, podatki organizacije, podrejene organizacije, dostopi (do Admin) |
 | Lastnik | vse, tudi organizacije na najvišji ravni in globalni dostopi (samo globalna vloga) |
+
+Učinkovita vloga je največja izmed globalne vloge, vloge na organizaciji ali kateri koli nadrejeni in (za podpis) vloge na podpisu.
+Razpredelnica pravic je v portalu na strani *Dostopi*.
+
+**Priporočena razdelitev:** majhna skupina Adminov (ali Lastnikov) na vrhu drevesa za objavo in pravila; urejevalci
+(npr. marketing, komunikacije) dobijo vlogo Urednik na *svoji organizaciji* (velja tudi za vse pod njo) ali samo na
+*posameznih podpisih*; vsi ostali, ki morajo kaj videti, Bralec. Urednik ničesar ne spusti med uporabnike sam:
+podpis objavi Admin po pregledu, Urednikovo kampanjo pa potrdi Admin (vsaka Urednikova sprememba potrditev razveljavi).
+
+**Vloge za skupine (Entra):** vlogo lahko dodeliš tudi varnostni skupini namesto vsakemu posebej. V *Dostopi* vnesi
+object ID skupine (Entra → Groups → Object Id); vsi člani skupine dobijo vlogo. Za to mora žeton vsebovati skupine:
+v registraciji aplikacije *Token configuration → Add groups claim → Security groups* (za *Access* žeton), po možnosti
+*Groups assigned to the application*, da jih ni preveč. Če ima oseba preveč skupin, Entra seznam izpusti (preseganje
+omejitve ~200); portal to pokaže z opozorilom in takrat velja le vloga, dodeljena osebi neposredno.
 
 - **Revizijska sled**: vsaka sprememba (kdo, kdaj, kaj) za lastnika in admine organizacij.
 

@@ -3,7 +3,7 @@ using SignetMail.Core.Models;
 
 namespace SignetMail.Api.Portal;
 
-public sealed record MeDto(string Upn, string DisplayName, PortalRole GlobalRole, bool IsOwner, bool HasAnyAccess);
+public sealed record MeDto(string Upn, string DisplayName, PortalRole GlobalRole, bool IsOwner, bool HasAnyAccess, bool GroupsOverage = false);
 
 public sealed record OrganizationDto(
     Guid Id,

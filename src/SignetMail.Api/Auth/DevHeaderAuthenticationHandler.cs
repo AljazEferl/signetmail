@@ -17,6 +17,9 @@ public sealed class DevHeaderAuthenticationHandler(
     public const string SchemeName = "SignetMailDev";
     public const string HeaderName = "X-SignetMail-Dev-User";
 
+    /// <summary>Neobvezno: object id-ji skupin, ločeni z vejico (za preizkus vlog, dodeljenih skupinam).</summary>
+    public const string GroupsHeaderName = "X-SignetMail-Dev-Groups";
+
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
         var value = Request.Headers[HeaderName].ToString();
@@ -25,7 +28,13 @@ public sealed class DevHeaderAuthenticationHandler(
             return Task.FromResult(AuthenticateResult.NoResult());
         }
 
-        var identity = new ClaimsIdentity([new Claim("preferred_username", value.Trim())], SchemeName);
+        var claims = new List<Claim> { new("preferred_username", value.Trim()) };
+        foreach (var group in Request.Headers[GroupsHeaderName].ToString().Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            claims.Add(new Claim("groups", group));
+        }
+
+        var identity = new ClaimsIdentity(claims, SchemeName);
         var ticket = new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName);
         return Task.FromResult(AuthenticateResult.Success(ticket));
     }

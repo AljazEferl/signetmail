@@ -127,6 +127,7 @@ export class PortalApi {
     this.request<{ id: string }>("POST", `/organizations/${organizationId}/campaigns`, input);
   updateCampaign = (id: string, input: CampaignInput) => this.request<void>("PUT", `/campaigns/${id}`, input);
   deleteCampaign = (id: string) => this.request<void>("DELETE", `/campaigns/${id}`);
+  approveCampaign = (id: string) => this.request<void>("POST", `/campaigns/${id}/approve`);
   campaignStats = (id: string, days = 90) => this.request<CampaignStats>("GET", `/campaigns/${id}/stats?days=${days}`);
   /** CSV s statistiko (z glavo za prijavo, zato ne gre za navadno povezavo). */
   async campaignStatsCsv(id: string): Promise<Blob> {

@@ -73,7 +73,8 @@ public sealed partial class DatabaseInitializer(
                   "UtmCampaign" character varying(64) NOT NULL, "IncludeInReplies" boolean NOT NULL, "Priority" integer NOT NULL,
                   "Enabled" boolean NOT NULL, "Department" text NULL, "CompanyName" text NULL, "UpnSuffix" text NULL,
                   "StartsUtc" timestamp with time zone NULL, "EndsUtc" timestamp with time zone NULL,
-                  "CreatedUtc" timestamp with time zone NOT NULL, "CreatedBy" text NOT NULL)
+                  "CreatedUtc" timestamp with time zone NOT NULL, "CreatedBy" text NOT NULL,
+                  "ApprovedBy" text NULL, "ApprovedUtc" timestamp with time zone NULL)
                 """,
                 """CREATE INDEX IF NOT EXISTS "IX_Campaigns_OrganizationId" ON "Campaigns" ("OrganizationId")""",
                 """
@@ -90,7 +91,8 @@ public sealed partial class DatabaseInitializer(
                   "BannerUrl" TEXT NOT NULL, "TargetUrl" TEXT NOT NULL, "AltText" TEXT NOT NULL,
                   "UtmCampaign" TEXT NOT NULL, "IncludeInReplies" INTEGER NOT NULL, "Priority" INTEGER NOT NULL,
                   "Enabled" INTEGER NOT NULL, "Department" TEXT NULL, "CompanyName" TEXT NULL, "UpnSuffix" TEXT NULL,
-                  "StartsUtc" TEXT NULL, "EndsUtc" TEXT NULL, "CreatedUtc" TEXT NOT NULL, "CreatedBy" TEXT NOT NULL)
+                  "StartsUtc" TEXT NULL, "EndsUtc" TEXT NULL, "CreatedUtc" TEXT NOT NULL, "CreatedBy" TEXT NOT NULL,
+                  "ApprovedBy" TEXT NULL, "ApprovedUtc" TEXT NULL)
                 """,
                 """CREATE INDEX IF NOT EXISTS "IX_Campaigns_OrganizationId" ON "Campaigns" ("OrganizationId")""",
                 """
@@ -104,6 +106,24 @@ public sealed partial class DatabaseInitializer(
         {
             await db.Database.ExecuteSqlRawAsync(statement, cancellationToken);
         }
+
+        // Tabela iz prejšnje različice (brez potrjevanja) dobi novi stolpec; obstoječe kampanje štejejo za potrjene.
+        var columns = postgres
+            ? await db.Database
+                .SqlQueryRaw<string>("SELECT column_name AS \"Value\" FROM information_schema.columns WHERE table_name = 'Campaigns'")
+                .ToListAsync(cancellationToken)
+            : await db.Database
+                .SqlQueryRaw<string>("SELECT name AS Value FROM pragma_table_info('Campaigns')")
+                .ToListAsync(cancellationToken);
+        if (columns.Contains("ApprovedBy", StringComparer.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        var dateType = postgres ? "timestamp with time zone" : "TEXT";
+        await db.Database.ExecuteSqlRawAsync("ALTER TABLE \"Campaigns\" ADD COLUMN \"ApprovedBy\" " + (postgres ? "text" : "TEXT") + " NULL", cancellationToken);
+        await db.Database.ExecuteSqlRawAsync("ALTER TABLE \"Campaigns\" ADD COLUMN \"ApprovedUtc\" " + dateType + " NULL", cancellationToken);
+        await db.Database.ExecuteSqlRawAsync("UPDATE \"Campaigns\" SET \"ApprovedBy\" = 'system', \"ApprovedUtc\" = \"CreatedUtc\"", cancellationToken);
     }
 
     private async Task SeedFromConfigurationAsync(CancellationToken cancellationToken)

@@ -12,11 +12,60 @@ import {
 import { AddRegular, DeleteRegular } from "@fluentui/react-icons";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useI18n } from "../i18n";
+import { useI18n, type MessageKey } from "../i18n";
 import { ConfirmDialog, PersonPicker } from "../components/common";
 import { useLoad, usePortal } from "../lib/context";
 import { atLeast, buildTree, flattenTree, roleDescriptionKeys, roleLabelKeys } from "../lib/roles";
 import type { AccessEntry, PortalRole, ScopeType, TemplateSummary } from "../lib/types";
+
+const ROLES: Exclude<PortalRole, "None">[] = ["Viewer", "Editor", "Admin", "Owner"];
+
+/** Kaj lahko posamezna vloga: vrstice po minimalni vlogi, ki jo zahteva dejanje. */
+const CAPABILITIES: { key: MessageKey; min: Exclude<PortalRole, "None"> }[] = [
+  { key: "access.matrix.view", min: "Viewer" },
+  { key: "access.matrix.edit", min: "Editor" },
+  { key: "access.matrix.campaign", min: "Editor" },
+  { key: "access.matrix.publish", min: "Admin" },
+  { key: "access.matrix.rules", min: "Admin" },
+  { key: "access.matrix.access", min: "Admin" },
+  { key: "access.matrix.top", min: "Owner" },
+];
+
+export function RoleMatrix() {
+  const { t } = useI18n();
+  return (
+    <div className="panel panel-pad stack">
+      <Subtitle2>{t("access.matrix.title")}</Subtitle2>
+      <table className="simple" aria-label={t("access.matrix.title")}>
+        <thead>
+          <tr>
+            <th>{t("access.matrix.role")}</th>
+            {ROLES.map((r) => (
+              <th key={r} style={{ textAlign: "center" }}>
+                {t(roleLabelKeys[r])}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {CAPABILITIES.map((c) => (
+            <tr key={c.key}>
+              <td>{t(c.key)}</td>
+              {ROLES.map((r) => {
+                const allowed = atLeast(r, c.min);
+                return (
+                  <td key={r} style={{ textAlign: "center" }} aria-label={allowed ? t("access.matrix.yes") : t("access.matrix.no")}>
+                    {allowed ? "✓" : "–"}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 export function AccessPage() {
   const { api, organizations, me, notify, fail } = usePortal();
@@ -157,7 +206,9 @@ export function AccessPage() {
               </Button>
             </div>
             <Caption1 className="muted">{role !== "None" && t(roleDescriptionKeys[role as Exclude<PortalRole, "None">])}</Caption1>
+            <Caption1 className="muted">{t("access.groupHint")}</Caption1>
           </div>
+          <RoleMatrix />
 
           {entries.loading && <Spinner />}
           {entries.error && (

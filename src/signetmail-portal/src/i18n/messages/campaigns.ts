@@ -14,6 +14,7 @@ export const en = {
   "campaigns.col.served": "Inserted",
   "campaigns.col.clicks": "Clicks",
   "campaigns.col.ctr": "Click rate",
+  "campaigns.state.Pending": "Awaiting approval",
   "campaigns.state.Active": "Running",
   "campaigns.state.Scheduled": "Scheduled",
   "campaigns.state.Ended": "Ended",
@@ -64,6 +65,11 @@ export const en = {
   "campaigns.stats.legendServed": "Inserted",
   "campaigns.stats.legendClicks": "Clicks",
   "campaigns.close": "Close",
+  "campaigns.approve": "Approve",
+  "campaigns.approved": "Campaign approved",
+  "campaigns.approvedBy": "approved by {name}",
+  "campaigns.pendingHint": "Not in any signature until an Admin approves it.",
+  "campaigns.editorNote": "You can prepare the campaign, but an Admin has to approve it before it appears in signatures. Any change you make later withdraws the approval again.",
 };
 
 export const sl: Record<keyof typeof en, string> = {
@@ -81,6 +87,7 @@ export const sl: Record<keyof typeof en, string> = {
   "campaigns.col.served": "Vstavljeno",
   "campaigns.col.clicks": "Kliki",
   "campaigns.col.ctr": "Delež klikov",
+  "campaigns.state.Pending": "Čaka na potrditev",
   "campaigns.state.Active": "Teče",
   "campaigns.state.Scheduled": "Načrtovano",
   "campaigns.state.Ended": "Končano",
@@ -131,4 +138,9 @@ export const sl: Record<keyof typeof en, string> = {
   "campaigns.stats.legendServed": "Vstavljeno",
   "campaigns.stats.legendClicks": "Kliki",
   "campaigns.close": "Zapri",
+  "campaigns.approve": "Potrdi",
+  "campaigns.approved": "Kampanja potrjena",
+  "campaigns.approvedBy": "potrdil {name}",
+  "campaigns.pendingHint": "Ni v nobenem podpisu, dokler je Admin ne potrdi.",
+  "campaigns.editorNote": "Kampanjo lahko pripravite, a jo mora pred vstavitvijo v podpise potrditi Admin. Vsaka vaša poznejša sprememba potrditev spet razveljavi.",
 };
