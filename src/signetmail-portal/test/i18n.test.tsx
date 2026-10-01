@@ -8,11 +8,12 @@ import * as audit from "../src/i18n/messages/audit";
 import * as check from "../src/i18n/messages/check";
 import * as common from "../src/i18n/messages/common";
 import * as editor from "../src/i18n/messages/editor";
+import * as importing from "../src/i18n/messages/importing";
 import * as organizations from "../src/i18n/messages/organizations";
 import * as rules from "../src/i18n/messages/rules";
 import * as signatures from "../src/i18n/messages/signatures";
 
-const modules = { access, app, audit, check, common, editor, organizations, rules, signatures };
+const modules = { access, app, audit, check, common, editor, importing, organizations, rules, signatures };
 
 beforeEach(() => window.localStorage.clear());
 afterEach(cleanup);

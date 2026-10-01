@@ -9,6 +9,7 @@ import type {
   PortalRole,
   Preview,
   Resolved,
+  ImportResult,
   Rule,
   RuleInput,
   ScopeType,
@@ -113,6 +114,10 @@ export class PortalApi {
     id: string,
     input: { upn?: string | null; kind?: SignatureKind; source?: "draft" | "live"; version?: number | null; organizationId?: string | null; content?: TemplateContent | null },
   ) => this.request<Preview>("POST", `/templates/${id}/preview`, input);
+
+  /** Pretvori obstoječ podpis v predlogo (nič se ne shrani). */
+  importSignature = (input: { organizationId: string; html: string; sampleUpn: string | null }) =>
+    this.request<ImportResult>("POST", "/import", input);
 
   rules = () => this.request<Rule[]>("GET", "/rules");
   createRule = (organizationId: string, input: RuleInput) => this.request<{ id: string }>("POST", `/organizations/${organizationId}/rules`, input);

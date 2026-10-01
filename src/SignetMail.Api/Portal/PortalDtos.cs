@@ -44,6 +44,23 @@ public sealed record TemplateCreateInput(string Slug, string Name, string? Descr
 
 public sealed record TemplateUpdateInput(string Name, string? Description, string NewHtml, string NewText, string? ReplyHtml, string? ReplyText);
 
+public sealed record ImportInput(Guid OrganizationId, string Html, string? SampleUpn = null);
+
+public sealed record ImportNoteDto(string Code, string? Detail);
+
+public sealed record ImportReplacementDto(string Variable, string Source, int Count);
+
+/// <summary>Rezultat uvoza: predloga (Liquid), predogled za vzorčno osebo ter poročilo, kaj je bilo pretvorjeno.</summary>
+public sealed record ImportDto(
+    string Html,
+    string Text,
+    string PreviewHtml,
+    string PreviewText,
+    string SampleUpn,
+    string SampleDisplayName,
+    IReadOnlyList<ImportReplacementDto> Replacements,
+    IReadOnlyList<ImportNoteDto> Notes);
+
 public sealed record PublishInput(string? Comment = null);
 
 public sealed record VersionDto(int Version, string? Comment, DateTime PublishedUtc, string PublishedBy, bool IsLive);

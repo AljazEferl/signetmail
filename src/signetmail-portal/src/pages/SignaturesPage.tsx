@@ -16,10 +16,11 @@ import {
   Spinner,
   Subtitle2,
 } from "@fluentui/react-components";
-import { AddRegular } from "@fluentui/react-icons";
+import { AddRegular, ArrowDownloadRegular } from "@fluentui/react-icons";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { OrganizationTree, SignatureFrame, StatusBadges } from "../components/common";
+import { ImportDialog } from "../components/ImportDialog";
 import { useI18n } from "../i18n";
 import { usePortal, useLoad } from "../lib/context";
 import { atLeast, roleLabelKeys, slugify } from "../lib/roles";
@@ -34,6 +35,7 @@ export function SignaturesPage() {
   const organization = organizations.find((o) => o.id === organizationId);
   const templates = useLoad(() => (organizationId ? api.templates(organizationId) : Promise.resolve([])), [organizationId]);
   const [creating, setCreating] = useState(false);
+  const [importing, setImporting] = useState(false);
 
   return (
     <div className="page">
@@ -59,9 +61,14 @@ export function SignaturesPage() {
                 </Caption1>
               </div>
               {atLeast(organization.role, "Editor") && (
-                <Button appearance="primary" icon={<AddRegular />} onClick={() => setCreating(true)}>
-                  {t("signatures.new")}
-                </Button>
+                <div className="row">
+                  <Button icon={<ArrowDownloadRegular />} onClick={() => setImporting(true)}>
+                    {t("import.button")}
+                  </Button>
+                  <Button appearance="primary" icon={<AddRegular />} onClick={() => setCreating(true)}>
+                    {t("signatures.new")}
+                  </Button>
+                </div>
               )}
             </div>
           )}
@@ -81,6 +88,15 @@ export function SignaturesPage() {
           </div>
         </div>
       </div>
+
+      {organization && (
+        <ImportDialog
+          open={importing}
+          organizationId={organization.id}
+          onClose={() => setImporting(false)}
+          onCreated={(id) => navigate(`/templates/${id}`)}
+        />
+      )}
 
       {organization && (
         <NewTemplateDialog

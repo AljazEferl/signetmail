@@ -103,6 +103,19 @@ export interface RuleInput {
   endsUtc?: string | null;
 }
 
+export interface ImportResult {
+  /** Predloga (Liquid) in njena besedilna verzija. */
+  html: string;
+  text: string;
+  /** Predogled za vzorčno osebo. */
+  previewHtml: string;
+  previewText: string;
+  sampleUpn: string;
+  sampleDisplayName: string;
+  replacements: { variable: string; source: string; count: number }[];
+  notes: { code: string; detail: string | null }[];
+}
+
 export interface AccessEntry {
   id: string;
   principal: string;

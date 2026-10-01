@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using SignetMail.Api.Data;
 using SignetMail.Api.Signatures;
 using SignetMail.Api.Users;
+using SignetMail.Core.Html;
+using SignetMail.Core.Import;
 using SignetMail.Core.Models;
 using SignetMail.Core.Rendering;
 
@@ -52,6 +54,7 @@ public static partial class PortalEndpoints
         portal.MapGet("/templates/{id:guid}/versions", ListVersions);
         portal.MapPost("/templates/{id:guid}/versions/{version:int}/restore", RestoreVersion);
         portal.MapPost("/templates/{id:guid}/preview", PreviewTemplate);
+        portal.MapPost("/import", ImportSignature);
 
         portal.MapGet("/rules", ListRules);
         portal.MapPost("/organizations/{id:guid}/rules", CreateRule);
@@ -117,6 +120,22 @@ public static partial class PortalEndpoints
         {
             return Problem(400, ex.Message);
         }
+    }
+
+    /// <summary>Podpis ne sme vsebovati skript, obdelovalcev dogodkov, javascript: povezav ipd. (velja za vse vloge).</summary>
+    private static IResult? CheckHtmlSafe(params string?[] htmlParts)
+    {
+        var found = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var html in htmlParts)
+        {
+            if (string.IsNullOrWhiteSpace(html)) continue;
+            if (html.Length > HtmlParser.MaxLength) return Problem(413, $"Signature HTML is too long (max {HtmlParser.MaxLength / 1024} KB).");
+            foreach (var item in SignatureHtmlSanitizer.Run(html).Dangerous) found.Add(item);
+        }
+
+        return found.Count == 0
+            ? null
+            : Problem(400, "The signature contains elements that are not allowed in e-mail signatures: " + string.Join(", ", found) + ". Remove them and save again.");
     }
 
     private const string StarterHtml = """
@@ -386,6 +405,7 @@ public static partial class PortalEndpoints
         if (access.RoleForTemplate(id) < PortalRole.Editor) return Forbidden("Za urejanje potrebujete vlogo Editor.");
         if (string.IsNullOrWhiteSpace(input.Name)) return Problem(400, "Ime je obvezno.");
         if (ValidateTemplate(renderer, t.Slug, input.NewHtml, input.NewText, input.ReplyHtml, input.ReplyText) is { } invalid) return invalid;
+        if (CheckHtmlSafe(input.NewHtml, input.ReplyHtml) is { } unsafeHtml) return unsafeHtml;
 
         t.Name = input.Name.Trim();
         t.Description = input.Description;
@@ -589,6 +609,49 @@ public static partial class PortalEndpoints
         catch (TemplateCompilationException ex)
         {
             return Problem(400, ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// Uvoz obstoječega podpisa (Outlook, CodeTwo, Signature 365 …): HTML se očisti, podatki vzorčne osebe in organizacije
+    /// postanejo spremenljivke. Nič se ne shrani — ustvarjanje osnutka je ločen korak z običajnimi pravicami in revizijo.
+    /// </summary>
+    private static async Task<IResult> ImportSignature(ImportInput input, HttpContext http, UserDirectory directory, LiquidSignatureRenderer renderer, CancellationToken ct)
+    {
+        var access = Access(http);
+        var organization = access.Tree.Find(input.OrganizationId);
+        if (organization is null) return Problem(404, "Organization does not exist.");
+        if (access.RoleForOrganization(input.OrganizationId) < PortalRole.Editor) return Forbidden("Importing a signature requires the Editor role on the organization.");
+        if (string.IsNullOrWhiteSpace(input.Html)) return Problem(400, "Paste the HTML of the existing signature.");
+        if (input.Html.Length > HtmlParser.MaxLength) return Problem(413, $"Signature HTML is too long (max {HtmlParser.MaxLength / 1024} KB).");
+
+        UserProfile user;
+        if (!string.IsNullOrWhiteSpace(input.SampleUpn))
+        {
+            var found = directory.FindByUpn(input.SampleUpn.Trim());
+            if (found is null) return Problem(404, $"User {input.SampleUpn} is not in the directory.");
+            user = found;
+        }
+        else
+        {
+            user = directory.FindByUpn(access.User.Upn) ?? SampleUser(access.User);
+        }
+
+        var fields = access.Tree.EffectiveFields(input.OrganizationId);
+        var result = SignatureImporter.Convert(input.Html, user, fields);
+
+        try
+        {
+            var compiled = renderer.Compile(new SignatureTemplateSource { Id = "import", NewHtml = result.Html, NewText = result.Text });
+            var rendered = await renderer.RenderAsync(compiled, SignatureKind.New, user, fields);
+            return Results.Ok(new ImportDto(
+                result.Html, result.Text, rendered.Html, rendered.Text, user.UserPrincipalName, user.DisplayName,
+                result.Replacements.Select(r => new ImportReplacementDto(r.Variable, r.Source, r.Count)).ToList(),
+                result.Notes.Select(n => new ImportNoteDto(n.Code, n.Detail)).ToList()));
+        }
+        catch (TemplateCompilationException ex)
+        {
+            return Problem(422, "The pasted signature contains Liquid code that cannot be compiled: " + ex.Message);
         }
     }
 
