@@ -25,6 +25,7 @@ export const en = {
   "audit.action.rule.create": "New rule",
   "audit.action.rule.update": "Rule changed",
   "audit.action.rule.delete": "Rule deleted",
+  "audit.action.rule.expire": "Campaign ended, rule switched off",
   "audit.action.access.grant": "Access granted",
   "audit.action.access.revoke": "Access revoked",
 };
@@ -55,6 +56,7 @@ export const sl: Record<keyof typeof en, string> = {
   "audit.action.rule.create": "Novo pravilo",
   "audit.action.rule.update": "Pravilo spremenjeno",
   "audit.action.rule.delete": "Pravilo izbrisano",
+  "audit.action.rule.expire": "Akcija potekla, pravilo izklopljeno",
   "audit.action.access.grant": "Dostop dodeljen",
   "audit.action.access.revoke": "Dostop odvzet",
 };

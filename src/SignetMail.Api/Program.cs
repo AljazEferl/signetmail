@@ -46,6 +46,8 @@ else
 }
 
 builder.Services.AddHostedService<DirectorySyncService>();
+builder.Services.AddScoped<RuleExpiry>();
+builder.Services.AddHostedService<RuleExpiryService>();
 
 // ---------- Baza (portal: organizacije, podpisi, verzije, pravila, dostopi, revizija) ----------
 // Nastavitve se preberejo ob ustvarjanju konteksta (ne ob zagonu), da jih lahko povozijo testi in okolje.
@@ -248,7 +250,7 @@ if (app.Environment.IsDevelopment())
     }).AllowAnonymous();
 
     // Kazalo: vsak uporabnik × vsak objavljen podpis, za hiter pregled.
-    app.MapGet("/dev", async (UserDirectory directory, SignatureConfigCache cache) =>
+    app.MapGet("/dev", async (UserDirectory directory, SignatureConfigCache cache, TimeProvider time) =>
     {
         var snapshot = await cache.GetAsync();
         var html = new StringBuilder("<!doctype html><meta charset=\"utf-8\"><title>SignetMail predogledi</title>")
@@ -260,7 +262,7 @@ if (app.Environment.IsDevelopment())
         foreach (var user in directory.All)
         {
             var upn = Uri.EscapeDataString(user.UserPrincipalName);
-            var selected = SignatureService.Select(snapshot, user);
+            var selected = SignatureService.Select(snapshot, user, time.GetUtcNow());
             html.Append("<tr style=\"border-top:1px solid #ddd\"><td>").Append(WebUtility.HtmlEncode(user.DisplayName))
                 .Append("<br><small>").Append(WebUtility.HtmlEncode(user.UserPrincipalName)).Append("</small></td><td>")
                 .Append(selected is null

@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -20,6 +21,9 @@ namespace SignetMail.Api.Tests;
 public sealed class ApiFactory : WebApplicationFactory<Program>
 {
     public string DatabasePath { get; } = Path.Combine(Path.GetTempPath(), $"signetmail-test-{Guid.NewGuid():N}.db");
+
+    /// <summary>Ura strežnika: privzeto prava, test jo lahko premakne (npr. na konec akcije).</summary>
+    public TestClock Clock { get; } = new();
 
     public string UploadsPath { get; } = Path.Combine(Path.GetTempPath(), $"signetmail-uploads-{Guid.NewGuid():N}");
 
@@ -45,9 +49,29 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
 
         // Pravi Negotiate (Kerberos) handler deluje samo na Kestrelu/IIS. V TestServerju ga nadomestimo
         // s handlerjem, ki se obnaša kot pravi brez Kerberos vstopnice: brez identitete, izziv 401 Negotiate.
-        builder.ConfigureTestServices(services => services.Configure<AuthenticationOptions>(options =>
-            options.Schemes.Single(s => s.Name == NegotiateDefaults.AuthenticationScheme).HandlerType =
-                typeof(NoTicketNegotiateHandler)));
+        builder.ConfigureTestServices(services =>
+        {
+            services.Configure<AuthenticationOptions>(options =>
+                options.Schemes.Single(s => s.Name == NegotiateDefaults.AuthenticationScheme).HandlerType =
+                    typeof(NoTicketNegotiateHandler));
+            services.RemoveAll<TimeProvider>();
+            services.AddSingleton<TimeProvider>(Clock);
+        });
+    }
+
+    /// <summary>Prava ura, razen če je pripeta (<see cref="Pinned"/>). Časovniki ostanejo sistemski.</summary>
+    public sealed class TestClock : TimeProvider
+    {
+        public DateTimeOffset? Pinned { get; set; }
+
+        public override DateTimeOffset GetUtcNow() => Pinned ?? System.GetUtcNow();
+
+        public override long GetTimestamp() => System.GetTimestamp();
+
+        public override long TimestampFrequency => System.TimestampFrequency;
+
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period) =>
+            System.CreateTimer(callback, state, dueTime, period);
     }
 
     private sealed class NoTicketNegotiateHandler(

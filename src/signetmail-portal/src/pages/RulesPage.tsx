@@ -24,7 +24,8 @@ import { ConfirmDialog } from "../components/common";
 import { useI18n, type I18n } from "../i18n";
 import { useLoad, usePortal } from "../lib/context";
 import { ancestors, atLeast, buildTree, flattenTree } from "../lib/roles";
-import type { Rule, RuleInput, TemplateSummary } from "../lib/types";
+import { fromLocalInput, toLocalInput } from "../lib/schedule";
+import type { Rule, RuleInput, RuleState, TemplateSummary } from "../lib/types";
 
 function criteria(rule: Rule, t: I18n["t"]): string {
   const parts = [
@@ -35,8 +36,23 @@ function criteria(rule: Rule, t: I18n["t"]): string {
   return parts.length ? parts.join(t("rules.criteria.and")) : t("rules.criteria.all");
 }
 
+const stateColors: Record<RuleState, "success" | "informative" | "danger" | "subtle"> = {
+  Active: "success",
+  Scheduled: "informative",
+  Expired: "danger",
+  Disabled: "subtle",
+};
+
+/** Obdobje akcije za pod značko stanja (npr. "do 12/10/2026, 08:00"); prazno, če pravilo ni časovno omejeno. */
+function windowText(rule: Rule, t: I18n["t"], formatDateTime: I18n["formatDateTime"]): string {
+  if (rule.state === "Scheduled" && rule.startsUtc) return t("rules.startsOn", { date: formatDateTime(rule.startsUtc) });
+  if (rule.state === "Expired" && rule.endsUtc) return t("rules.endedOn", { date: formatDateTime(rule.endsUtc) });
+  if (rule.endsUtc) return t("rules.endsOn", { date: formatDateTime(rule.endsUtc) });
+  return "";
+}
+
 export function RulesPage() {
-  const { t } = useI18n();
+  const { t, formatDateTime } = useI18n();
   const { api, organizations, notify, fail } = usePortal();
   const rules = useLoad(() => api.rules(), []);
   const [editing, setEditing] = useState<Rule | "new" | null>(null);
@@ -95,9 +111,14 @@ export function RulesPage() {
                   <td>{rule.templateName}</td>
                   <td>{rule.organizationName}</td>
                   <td>
-                    <Badge appearance="tint" color={rule.enabled ? "success" : "subtle"}>
-                      {rule.enabled ? t("rules.enabled") : t("rules.disabled")}
+                    <Badge appearance="tint" color={stateColors[rule.state]}>
+                      {t(`rules.state.${rule.state}`)}
                     </Badge>
+                    {windowText(rule, t, formatDateTime) && (
+                      <Caption1 className="muted" style={{ display: "block" }}>
+                        {windowText(rule, t, formatDateTime)}
+                      </Caption1>
+                    )}
                   </td>
                   <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                     {rule.canEdit && (
@@ -151,6 +172,7 @@ function RuleDialog({ rule, onClose, onSaved }: { rule: Rule | "new" | null; onC
   const { t } = useI18n();
   const administered = flattenTree(buildTree(organizations)).filter((o) => atLeast(o.role, "Admin"));
   const existing = rule !== "new" ? rule : null;
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   const [organizationId, setOrganizationId] = useState("");
   const [templates, setTemplates] = useState<TemplateSummary[]>([]);
@@ -169,6 +191,8 @@ function RuleDialog({ rule, onClose, onSaved }: { rule: Rule | "new" | null; onC
             department: existing.department,
             companyName: existing.companyName,
             upnSuffix: existing.upnSuffix,
+            startsUtc: existing.startsUtc,
+            endsUtc: existing.endsUtc,
           }
         : { templateId: "", enabled: true, priority: null },
     );
@@ -249,6 +273,19 @@ function RuleDialog({ rule, onClose, onSaved }: { rule: Rule | "new" | null; onC
                 />
               </Field>
               <Switch label={t("rules.enabled")} checked={input.enabled} onChange={(_, d) => set({ enabled: d.checked })} />
+            </div>
+            <Caption1 className="muted">
+              <b>{t("rules.campaign.title")}</b>
+              <br />
+              {t("rules.campaign.intro")}
+            </Caption1>
+            <div className="row">
+              <Field label={t("rules.field.startsUtc")} hint={t("rules.field.startsHint", { zone })} style={{ flex: 1 }}>
+                <Input type="datetime-local" value={toLocalInput(input.startsUtc)} onChange={(_, d) => set({ startsUtc: fromLocalInput(d.value) })} />
+              </Field>
+              <Field label={t("rules.field.endsUtc")} hint={t("rules.field.endsHint", { zone })} style={{ flex: 1 }}>
+                <Input type="datetime-local" value={toLocalInput(input.endsUtc)} onChange={(_, d) => set({ endsUtc: fromLocalInput(d.value) })} />
+              </Field>
             </div>
             <Field label={t("rules.field.description")}>
               <Input value={input.description ?? ""} onChange={(_, d) => set({ description: d.value })} />

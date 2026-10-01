@@ -13,6 +13,50 @@ public sealed class TemplateAssignmentTests
         CompanyName = "Primer",
     };
 
+    private static readonly DateTimeOffset Start = new(2026, 10, 5, 8, 0, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset End = new(2026, 10, 12, 8, 0, 0, TimeSpan.Zero);
+
+    private static TemplateRule[] Campaign() =>
+    [
+        new() { TemplateId = "akcija", Department = "Finance", StartsUtc = Start, EndsUtc = End },
+        new() { TemplateId = "default" },
+    ];
+
+    [Fact]
+    public void Rule_is_active_from_start_inclusive_until_end_exclusive()
+    {
+        var rule = Campaign()[0];
+
+        Assert.False(rule.IsActiveAt(Start.AddTicks(-1)));
+        Assert.True(rule.IsActiveAt(Start));
+        Assert.True(rule.IsActiveAt(End.AddTicks(-1)));
+        Assert.False(rule.IsActiveAt(End));
+    }
+
+    [Fact]
+    public void Campaign_wins_only_inside_its_window_and_default_applies_before_and_after()
+    {
+        Assert.Equal("default", TemplateAssignment.Resolve(Finance, Campaign(), now: Start.AddDays(-1)));
+        Assert.Equal("akcija", TemplateAssignment.Resolve(Finance, Campaign(), now: Start.AddDays(1)));
+        Assert.Equal("default", TemplateAssignment.Resolve(Finance, Campaign(), now: End));
+        Assert.Equal("default", TemplateAssignment.Resolve(Finance, Campaign(), now: End.AddDays(30)));
+    }
+
+    [Fact]
+    public void Open_ended_windows_and_missing_time_are_handled()
+    {
+        TemplateRule[] fromOnly = [new() { TemplateId = "x", StartsUtc = Start }, new() { TemplateId = "default" }];
+        TemplateRule[] untilOnly = [new() { TemplateId = "y", EndsUtc = End }, new() { TemplateId = "default" }];
+
+        Assert.Equal("default", TemplateAssignment.Resolve(Finance, fromOnly, now: Start.AddSeconds(-1)));
+        Assert.Equal("x", TemplateAssignment.Resolve(Finance, fromOnly, now: Start.AddYears(5)));
+        Assert.Equal("y", TemplateAssignment.Resolve(Finance, untilOnly, now: End.AddYears(-5)));
+        Assert.Equal("default", TemplateAssignment.Resolve(Finance, untilOnly, now: End));
+
+        // Brez časa se okno ne upošteva (obstoječi klici).
+        Assert.Equal("akcija", TemplateAssignment.Resolve(Finance, Campaign()));
+    }
+
     [Fact]
     public void First_matching_rule_wins()
     {

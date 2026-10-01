@@ -21,6 +21,15 @@ public sealed record TemplateRule
 
     /// <summary>Npr. "@primer.si" — ujemanje s koncem UPN.</summary>
     public string? UpnSuffix { get; init; }
+
+    /// <summary>Pravilo velja od tega trenutka (vključno); prazno = od vedno. Npr. začetek akcije.</summary>
+    public DateTimeOffset? StartsUtc { get; init; }
+
+    /// <summary>Pravilo velja do tega trenutka (izključno); prazno = brez konca. Po izteku velja naslednje pravilo.</summary>
+    public DateTimeOffset? EndsUtc { get; init; }
+
+    /// <summary>Ali je pravilo ob <paramref name="now"/> znotraj svojega časovnega okna.</summary>
+    public bool IsActiveAt(DateTimeOffset now) => (StartsUtc is null || now >= StartsUtc) && (EndsUtc is null || now < EndsUtc);
 }
 
 /// <summary>Izbira za enega uporabnika: predloga in (neobvezno) profil organizacije.</summary>
@@ -31,20 +40,27 @@ public static class TemplateAssignment
     public const string DefaultTemplateId = "default";
 
     /// <summary>Vrne predlogo prvega ujemajočega pravila, sicer <paramref name="fallback"/>.</summary>
-    public static string Resolve(UserProfile user, IEnumerable<TemplateRule> rules, string fallback = DefaultTemplateId) =>
-        Select(user, rules, fallback).TemplateId;
+    public static string Resolve(UserProfile user, IEnumerable<TemplateRule> rules, string fallback = DefaultTemplateId, DateTimeOffset? now = null) =>
+        Select(user, rules, fallback, now).TemplateId;
 
     /// <summary>
     /// Vrne predlogo in profil organizacije prvega ujemajočega pravila,
     /// sicer <paramref name="fallbackTemplate"/> s privzeto organizacijo.
+    /// Če je podan <paramref name="now"/>, se pravila zunaj svojega časovnega okna (začetek/konec akcije) preskočijo;
+    /// brez njega se čas ne upošteva.
     /// </summary>
-    public static TemplateSelection Select(UserProfile user, IEnumerable<TemplateRule> rules, string fallbackTemplate = DefaultTemplateId)
+    public static TemplateSelection Select(UserProfile user, IEnumerable<TemplateRule> rules, string fallbackTemplate = DefaultTemplateId, DateTimeOffset? now = null)
     {
         ArgumentNullException.ThrowIfNull(user);
         ArgumentNullException.ThrowIfNull(rules);
 
         foreach (var rule in rules)
         {
+            if (now is { } at && !rule.IsActiveAt(at))
+            {
+                continue;
+            }
+
             if (Matches(user, rule))
             {
                 return new TemplateSelection(rule.TemplateId, Clean(rule.OrganizationId));

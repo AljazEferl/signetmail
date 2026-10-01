@@ -82,7 +82,14 @@ export interface Rule {
   companyName: string | null;
   upnSuffix: string | null;
   canEdit: boolean;
+  /** Akcija: pravilo velja od/do (ISO, UTC); prazno = brez omejitve. */
+  startsUtc: string | null;
+  endsUtc: string | null;
+  /** Stanje glede na čas na strežniku. */
+  state: RuleState;
 }
+
+export type RuleState = "Active" | "Scheduled" | "Expired" | "Disabled";
 
 export interface RuleInput {
   templateId: string;
@@ -92,6 +99,8 @@ export interface RuleInput {
   department?: string | null;
   companyName?: string | null;
   upnSuffix?: string | null;
+  startsUtc?: string | null;
+  endsUtc?: string | null;
 }
 
 export interface AccessEntry {

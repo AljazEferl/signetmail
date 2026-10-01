@@ -19,6 +19,7 @@ public sealed partial class DatabaseInitializer(
     public async Task InitializeAsync(CancellationToken cancellationToken = default)
     {
         await db.Database.EnsureCreatedAsync(cancellationToken);
+        await AddMissingColumnsAsync(cancellationToken);
 
         if (!await db.Organizations.AnyAsync(cancellationToken))
         {
@@ -26,6 +27,35 @@ public sealed partial class DatabaseInitializer(
         }
 
         await EnsureOwnersAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Shema nastane z EnsureCreated (brez migracij), ki obstoječim bazam ne doda novih stolpcev.
+    /// Zato jih ob zagonu dodamo sami (idempotentno), da nadgradnja ne zahteva izbrisa baze.
+    /// </summary>
+    private async Task AddMissingColumnsAsync(CancellationToken cancellationToken)
+    {
+        var postgres = db.Database.ProviderName?.Contains("Npgsql", StringComparison.OrdinalIgnoreCase) == true;
+        string[] columns = ["StartsUtc", "EndsUtc"];
+
+        if (postgres)
+        {
+            foreach (var column in columns)
+            {
+                await db.Database.ExecuteSqlRawAsync(
+                    $"ALTER TABLE \"Rules\" ADD COLUMN IF NOT EXISTS \"{column}\" timestamp with time zone NULL", cancellationToken);
+            }
+
+            return;
+        }
+
+        var existing = await db.Database
+            .SqlQueryRaw<string>("SELECT name AS Value FROM pragma_table_info('Rules')")
+            .ToListAsync(cancellationToken);
+        foreach (var column in columns.Where(c => !existing.Contains(c, StringComparer.OrdinalIgnoreCase)))
+        {
+            await db.Database.ExecuteSqlRawAsync($"ALTER TABLE \"Rules\" ADD COLUMN \"{column}\" TEXT NULL", cancellationToken);
+        }
     }
 
     private async Task SeedFromConfigurationAsync(CancellationToken cancellationToken)
@@ -111,6 +141,8 @@ public sealed partial class DatabaseInitializer(
                 Department = rule.Department,
                 CompanyName = rule.CompanyName,
                 UpnSuffix = rule.UpnSuffix,
+                StartsUtc = rule.StartsUtc?.UtcDateTime,
+                EndsUtc = rule.EndsUtc?.UtcDateTime,
                 Description = "Uvoženo iz konfiguracije",
             });
         }

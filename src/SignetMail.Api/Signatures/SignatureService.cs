@@ -8,7 +8,7 @@ namespace SignetMail.Api.Signatures;
 public sealed class NoSignatureAssignedException(string upn)
     : KeyNotFoundException($"Za uporabnika {upn} ni dodeljenega objavljenega podpisa.");
 
-public sealed class SignatureService(SignatureConfigCache cache, LiquidSignatureRenderer renderer)
+public sealed class SignatureService(SignatureConfigCache cache, LiquidSignatureRenderer renderer, TimeProvider time)
 {
     /// <param name="templateOverride">Samo za predogled: prisili podpis (slug) ne glede na pravila.</param>
     /// <param name="organizationOverride">Samo za predogled: prisili organizacijo (slug).</param>
@@ -20,7 +20,7 @@ public sealed class SignatureService(SignatureConfigCache cache, LiquidSignature
         CancellationToken cancellationToken = default)
     {
         var snapshot = await cache.GetAsync(cancellationToken);
-        var selection = Select(snapshot, user);
+        var selection = Select(snapshot, user, time.GetUtcNow());
 
         var templateSlug = Blank(templateOverride) ?? selection?.TemplateId ?? throw new NoSignatureAssignedException(user.UserPrincipalName);
         var organizationSlug = Blank(organizationOverride) ?? selection?.OrganizationId ?? snapshot.RootOrganizationSlug;
@@ -33,10 +33,10 @@ public sealed class SignatureService(SignatureConfigCache cache, LiquidSignature
         return await renderer.RenderAsync(template, kind, user, organization);
     }
 
-    /// <summary>Katero pravilo velja za uporabnika; null = nobeno.</summary>
-    public static TemplateSelection? Select(SignatureSnapshot snapshot, UserProfile user)
+    /// <summary>Katero pravilo velja za uporabnika ob <paramref name="now"/> (akcije izven svojega okna se preskočijo); null = nobeno.</summary>
+    public static TemplateSelection? Select(SignatureSnapshot snapshot, UserProfile user, DateTimeOffset now)
     {
-        var selection = TemplateAssignment.Select(user, snapshot.Rules, fallbackTemplate: "");
+        var selection = TemplateAssignment.Select(user, snapshot.Rules, fallbackTemplate: "", now);
         return selection.TemplateId.Length == 0 ? null : selection;
     }
 

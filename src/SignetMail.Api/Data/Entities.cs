@@ -116,6 +116,12 @@ public sealed class AssignmentRule
     public string? CompanyName { get; set; }
     public string? UpnSuffix { get; set; }
 
+    /// <summary>Časovno omejeno pravilo (akcija): velja od (vključno), UTC. Prazno = od vedno.</summary>
+    public DateTime? StartsUtc { get; set; }
+
+    /// <summary>Velja do (izključno), UTC. Po izteku se pravilo samodejno izklopi (<see cref="Enabled"/> = false).</summary>
+    public DateTime? EndsUtc { get; set; }
+
     public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
 }
 

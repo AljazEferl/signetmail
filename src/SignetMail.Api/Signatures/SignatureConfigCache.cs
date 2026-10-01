@@ -118,6 +118,8 @@ public sealed partial class SignatureConfigCache(
                 Department = r.Department,
                 CompanyName = r.CompanyName,
                 UpnSuffix = r.UpnSuffix,
+                StartsUtc = RuleSchedule.ToOffset(r.StartsUtc),
+                EndsUtc = RuleSchedule.ToOffset(r.EndsUtc),
             })
             .ToList();
 

@@ -607,9 +607,10 @@ public static partial class PortalEndpoints
 
     // ---------------------------------------------------------------- pravila
 
-    private static async Task<IResult> ListRules(HttpContext http, SignetMailDbContext db, CancellationToken ct)
+    private static async Task<IResult> ListRules(HttpContext http, SignetMailDbContext db, TimeProvider time, CancellationToken ct)
     {
         var access = Access(http);
+        var now = time.GetUtcNow();
         var visible = access.VisibleOrganizations();
         var rules = await db.Rules.AsNoTracking().OrderBy(r => r.Priority).ThenBy(r => r.CreatedUtc).ToListAsync(ct);
         var templateNames = await db.Templates.AsNoTracking().ToDictionaryAsync(t => t.Id, t => t.Name, ct);
@@ -619,7 +620,8 @@ public static partial class PortalEndpoints
             .Select(r => new RuleDto(
                 r.Id, r.OrganizationId, access.Tree.Find(r.OrganizationId)?.Name ?? "?", r.TemplateId,
                 templateNames.GetValueOrDefault(r.TemplateId, "?"), r.Priority, r.Enabled, r.Description,
-                r.Department, r.CompanyName, r.UpnSuffix, access.RoleForOrganization(r.OrganizationId) >= PortalRole.Admin))
+                r.Department, r.CompanyName, r.UpnSuffix, access.RoleForOrganization(r.OrganizationId) >= PortalRole.Admin,
+                RuleSchedule.AsUtc(r.StartsUtc), RuleSchedule.AsUtc(r.EndsUtc), RuleSchedule.StateOf(r, now)))
             .ToList();
         return Results.Ok(result);
     }
@@ -636,12 +638,13 @@ public static partial class PortalEndpoints
         return null;
     }
 
-    private static async Task<IResult> CreateRule(Guid id, RuleInput input, HttpContext http, SignetMailDbContext db, SignatureConfigCache cache, CancellationToken ct)
+    private static async Task<IResult> CreateRule(Guid id, RuleInput input, HttpContext http, SignetMailDbContext db, SignatureConfigCache cache, TimeProvider time, CancellationToken ct)
     {
         var access = Access(http);
         if (access.Tree.Find(id) is null) return Problem(404, "Organizacija ne obstaja.");
         if (access.RoleForOrganization(id) < PortalRole.Admin) return Forbidden("Pravila ureja Admin organizacije.");
         if (await ValidateRule(id, input, access, db, ct) is { } invalid) return invalid;
+        if (RuleSchedule.Validate(input.StartsUtc, input.EndsUtc, input.Enabled, time.GetUtcNow()) is { } badWindow) return Problem(400, badWindow);
 
         var priority = input.Priority ?? ((await db.Rules.MaxAsync(r => (int?)r.Priority, ct) ?? 0) + 10);
         var rule = new AssignmentRule
@@ -654,21 +657,24 @@ public static partial class PortalEndpoints
             Department = Blank(input.Department),
             CompanyName = Blank(input.CompanyName),
             UpnSuffix = Blank(input.UpnSuffix),
+            StartsUtc = RuleSchedule.AsUtc(input.StartsUtc),
+            EndsUtc = RuleSchedule.AsUtc(input.EndsUtc),
         };
         db.Rules.Add(rule);
-        db.AddAudit(Actor(access), "rule.create", "Rule", rule.Id, id, $"Novo pravilo (prioriteta {priority})");
+        db.AddAudit(Actor(access), "rule.create", "Rule", rule.Id, id, $"Novo pravilo (prioriteta {priority}){ScheduleSummary(rule)}");
         await db.SaveChangesAsync(ct);
         cache.Invalidate();
         return Results.Created($"/api/portal/rules/{rule.Id}", new { rule.Id });
     }
 
-    private static async Task<IResult> UpdateRule(Guid id, RuleInput input, HttpContext http, SignetMailDbContext db, SignatureConfigCache cache, CancellationToken ct)
+    private static async Task<IResult> UpdateRule(Guid id, RuleInput input, HttpContext http, SignetMailDbContext db, SignatureConfigCache cache, TimeProvider time, CancellationToken ct)
     {
         var access = Access(http);
         var rule = await db.Rules.FindAsync([id], ct);
         if (rule is null) return Problem(404, "Pravilo ne obstaja.");
         if (access.RoleForOrganization(rule.OrganizationId) < PortalRole.Admin) return Forbidden("Pravila ureja Admin organizacije.");
         if (await ValidateRule(rule.OrganizationId, input, access, db, ct) is { } invalid) return invalid;
+        if (RuleSchedule.Validate(input.StartsUtc, input.EndsUtc, input.Enabled, time.GetUtcNow()) is { } badWindow) return Problem(400, badWindow);
 
         rule.TemplateId = input.TemplateId;
         rule.Priority = input.Priority ?? rule.Priority;
@@ -677,7 +683,9 @@ public static partial class PortalEndpoints
         rule.Department = Blank(input.Department);
         rule.CompanyName = Blank(input.CompanyName);
         rule.UpnSuffix = Blank(input.UpnSuffix);
-        db.AddAudit(Actor(access), "rule.update", "Rule", id, rule.OrganizationId, $"Posodobljeno pravilo (prioriteta {rule.Priority})");
+        rule.StartsUtc = RuleSchedule.AsUtc(input.StartsUtc);
+        rule.EndsUtc = RuleSchedule.AsUtc(input.EndsUtc);
+        db.AddAudit(Actor(access), "rule.update", "Rule", id, rule.OrganizationId, $"Posodobljeno pravilo (prioriteta {rule.Priority}){ScheduleSummary(rule)}");
         await db.SaveChangesAsync(ct);
         cache.Invalidate();
         return Results.NoContent();
@@ -698,6 +706,11 @@ public static partial class PortalEndpoints
     }
 
     private static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    private static string ScheduleSummary(AssignmentRule rule) =>
+        rule.StartsUtc is null && rule.EndsUtc is null
+            ? ""
+            : $", velja {(rule.StartsUtc is { } s ? $"od {s:yyyy-MM-dd HH:mm} UTC" : "od vedno")} {(rule.EndsUtc is { } e ? $"do {e:yyyy-MM-dd HH:mm} UTC" : "brez konca")}";
 
     // ---------------------------------------------------------------- dostopi
 
@@ -815,7 +828,7 @@ public static partial class PortalEndpoints
     }
 
     /// <summary>"Kateri podpis dobi ta oseba in zakaj" — za preverjanje pravil pred spremembo.</summary>
-    private static async Task<IResult> Resolve(string upn, HttpContext http, UserDirectory directory, SignatureConfigCache cache, SignatureService signatures, SignetMailDbContext db, CancellationToken ct)
+    private static async Task<IResult> Resolve(string upn, HttpContext http, UserDirectory directory, SignatureConfigCache cache, SignatureService signatures, SignetMailDbContext db, TimeProvider time, CancellationToken ct)
     {
         var access = Access(http);
         if (!access.HasAnyRole) return Forbidden();
@@ -823,7 +836,7 @@ public static partial class PortalEndpoints
         if (user is null) return Problem(404, $"Uporabnika {upn} ni v imeniku.");
 
         var snapshot = await cache.GetAsync(ct);
-        var selection = SignatureService.Select(snapshot, user);
+        var selection = SignatureService.Select(snapshot, user, time.GetUtcNow());
         if (selection is null)
         {
             return Results.Ok(new ResolveDto(user.UserPrincipalName, user.DisplayName, null, null, null, null, null,

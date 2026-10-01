@@ -73,7 +73,10 @@ public sealed record RuleDto(
     string? Department,
     string? CompanyName,
     string? UpnSuffix,
-    bool CanEdit);
+    bool CanEdit,
+    DateTime? StartsUtc = null,
+    DateTime? EndsUtc = null,
+    string State = "Active");
 
 public sealed record RuleInput(
     Guid TemplateId,
@@ -82,7 +85,9 @@ public sealed record RuleInput(
     string? Description = null,
     string? Department = null,
     string? CompanyName = null,
-    string? UpnSuffix = null);
+    string? UpnSuffix = null,
+    DateTime? StartsUtc = null,
+    DateTime? EndsUtc = null);
 
 public sealed record AccessDto(Guid Id, string Principal, string? DisplayName, PortalRole Role, ScopeType ScopeType, Guid? ScopeId, DateTime CreatedUtc, string CreatedBy);
 
