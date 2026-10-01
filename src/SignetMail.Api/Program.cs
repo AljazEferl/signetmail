@@ -69,6 +69,8 @@ builder.Services.AddScoped<DatabaseInitializer>();
 builder.Services.AddSingleton<LiquidSignatureRenderer>();
 builder.Services.AddSingleton<TemplateCatalog>();
 builder.Services.AddSingleton<SignatureConfigCache>();
+builder.Services.AddSingleton<CampaignStatsRecorder>();
+builder.Services.AddHostedService<CampaignStatsFlusher>();
 builder.Services.AddSingleton<SignatureService>();
 
 // ---------- Avtentikacija ----------
@@ -155,7 +157,7 @@ app.MapGet("/health", (UserDirectory directory) =>
 var api = app.MapGroup("/api/v1").RequireAuthorization();
 
 // Podpis za prijavljenega uporabnika: GET /api/v1/signature?kind=new|reply
-api.MapGet("/signature", async (string? kind, HttpContext http, UserResolver resolver, SignatureService signatures) =>
+api.MapGet("/signature", async (string? kind, HttpContext http, UserResolver resolver, SignatureService signatures, IOptions<SignetMailOptions> options) =>
 {
     SignatureKind? parsed = kind?.Trim().ToLowerInvariant() switch
     {
@@ -176,7 +178,10 @@ api.MapGet("/signature", async (string? kind, HttpContext http, UserResolver res
 
     try
     {
-        return Results.Ok(await signatures.RenderAsync(user, parsed.Value, cancellationToken: http.RequestAborted));
+        // Edini klic, ki šteje vstavitve: add-in in agent pokličeta ta endpoint, ko podpis res vstavljata.
+        return Results.Ok(await signatures.RenderAsync(
+            user, parsed.Value, publicBaseUrl: AddinEndpoints.PublicBaseUrl(http, options.Value), countInsertion: true,
+            cancellationToken: http.RequestAborted));
     }
     catch (KeyNotFoundException ex)
     {
@@ -186,6 +191,7 @@ api.MapGet("/signature", async (string? kind, HttpContext http, UserResolver res
 
 // ---------- Portal ----------
 app.MapPortalApi();
+app.MapCampaignRedirect();
 
 // Nastavitve prijave za spletni portal (SPA je enak za vsa okolja; kaj uporabi, pove ta datoteka).
 app.MapGet("/portal/config.json", (IOptions<SignetMailOptions> options) =>

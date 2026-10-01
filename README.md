@@ -173,6 +173,29 @@ Ena registracija aplikacije zadošča za portal in API:
 Portal te nastavitve prebere iz `/portal/config.json`, zato je isti build uporaben v vseh okoljih.
 Vloge se ne upravljajo v Entra ID, ampak v portalu (*Dostopi*), vezane na UPN ali Entra object id.
 
+## Kampanje in zasebnost (GDPR)
+
+Kampanja je pasica (slika s povezavo), ki se doda na konec podpisa izbranih ljudi za izbrano obdobje. Nastavi se v portalu pod **Kampanje**; občinstvo je določeno z enakimi kriteriji kot pri pravilih (podjetje, oddelek, konec e-pošte), uporabnik pa dobi največ eno pasico (zmaga manjša prioriteta). Ob začetku in koncu kampanje se podpis sam posodobi (pasica je del odtisa podpisa). Slika mora imeti naslov https (http samo za localhost), naloži se lahko tudi v portalu.
+
+**Kaj se meri**
+
+| Številka | Kako nastane |
+|---|---|
+| Vstavljeno | Kolikokrat je API vrnil podpis s to pasico za novo sporočilo (add-in, agent). Točna številka, odraža pošiljateljevo stran. |
+| Kliki | Pasica kaže na `/c/<id>`: strežnik prešteje klik in preusmeri na cilj z `utm_source=email-signature`, `utm_medium=email`, `utm_campaign=<oznaka>`. Že nastavljene `utm_*` vrednosti ostanejo. Kliki ljudi so ločeni od varnostnih pregledovalnikov povezav, predogledov in robotov (po User-Agentu in metodi), zato so rahlo konservativni. |
+| Delež klikov | kliki / vstavljeno |
+
+Preusmeritev deluje tudi po koncu kampanje in šteje naprej, ker stari maili ostanejo v nabiralnikih; po izbrisu kampanje povezava preneha delovati. Statistika je v portalu (graf zadnjih 30 dni) in kot CSV (`/api/portal/campaigns/<id>/stats.csv`). Kampanje ureja Admin organizacije, statistiko vidi vsak z vlogo (Viewer in več) v organizaciji.
+
+**Odprtij ne merimo** (namenoma): sledilna pikslica je nezanesljiva (Apple Mail jo sproži za vse, Outlook slike privzeto blokira, Gmail jih predpomni) in zahteva obdelavo podatkov o prejemnikih.
+
+**Zasebnost po zasnovi**
+
+- Baza hrani samo dnevne seštevke po kampanji (`CampaignStats`: kampanja, dan UTC, vstavljeno, kliki). Nobenega IP naslova, User-Agenta, piškotka, imena ali e-poštnega naslova prejemnika.
+- Preusmeritev ne postavlja piškotkov, pošlje `Referrer-Policy: no-referrer` in `Cache-Control: no-store`; User-Agent se prebere samo v pomnilniku za ločevanje robotov. Ciljni naslov je shranjen pri kampanji, ne v zahtevi, zato ni odprte preusmeritve.
+- Ker ni sledenja posameznikom in nič ni shranjeno na prejemnikovi napravi, običajno ne gre za obdelavo osebnih podatkov prejemnikov in privolitev ni potrebna. To je tehnična zasnova, ne pravno mnenje: pravno oceno (in morebitni zapis v evidenci obdelav ter obvestilo na ciljni strani) prepustite pooblaščencu za varstvo podatkov. Ciljna stran marketinga ima lastna pravila (analitika, piškotki) neodvisno od SignetMaila.
+- Za pošiljatelje (zaposlene) se beleži samo skupno število vstavitev kampanje, ne po osebi. Ustvarjanje, urejanje in brisanje kampanj je v revizijski sledi.
+
 ## Predloge
 
 Vsaka predloga je mapa v `src/SignetMail.Api/templates/`:

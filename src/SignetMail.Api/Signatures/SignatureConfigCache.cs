@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SignetMail.Api.Data;
 using SignetMail.Core.Assignment;
+using SignetMail.Core.Campaigns;
 using SignetMail.Core.Models;
 using SignetMail.Core.Rendering;
 
@@ -14,7 +15,16 @@ public sealed record SignatureSnapshot(
     IReadOnlyList<TemplateRule> Rules,
     IReadOnlyDictionary<string, CompiledSignatureTemplate> LiveTemplates,
     IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> OrganizationFields,
-    string RootOrganizationSlug);
+    string RootOrganizationSlug)
+{
+    /// <summary>Kampanje, ki se lahko vstavljo v podpise (vklopljene), po prioriteti. Okno veljavnosti se preveri ob izrisu.</summary>
+    public IReadOnlyList<CampaignDefinition> Campaigns { get; init; } = [];
+
+    /// <summary>Ciljni naslovi VSEH kampanj (tudi iztekle in izklopljene): povezave v starih mailih morajo še delovati.</summary>
+    public IReadOnlyDictionary<Guid, CampaignTarget> CampaignTargets { get; init; } = new Dictionary<Guid, CampaignTarget>();
+}
+
+public sealed record CampaignTarget(string TargetUrl, string UtmCampaign);
 
 /// <summary>
 /// Posnetek se po spremembi v portalu razveljavi (<see cref="Invalidate"/>), sicer pa osveži vsakih
@@ -129,7 +139,32 @@ public sealed partial class SignatureConfigCache(
             StringComparer.OrdinalIgnoreCase);
 
         var root = organizations.FirstOrDefault(o => o.ParentId is null)?.Slug ?? "";
-        return new SignatureSnapshot(coreRules, live, fields, root);
+        var allCampaigns = await db.Campaigns.AsNoTracking().ToListAsync(cancellationToken);
+        var campaigns = allCampaigns
+            .Where(c => c.Enabled)
+            .OrderBy(c => c.Priority).ThenBy(c => c.CreatedUtc)
+            .Select(c => new CampaignDefinition
+            {
+                Id = c.Id,
+                Name = c.Name,
+                BannerUrl = c.BannerUrl,
+                TargetUrl = c.TargetUrl,
+                AltText = c.AltText,
+                UtmCampaign = c.UtmCampaign,
+                IncludeInReplies = c.IncludeInReplies,
+                Audience = new TemplateRule
+                {
+                    Department = c.Department,
+                    CompanyName = c.CompanyName,
+                    UpnSuffix = c.UpnSuffix,
+                    StartsUtc = RuleSchedule.ToOffset(c.StartsUtc),
+                    EndsUtc = RuleSchedule.ToOffset(c.EndsUtc),
+                },
+            })
+            .ToList();
+        var targets = allCampaigns.ToDictionary(c => c.Id, c => new CampaignTarget(c.TargetUrl, c.UtmCampaign));
+
+        return new SignatureSnapshot(coreRules, live, fields, root) { Campaigns = campaigns, CampaignTargets = targets };
     }
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Objavljena verzija podpisa {Template} se ne prevede in je izpuščena")]

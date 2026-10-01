@@ -164,3 +164,54 @@ export interface PortalConfig {
   apiScope: string | null;
   devUserHeader: string | null;
 }
+
+export type CampaignState = "Active" | "Scheduled" | "Ended" | "Disabled";
+
+export interface Campaign {
+  id: string;
+  organizationId: string;
+  organizationName: string;
+  name: string;
+  bannerUrl: string;
+  targetUrl: string;
+  altText: string;
+  utmCampaign: string;
+  includeInReplies: boolean;
+  priority: number;
+  enabled: boolean;
+  department: string | null;
+  companyName: string | null;
+  upnSuffix: string | null;
+  startsUtc: string | null;
+  endsUtc: string | null;
+  state: CampaignState;
+  canEdit: boolean;
+  /** Vstavitve v nova sporočila (pošiljateljeva stran). */
+  served: number;
+  /** Kliki ljudi na pasico. */
+  clicks: number;
+}
+
+export interface CampaignInput {
+  name: string;
+  bannerUrl: string;
+  targetUrl: string;
+  altText: string;
+  utmCampaign?: string | null;
+  includeInReplies: boolean;
+  priority?: number | null;
+  enabled: boolean;
+  department?: string | null;
+  companyName?: string | null;
+  upnSuffix?: string | null;
+  startsUtc?: string | null;
+  endsUtc?: string | null;
+}
+
+export interface CampaignStats {
+  id: string;
+  name: string;
+  served: number;
+  clicks: number;
+  days: { day: string; served: number; clicks: number }[];
+}

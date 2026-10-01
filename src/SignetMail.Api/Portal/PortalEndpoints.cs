@@ -68,6 +68,7 @@ public static partial class PortalEndpoints
         portal.MapGet("/directory/users", SearchDirectory);
         portal.MapGet("/resolve", Resolve);
         portal.MapGet("/audit", ListAudit);
+        MapCampaigns(portal);
     }
 
     // ---------------------------------------------------------------- pomožno
@@ -891,7 +892,7 @@ public static partial class PortalEndpoints
     }
 
     /// <summary>"Kateri podpis dobi ta oseba in zakaj" — za preverjanje pravil pred spremembo.</summary>
-    private static async Task<IResult> Resolve(string upn, HttpContext http, UserDirectory directory, SignatureConfigCache cache, SignatureService signatures, SignetMailDbContext db, TimeProvider time, CancellationToken ct)
+    private static async Task<IResult> Resolve(string upn, HttpContext http, UserDirectory directory, SignatureConfigCache cache, SignatureService signatures, SignetMailDbContext db, TimeProvider time, Microsoft.Extensions.Options.IOptions<SignetMailOptions> options, CancellationToken ct)
     {
         var access = Access(http);
         if (!access.HasAnyRole) return Forbidden();
@@ -906,7 +907,7 @@ public static partial class PortalEndpoints
                 "Nobeno pravilo z objavljenim podpisom se ne ujema — oseba nima podpisa."));
         }
 
-        var rendered = await signatures.RenderAsync(user, SignatureKind.New, cancellationToken: ct);
+        var rendered = await signatures.RenderAsync(user, SignatureKind.New, publicBaseUrl: Addin.AddinEndpoints.PublicBaseUrl(http, options.Value), cancellationToken: ct);
         var organization = access.Tree.All.FirstOrDefault(o => o.Slug == selection.OrganizationId);
         var templateName = await db.Templates.AsNoTracking().Where(t => t.Slug == selection.TemplateId).Select(t => t.Name).FirstOrDefaultAsync(ct);
         return Results.Ok(new ResolveDto(user.UserPrincipalName, user.DisplayName, selection.TemplateId, templateName ?? selection.TemplateId,

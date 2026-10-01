@@ -8,6 +8,8 @@ public sealed class SignetMailDbContext(DbContextOptions<SignetMailDbContext> op
     public DbSet<SignatureTemplate> Templates => Set<SignatureTemplate>();
     public DbSet<TemplateVersion> TemplateVersions => Set<TemplateVersion>();
     public DbSet<AssignmentRule> Rules => Set<AssignmentRule>();
+    public DbSet<Campaign> Campaigns => Set<Campaign>();
+    public DbSet<CampaignDayStat> CampaignStats => Set<CampaignDayStat>();
     public DbSet<RoleAssignment> RoleAssignments => Set<RoleAssignment>();
     public DbSet<AuditEntry> Audit => Set<AuditEntry>();
 
@@ -36,6 +38,16 @@ public sealed class SignetMailDbContext(DbContextOptions<SignetMailDbContext> op
             e.HasIndex(r => r.OrganizationId);
             e.HasIndex(r => r.Priority);
         });
+
+        modelBuilder.Entity<Campaign>(e =>
+        {
+            e.HasIndex(c => c.OrganizationId);
+            e.Property(c => c.Name).HasMaxLength(200);
+            e.Property(c => c.AltText).HasMaxLength(200);
+            e.Property(c => c.UtmCampaign).HasMaxLength(64);
+        });
+
+        modelBuilder.Entity<CampaignDayStat>(e => e.HasKey(s => new { s.CampaignId, s.Day }));
 
         modelBuilder.Entity<RoleAssignment>(e =>
         {

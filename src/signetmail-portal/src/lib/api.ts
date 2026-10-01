@@ -2,6 +2,9 @@ import type { AuthClient } from "./auth";
 import type {
   AccessEntry,
   AuditEntry,
+  Campaign,
+  CampaignInput,
+  CampaignStats,
   DirectoryUser,
   Me,
   Organization,
@@ -118,6 +121,19 @@ export class PortalApi {
   /** Pretvori obstoječ podpis v predlogo (nič se ne shrani). */
   importSignature = (input: { organizationId: string; html: string; sampleUpn: string | null }) =>
     this.request<ImportResult>("POST", "/import", input);
+
+  campaigns = () => this.request<Campaign[]>("GET", "/campaigns");
+  createCampaign = (organizationId: string, input: CampaignInput) =>
+    this.request<{ id: string }>("POST", `/organizations/${organizationId}/campaigns`, input);
+  updateCampaign = (id: string, input: CampaignInput) => this.request<void>("PUT", `/campaigns/${id}`, input);
+  deleteCampaign = (id: string) => this.request<void>("DELETE", `/campaigns/${id}`);
+  campaignStats = (id: string, days = 90) => this.request<CampaignStats>("GET", `/campaigns/${id}/stats?days=${days}`);
+  /** CSV s statistiko (z glavo za prijavo, zato ne gre za navadno povezavo). */
+  async campaignStatsCsv(id: string): Promise<Blob> {
+    const response = await this.fetchFn(`/api/portal/campaigns/${id}/stats.csv`, { headers: await this.auth.headers() });
+    if (!response.ok) throw new ApiError(await errorMessage(response), response.status);
+    return response.blob();
+  }
 
   rules = () => this.request<Rule[]>("GET", "/rules");
   createRule = (organizationId: string, input: RuleInput) => this.request<{ id: string }>("POST", `/organizations/${organizationId}/rules`, input);

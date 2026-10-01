@@ -125,6 +125,54 @@ public sealed class AssignmentRule
     public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
 }
 
+/// <summary>
+/// Kampanja s pasico: slika s povezavo se doda na konec podpisa uporabnikov, ki ustrezajo občinstvu, v časovnem oknu.
+/// Kliki gredo prek /c/&lt;Id&gt; (štetje in preusmeritev); preusmeritev deluje tudi po koncu kampanje, ker stari maili ostanejo v nabiralnikih.
+/// </summary>
+public sealed class Campaign
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid OrganizationId { get; set; }
+    public string Name { get; set; } = "";
+    public string BannerUrl { get; set; } = "";
+    public string TargetUrl { get; set; } = "";
+    public string AltText { get; set; } = "";
+
+    /// <summary>Vrednost za utm_campaign (male črke, številke, - in _).</summary>
+    public string UtmCampaign { get; set; } = "";
+
+    public bool IncludeInReplies { get; set; }
+    public int Priority { get; set; }
+    public bool Enabled { get; set; } = true;
+
+    public string? Department { get; set; }
+    public string? CompanyName { get; set; }
+    public string? UpnSuffix { get; set; }
+
+    public DateTime? StartsUtc { get; set; }
+    public DateTime? EndsUtc { get; set; }
+
+    public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
+    public string CreatedBy { get; set; } = "";
+}
+
+/// <summary>
+/// Dnevni seštevki kampanje. Namenoma NI osebnih podatkov: brez IP naslovov, User-Agenta, piškotkov ali podatkov o prejemniku.
+/// </summary>
+public sealed class CampaignDayStat
+{
+    public Guid CampaignId { get; set; }
+
+    /// <summary>Dan po UTC.</summary>
+    public DateOnly Day { get; set; }
+
+    /// <summary>Kolikokrat je bil podpis s pasico vstavljen v novo sporočilo (pošiljateljeva stran, ne prejemnikova).</summary>
+    public long Served { get; set; }
+
+    /// <summary>Kliki ljudi na pasico (samodejni pregledovalniki povezav so izločeni).</summary>
+    public long Clicks { get; set; }
+}
+
 public enum PortalRole
 {
     None = 0,

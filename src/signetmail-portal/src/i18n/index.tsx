@@ -13,6 +13,7 @@ import * as common from "./messages/common";
 import * as editor from "./messages/editor";
 import * as importing from "./messages/importing";
 import * as organizations from "./messages/organizations";
+import * as campaigns from "./messages/campaigns";
 import * as rules from "./messages/rules";
 import * as signatures from "./messages/signatures";
 
@@ -22,9 +23,9 @@ export const languages: { code: Lang; label: string; locale: string }[] = [
   { code: "sl", label: "Slovenščina", locale: "sl-SI" },
 ];
 
-const en = { ...common.en, ...app.en, ...signatures.en, ...editor.en, ...importing.en, ...rules.en, ...check.en, ...organizations.en, ...access.en, ...audit.en };
+const en = { ...common.en, ...app.en, ...signatures.en, ...editor.en, ...importing.en, ...campaigns.en, ...rules.en, ...check.en, ...organizations.en, ...access.en, ...audit.en };
 export type MessageKey = keyof typeof en;
-const sl: Record<MessageKey, string> = { ...common.sl, ...app.sl, ...signatures.sl, ...editor.sl, ...importing.sl, ...rules.sl, ...check.sl, ...organizations.sl, ...access.sl, ...audit.sl };
+const sl: Record<MessageKey, string> = { ...common.sl, ...app.sl, ...signatures.sl, ...editor.sl, ...importing.sl, ...campaigns.sl, ...rules.sl, ...check.sl, ...organizations.sl, ...access.sl, ...audit.sl };
 const dictionaries: Record<Lang, Record<MessageKey, string>> = { en, sl };
 
 export const DEFAULT_LANG: Lang = "en";
@@ -49,6 +50,8 @@ export function readStoredLang(): Lang {
 
 export interface I18n {
   lang: Lang;
+  /** Oznaka jezika za oblikovanje števil in datumov (npr. sl-SI). */
+  locale: string;
   setLang: (lang: Lang) => void;
   t: (key: MessageKey, params?: Params) => string;
   /** Datum in ura v izbranem jeziku (npr. 30/09/2026, 12:56). */
@@ -59,6 +62,7 @@ function build(lang: Lang, setLang: (lang: Lang) => void): I18n {
   const locale = languages.find((l) => l.code === lang)?.locale ?? "en-GB";
   return {
     lang,
+    locale,
     setLang,
     t: (key, params) => translate(lang, key, params),
     formatDateTime: (iso) => {

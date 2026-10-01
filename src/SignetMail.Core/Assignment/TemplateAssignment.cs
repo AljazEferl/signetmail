@@ -73,7 +73,7 @@ public static class TemplateAssignment
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     // Pravilo brez kriterijev se ujema z vsemi (uporabno kot zadnje "catch-all" pravilo).
-    private static bool Matches(UserProfile user, TemplateRule rule)
+    public static bool Matches(UserProfile user, TemplateRule rule)
     {
         if (!string.IsNullOrWhiteSpace(rule.Department) && !Same(user.Department, rule.Department))
         {

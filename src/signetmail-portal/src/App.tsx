@@ -4,6 +4,7 @@ import {
   BuildingMultipleRegular,
   DocumentSignatureRegular,
   FlowRegular,
+  MegaphoneRegular,
   HistoryRegular,
   PersonKeyRegular,
   PersonSearchRegular,
@@ -22,6 +23,7 @@ import { AuditPage } from "./pages/AuditPage";
 import { CheckPage } from "./pages/CheckPage";
 import { EditorPage } from "./pages/EditorPage";
 import { OrganizationsPage } from "./pages/OrganizationsPage";
+import { CampaignsPage } from "./pages/CampaignsPage";
 import { RulesPage } from "./pages/RulesPage";
 import { SignaturesPage } from "./pages/SignaturesPage";
 
@@ -84,6 +86,7 @@ export function App({ auth }: { auth: AuthClient }) {
             <Route path="/organizations/:organizationId" element={<SignaturesPage />} />
             <Route path="/templates/:templateId" element={<EditorPage />} />
             <Route path="/rules" element={<RulesPage />} />
+            <Route path="/campaigns" element={<CampaignsPage />} />
             <Route path="/check" element={<CheckPage />} />
             <Route path="/structure" element={<OrganizationsPage />} />
             <Route path="/access" element={<AccessPage />} />
@@ -107,6 +110,7 @@ function Shell({ children }: { children: ReactNode }) {
   const links = [
     { to: "/", label: t("nav.signatures"), icon: <DocumentSignatureRegular /> },
     { to: "/rules", label: t("nav.rules"), icon: <FlowRegular /> },
+    { to: "/campaigns", label: t("nav.campaigns"), icon: <MegaphoneRegular /> },
     { to: "/check", label: t("nav.check"), icon: <PersonSearchRegular /> },
     { to: "/structure", label: t("nav.organizations"), icon: <BuildingMultipleRegular /> },
     { to: "/access", label: t("nav.access"), icon: <PersonKeyRegular /> },

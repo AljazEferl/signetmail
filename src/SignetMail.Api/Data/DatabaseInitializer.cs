@@ -20,6 +20,7 @@ public sealed partial class DatabaseInitializer(
     {
         await db.Database.EnsureCreatedAsync(cancellationToken);
         await AddMissingColumnsAsync(cancellationToken);
+        await AddMissingTablesAsync(cancellationToken);
 
         if (!await db.Organizations.AnyAsync(cancellationToken))
         {
@@ -55,6 +56,53 @@ public sealed partial class DatabaseInitializer(
         foreach (var column in columns.Where(c => !existing.Contains(c, StringComparer.OrdinalIgnoreCase)))
         {
             await db.Database.ExecuteSqlRawAsync($"ALTER TABLE \"Rules\" ADD COLUMN \"{column}\" TEXT NULL", cancellationToken);
+        }
+    }
+
+    /// <summary>Tabele kampanj za baze, ustvarjene pred njihovim obstojem (EnsureCreated obstoječe baze ne dopolni).</summary>
+    private async Task AddMissingTablesAsync(CancellationToken cancellationToken)
+    {
+        var postgres = db.Database.ProviderName?.Contains("Npgsql", StringComparison.OrdinalIgnoreCase) == true;
+        string[] statements = postgres
+            ?
+            [
+                """
+                CREATE TABLE IF NOT EXISTS "Campaigns" (
+                  "Id" uuid NOT NULL PRIMARY KEY, "OrganizationId" uuid NOT NULL, "Name" character varying(200) NOT NULL,
+                  "BannerUrl" text NOT NULL, "TargetUrl" text NOT NULL, "AltText" character varying(200) NOT NULL,
+                  "UtmCampaign" character varying(64) NOT NULL, "IncludeInReplies" boolean NOT NULL, "Priority" integer NOT NULL,
+                  "Enabled" boolean NOT NULL, "Department" text NULL, "CompanyName" text NULL, "UpnSuffix" text NULL,
+                  "StartsUtc" timestamp with time zone NULL, "EndsUtc" timestamp with time zone NULL,
+                  "CreatedUtc" timestamp with time zone NOT NULL, "CreatedBy" text NOT NULL)
+                """,
+                """CREATE INDEX IF NOT EXISTS "IX_Campaigns_OrganizationId" ON "Campaigns" ("OrganizationId")""",
+                """
+                CREATE TABLE IF NOT EXISTS "CampaignStats" (
+                  "CampaignId" uuid NOT NULL, "Day" date NOT NULL, "Served" bigint NOT NULL, "Clicks" bigint NOT NULL,
+                  PRIMARY KEY ("CampaignId", "Day"))
+                """,
+            ]
+            :
+            [
+                """
+                CREATE TABLE IF NOT EXISTS "Campaigns" (
+                  "Id" TEXT NOT NULL CONSTRAINT "PK_Campaigns" PRIMARY KEY, "OrganizationId" TEXT NOT NULL, "Name" TEXT NOT NULL,
+                  "BannerUrl" TEXT NOT NULL, "TargetUrl" TEXT NOT NULL, "AltText" TEXT NOT NULL,
+                  "UtmCampaign" TEXT NOT NULL, "IncludeInReplies" INTEGER NOT NULL, "Priority" INTEGER NOT NULL,
+                  "Enabled" INTEGER NOT NULL, "Department" TEXT NULL, "CompanyName" TEXT NULL, "UpnSuffix" TEXT NULL,
+                  "StartsUtc" TEXT NULL, "EndsUtc" TEXT NULL, "CreatedUtc" TEXT NOT NULL, "CreatedBy" TEXT NOT NULL)
+                """,
+                """CREATE INDEX IF NOT EXISTS "IX_Campaigns_OrganizationId" ON "Campaigns" ("OrganizationId")""",
+                """
+                CREATE TABLE IF NOT EXISTS "CampaignStats" (
+                  "CampaignId" TEXT NOT NULL, "Day" TEXT NOT NULL, "Served" INTEGER NOT NULL, "Clicks" INTEGER NOT NULL,
+                  CONSTRAINT "PK_CampaignStats" PRIMARY KEY ("CampaignId", "Day"))
+                """,
+            ];
+
+        foreach (var statement in statements)
+        {
+            await db.Database.ExecuteSqlRawAsync(statement, cancellationToken);
         }
     }
 
