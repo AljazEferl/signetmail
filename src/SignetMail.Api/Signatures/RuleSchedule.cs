@@ -72,7 +72,7 @@ public sealed partial class RuleExpiry(SignetMailDbContext db, SignatureConfigCa
             rule.Enabled = false;
             var name = templateNames.GetValueOrDefault(rule.TemplateId, "?");
             db.AddAudit(DatabaseInitializer.SystemActor, "rule.expire", "Rule", rule.Id, rule.OrganizationId,
-                $"Akcija se je iztekla: pravilo za podpis {name} je izklopljeno, veljajo ostala pravila");
+                $"Promotion ended: the rule for signature {name} was switched off, remaining rules apply");
             LogExpired(rule.Id, name);
         }
 

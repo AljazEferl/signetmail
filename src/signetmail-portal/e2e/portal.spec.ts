@@ -88,7 +88,7 @@ test("upravljanje podpisa od prijave do revizijske sledi", async ({ page }, test
 
   // 8. Revizijska sled vsebuje objavo z opombo.
   await page.getByRole("link", { name: "Revizijska sled" }).click();
-  await expect(page.getByText(`Objavljena verzija 1 podpisa ${templateName}: Prva objava iz testa`)).toBeVisible();
+  await expect(page.getByText(`Published version 1 of signature ${templateName}: Prva objava iz testa`)).toBeVisible();
   await snap(page, "07-revizija");
 
   expect(errors).toEqual([]);

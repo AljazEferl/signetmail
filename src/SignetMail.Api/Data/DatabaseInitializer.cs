@@ -228,7 +228,7 @@ public sealed partial class DatabaseInitializer(
         }
 
         db.AddAudit(SystemActor, "seed", "System", null, root.Id,
-            $"Začetno polnjenje: {organizationsBySlug.Count} organizacij, {templatesBySlug.Count} podpisov, {settings.Rules.Count} pravil.");
+            $"Initial seed: {organizationsBySlug.Count} organizations, {templatesBySlug.Count} signatures, {settings.Rules.Count} rules.");
         await db.SaveChangesAsync(cancellationToken);
         LogSeeded(organizationsBySlug.Count, templatesBySlug.Count);
     }

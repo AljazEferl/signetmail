@@ -62,6 +62,6 @@ test("akcija: pravilo z obdobjem se pokaže kot načrtovano, aktivno in izkloplj
 
   // Revizijska sled ima obdobje akcije v povzetku.
   const list = (await (await request.get("/api/portal/audit?take=50", { headers })).json()) as { action: string; summary: string }[];
-  expect(list.some((a) => a.action === "rule.update" && a.summary.includes("velja"))).toBe(true);
+  expect(list.some((a) => a.action === "rule.update" && a.summary.includes("valid"))).toBe(true);
   expect(errors).toEqual([]);
 });

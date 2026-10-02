@@ -221,7 +221,7 @@ public static partial class PortalEndpoints
         var organization = new Organization { Slug = slug!, Name = input.Name.Trim(), ParentId = input.ParentId };
         organization.SetFields(input.Fields ?? []);
         db.Organizations.Add(organization);
-        db.AddAudit(Actor(access), "organization.create", "Organization", organization.Id, organization.Id, $"Ustvarjena organizacija {organization.Name} ({slug})");
+        db.AddAudit(Actor(access), "organization.create", "Organization", organization.Id, organization.Id, $"Created organization {organization.Name} ({slug})");
         await db.SaveChangesAsync(ct);
         cache.Invalidate();
         return Results.Created($"/api/portal/organizations/{organization.Id}", new { organization.Id });
@@ -258,7 +258,7 @@ public static partial class PortalEndpoints
         }
 
         organization.UpdatedUtc = DateTime.UtcNow;
-        db.AddAudit(Actor(access), "organization.update", "Organization", id, id, $"Posodobljena organizacija {organization.Name}");
+        db.AddAudit(Actor(access), "organization.update", "Organization", id, id, $"Updated organization {organization.Name}");
         await db.SaveChangesAsync(ct);
         cache.Invalidate();
         return Results.NoContent();
@@ -303,7 +303,7 @@ public static partial class PortalEndpoints
         }
 
         var name = await LogoUploads.SaveAsync(LogoUploads.Directory(options, environment), data, kind.Extension, ct);
-        db.AddAudit(Actor(access), "organization.logo", "Organization", id, id, $"Naložen logotip za {organization.Name} ({name})");
+        db.AddAudit(Actor(access), "organization.logo", "Organization", id, id, $"Uploaded logo for {organization.Name} ({name})");
         await db.SaveChangesAsync(ct);
 
         var url = $"{Addin.AddinEndpoints.PublicBaseUrl(http, options.Value)}{LogoUploads.RoutePrefix}{name}";
@@ -328,7 +328,7 @@ public static partial class PortalEndpoints
 
         db.RoleAssignments.RemoveRange(db.RoleAssignments.Where(a => a.ScopeType == ScopeType.Organization && a.ScopeId == id));
         db.Organizations.Remove(organization);
-        db.AddAudit(Actor(access), "organization.delete", "Organization", id, organization.ParentId, $"Izbrisana organizacija {organization.Name}");
+        db.AddAudit(Actor(access), "organization.delete", "Organization", id, organization.ParentId, $"Deleted organization {organization.Name}");
         await db.SaveChangesAsync(ct);
         cache.Invalidate();
         return Results.NoContent();
@@ -384,7 +384,7 @@ public static partial class PortalEndpoints
         }
 
         db.Templates.Add(template);
-        db.AddAudit(Actor(access), "template.create", "Template", template.Id, id, $"Ustvarjen podpis {template.Name} ({slug})");
+        db.AddAudit(Actor(access), "template.create", "Template", template.Id, id, $"Created signature {template.Name} ({slug})");
         await db.SaveChangesAsync(ct);
         return Results.Created($"/api/portal/templates/{template.Id}", new { template.Id });
     }
@@ -419,7 +419,7 @@ public static partial class PortalEndpoints
         t.ReviewRequestedBy = null;
         t.UpdatedUtc = DateTime.UtcNow;
         t.UpdatedBy = Actor(access);
-        db.AddAudit(Actor(access), "template.update", "Template", id, t.OrganizationId, $"Shranjen osnutek podpisa {t.Name}");
+        db.AddAudit(Actor(access), "template.update", "Template", id, t.OrganizationId, $"Saved draft of signature {t.Name}");
         await db.SaveChangesAsync(ct);
         return Results.Ok(ToSummary(t, access));
     }
@@ -435,7 +435,7 @@ public static partial class PortalEndpoints
         db.TemplateVersions.RemoveRange(db.TemplateVersions.Where(v => v.TemplateId == id));
         db.RoleAssignments.RemoveRange(db.RoleAssignments.Where(a => a.ScopeType == ScopeType.Template && a.ScopeId == id));
         db.Templates.Remove(t);
-        db.AddAudit(Actor(access), "template.delete", "Template", id, t.OrganizationId, $"Izbrisan podpis {t.Name}");
+        db.AddAudit(Actor(access), "template.delete", "Template", id, t.OrganizationId, $"Deleted signature {t.Name}");
         await db.SaveChangesAsync(ct);
         cache.Invalidate();
         return Results.NoContent();
@@ -451,7 +451,7 @@ public static partial class PortalEndpoints
 
         t.ReviewRequested = true;
         t.ReviewRequestedBy = Actor(access);
-        db.AddAudit(Actor(access), "template.submit", "Template", id, t.OrganizationId, $"Podpis {t.Name} poslan v pregled");
+        db.AddAudit(Actor(access), "template.submit", "Template", id, t.OrganizationId, $"Signature {t.Name} submitted for review");
         await db.SaveChangesAsync(ct);
         return Results.Ok(ToSummary(t, access));
     }
@@ -484,17 +484,17 @@ public static partial class PortalEndpoints
         t.ReviewRequestedBy = null;
         t.UpdatedUtc = DateTime.UtcNow;
         db.AddAudit(Actor(access), "template.publish", "Template", id, t.OrganizationId,
-            $"Objavljena verzija {next} podpisa {t.Name}" + (input?.Comment is { Length: > 0 } c ? $": {c}" : ""));
+            $"Published version {next} of signature {t.Name}" + (input?.Comment is { Length: > 0 } c ? $": {c}" : ""));
         await db.SaveChangesAsync(ct);
         cache.Invalidate();
         return Results.Ok(ToSummary(t, access));
     }
 
     private static async Task<IResult> DisableTemplate(Guid id, HttpContext http, SignetMailDbContext db, SignatureConfigCache cache, CancellationToken ct) =>
-        await SetStatus(id, TemplateStatus.Live, TemplateStatus.Disabled, "template.disable", "izklopljen", http, db, cache, ct);
+        await SetStatus(id, TemplateStatus.Live, TemplateStatus.Disabled, "template.disable", "disabled", http, db, cache, ct);
 
     private static async Task<IResult> EnableTemplate(Guid id, HttpContext http, SignetMailDbContext db, SignatureConfigCache cache, CancellationToken ct) =>
-        await SetStatus(id, TemplateStatus.Disabled, TemplateStatus.Live, "template.enable", "ponovno vklopljen", http, db, cache, ct);
+        await SetStatus(id, TemplateStatus.Disabled, TemplateStatus.Live, "template.enable", "re-enabled", http, db, cache, ct);
 
     private static async Task<IResult> SetStatus(Guid id, TemplateStatus from, TemplateStatus to, string action, string verb, HttpContext http, SignetMailDbContext db, SignatureConfigCache cache, CancellationToken ct)
     {
@@ -506,7 +506,7 @@ public static partial class PortalEndpoints
 
         t.Status = to;
         t.UpdatedUtc = DateTime.UtcNow;
-        db.AddAudit(Actor(access), action, "Template", id, t.OrganizationId, $"Podpis {t.Name} {verb}");
+        db.AddAudit(Actor(access), action, "Template", id, t.OrganizationId, $"Signature {t.Name} {verb}");
         await db.SaveChangesAsync(ct);
         cache.Invalidate();
         return Results.Ok(ToSummary(t, access));
@@ -542,7 +542,7 @@ public static partial class PortalEndpoints
         t.ReviewRequestedBy = null;
         t.UpdatedUtc = DateTime.UtcNow;
         t.UpdatedBy = Actor(access);
-        db.AddAudit(Actor(access), "template.restore", "Template", id, t.OrganizationId, $"Verzija {version} podpisa {t.Name} povrnjena v osnutek");
+        db.AddAudit(Actor(access), "template.restore", "Template", id, t.OrganizationId, $"Restored version {version} of signature {t.Name} as a draft");
         await db.SaveChangesAsync(ct);
         return Results.Ok(ToSummary(t, access));
     }
@@ -725,7 +725,7 @@ public static partial class PortalEndpoints
             EndsUtc = RuleSchedule.AsUtc(input.EndsUtc),
         };
         db.Rules.Add(rule);
-        db.AddAudit(Actor(access), "rule.create", "Rule", rule.Id, id, $"Novo pravilo (prioriteta {priority}){ScheduleSummary(rule)}");
+        db.AddAudit(Actor(access), "rule.create", "Rule", rule.Id, id, $"New rule (priority {priority}){ScheduleSummary(rule)}");
         await db.SaveChangesAsync(ct);
         cache.Invalidate();
         return Results.Created($"/api/portal/rules/{rule.Id}", new { rule.Id });
@@ -749,7 +749,7 @@ public static partial class PortalEndpoints
         rule.UpnSuffix = Blank(input.UpnSuffix);
         rule.StartsUtc = RuleSchedule.AsUtc(input.StartsUtc);
         rule.EndsUtc = RuleSchedule.AsUtc(input.EndsUtc);
-        db.AddAudit(Actor(access), "rule.update", "Rule", id, rule.OrganizationId, $"Posodobljeno pravilo (prioriteta {rule.Priority}){ScheduleSummary(rule)}");
+        db.AddAudit(Actor(access), "rule.update", "Rule", id, rule.OrganizationId, $"Updated rule (priority {rule.Priority}){ScheduleSummary(rule)}");
         await db.SaveChangesAsync(ct);
         cache.Invalidate();
         return Results.NoContent();
@@ -763,7 +763,7 @@ public static partial class PortalEndpoints
         if (access.RoleForOrganization(rule.OrganizationId) < PortalRole.Admin) return Forbidden("Pravila ureja Admin organizacije.");
 
         db.Rules.Remove(rule);
-        db.AddAudit(Actor(access), "rule.delete", "Rule", id, rule.OrganizationId, $"Izbrisano pravilo (prioriteta {rule.Priority})");
+        db.AddAudit(Actor(access), "rule.delete", "Rule", id, rule.OrganizationId, $"Deleted rule (priority {rule.Priority})");
         await db.SaveChangesAsync(ct);
         cache.Invalidate();
         return Results.NoContent();
@@ -774,7 +774,7 @@ public static partial class PortalEndpoints
     private static string ScheduleSummary(AssignmentRule rule) =>
         rule.StartsUtc is null && rule.EndsUtc is null
             ? ""
-            : $", velja {(rule.StartsUtc is { } s ? $"od {s:yyyy-MM-dd HH:mm} UTC" : "od vedno")} {(rule.EndsUtc is { } e ? $"do {e:yyyy-MM-dd HH:mm} UTC" : "brez konca")}";
+            : $", valid {(rule.StartsUtc is { } s ? $"from {s:yyyy-MM-dd HH:mm} UTC" : "from the beginning")} {(rule.EndsUtc is { } e ? $"until {e:yyyy-MM-dd HH:mm} UTC" : "with no end")}";
 
     // ---------------------------------------------------------------- dostopi
 
@@ -861,7 +861,7 @@ public static partial class PortalEndpoints
 
         db.RoleAssignments.Remove(assignment);
         db.AddAudit(Actor(access), "access.revoke", "RoleAssignment", id, OrganizationOfScope(access, assignment.ScopeType, assignment.ScopeId, db),
-            $"{assignment.Principal}: odvzeta vloga {assignment.Role} ({assignment.ScopeType})");
+            $"{assignment.Principal}: revoked role {assignment.Role} ({assignment.ScopeType})");
         await db.SaveChangesAsync(ct);
         return Results.NoContent();
     }

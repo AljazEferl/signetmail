@@ -159,7 +159,7 @@ public static partial class PortalEndpoints
 
         db.Campaigns.Add(campaign);
         db.AddAudit(Actor(access), "campaign.create", "Campaign", campaign.Id, id,
-            $"Nova kampanja {campaign.Name}{ScheduleText(campaign)}{(campaign.ApprovedBy is null ? " (čaka na potrditev)" : "")}");
+            $"New campaign {campaign.Name}{ScheduleText(campaign)}{(campaign.ApprovedBy is null ? " (awaiting approval)" : "")}");
         await db.SaveChangesAsync(ct);
         cache.Invalidate();
         return Results.Created($"/api/portal/campaigns/{campaign.Id}", new { campaign.Id });
@@ -185,7 +185,7 @@ public static partial class PortalEndpoints
         }
 
         db.AddAudit(Actor(access), "campaign.update", "Campaign", id, campaign.OrganizationId,
-            $"Posodobljena kampanja {campaign.Name}{ScheduleText(campaign)}{(revoked ? " (potrditev razveljavljena, čaka na Admina)" : "")}");
+            $"Updated campaign {campaign.Name}{ScheduleText(campaign)}{(revoked ? " (approval revoked, awaiting Admin)" : "")}");
         await db.SaveChangesAsync(ct);
         cache.Invalidate();
         return Results.NoContent();
@@ -204,7 +204,7 @@ public static partial class PortalEndpoints
 
         db.CampaignStats.RemoveRange(db.CampaignStats.Where(s => s.CampaignId == id));
         db.Campaigns.Remove(campaign);
-        db.AddAudit(Actor(access), "campaign.delete", "Campaign", id, campaign.OrganizationId, $"Izbrisana kampanja {campaign.Name} (skupaj s statistiko)");
+        db.AddAudit(Actor(access), "campaign.delete", "Campaign", id, campaign.OrganizationId, $"Deleted campaign {campaign.Name} (including its statistics)");
         await db.SaveChangesAsync(ct);
         cache.Invalidate();
         return Results.NoContent();
@@ -220,7 +220,7 @@ public static partial class PortalEndpoints
 
         campaign.ApprovedBy = Actor(access);
         campaign.ApprovedUtc = time.GetUtcNow().UtcDateTime;
-        db.AddAudit(Actor(access), "campaign.approve", "Campaign", id, campaign.OrganizationId, $"Potrjena kampanja {campaign.Name} (pripravil {campaign.CreatedBy})");
+        db.AddAudit(Actor(access), "campaign.approve", "Campaign", id, campaign.OrganizationId, $"Approved campaign {campaign.Name} (prepared by {campaign.CreatedBy})");
         await db.SaveChangesAsync(ct);
         cache.Invalidate();
         return Results.NoContent();
@@ -229,7 +229,7 @@ public static partial class PortalEndpoints
     private static string ScheduleText(Campaign c) =>
         c.StartsUtc is null && c.EndsUtc is null
             ? ""
-            : $", velja {(c.StartsUtc is { } s ? $"od {s:yyyy-MM-dd HH:mm} UTC" : "od vedno")} {(c.EndsUtc is { } e ? $"do {e:yyyy-MM-dd HH:mm} UTC" : "brez konca")}";
+            : $", valid {(c.StartsUtc is { } s ? $"from {s:yyyy-MM-dd HH:mm} UTC" : "from the beginning")} {(c.EndsUtc is { } e ? $"until {e:yyyy-MM-dd HH:mm} UTC" : "with no end")}";
 
     private static async Task<(Campaign? Campaign, IResult? Error)> ReadableCampaign(Guid id, HttpContext http, SignetMailDbContext db, CancellationToken ct)
     {
