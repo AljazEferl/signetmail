@@ -63,11 +63,13 @@ test("urejevalnik: vizualno, HTML in CSS delujejo skupaj, predogled prenese CSS 
 
     // 3. Predogled: telefon, temno ozadje, v e-pošti, brez izbirnih polj (pogojni del izgine).
     await page.getByRole("button", { name: "Mobilni pogled", exact: true }).click();
-    await page.getByRole("button", { name: "Temno ozadje", exact: true }).click();
-    await page.getByRole("button", { name: "V e-pošti", exact: true }).click();
+    await page.getByRole("button", { name: "Možnosti prikaza" }).click();
+    await page.getByRole("menuitemcheckbox", { name: "Temno ozadje" }).click();
+    await page.getByRole("menuitemcheckbox", { name: "V e-pošti" }).click();
     await expect(preview.locator("body")).toContainText("Lep pozdrav");
     await expect(preview.locator("body")).toContainText("M +386");
-    await page.getByLabel("Skrij izbirna polja").check();
+    await page.getByRole("menuitemcheckbox", { name: "Skrij izbirna polja" }).click();
+    await page.keyboard.press("Escape");
     await expect(preview.locator("body")).not.toContainText("M +386");
     const box = await page.locator('iframe[title="Predogled podpisa"]').boundingBox();
     expect(Math.round(box!.width)).toBe(360);

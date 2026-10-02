@@ -21,6 +21,7 @@ export const en = {
   "tree.empty": "No organizations.",
   "picker.label": "Person",
   "picker.placeholder": "Name, surname or e-mail",
+  "common.moreOptions": "More options",
 };
 
 export const sl: Record<keyof typeof en, string> = {
@@ -45,4 +46,5 @@ export const sl: Record<keyof typeof en, string> = {
   "tree.empty": "Ni organizacij.",
   "picker.label": "Oseba",
   "picker.placeholder": "Ime, priimek ali e-pošta",
+  "common.moreOptions": "Več možnosti",
 };

@@ -50,6 +50,7 @@ test("upravljanje podpisa od prijave do revizijske sledi", async ({ page }, test
   await page.getByRole("dialog").getByRole("textbox").fill("Prva objava iz testa");
   await page.getByRole("dialog").getByRole("button", { name: "Objavi" }).click();
   await expect(page.getByText("Objavljen · v1")).toBeVisible();
+  await page.getByText(/^Zgodovina objav/).click();
   await expect(page.getByText("Prva objava iz testa").first()).toBeVisible();
   await snap(page, "03-objavljeno");
 
@@ -60,6 +61,7 @@ test("upravljanje podpisa od prijave do revizijske sledi", async ({ page }, test
   await dialog.getByRole("combobox", { name: /^Podpis/ }).selectOption({ label: templateName });
   await dialog.getByRole("tab", { name: "Po atributih" }).click();
   await dialog.getByLabel("E-pošta se konča z").fill("marko.kranjc@primer.si");
+  await dialog.getByText("Več možnosti").click();
   await dialog.getByRole("spinbutton").fill("1");
   await dialog.getByRole("spinbutton").press("Tab");
   await dialog.getByRole("button", { name: "Shrani" }).click();

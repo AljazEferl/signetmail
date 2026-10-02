@@ -62,6 +62,13 @@ export const en = {
   "lint.residualCss": "Rules with :hover, :focus or @media stay in a <style> block; clients that ignore it will not apply them.",
   "lint.roundCorners": "border-radius is ignored by Outlook for Windows (corners stay square).",
   "lint.large": "The template is very large (over 60 KB); some clients refuse long signatures.",
+  "editor.more": "More actions",
+  "editor.tab.new": "New email",
+  "editor.tab.reply": "Replies and forwards",
+  "editor.insertFieldMenu": "Insert field",
+  "editor.advanced": "Advanced: description, plain text, final HTML",
+  "editor.textMode": "Edit the plain-text version (for recipients without HTML)",
+  "preview.options": "View options",
 };
 
 export const sl: Record<keyof typeof en, string> = {
@@ -127,4 +134,11 @@ export const sl: Record<keyof typeof en, string> = {
   "lint.residualCss": "Pravila z :hover, :focus ali @media ostanejo v bloku <style>; odjemalci, ki ga ne upoštevajo, jih ne uporabijo.",
   "lint.roundCorners": "border-radius Outlook za Windows ne upošteva (vogali ostanejo ostri).",
   "lint.large": "Predloga je zelo velika (nad 60 KB); nekateri odjemalci dolgih podpisov ne sprejmejo.",
+  "editor.more": "Več dejanj",
+  "editor.tab.new": "Nova e-pošta",
+  "editor.tab.reply": "Odgovori in posredovanja",
+  "editor.insertFieldMenu": "Vstavi polje",
+  "editor.advanced": "Napredno: opis, navadno besedilo, končni HTML",
+  "editor.textMode": "Uredi besedilno različico (za prejemnike brez HTML)",
+  "preview.options": "Možnosti prikaza",
 };

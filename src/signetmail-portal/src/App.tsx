@@ -111,6 +111,8 @@ function Shell({ children }: { children: ReactNode }) {
     { to: "/", label: t("nav.signatures"), icon: <DocumentSignatureRegular /> },
     { to: "/rules", label: t("nav.rules"), icon: <FlowRegular /> },
     { to: "/campaigns", label: t("nav.campaigns"), icon: <MegaphoneRegular /> },
+  ];
+  const adminLinks = [
     { to: "/check", label: t("nav.check"), icon: <PersonSearchRegular /> },
     { to: "/structure", label: t("nav.organizations"), icon: <BuildingMultipleRegular /> },
     { to: "/access", label: t("nav.access"), icon: <PersonKeyRegular /> },
@@ -130,6 +132,13 @@ function Shell({ children }: { children: ReactNode }) {
           </span>
         </div>
         {links.map((link) => (
+          <Link key={link.to} to={link.to} className={`nav-link${isActive(link.to) ? " active" : ""}`}>
+            {link.icon}
+            {link.label}
+          </Link>
+        ))}
+        <div className="nav-section">{t("nav.admin")}</div>
+        {adminLinks.map((link) => (
           <Link key={link.to} to={link.to} className={`nav-link${isActive(link.to) ? " active" : ""}`}>
             {link.icon}
             {link.label}

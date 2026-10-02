@@ -268,6 +268,9 @@ function RuleDialog({ rule, preset, onClose, onSaved }: { rule: Rule | "new" | n
               </Select>
             </Field>
             <AudienceFields value={input} onChange={set} />
+            <details className="more">
+              <summary>{t("common.moreOptions")}</summary>
+              <div className="stack" style={{ marginTop: 12 }}>
             <div className="row">
               <Field label={t("rules.field.priority")} hint={t("rules.field.priorityHint")}>
                 <SpinButton
@@ -299,6 +302,8 @@ function RuleDialog({ rule, preset, onClose, onSaved }: { rule: Rule | "new" | n
             <Field label={t("rules.field.description")}>
               <Input value={input.description ?? ""} onChange={(_, d) => set({ description: d.value })} />
             </Field>
+              </div>
+            </details>
           </DialogContent>
           <DialogActions>
             <Button onClick={onClose}>{t("common.cancel")}</Button>

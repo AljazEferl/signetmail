@@ -38,6 +38,7 @@ test("akcija: pravilo z obdobjem se pokaže kot načrtovano, aktivno in izkloplj
   await dialog.getByRole("combobox", { name: /^Podpis/ }).selectOption({ label: "default" });
   await dialog.getByRole("tab", { name: "Po atributih" }).click();
   await dialog.getByLabel("E-pošta se konča z").fill(SUFFIX);
+  await dialog.getByText("Več možnosti").click();
   await dialog.getByLabel("Velja od").fill(localInput(2));
   await dialog.getByLabel("Velja do").fill(localInput(7));
   await expect(dialog.getByText("Akcija (neobvezno)")).toBeVisible();
@@ -50,6 +51,7 @@ test("akcija: pravilo z obdobjem se pokaže kot načrtovano, aktivno in izkloplj
 
   // Konec v preteklosti pri vklopljenem pravilu strežnik zavrne in pove, kaj je narobe.
   await row.getByRole("button", { name: "Uredi" }).click();
+  await dialog.getByText("Več možnosti").click();
   await dialog.getByLabel("Velja od").fill("");
   await dialog.getByLabel("Velja do").fill(localInput(-1));
   await dialog.getByRole("button", { name: "Shrani" }).click();

@@ -356,3 +356,24 @@ table.simple td {
   gap: 4px;
   font-size: 13px;
 }
+
+/* Napredne možnosti so privzeto zložene (po zgledu preprostih urejevalnikov). */
+details.more {
+  border-top: 1px solid var(--colorNeutralStroke2);
+  padding-top: 10px;
+}
+
+details.more > summary {
+  cursor: pointer;
+  color: var(--colorNeutralForeground2);
+  font-size: 13px;
+  user-select: none;
+}
+
+.nav-section {
+  padding: 16px 12px 4px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--colorNeutralForeground3);
+}

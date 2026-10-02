@@ -7,11 +7,12 @@ import {
   MessageBar,
   MessageBarBody,
   Menu,
+  MenuDivider,
   MenuItem,
+  MenuItemCheckbox,
   MenuList,
   MenuPopover,
   MenuTrigger,
-  Select,
   Spinner,
   Subtitle2,
   Switch,
@@ -24,6 +25,7 @@ import {
   ArrowLeftRegular,
   AddSquareRegular,
   ArrowUndoRegular,
+  MoreHorizontalRegular,
   CheckmarkCircleRegular,
   CopyRegular,
   DeleteRegular,
@@ -42,7 +44,7 @@ import { criteria } from "./RulesPage";
 import { CommentDialog, ConfirmDialog, PersonPicker, SignatureFrame, StatusBadges } from "../components/common";
 import { errorText, useLoad, usePortal } from "../lib/context";
 import { useI18n, type MessageKey } from "../i18n";
-import { atLeast, roleLabelKeys } from "../lib/roles";
+import { atLeast } from "../lib/roles";
 import { lintSignature } from "../lib/lint";
 import { snippets } from "../lib/snippets";
 import { joinStyle, splitStyle } from "../lib/templateParts";
@@ -115,13 +117,15 @@ export function EditorPage() {
   const [description, setDescription] = useState("");
   const [content, setContent] = useState<TemplateContent>({ newHtml: "", newText: "", replyHtml: null, replyText: null });
   const [saved, setSaved] = useState<string>("");
-  const [part, setPart] = useState<Part>("newHtml");
+  const [reply, setReply] = useState(false);
+  const [textMode, setTextMode] = useState(false);
+  const part: Part = `${reply ? "reply" : "new"}${textMode ? "Text" : "Html"}` as Part;
   const [busy, setBusy] = useState(false);
   const [dialog, setDialog] = useState<"publish" | "delete" | null>(null);
 
   // Predogled
   const [previewUpn, setPreviewUpn] = useState(me.upn);
-  const [previewKind, setPreviewKind] = useState<SignatureKind>("New");
+  const previewKind: SignatureKind = reply ? "Reply" : "New";
   const [previewSource, setPreviewSource] = useState<"editor" | "live" | number>("editor");
   const [previewOrg, setPreviewOrg] = useState("");
   const [preview, setPreview] = useState<Preview>();
@@ -225,7 +229,7 @@ export function EditorPage() {
     }, t("editor.saved"));
   };
 
-  const isHtmlPart = part === "newHtml" || part === "replyHtml";
+  const isHtmlPart = !textMode;
   const split = useMemo(() => splitStyle(content[part] ?? ""), [content, part]);
   const visualOk = useMemo(() => canEditVisually(split.body).ok, [split.body]);
   const activeMode: Mode = !isHtmlPart ? "html" : mode === "visual" && !visualOk ? "html" : mode;
@@ -263,6 +267,9 @@ export function EditorPage() {
 
   const organization = organizations.find((o) => o.id === summary.organizationId);
 
+  const openRules = rules.data?.filter((r) => r.templateId === summary.id) ?? [];
+  const partLabel = t(parts.find((p) => p.key === part)!.label);
+
   return (
     <div className="page">
       <div className="page-header">
@@ -273,10 +280,7 @@ export function EditorPage() {
           <h1>{summary.name}</h1>
           <div className="row" style={{ gap: 8, alignItems: "center" }}>
             <StatusBadges template={summary} />
-            <Caption1 className="muted">
-              {t("editor.roleLine", { slug: summary.slug, role: t(roleLabelKeys[role]) })}
-              {summary.reviewRequestedBy ? t("editor.reviewSentBy", { name: summary.reviewRequestedBy }) : ""}
-            </Caption1>
+            {summary.reviewRequestedBy ? <Caption1 className="muted">{t("editor.reviewSentBy", { name: summary.reviewRequestedBy })}</Caption1> : null}
           </div>
         </div>
         <div className="toolbar">
@@ -308,22 +312,34 @@ export function EditorPage() {
               </Button>
             </Tooltip>
           )}
-          {canPublish && summary.status === "Live" && (
-            <Button icon={<PauseCircleRegular />} disabled={busy} onClick={() => void run(() => api.disableTemplate(summary.id), t("editor.disabled"))}>
-              {t("editor.disable")}
-            </Button>
-          )}
-          {canPublish && summary.status === "Disabled" && (
-            <Button icon={<PlayCircleRegular />} disabled={busy} onClick={() => void run(() => api.enableTemplate(summary.id), t("editor.enabled"))}>
-              {t("editor.enable")}
-            </Button>
-          )}
           {canPublish && (
-            <Button icon={<PersonKeyRegular />} onClick={() => navigate(`/access?scopeType=Template&scopeId=${summary.id}`)}>
-              {t("editor.access")}
-            </Button>
+            <Menu>
+              <MenuTrigger disableButtonEnhancement>
+                <Button icon={<MoreHorizontalRegular />} aria-label={t("editor.more")} />
+              </MenuTrigger>
+              <MenuPopover>
+                <MenuList>
+                  {summary.status === "Live" && (
+                    <MenuItem icon={<PauseCircleRegular />} disabled={busy} onClick={() => void run(() => api.disableTemplate(summary.id), t("editor.disabled"))}>
+                      {t("editor.disable")}
+                    </MenuItem>
+                  )}
+                  {summary.status === "Disabled" && (
+                    <MenuItem icon={<PlayCircleRegular />} disabled={busy} onClick={() => void run(() => api.enableTemplate(summary.id), t("editor.enabled"))}>
+                      {t("editor.enable")}
+                    </MenuItem>
+                  )}
+                  <MenuItem icon={<PersonKeyRegular />} onClick={() => navigate(`/access?scopeType=Template&scopeId=${summary.id}`)}>
+                    {t("editor.access")}
+                  </MenuItem>
+                  <MenuDivider />
+                  <MenuItem icon={<DeleteRegular />} disabled={busy} onClick={() => setDialog("delete")}>
+                    {t("editor.delete")}
+                  </MenuItem>
+                </MenuList>
+              </MenuPopover>
+            </Menu>
           )}
-          {canPublish && <Button icon={<DeleteRegular />} disabled={busy} onClick={() => setDialog("delete")} aria-label={t("editor.delete")} />}
         </div>
       </div>
 
@@ -337,50 +353,64 @@ export function EditorPage() {
 
       <div className="editor">
         <div className="stack">
-          <div className="row">
-            <Field label={t("editor.name")} style={{ flex: 1, minWidth: 200 }}>
-              <Input value={name} disabled={!canEdit} onChange={(_, d) => setName(d.value)} />
-            </Field>
-            <Field label={t("editor.description")} style={{ flex: 2, minWidth: 200 }}>
-              <Input value={description} disabled={!canEdit} onChange={(_, d) => setDescription(d.value)} />
-            </Field>
-          </div>
+          <Field label={t("editor.name")}>
+            <Input value={name} disabled={!canEdit} onChange={(_, d) => setName(d.value)} />
+          </Field>
 
-          <TabList selectedValue={part} onTabSelect={(_, d) => setPart(d.value as Part)} size="small">
-            {parts.map((p) => (
-              <Tab key={p.key} value={p.key}>
-                {t(p.label)}
-              </Tab>
-            ))}
+          <TabList selectedValue={reply ? "reply" : "new"} onTabSelect={(_, d) => setReply(d.value === "reply")}>
+            <Tab value="new">{t("editor.tab.new")}</Tab>
+            <Tab value="reply">{t("editor.tab.reply")}</Tab>
           </TabList>
 
-          {isHtmlPart && (
-            <div className="row" style={{ alignItems: "center", justifyContent: "space-between" }}>
-              <TabList selectedValue={activeMode} onTabSelect={(_, d) => setMode(d.value as Mode)} size="small" aria-label={t("editor.mode.label")}>
-                <Tab value="visual">{t("editor.mode.visual")}</Tab>
-                <Tab value="html">{t("editor.mode.html")}</Tab>
-                <Tab value="css">{t("editor.mode.css")}</Tab>
-              </TabList>
-              {canEdit && activeMode !== "css" && (
+          <div className="row" style={{ alignItems: "center", justifyContent: "space-between" }}>
+            {canEdit && activeMode !== "css" ? (
+              <div className="row" style={{ gap: 6 }}>
                 <Menu>
                   <MenuTrigger disableButtonEnhancement>
                     <Button size="small" icon={<AddSquareRegular />}>
-                      {t("editor.insertBlock")}
+                      {t("editor.insertFieldMenu")}
                     </Button>
                   </MenuTrigger>
                   <MenuPopover>
                     <MenuList>
-                      {snippets.map((snippet) => (
-                        <MenuItem key={snippet.id} onClick={() => insert(snippet.html)}>
-                          {t(snippet.label)}
+                      {fields.map((f) => (
+                        <MenuItem key={f.code} onClick={() => insert(f.code)}>
+                          {f.label.startsWith("editor.") ? t(f.label as MessageKey) : f.label}
                         </MenuItem>
                       ))}
                     </MenuList>
                   </MenuPopover>
                 </Menu>
-              )}
-            </div>
-          )}
+                {isHtmlPart && (
+                  <Menu>
+                    <MenuTrigger disableButtonEnhancement>
+                      <Button size="small" icon={<AddSquareRegular />}>
+                        {t("editor.insertBlock")}
+                      </Button>
+                    </MenuTrigger>
+                    <MenuPopover>
+                      <MenuList>
+                        {snippets.map((snippet) => (
+                          <MenuItem key={snippet.id} onClick={() => insert(snippet.html)}>
+                            {t(snippet.label)}
+                          </MenuItem>
+                        ))}
+                      </MenuList>
+                    </MenuPopover>
+                  </Menu>
+                )}
+              </div>
+            ) : (
+              <span />
+            )}
+            {isHtmlPart && (
+              <TabList selectedValue={activeMode} onTabSelect={(_, d) => setMode(d.value as Mode)} size="small" aria-label={t("editor.mode.label")}>
+                <Tab value="visual">{t("editor.mode.visual")}</Tab>
+                <Tab value="html">{t("editor.mode.html")}</Tab>
+                <Tab value="css">{t("editor.mode.css")}</Tab>
+              </TabList>
+            )}
+          </div>
 
           {isHtmlPart && mode === "visual" && !visualOk && (
             <MessageBar intent="info">
@@ -390,25 +420,17 @@ export function EditorPage() {
 
           <Suspense fallback={<Spinner label={t("editor.loading")} />}>
             {activeMode === "visual" && (
-              <VisualEditor
-                ref={visualRef}
-                key={part}
-                body={split.body}
-                css={split.css}
-                disabled={!canEdit}
-                label={t(parts.find((p) => p.key === part)!.label)}
-                onChange={setBody}
-              />
+              <VisualEditor ref={visualRef} key={part} body={split.body} css={split.css} disabled={!canEdit} label={partLabel} onChange={setBody} />
             )}
             {activeMode === "html" && (
               <CodeEditor
                 ref={codeRef}
                 key={`${part}-html`}
                 language={isHtmlPart ? "html" : "text"}
-                label={t(parts.find((p) => p.key === part)!.label)}
+                label={partLabel}
                 value={isHtmlPart ? split.body : (content[part] ?? "")}
                 readOnly={!canEdit}
-                placeholderText={part.startsWith("reply") ? t("editor.replyPlaceholder") : undefined}
+                placeholderText={reply ? t("editor.replyPlaceholder") : undefined}
                 onChange={isHtmlPart ? setBody : setWhole}
               />
             )}
@@ -417,7 +439,7 @@ export function EditorPage() {
                 <CodeEditor
                   key={`${part}-css`}
                   language="css"
-                  label={`${t(parts.find((p) => p.key === part)!.label)} · CSS`}
+                  label={`${partLabel} · CSS`}
                   value={split.css}
                   readOnly={!canEdit}
                   placeholderText={t("editor.cssPlaceholder")}
@@ -427,62 +449,86 @@ export function EditorPage() {
               </>
             )}
           </Suspense>
+          {activeMode === "html" && isHtmlPart && <Caption1 className="muted">{t("editor.outlookHint")}</Caption1>}
 
-          {canEdit && activeMode !== "css" && (
-            <div className="stack" style={{ gap: 6 }}>
-              <Caption1 className="muted">{t("editor.insertField")}</Caption1>
-              <div className="field-chips">
-                {fields.map((f) => (
-                  <Button key={f.code} size="small" appearance="outline" onClick={() => insert(f.code)} title={f.code}>
-                    {f.label.startsWith("editor.") ? t(f.label as MessageKey) : f.label}
-                  </Button>
-                ))}
-              </div>
-              <Caption1 className="muted">
-                {t("editor.outlookHint")}
-              </Caption1>
-            </div>
+          {isHtmlPart && lint.length > 0 && (
+            <MessageBar intent={lint.some((i) => i.level === "warning") ? "warning" : "info"}>
+              <MessageBarBody>
+                <b>{t("lint.title")}</b>
+                <ul className="lint-list">
+                  {lint.map((issue) => (
+                    <li key={issue.code}>{t(`lint.${issue.code}`, { count: issue.count ?? 0 })}</li>
+                  ))}
+                </ul>
+              </MessageBarBody>
+            </MessageBar>
           )}
+
+          <details className="more">
+            <summary>{t("editor.advanced")}</summary>
+            <div className="stack" style={{ marginTop: 12 }}>
+              <Field label={t("editor.description")}>
+                <Input value={description} disabled={!canEdit} onChange={(_, d) => setDescription(d.value)} />
+              </Field>
+              <Switch label={t("editor.textMode")} checked={textMode} onChange={(_, d) => setTextMode(d.checked)} />
+              {preview && (
+                <>
+                  <div>
+                    <Caption1 className="muted">{t("preview.html")}</Caption1>
+                    <div style={{ margin: "6px 0" }}>
+                      <Button size="small" icon={<CopyRegular />} onClick={copyHtml}>
+                        {t("preview.copy")}
+                      </Button>
+                    </div>
+                    <pre className="code panel panel-pad" style={{ whiteSpace: "pre-wrap", margin: 0, wordBreak: "break-all" }}>
+                      {preview.html}
+                    </pre>
+                  </div>
+                  <div>
+                    <Caption1 className="muted">{t("editor.textVersion", { hash: preview.hash })}</Caption1>
+                    <pre className="code panel panel-pad" style={{ whiteSpace: "pre-wrap", margin: "6px 0 0" }}>
+                      {preview.text}
+                    </pre>
+                  </div>
+                </>
+              )}
+            </div>
+          </details>
         </div>
 
         <div className="stack">
-          <div className="row">
-            <div style={{ flex: 2, minWidth: 220 }}>
+          <div className="row" style={{ alignItems: "flex-end" }}>
+            <div style={{ flex: 1, minWidth: 200 }}>
               <PersonPicker label={t("editor.previewFor")} value={previewUpn} onChange={(upn) => setPreviewUpn(upn)} />
             </div>
-            <Field label={t("editor.organization")} style={{ flex: 1, minWidth: 160 }}>
-              <Select value={previewOrg} onChange={(_, d) => setPreviewOrg(d.value)}>
-                {organizations.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.name}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-          </div>
-          <div className="row" style={{ alignItems: "center" }}>
-            <ToggleButton size="small" checked={previewKind === "New"} onClick={() => setPreviewKind("New")}>
-              {t("editor.kindNew")}
-            </ToggleButton>
-            <ToggleButton size="small" checked={previewKind === "Reply"} onClick={() => setPreviewKind("Reply")}>
-              {t("editor.kindReply")}
-            </ToggleButton>
-            <Select
-              size="small"
-              value={String(previewSource)}
-              onChange={(_, d) => setPreviewSource(d.value === "editor" || d.value === "live" ? d.value : Number(d.value))}
-              aria-label={t("editor.sourceLabel")}
+            <ToggleButton icon={<DesktopRegular />} checked={device === "desktop"} onClick={() => setDevice("desktop")} aria-label={t("preview.device.desktop")} />
+            <ToggleButton icon={<PhoneRegular />} checked={device === "mobile"} onClick={() => setDevice("mobile")} aria-label={t("preview.device.mobile")} />
+            <Menu
+              checkedValues={{ view: [...(dark ? ["dark"] : []), ...(inMail ? ["mail"] : []), ...(hideOptional ? ["optional"] : [])] }}
+              onCheckedValueChange={(_, d) => {
+                const on = d.checkedItems;
+                setDark(on.includes("dark"));
+                setInMail(on.includes("mail"));
+                setHideOptional(on.includes("optional"));
+              }}
             >
-              <option value="editor">{dirty ? t("editor.source.editingUnsaved") : t("editor.source.editing")}</option>
-              {summary.publishedVersion && <option value="live">{t("editor.source.live", { version: summary.publishedVersion })}</option>}
-              {versions.data
-                ?.filter((v) => v.version !== summary.publishedVersion)
-                .map((v) => (
-                  <option key={v.version} value={v.version}>
-                    {t("editor.source.version", { version: v.version })}
-                  </option>
-                ))}
-            </Select>
+              <MenuTrigger disableButtonEnhancement>
+                <Button icon={<MoreHorizontalRegular />} aria-label={t("preview.options")} />
+              </MenuTrigger>
+              <MenuPopover>
+                <MenuList>
+                  <MenuItemCheckbox name="view" value="dark">
+                    {t("preview.dark")}
+                  </MenuItemCheckbox>
+                  <MenuItemCheckbox name="view" value="mail">
+                    {t("preview.inMail")}
+                  </MenuItemCheckbox>
+                  <MenuItemCheckbox name="view" value="optional">
+                    {t("preview.hideOptional")}
+                  </MenuItemCheckbox>
+                </MenuList>
+              </MenuPopover>
+            </Menu>
           </div>
 
           {previewError ? (
@@ -490,83 +536,31 @@ export function EditorPage() {
               <MessageBarBody>{previewError}</MessageBarBody>
             </MessageBar>
           ) : null}
-          <div className="row" style={{ alignItems: "center" }}>
-            <ToggleButton size="small" icon={<DesktopRegular />} checked={device === "desktop"} onClick={() => setDevice("desktop")}>
-              {t("preview.device.desktop")}
-            </ToggleButton>
-            <ToggleButton size="small" icon={<PhoneRegular />} checked={device === "mobile"} onClick={() => setDevice("mobile")}>
-              {t("preview.device.mobile")}
-            </ToggleButton>
-            <ToggleButton size="small" checked={dark} onClick={() => setDark(!dark)}>
-              {t("preview.dark")}
-            </ToggleButton>
-            <ToggleButton size="small" checked={inMail} onClick={() => setInMail(!inMail)}>
-              {t("preview.inMail")}
-            </ToggleButton>
-            <Tooltip content={t("preview.hideOptionalHint")} relationship="description">
-              <Switch label={t("preview.hideOptional")} checked={hideOptional} onChange={(_, d) => setHideOptional(d.checked)} />
-            </Tooltip>
-          </div>
           <div className="preview-box">
             {preview && (
               <SignatureFrame html={preview.html} minHeight={180} title={t("editor.previewTitle")} width={device === "mobile" ? 360 : undefined} dark={dark} mail={inMail} />
             )}
           </div>
-          {isHtmlPart && (
-            <div className="panel panel-pad stack" style={{ gap: 6 }}>
-              <Subtitle2>{t("lint.title")}</Subtitle2>
-              {lint.length === 0 ? (
-                <Caption1 className="muted">{t("lint.ok")}</Caption1>
-              ) : (
-                <ul className="lint-list">
-                  {lint.map((issue) => (
-                    <li key={issue.code} style={{ color: issue.level === "warning" ? "var(--colorPaletteDarkOrangeForeground1)" : undefined }}>
-                      {t(`lint.${issue.code}`, { count: issue.count ?? 0 })}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
-          {preview && (
-            <details>
-              <summary className="muted" style={{ cursor: "pointer" }}>
-                {t("preview.html")}
-              </summary>
-              <div style={{ margin: "8px 0" }}>
-                <Button size="small" icon={<CopyRegular />} onClick={copyHtml}>
-                  {t("preview.copy")}
+          {previewSource !== "editor" && (
+            <MessageBar intent="info">
+              <MessageBarBody>
+                {previewSource === "live" ? t("editor.source.live", { version: summary.publishedVersion ?? 0 }) : t("editor.source.version", { version: previewSource })}{" "}
+                <Button size="small" appearance="transparent" onClick={() => setPreviewSource("editor")}>
+                  {t("editor.source.editing")}
                 </Button>
-              </div>
-              <pre className="code panel panel-pad" style={{ whiteSpace: "pre-wrap", margin: 0, wordBreak: "break-all" }}>
-                {preview.html}
-              </pre>
-            </details>
-          )}
-          {preview && (
-            <details>
-              <summary className="muted" style={{ cursor: "pointer" }}>
-                {t("editor.textVersion", { hash: preview.hash })}
-              </summary>
-              <pre className="code panel panel-pad" style={{ whiteSpace: "pre-wrap", margin: "8px 0 0" }}>
-                {preview.text}
-              </pre>
-            </details>
+              </MessageBarBody>
+            </MessageBar>
           )}
 
           <div className="panel panel-pad stack">
             <Subtitle2>{t("editor.assign.title")}</Subtitle2>
-            {rules.data && rules.data.filter((r) => r.templateId === summary.id).length === 0 && (
-              <Body1 className="muted">{t("editor.assign.none")}</Body1>
-            )}
-            {rules.data
-              ?.filter((r) => r.templateId === summary.id)
-              .map((r) => (
-                <div key={r.id} className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
-                  <Body1>{criteria(r, t)}</Body1>
-                  <Caption1 className="muted">{t(`rules.state.${r.state}`)}</Caption1>
-                </div>
-              ))}
+            {openRules.length === 0 && <Body1 className="muted">{t("editor.assign.none")}</Body1>}
+            {openRules.map((r) => (
+              <div key={r.id} className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
+                <Body1>{criteria(r, t)}</Body1>
+                <Caption1 className="muted">{t(`rules.state.${r.state}`)}</Caption1>
+              </div>
+            ))}
             {canPublish && (
               <div className="toolbar">
                 <Button size="small" icon={<PersonKeyRegular />} onClick={() => navigate(`/rules?template=${summary.id}&org=${summary.organizationId}`)}>
@@ -579,42 +573,46 @@ export function EditorPage() {
             )}
           </div>
 
-          <div className="panel panel-pad stack">
-            <Subtitle2>{t("editor.history")}</Subtitle2>
-            {versions.data?.length === 0 && <Body1 className="muted">{t("editor.historyEmpty")}</Body1>}
-            {versions.data?.map((v) => (
-              <div key={v.version} className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
-                <div>
-                  <Body1>
-                    <b>v{v.version}</b>
-                    {v.isLive ? t("editor.liveSuffix") : ""} · {formatDateTime(v.publishedUtc)} · {v.publishedBy}
-                  </Body1>
-                  {v.comment && <Caption1 className="muted" style={{ display: "block" }}>{v.comment}</Caption1>}
-                </div>
-                <div className="toolbar">
-                  <Button size="small" icon={<EyeRegular />} onClick={() => setPreviewSource(v.isLive ? "live" : v.version)}>
-                    {t("editor.preview")}
-                  </Button>
-                  {canEdit && (
-                    <Button
-                      size="small"
-                      icon={<ArrowUndoRegular />}
-                      disabled={busy}
-                      onClick={() =>
-                        void run(async () => {
-                          const result = await api.restoreVersion(summary.id, v.version);
-                          loaded.reload();
-                          return result;
-                        }, t("editor.restored", { version: v.version }))
-                      }
-                    >
-                      {t("editor.restore")}
+          <details className="more">
+            <summary>
+              {t("editor.history")} ({versions.data?.length ?? 0})
+            </summary>
+            <div className="stack" style={{ marginTop: 12 }}>
+              {versions.data?.length === 0 && <Body1 className="muted">{t("editor.historyEmpty")}</Body1>}
+              {versions.data?.map((v) => (
+                <div key={v.version} className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
+                  <div>
+                    <Body1>
+                      <b>v{v.version}</b>
+                      {v.isLive ? t("editor.liveSuffix") : ""} · {formatDateTime(v.publishedUtc)} · {v.publishedBy}
+                    </Body1>
+                    {v.comment && <Caption1 className="muted" style={{ display: "block" }}>{v.comment}</Caption1>}
+                  </div>
+                  <div className="toolbar">
+                    <Button size="small" icon={<EyeRegular />} onClick={() => setPreviewSource(v.isLive ? "live" : v.version)}>
+                      {t("editor.preview")}
                     </Button>
-                  )}
+                    {canEdit && (
+                      <Button
+                        size="small"
+                        icon={<ArrowUndoRegular />}
+                        disabled={busy}
+                        onClick={() =>
+                          void run(async () => {
+                            const result = await api.restoreVersion(summary.id, v.version);
+                            loaded.reload();
+                            return result;
+                          }, t("editor.restored", { version: v.version }))
+                        }
+                      >
+                        {t("editor.restore")}
+                      </Button>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          </details>
         </div>
       </div>
 
