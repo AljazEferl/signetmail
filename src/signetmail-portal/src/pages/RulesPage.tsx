@@ -20,6 +20,8 @@ import {
 } from "@fluentui/react-components";
 import { AddRegular, DeleteRegular, EditRegular } from "@fluentui/react-icons";
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { AudienceFields, audienceSummary } from "../components/AudienceFields";
 import { ConfirmDialog } from "../components/common";
 import { useI18n, type I18n } from "../i18n";
 import { useLoad, usePortal } from "../lib/context";
@@ -27,12 +29,14 @@ import { ancestors, atLeast, buildTree, flattenTree } from "../lib/roles";
 import { fromLocalInput, toLocalInput } from "../lib/schedule";
 import type { Rule, RuleInput, RuleState, TemplateSummary } from "../lib/types";
 
-function criteria(rule: Rule, t: I18n["t"]): string {
+export function criteria(rule: Rule, t: I18n["t"]): string {
   const parts = [
     rule.companyName && t("rules.criteria.company", { value: rule.companyName }),
     rule.department && t("rules.criteria.department", { value: rule.department }),
     rule.upnSuffix && t("rules.criteria.upnSuffix", { value: rule.upnSuffix }),
   ].filter(Boolean);
+  const named = audienceSummary(rule, t);
+  if (named) parts.push(named);
   return parts.length ? parts.join(t("rules.criteria.and")) : t("rules.criteria.all");
 }
 
@@ -57,6 +61,16 @@ export function RulesPage() {
   const rules = useLoad(() => api.rules(), []);
   const [editing, setEditing] = useState<Rule | "new" | null>(null);
   const [deleting, setDeleting] = useState<Rule | null>(null);
+  // Povezava iz urejevalnika podpisa ("Dodeli …") odpre novo pravilo z že izbranim podpisom.
+  const [params, setParams] = useSearchParams();
+  const [preset, setPreset] = useState<{ templateId: string; organizationId: string } | null>(null);
+  useEffect(() => {
+    const templateId = params.get("template");
+    if (!templateId) return;
+    setPreset({ templateId, organizationId: params.get("org") ?? "" });
+    setEditing("new");
+    setParams({}, { replace: true });
+  }, [params, setParams]);
   const canCreate = organizations.some((o) => atLeast(o.role, "Admin"));
 
   return (
@@ -137,7 +151,11 @@ export function RulesPage() {
 
       <RuleDialog
         rule={editing}
-        onClose={() => setEditing(null)}
+        preset={preset}
+        onClose={() => {
+          setEditing(null);
+          setPreset(null);
+        }}
         onSaved={() => {
           setEditing(null);
           rules.reload();
@@ -167,7 +185,7 @@ export function RulesPage() {
   );
 }
 
-function RuleDialog({ rule, onClose, onSaved }: { rule: Rule | "new" | null; onClose: () => void; onSaved: () => void }) {
+function RuleDialog({ rule, preset, onClose, onSaved }: { rule: Rule | "new" | null; preset: { templateId: string; organizationId: string } | null; onClose: () => void; onSaved: () => void }) {
   const { api, organizations, fail, notify } = usePortal();
   const { t } = useI18n();
   const administered = flattenTree(buildTree(organizations)).filter((o) => atLeast(o.role, "Admin"));
@@ -180,7 +198,7 @@ function RuleDialog({ rule, onClose, onSaved }: { rule: Rule | "new" | null; onC
 
   useEffect(() => {
     if (rule === null) return;
-    setOrganizationId(existing?.organizationId ?? administered[0]?.id ?? "");
+    setOrganizationId(existing?.organizationId ?? (preset?.organizationId || administered[0]?.id) ?? "");
     setInput(
       existing
         ? {
@@ -191,10 +209,12 @@ function RuleDialog({ rule, onClose, onSaved }: { rule: Rule | "new" | null; onC
             department: existing.department,
             companyName: existing.companyName,
             upnSuffix: existing.upnSuffix,
+            people: existing.people,
+            groups: existing.groups,
             startsUtc: existing.startsUtc,
             endsUtc: existing.endsUtc,
           }
-        : { templateId: "", enabled: true, priority: null },
+        : { templateId: preset?.templateId ?? "", enabled: true, priority: null },
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rule]);
@@ -247,18 +267,7 @@ function RuleDialog({ rule, onClose, onSaved }: { rule: Rule | "new" | null; onC
                 ))}
               </Select>
             </Field>
-            <Caption1 className="muted">{t("rules.whoGets")}</Caption1>
-            <div className="row">
-              <Field label={t("rules.field.company")} style={{ flex: 1 }}>
-                <Input value={input.companyName ?? ""} onChange={(_, d) => set({ companyName: d.value })} />
-              </Field>
-              <Field label={t("rules.field.department")} style={{ flex: 1 }}>
-                <Input value={input.department ?? ""} onChange={(_, d) => set({ department: d.value })} />
-              </Field>
-            </div>
-            <Field label={t("rules.field.upnSuffix")} hint={t("rules.field.upnSuffixHint")}>
-              <Input value={input.upnSuffix ?? ""} onChange={(_, d) => set({ upnSuffix: d.value })} />
-            </Field>
+            <AudienceFields value={input} onChange={set} />
             <div className="row">
               <Field label={t("rules.field.priority")} hint={t("rules.field.priorityHint")}>
                 <SpinButton

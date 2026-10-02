@@ -33,6 +33,7 @@ test("kampanja: pasica v podpisu, štetje vstavitev in klikov ter statistika bre
   await dialog.getByLabel("Slika pasice (naslov https)").fill(`${origin}/portal/favicon.svg`);
   await dialog.getByLabel("Nadomestno besedilo").fill("Jesenska akcija");
   await dialog.getByLabel("Kam vodi klik (naslov https)").fill("https://primer.si/akcija");
+  await dialog.getByRole("tab", { name: "Po atributih" }).click();
   await dialog.getByLabel("E-pošta se konča z").fill("marko.kranjc@primer.si");
   await dialog.getByRole("button", { name: "Shrani" }).click();
 

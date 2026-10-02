@@ -5,6 +5,7 @@ import type {
   Campaign,
   CampaignInput,
   CampaignStats,
+  DirectoryGroups,
   DirectoryUser,
   Me,
   Organization,
@@ -149,6 +150,7 @@ export class PortalApi {
     this.request<AccessEntry>("POST", "/access", input);
   revoke = (id: string) => this.request<void>("DELETE", `/access/${id}`);
 
+  directoryGroups = (q: string, take = 20) => this.request<DirectoryGroups>("GET", `/directory/groups?q=${encodeURIComponent(q)}&take=${take}`);
   directory = (q: string, take = 20) => this.request<DirectoryUser[]>("GET", `/directory/users?q=${encodeURIComponent(q)}&take=${take}`);
   resolve = (upn: string) => this.request<Resolved>("GET", `/resolve?upn=${encodeURIComponent(upn)}`);
   audit = (organizationId?: string | null, take = 200) =>

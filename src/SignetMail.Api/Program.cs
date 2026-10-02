@@ -38,12 +38,17 @@ builder.Services.AddSingleton<UserDirectory>();
 builder.Services.AddSingleton<UserResolver>();
 if (signetmail.Directory.Source == "Graph")
 {
+    builder.Services.AddSingleton<GraphClientProvider>();
     builder.Services.AddSingleton<IUserSource, GraphUserSource>();
+    builder.Services.AddSingleton<IGroupSource, GraphGroupSource>();
 }
 else
 {
     builder.Services.AddSingleton<IUserSource, SampleUserSource>();
+    builder.Services.AddSingleton<IGroupSource, SampleGroupSource>();
 }
+
+builder.Services.AddSingleton<GroupMembershipService>();
 
 builder.Services.AddHostedService<DirectorySyncService>();
 builder.Services.AddScoped<RuleExpiry>();

@@ -1,0 +1,17 @@
+[
+  {
+    "id": "00000000-0000-0000-0000-00000000a001",
+    "displayName": "Vodstvo",
+    "members": ["ana.novak@primer.si"]
+  },
+  {
+    "id": "00000000-0000-0000-0000-00000000a002",
+    "displayName": "Marketing",
+    "members": ["marko.kranjc@primer.si", "spela.zupan@primer.si"]
+  },
+  {
+    "id": "00000000-0000-0000-0000-00000000a003",
+    "displayName": "Računovodstvo",
+    "members": ["spela.zupan@primer.si"]
+  }
+]

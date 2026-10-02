@@ -29,6 +29,7 @@ import {
 } from "@fluentui/react-icons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { criteria } from "./RulesPage";
 import { CommentDialog, ConfirmDialog, PersonPicker, SignatureFrame, StatusBadges } from "../components/common";
 import { errorText, useLoad, usePortal } from "../lib/context";
 import { useI18n, type MessageKey } from "../i18n";
@@ -75,6 +76,7 @@ export function EditorPage() {
 
   const loaded = useLoad(() => api.template(templateId!), [templateId]);
   const versions = useLoad(() => api.versions(templateId!), [templateId]);
+  const rules = useLoad(() => api.rules(), []);
 
   const [summary, setSummary] = useState<TemplateSummary>();
   const [name, setName] = useState("");
@@ -377,6 +379,31 @@ export function EditorPage() {
               </pre>
             </details>
           )}
+
+          <div className="panel panel-pad stack">
+            <Subtitle2>{t("editor.assign.title")}</Subtitle2>
+            {rules.data && rules.data.filter((r) => r.templateId === summary.id).length === 0 && (
+              <Body1 className="muted">{t("editor.assign.none")}</Body1>
+            )}
+            {rules.data
+              ?.filter((r) => r.templateId === summary.id)
+              .map((r) => (
+                <div key={r.id} className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
+                  <Body1>{criteria(r, t)}</Body1>
+                  <Caption1 className="muted">{t(`rules.state.${r.state}`)}</Caption1>
+                </div>
+              ))}
+            {canPublish && (
+              <div className="toolbar">
+                <Button size="small" icon={<PersonKeyRegular />} onClick={() => navigate(`/rules?template=${summary.id}&org=${summary.organizationId}`)}>
+                  {t("editor.assign.add")}
+                </Button>
+                <Button size="small" appearance="subtle" onClick={() => navigate("/rules")}>
+                  {t("editor.assign.manage")}
+                </Button>
+              </div>
+            )}
+          </div>
 
           <div className="panel panel-pad stack">
             <Subtitle2>{t("editor.history")}</Subtitle2>

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using SignetMail.Api.Portal;
 using SignetMail.Api.Data;
 using SignetMail.Core.Assignment;
 using SignetMail.Core.Campaigns;
@@ -128,6 +129,8 @@ public sealed partial class SignatureConfigCache(
                 Department = r.Department,
                 CompanyName = r.CompanyName,
                 UpnSuffix = r.UpnSuffix,
+                UserPrincipalNames = Audience.ReadPeople(r.PeopleJson),
+                GroupIds = [.. Audience.ReadGroups(r.GroupsJson).Select(g => g.Id)],
                 StartsUtc = RuleSchedule.ToOffset(r.StartsUtc),
                 EndsUtc = RuleSchedule.ToOffset(r.EndsUtc),
             })
@@ -157,6 +160,8 @@ public sealed partial class SignatureConfigCache(
                     Department = c.Department,
                     CompanyName = c.CompanyName,
                     UpnSuffix = c.UpnSuffix,
+                    UserPrincipalNames = Audience.ReadPeople(c.PeopleJson),
+                    GroupIds = [.. Audience.ReadGroups(c.GroupsJson).Select(g => g.Id)],
                     StartsUtc = RuleSchedule.ToOffset(c.StartsUtc),
                     EndsUtc = RuleSchedule.ToOffset(c.EndsUtc),
                 },

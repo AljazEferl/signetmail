@@ -57,6 +57,7 @@ test("upravljanje podpisa od prijave do revizijske sledi", async ({ page }, test
   await page.getByRole("button", { name: "Novo pravilo" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox", { name: /^Podpis/ }).selectOption({ label: templateName });
+  await dialog.getByRole("tab", { name: "Po atributih" }).click();
   await dialog.getByLabel("E-pošta se konča z").fill("marko.kranjc@primer.si");
   await dialog.getByRole("spinbutton").fill("1");
   await dialog.getByRole("spinbutton").press("Tab");

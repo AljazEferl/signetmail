@@ -21,6 +21,7 @@ import {
 } from "@fluentui/react-components";
 import { AddRegular, ArrowDownloadRegular, CheckmarkRegular, ArrowUploadRegular, DataBarVerticalRegular, DeleteRegular, EditRegular } from "@fluentui/react-icons";
 import { useEffect, useRef, useState } from "react";
+import { AudienceFields, audienceSummary } from "../components/AudienceFields";
 import { ConfirmDialog } from "../components/common";
 import { useI18n, type I18n } from "../i18n";
 import { useLoad, usePortal } from "../lib/context";
@@ -43,7 +44,7 @@ export function clickRate(clicks: number, served: number, locale?: string): stri
 }
 
 function audience(c: Campaign, t: I18n["t"]): string {
-  const parts = [c.companyName, c.department, c.upnSuffix].filter(Boolean) as string[];
+  const parts = [c.companyName, c.department, c.upnSuffix, audienceSummary(c, t)].filter(Boolean) as string[];
   const who = parts.length ? parts.join(" · ") : t("campaigns.who.all");
   return c.includeInReplies ? `${who} · ${t("campaigns.who.replies")}` : who;
 }
@@ -229,6 +230,8 @@ function CampaignDialog({ campaign, onClose, onSaved }: { campaign: Campaign | "
             department: existing.department,
             companyName: existing.companyName,
             upnSuffix: existing.upnSuffix,
+            people: existing.people,
+            groups: existing.groups,
             startsUtc: existing.startsUtc,
             endsUtc: existing.endsUtc,
           }
@@ -322,18 +325,7 @@ function CampaignDialog({ campaign, onClose, onSaved }: { campaign: Campaign | "
             <Field label={t("campaigns.field.utm")} hint={t("campaigns.field.utmHint")}>
               <Input value={input.utmCampaign ?? ""} onChange={(_, d) => set({ utmCampaign: d.value })} />
             </Field>
-            <Caption1 className="muted">{t("campaigns.whoGets")}</Caption1>
-            <div className="row">
-              <Field label={t("campaigns.field.company")} style={{ flex: 1 }}>
-                <Input value={input.companyName ?? ""} onChange={(_, d) => set({ companyName: d.value })} />
-              </Field>
-              <Field label={t("campaigns.field.department")} style={{ flex: 1 }}>
-                <Input value={input.department ?? ""} onChange={(_, d) => set({ department: d.value })} />
-              </Field>
-              <Field label={t("campaigns.field.upnSuffix")} style={{ flex: 1 }}>
-                <Input value={input.upnSuffix ?? ""} onChange={(_, d) => set({ upnSuffix: d.value })} />
-              </Field>
-            </div>
+            <AudienceFields value={input} onChange={set} />
             <Caption1 className="muted">
               <b>{t("campaigns.period")}</b>
             </Caption1>

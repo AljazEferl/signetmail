@@ -65,6 +65,10 @@ export const en = {
   "editor.deleteBodyPre": "Signature",
   "editor.deleteBodyPost": "and its entire history will be permanently deleted. A signature used by a rule cannot be deleted.",
   "editor.deleted": "Signature deleted",
+  "editor.assign.title": "Who gets this signature",
+  "editor.assign.none": "Not assigned to anyone yet — it is only inserted for users once a rule uses it.",
+  "editor.assign.add": "Assign to groups or people…",
+  "editor.assign.manage": "All rules",
 };
 
 export const sl: Record<keyof typeof en, string> = {
@@ -133,4 +137,8 @@ export const sl: Record<keyof typeof en, string> = {
   "editor.deleteBodyPre": "Podpis",
   "editor.deleteBodyPost": "in vsa njegova zgodovina bosta trajno izbrisana. Podpisa, ki ga uporablja pravilo, ni mogoče izbrisati.",
   "editor.deleted": "Podpis izbrisan",
+  "editor.assign.title": "Kdo dobi ta podpis",
+  "editor.assign.none": "Še ni dodeljen nikomur — uporabnikom se vstavi šele, ko ga uporabi kakšno pravilo.",
+  "editor.assign.add": "Dodeli skupinam ali osebam …",
+  "editor.assign.manage": "Vsa pravila",
 };

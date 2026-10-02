@@ -73,7 +73,7 @@ Uporabnik se v imeniku poišče po `oid` → UPN → `DOMENA\sAMAccountName`.
 ## Povezava z Entra ID (produkcija)
 
 1. **App registration** "SignetMail API" v Entra ID.
-2. **API permissions → Application → Microsoft Graph → `User.Read.All`**, nato *Grant admin consent*.
+2. **API permissions → Application → Microsoft Graph → `User.Read.All`**, nato *Grant admin consent*. Za dodelitev podpisov **skupinam** dodaj še `Group.Read.All` in `GroupMember.Read.All` (brez njiju portal pokaže opozorilo in dodelitev po skupinah ne deluje; osebe in atributi delujejo naprej).
 3. **Certificates & secrets → Certificates**: naloži javni del certifikata (brez client secreta).
 4. V `appsettings.json` (ali okoljske spremenljivke `SignetMail__Graph__…`):
 
@@ -436,7 +436,7 @@ in Outlook add-in (`/addin/`) na enem naslovu. Brez Kerberosa (za Windows agenta
    docker compose up -d
    ```
 3. **Entra ID** (registracija SignetMail):
-   - *Certificates & secrets → Upload* `certs/graph.cer` (branje imenika prek Graph, `User.Read.All`)
+   - *Certificates & secrets → Upload* `certs/graph.cer` (branje imenika prek Graph, `User.Read.All`; za skupine še `Group.Read.All` + `GroupMember.Read.All`)
    - *Authentication → Single-page application*: `https://<ime>/portal/` in `brk-multihub://<ime>`
 4. Preveri `https://<ime>/health` (število uporabnikov iz tenanta), prijavo v `https://<ime>/portal/`
    in add-in iz `https://<ime>/addin/manifest.xml`.

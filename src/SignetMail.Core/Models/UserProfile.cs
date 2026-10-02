@@ -27,4 +27,10 @@ public sealed record UserProfile
 
     /// <summary>extensionAttribute1–15 iz AD, ključi "ext1" … "ext15".</summary>
     public IReadOnlyDictionary<string, string> Extensions { get; init; } = new Dictionary<string, string>();
+
+    /// <summary>
+    /// Entra ID object id-ji skupin, katerih član je uporabnik (vključno z gnezdenimi). Napolni jih sinhronizacija imenika,
+    /// in sicer samo za skupine, ki jih uporabljajo pravila ali kampanje.
+    /// </summary>
+    public IReadOnlyList<string> GroupIds { get; init; } = [];
 }

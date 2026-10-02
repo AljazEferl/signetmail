@@ -21,6 +21,7 @@ public sealed partial class DatabaseInitializer(
         await db.Database.EnsureCreatedAsync(cancellationToken);
         await AddMissingColumnsAsync(cancellationToken);
         await AddMissingTablesAsync(cancellationToken);
+        await AddAudienceColumnsAsync(cancellationToken);
 
         if (!await db.Organizations.AnyAsync(cancellationToken))
         {
@@ -124,6 +125,26 @@ public sealed partial class DatabaseInitializer(
         await db.Database.ExecuteSqlRawAsync("ALTER TABLE \"Campaigns\" ADD COLUMN \"ApprovedBy\" " + (postgres ? "text" : "TEXT") + " NULL", cancellationToken);
         await db.Database.ExecuteSqlRawAsync("ALTER TABLE \"Campaigns\" ADD COLUMN \"ApprovedUtc\" " + dateType + " NULL", cancellationToken);
         await db.Database.ExecuteSqlRawAsync("UPDATE \"Campaigns\" SET \"ApprovedBy\" = 'system', \"ApprovedUtc\" = \"CreatedUtc\"", cancellationToken);
+    }
+
+    /// <summary>Stolpca za imenovane osebe in skupine v pravilih in kampanjah (obstoječe baze jih nimajo).</summary>
+    private async Task AddAudienceColumnsAsync(CancellationToken cancellationToken)
+    {
+        var postgres = db.Database.ProviderName?.Contains("Npgsql", StringComparison.OrdinalIgnoreCase) == true;
+        foreach (var table in new[] { "Rules", "Campaigns" })
+        {
+            var existing = postgres
+                ? await db.Database
+                    .SqlQueryRaw<string>($"SELECT column_name AS \"Value\" FROM information_schema.columns WHERE table_name = '{table}'")
+                    .ToListAsync(cancellationToken)
+                : await db.Database
+                    .SqlQueryRaw<string>($"SELECT name AS Value FROM pragma_table_info('{table}')")
+                    .ToListAsync(cancellationToken);
+            foreach (var column in new[] { "PeopleJson", "GroupsJson" }.Where(c => !existing.Contains(c, StringComparer.OrdinalIgnoreCase)))
+            {
+                await db.Database.ExecuteSqlRawAsync($"ALTER TABLE \"{table}\" ADD COLUMN \"{column}\" {(postgres ? "text" : "TEXT")} NULL", cancellationToken);
+            }
+        }
     }
 
     private async Task SeedFromConfigurationAsync(CancellationToken cancellationToken)

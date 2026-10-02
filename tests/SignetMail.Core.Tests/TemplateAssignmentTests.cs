@@ -93,6 +93,36 @@ public sealed class TemplateAssignmentTests
 
         Assert.Equal("rezerva", TemplateAssignment.Resolve(Finance, rules, "rezerva"));
     }
+
+    [Fact]
+    public void People_and_groups_are_alternatives_within_one_criterion()
+    {
+        var member = Finance with { GroupIds = ["G-1"] };
+        var stranger = Finance with { UserPrincipalName = "nekdo@primer.si", GroupIds = ["G-9"] };
+
+        var byGroup = new[] { new TemplateRule { TemplateId = "t", GroupIds = ["g-1"] } };
+        Assert.Equal("t", TemplateAssignment.Resolve(member, byGroup));
+        Assert.Equal("default", TemplateAssignment.Resolve(stranger, byGroup));
+
+        var byPerson = new[] { new TemplateRule { TemplateId = "t", UserPrincipalNames = ["ANA@primer.si"] } };
+        Assert.Equal("t", TemplateAssignment.Resolve(Finance, byPerson));
+        Assert.Equal("default", TemplateAssignment.Resolve(stranger, byPerson));
+
+        var either = new[] { new TemplateRule { TemplateId = "t", UserPrincipalNames = ["nekdo@primer.si"], GroupIds = ["g-1"] } };
+        Assert.Equal("t", TemplateAssignment.Resolve(member, either));
+        Assert.Equal("t", TemplateAssignment.Resolve(stranger, either));
+        Assert.Equal("default", TemplateAssignment.Resolve(Finance, either));
+    }
+
+    [Fact]
+    public void Named_audience_is_combined_with_other_criteria_using_and()
+    {
+        var member = Finance with { GroupIds = ["g-1"] };
+        var rule = new[] { new TemplateRule { TemplateId = "t", GroupIds = ["g-1"], Department = "Sales" } };
+        Assert.Equal("default", TemplateAssignment.Resolve(member, rule));
+        var matching = new[] { new TemplateRule { TemplateId = "t", GroupIds = ["g-1"], Department = "Finance" } };
+        Assert.Equal("t", TemplateAssignment.Resolve(member, matching));
+    }
 }
 
 public sealed class TemplateSelectionTests

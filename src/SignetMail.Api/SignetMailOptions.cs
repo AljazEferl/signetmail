@@ -57,6 +57,9 @@ public sealed class DirectoryOptions
     /// <summary>Neobvezna lokalna dopolnitev (ni v gitu) — tja dodaj sebe za preizkus agenta in add-ina.</summary>
     public string? LocalSampleFile { get; set; } = "sample-users.local.json";
 
+    /// <summary>Skupine za razvoj (Source = Sample): [{ id, displayName, members: [upn] }]. Prazno = brez skupin.</summary>
+    public string? SampleGroupsFile { get; set; } = "sample-groups.json";
+
     public int SyncIntervalMinutes { get; set; } = 60;
 }
 

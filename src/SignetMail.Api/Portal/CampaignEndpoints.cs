@@ -30,7 +30,9 @@ public sealed record CampaignDto(
     long Clicks,
     string? ApprovedBy = null,
     bool CanApprove = false,
-    bool CanDelete = false);
+    bool CanDelete = false,
+    IReadOnlyList<string>? People = null,
+    IReadOnlyList<AudienceGroup>? Groups = null);
 
 public sealed record CampaignInput(
     string Name,
@@ -45,7 +47,9 @@ public sealed record CampaignInput(
     string? CompanyName = null,
     string? UpnSuffix = null,
     DateTime? StartsUtc = null,
-    DateTime? EndsUtc = null);
+    DateTime? EndsUtc = null,
+    IReadOnlyList<string>? People = null,
+    IReadOnlyList<AudienceGroup>? Groups = null);
 
 public sealed record CampaignDayDto(string Day, long Served, long Clicks);
 
@@ -102,7 +106,8 @@ public static partial class PortalEndpoints
                 RuleSchedule.AsUtc(c.StartsUtc), RuleSchedule.AsUtc(c.EndsUtc), CampaignState(c, now),
                 access.RoleForOrganization(c.OrganizationId) >= PortalRole.Editor, served, clicks,
                 c.ApprovedBy, access.RoleForOrganization(c.OrganizationId) >= PortalRole.Admin,
-                access.RoleForOrganization(c.OrganizationId) >= PortalRole.Admin || (c.ApprovedBy is null && access.RoleForOrganization(c.OrganizationId) >= PortalRole.Editor));
+                access.RoleForOrganization(c.OrganizationId) >= PortalRole.Admin || (c.ApprovedBy is null && access.RoleForOrganization(c.OrganizationId) >= PortalRole.Editor),
+                Audience.ReadPeople(c.PeopleJson), Audience.ReadGroups(c.GroupsJson));
         }));
     }
 
@@ -113,6 +118,7 @@ public static partial class PortalEndpoints
         if (!CampaignLinks.IsAcceptableUrl(input.BannerUrl)) return "Naslov slike pasice mora biti polni naslov https://.";
         if (!CampaignLinks.IsAcceptableUrl(input.TargetUrl)) return "Ciljni naslov mora biti polni naslov https://.";
         if (input.UtmCampaign is { Length: > 0 } utm && !UtmPattern().IsMatch(utm)) return "Oznaka utm_campaign sme vsebovati samo male črke, številke, - in _ (največ 64 znakov).";
+        if (Audience.Validate(input.People, input.Groups) is { } invalidAudience) return invalidAudience;
         return RuleSchedule.Validate(input.StartsUtc, input.EndsUtc, input.Enabled, time.GetUtcNow());
     }
 
@@ -131,11 +137,13 @@ public static partial class PortalEndpoints
         c.Department = Blank(input.Department);
         c.CompanyName = Blank(input.CompanyName);
         c.UpnSuffix = Blank(input.UpnSuffix);
+        c.PeopleJson = Audience.WritePeople(input.People);
+        c.GroupsJson = Audience.WriteGroups(input.Groups);
         c.StartsUtc = RuleSchedule.AsUtc(input.StartsUtc);
         c.EndsUtc = RuleSchedule.AsUtc(input.EndsUtc);
     }
 
-    private static async Task<IResult> CreateCampaign(Guid id, CampaignInput input, HttpContext http, SignetMailDbContext db, SignatureConfigCache cache, TimeProvider time, CancellationToken ct)
+    private static async Task<IResult> CreateCampaign(Guid id, CampaignInput input, HttpContext http, SignetMailDbContext db, SignatureConfigCache cache, SignetMail.Api.Users.GroupMembershipService membership, TimeProvider time, CancellationToken ct)
     {
         var access = Access(http);
         if (access.Tree.Find(id) is null) return Problem(404, "Organizacija ne obstaja.");
@@ -159,13 +167,14 @@ public static partial class PortalEndpoints
 
         db.Campaigns.Add(campaign);
         db.AddAudit(Actor(access), "campaign.create", "Campaign", campaign.Id, id,
-            $"New campaign {campaign.Name}{ScheduleText(campaign)}{(campaign.ApprovedBy is null ? " (awaiting approval)" : "")}");
+            $"New campaign {campaign.Name}{AudienceSummary(campaign.PeopleJson, campaign.GroupsJson)}{ScheduleText(campaign)}{(campaign.ApprovedBy is null ? " (awaiting approval)" : "")}");
         await db.SaveChangesAsync(ct);
+        await membership.RefreshAsync(ct);
         cache.Invalidate();
         return Results.Created($"/api/portal/campaigns/{campaign.Id}", new { campaign.Id });
     }
 
-    private static async Task<IResult> UpdateCampaign(Guid id, CampaignInput input, HttpContext http, SignetMailDbContext db, SignatureConfigCache cache, TimeProvider time, CancellationToken ct)
+    private static async Task<IResult> UpdateCampaign(Guid id, CampaignInput input, HttpContext http, SignetMailDbContext db, SignatureConfigCache cache, SignetMail.Api.Users.GroupMembershipService membership, TimeProvider time, CancellationToken ct)
     {
         var access = Access(http);
         var campaign = await db.Campaigns.FindAsync([id], ct);
@@ -185,8 +194,9 @@ public static partial class PortalEndpoints
         }
 
         db.AddAudit(Actor(access), "campaign.update", "Campaign", id, campaign.OrganizationId,
-            $"Updated campaign {campaign.Name}{ScheduleText(campaign)}{(revoked ? " (approval revoked, awaiting Admin)" : "")}");
+            $"Updated campaign {campaign.Name}{AudienceSummary(campaign.PeopleJson, campaign.GroupsJson)}{ScheduleText(campaign)}{(revoked ? " (approval revoked, awaiting Admin)" : "")}");
         await db.SaveChangesAsync(ct);
+        await membership.RefreshAsync(ct);
         cache.Invalidate();
         return Results.NoContent();
     }

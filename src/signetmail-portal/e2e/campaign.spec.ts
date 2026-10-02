@@ -36,6 +36,7 @@ test("akcija: pravilo z obdobjem se pokaže kot načrtovano, aktivno in izkloplj
   await page.getByRole("button", { name: "Novo pravilo" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox", { name: /^Podpis/ }).selectOption({ label: "default" });
+  await dialog.getByRole("tab", { name: "Po atributih" }).click();
   await dialog.getByLabel("E-pošta se konča z").fill(SUFFIX);
   await dialog.getByLabel("Velja od").fill(localInput(2));
   await dialog.getByLabel("Velja do").fill(localInput(7));

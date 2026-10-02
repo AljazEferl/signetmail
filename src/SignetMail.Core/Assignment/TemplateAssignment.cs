@@ -22,6 +22,12 @@ public sealed record TemplateRule
     /// <summary>Npr. "@primer.si" — ujemanje s koncem UPN.</summary>
     public string? UpnSuffix { get; init; }
 
+    /// <summary>Posamezne osebe (UPN). Skupaj s <see cref="GroupIds"/> velja ALI: uporabnik mora biti na seznamu ali član ene od skupin.</summary>
+    public IReadOnlyList<string> UserPrincipalNames { get; init; } = [];
+
+    /// <summary>Entra ID skupine (object id). Uporabnik se ujema, če je član katere koli.</summary>
+    public IReadOnlyList<string> GroupIds { get; init; } = [];
+
     /// <summary>Pravilo velja od tega trenutka (vključno); prazno = od vedno. Npr. začetek akcije.</summary>
     public DateTimeOffset? StartsUtc { get; init; }
 
@@ -89,6 +95,17 @@ public static class TemplateAssignment
             && !user.UserPrincipalName.EndsWith(rule.UpnSuffix.Trim(), StringComparison.OrdinalIgnoreCase))
         {
             return false;
+        }
+
+        // Imenovane osebe in skupine so en kriterij (ALI znotraj njega); skupaj z ostalimi kriteriji velja IN.
+        if (rule.UserPrincipalNames.Count > 0 || rule.GroupIds.Count > 0)
+        {
+            var named = rule.UserPrincipalNames.Any(upn => string.Equals(upn?.Trim(), user.UserPrincipalName, StringComparison.OrdinalIgnoreCase))
+                        || rule.GroupIds.Any(group => user.GroupIds.Contains(group, StringComparer.OrdinalIgnoreCase));
+            if (!named)
+            {
+                return false;
+            }
         }
 
         return true;

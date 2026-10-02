@@ -66,6 +66,7 @@ public static partial class PortalEndpoints
         portal.MapDelete("/access/{id:guid}", RevokeAccess);
 
         portal.MapGet("/directory/users", SearchDirectory);
+        portal.MapGet("/directory/groups", SearchGroups);
         portal.MapGet("/resolve", Resolve);
         portal.MapGet("/audit", ListAudit);
         MapCampaigns(portal);
@@ -685,13 +686,15 @@ public static partial class PortalEndpoints
                 r.Id, r.OrganizationId, access.Tree.Find(r.OrganizationId)?.Name ?? "?", r.TemplateId,
                 templateNames.GetValueOrDefault(r.TemplateId, "?"), r.Priority, r.Enabled, r.Description,
                 r.Department, r.CompanyName, r.UpnSuffix, access.RoleForOrganization(r.OrganizationId) >= PortalRole.Admin,
-                RuleSchedule.AsUtc(r.StartsUtc), RuleSchedule.AsUtc(r.EndsUtc), RuleSchedule.StateOf(r, now)))
+                RuleSchedule.AsUtc(r.StartsUtc), RuleSchedule.AsUtc(r.EndsUtc), RuleSchedule.StateOf(r, now),
+                Audience.ReadPeople(r.PeopleJson), Audience.ReadGroups(r.GroupsJson)))
             .ToList();
         return Results.Ok(result);
     }
 
     private static async Task<IResult?> ValidateRule(Guid organizationId, RuleInput input, AccessContext access, SignetMailDbContext db, CancellationToken ct)
     {
+        if (Audience.Validate(input.People, input.Groups) is { } invalidAudience) return Problem(400, invalidAudience);
         var template = await db.Templates.AsNoTracking().FirstOrDefaultAsync(t => t.Id == input.TemplateId, ct);
         if (template is null) return Problem(404, "Podpis ne obstaja.");
         if (!access.Tree.IsSelfOrAncestor(template.OrganizationId, organizationId))
@@ -702,7 +705,7 @@ public static partial class PortalEndpoints
         return null;
     }
 
-    private static async Task<IResult> CreateRule(Guid id, RuleInput input, HttpContext http, SignetMailDbContext db, SignatureConfigCache cache, TimeProvider time, CancellationToken ct)
+    private static async Task<IResult> CreateRule(Guid id, RuleInput input, HttpContext http, SignetMailDbContext db, SignatureConfigCache cache, GroupMembershipService membership, TimeProvider time, CancellationToken ct)
     {
         var access = Access(http);
         if (access.Tree.Find(id) is null) return Problem(404, "Organizacija ne obstaja.");
@@ -721,17 +724,20 @@ public static partial class PortalEndpoints
             Department = Blank(input.Department),
             CompanyName = Blank(input.CompanyName),
             UpnSuffix = Blank(input.UpnSuffix),
+            PeopleJson = Audience.WritePeople(input.People),
+            GroupsJson = Audience.WriteGroups(input.Groups),
             StartsUtc = RuleSchedule.AsUtc(input.StartsUtc),
             EndsUtc = RuleSchedule.AsUtc(input.EndsUtc),
         };
         db.Rules.Add(rule);
-        db.AddAudit(Actor(access), "rule.create", "Rule", rule.Id, id, $"New rule (priority {priority}){ScheduleSummary(rule)}");
+        db.AddAudit(Actor(access), "rule.create", "Rule", rule.Id, id, $"New rule (priority {priority}){AudienceSummary(rule.PeopleJson, rule.GroupsJson)}{ScheduleSummary(rule)}");
         await db.SaveChangesAsync(ct);
+        await membership.RefreshAsync(ct);
         cache.Invalidate();
         return Results.Created($"/api/portal/rules/{rule.Id}", new { rule.Id });
     }
 
-    private static async Task<IResult> UpdateRule(Guid id, RuleInput input, HttpContext http, SignetMailDbContext db, SignatureConfigCache cache, TimeProvider time, CancellationToken ct)
+    private static async Task<IResult> UpdateRule(Guid id, RuleInput input, HttpContext http, SignetMailDbContext db, SignatureConfigCache cache, GroupMembershipService membership, TimeProvider time, CancellationToken ct)
     {
         var access = Access(http);
         var rule = await db.Rules.FindAsync([id], ct);
@@ -747,10 +753,13 @@ public static partial class PortalEndpoints
         rule.Department = Blank(input.Department);
         rule.CompanyName = Blank(input.CompanyName);
         rule.UpnSuffix = Blank(input.UpnSuffix);
+        rule.PeopleJson = Audience.WritePeople(input.People);
+        rule.GroupsJson = Audience.WriteGroups(input.Groups);
         rule.StartsUtc = RuleSchedule.AsUtc(input.StartsUtc);
         rule.EndsUtc = RuleSchedule.AsUtc(input.EndsUtc);
-        db.AddAudit(Actor(access), "rule.update", "Rule", id, rule.OrganizationId, $"Updated rule (priority {rule.Priority}){ScheduleSummary(rule)}");
+        db.AddAudit(Actor(access), "rule.update", "Rule", id, rule.OrganizationId, $"Updated rule (priority {rule.Priority}){AudienceSummary(rule.PeopleJson, rule.GroupsJson)}{ScheduleSummary(rule)}");
         await db.SaveChangesAsync(ct);
+        await membership.RefreshAsync(ct);
         cache.Invalidate();
         return Results.NoContent();
     }
@@ -770,6 +779,18 @@ public static partial class PortalEndpoints
     }
 
     private static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    /// <summary>Kratek opis imenovanih oseb in skupin za revizijsko sled, npr. ", for 2 groups and 1 person".</summary>
+    internal static string AudienceSummary(string? peopleJson, string? groupsJson)
+    {
+        var people = Audience.ReadPeople(peopleJson).Count;
+        var groups = Audience.ReadGroups(groupsJson).Count;
+        if (people == 0 && groups == 0) return "";
+        var parts = new List<string>();
+        if (groups > 0) parts.Add($"{groups} group{(groups == 1 ? "" : "s")}");
+        if (people > 0) parts.Add($"{people} {(people == 1 ? "person" : "people")}");
+        return ", for " + string.Join(" and ", parts);
+    }
 
     private static string ScheduleSummary(AssignmentRule rule) =>
         rule.StartsUtc is null && rule.EndsUtc is null
@@ -889,6 +910,20 @@ public static partial class PortalEndpoints
             .Take(Math.Clamp(take ?? 20, 1, 100))
             .Select(u => new DirectoryUserDto(u.UserPrincipalName, u.DisplayName, u.JobTitle, u.Department, u.CompanyName));
         return Results.Ok(result);
+    }
+
+    private static IResult SearchGroups(string? q, int? take, HttpContext http, UserDirectory directory)
+    {
+        var access = Access(http);
+        if (!access.HasAnyRole) return Forbidden();
+
+        var term = q?.Trim() ?? "";
+        var groups = directory.Groups
+            .Where(g => term.Length == 0 || g.DisplayName.Contains(term, StringComparison.CurrentCultureIgnoreCase))
+            .Take(Math.Clamp(take ?? 20, 1, 100))
+            .Select(g => new DirectoryGroupDto(g.Id, g.DisplayName))
+            .ToList();
+        return Results.Ok(new GroupListDto(groups, directory.GroupsError));
     }
 
     /// <summary>"Kateri podpis dobi ta oseba in zakaj" — za preverjanje pravil pred spremembo.</summary>

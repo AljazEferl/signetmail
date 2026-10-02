@@ -116,6 +116,12 @@ public sealed class AssignmentRule
     public string? CompanyName { get; set; }
     public string? UpnSuffix { get; set; }
 
+    /// <summary>JSON seznam UPN-jev imenovanih oseb (glej <c>Audience</c>); prazno = brez omejitve na osebe.</summary>
+    public string? PeopleJson { get; set; }
+
+    /// <summary>JSON seznam skupin {id, name}; prazno = brez omejitve na skupine.</summary>
+    public string? GroupsJson { get; set; }
+
     /// <summary>Časovno omejeno pravilo (akcija): velja od (vključno), UTC. Prazno = od vedno.</summary>
     public DateTime? StartsUtc { get; set; }
 
@@ -148,6 +154,8 @@ public sealed class Campaign
     public string? Department { get; set; }
     public string? CompanyName { get; set; }
     public string? UpnSuffix { get; set; }
+    public string? PeopleJson { get; set; }
+    public string? GroupsJson { get; set; }
 
     public DateTime? StartsUtc { get; set; }
     public DateTime? EndsUtc { get; set; }

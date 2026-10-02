@@ -83,6 +83,8 @@ export interface Rule {
   department: string | null;
   companyName: string | null;
   upnSuffix: string | null;
+  people: string[];
+  groups: AudienceGroup[];
   canEdit: boolean;
   /** Akcija: pravilo velja od/do (ISO, UTC); prazno = brez omejitve. */
   startsUtc: string | null;
@@ -101,6 +103,8 @@ export interface RuleInput {
   department?: string | null;
   companyName?: string | null;
   upnSuffix?: string | null;
+  people?: string[];
+  groups?: AudienceGroup[];
   startsUtc?: string | null;
   endsUtc?: string | null;
 }
@@ -127,6 +131,26 @@ export interface AccessEntry {
   scopeId: string | null;
   createdUtc: string;
   createdBy: string;
+}
+
+export interface AudienceGroup {
+  id: string;
+  name: string;
+}
+
+export interface DirectoryGroups {
+  groups: AudienceGroup[];
+  /** Napaka branja skupin iz imenika (npr. manjka pravica); null = v redu. */
+  error: string | null;
+}
+
+/** Občinstvo pravila ali kampanje: imenovane osebe in skupine ALI atributi (ali oboje, kar velja kot IN). */
+export interface AudienceInput {
+  department?: string | null;
+  companyName?: string | null;
+  upnSuffix?: string | null;
+  people?: string[];
+  groups?: AudienceGroup[];
 }
 
 export interface DirectoryUser {
@@ -184,6 +208,8 @@ export interface Campaign {
   department: string | null;
   companyName: string | null;
   upnSuffix: string | null;
+  people: string[];
+  groups: AudienceGroup[];
   startsUtc: string | null;
   endsUtc: string | null;
   state: CampaignState;
@@ -210,6 +236,8 @@ export interface CampaignInput {
   department?: string | null;
   companyName?: string | null;
   upnSuffix?: string | null;
+  people?: string[];
+  groups?: AudienceGroup[];
   startsUtc?: string | null;
   endsUtc?: string | null;
 }

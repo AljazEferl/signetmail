@@ -93,7 +93,9 @@ public sealed record RuleDto(
     bool CanEdit,
     DateTime? StartsUtc = null,
     DateTime? EndsUtc = null,
-    string State = "Active");
+    string State = "Active",
+    IReadOnlyList<string>? People = null,
+    IReadOnlyList<AudienceGroup>? Groups = null);
 
 public sealed record RuleInput(
     Guid TemplateId,
@@ -104,11 +106,17 @@ public sealed record RuleInput(
     string? CompanyName = null,
     string? UpnSuffix = null,
     DateTime? StartsUtc = null,
-    DateTime? EndsUtc = null);
+    DateTime? EndsUtc = null,
+    IReadOnlyList<string>? People = null,
+    IReadOnlyList<AudienceGroup>? Groups = null);
 
 public sealed record AccessDto(Guid Id, string Principal, string? DisplayName, PortalRole Role, ScopeType ScopeType, Guid? ScopeId, DateTime CreatedUtc, string CreatedBy);
 
 public sealed record AccessInput(string Principal, PortalRole Role, ScopeType ScopeType, Guid? ScopeId = null, string? DisplayName = null);
+
+public sealed record DirectoryGroupDto(string Id, string Name);
+
+public sealed record GroupListDto(IReadOnlyList<DirectoryGroupDto> Groups, string? Error);
 
 public sealed record DirectoryUserDto(string Upn, string DisplayName, string? JobTitle, string? Department, string? CompanyName);
 

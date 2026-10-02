@@ -7,6 +7,7 @@ namespace SignetMail.Api.Users;
 public sealed partial class DirectorySyncService(
     IUserSource source,
     UserDirectory directory,
+    GroupMembershipService groups,
     Microsoft.Extensions.Options.IOptions<SignetMailOptions> options,
     TimeProvider time,
     ILogger<DirectorySyncService> logger) : BackgroundService
@@ -30,6 +31,8 @@ public sealed partial class DirectorySyncService(
             var users = await source.LoadAllAsync(cancellationToken);
             directory.Replace(users, time.GetUtcNow());
             LogSynced(users.Count);
+            // Skupine in članstvo se osvežijo po uporabnikih; njihova napaka ne podre sinhronizacije uporabnikov.
+            await groups.RefreshAsync(cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {

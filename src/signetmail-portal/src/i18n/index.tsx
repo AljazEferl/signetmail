@@ -7,6 +7,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import * as app from "./messages/app";
 import * as access from "./messages/access";
+import * as audience from "./messages/audience";
 import * as audit from "./messages/audit";
 import * as check from "./messages/check";
 import * as common from "./messages/common";
@@ -23,9 +24,9 @@ export const languages: { code: Lang; label: string; locale: string }[] = [
   { code: "sl", label: "Slovenščina", locale: "sl-SI" },
 ];
 
-const en = { ...common.en, ...app.en, ...signatures.en, ...editor.en, ...importing.en, ...campaigns.en, ...rules.en, ...check.en, ...organizations.en, ...access.en, ...audit.en };
+const en = { ...common.en, ...app.en, ...signatures.en, ...editor.en, ...importing.en, ...campaigns.en, ...rules.en, ...check.en, ...organizations.en, ...access.en, ...audit.en, ...audience.en };
 export type MessageKey = keyof typeof en;
-const sl: Record<MessageKey, string> = { ...common.sl, ...app.sl, ...signatures.sl, ...editor.sl, ...importing.sl, ...campaigns.sl, ...rules.sl, ...check.sl, ...organizations.sl, ...access.sl, ...audit.sl };
+const sl: Record<MessageKey, string> = { ...common.sl, ...app.sl, ...signatures.sl, ...editor.sl, ...importing.sl, ...campaigns.sl, ...rules.sl, ...check.sl, ...organizations.sl, ...access.sl, ...audit.sl, ...audience.sl };
 const dictionaries: Record<Lang, Record<MessageKey, string>> = { en, sl };
 
 export const DEFAULT_LANG: Lang = "en";
