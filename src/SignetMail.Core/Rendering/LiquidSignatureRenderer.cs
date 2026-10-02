@@ -1,6 +1,7 @@
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using Fluid;
+using SignetMail.Core.Html;
 using SignetMail.Core.Models;
 
 namespace SignetMail.Core.Rendering;
@@ -74,7 +75,8 @@ public sealed class LiquidSignatureRenderer
             ? (template.ReplyHtml, template.ReplyText)
             : (template.NewHtml, template.NewText);
 
-        var html = (await htmlTemplate.RenderAsync(context, HtmlEncoder)).Trim();
+        // Pravila iz <style> se prenesejo v atribute style (odjemalci blokov <style> v podpisu običajno ne upoštevajo).
+        var html = CssInliner.Inline((await htmlTemplate.RenderAsync(context, HtmlEncoder)).Trim());
         var text = (await textTemplate.RenderAsync(context, NullEncoder.Default)).Trim();
 
         return new RenderedSignature(template.Id, kind, html, text, SignatureHasher.Compute(html, text));

@@ -26,18 +26,50 @@ import type { DirectoryUser, TemplateSummary } from "../lib/types";
  * Prikaz HTML podpisa v iframe (sandbox brez skript). allow-same-origin omogoči merjenje višine,
  * skripte v podpisu pa se ne izvedejo, ker allow-scripts ni dovoljen.
  */
-export function SignatureFrame({ html, minHeight = 120, title }: { html: string; minHeight?: number; title?: string }) {
+export function SignatureFrame({
+  html,
+  minHeight = 120,
+  title,
+  width,
+  dark = false,
+  mail = false,
+}: {
+  html: string;
+  minHeight?: number;
+  title?: string;
+  /** Širina okvirja v px (npr. 360 za telefon); prazno = celotna širina. */
+  width?: number;
+  /** Temno ozadje, da se vidi, kako se podpis (npr. logotip s prozornim ozadjem) obnese v temnem načinu. */
+  dark?: boolean;
+  /** Podpis v ogrodju e-pošte (pozdrav in besedilo nad njim). */
+  mail?: boolean;
+}) {
   const { t } = useI18n();
   const ref = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(minHeight);
-  const doc = `<!doctype html><meta charset="utf-8"><body style="margin:16px;background:#fff;color:#1f2937">${html}</body>`;
+  const background = dark ? "#1f1f1f" : "#fff";
+  const color = dark ? "#e5e7eb" : "#1f2937";
+  const content = mail
+    ? `<p style="margin:0 0 12px">${t("frame.mail.hello")}</p><p style="margin:0 0 12px">${t("frame.mail.body")}</p><p style="margin:0 0 16px">${t("frame.mail.regards")}</p>${html}`
+    : html;
+  const doc = `<!doctype html><meta charset="utf-8"><body style="margin:16px;background:${background};color:${color};font-family:Calibri,Arial,sans-serif;font-size:14px">${content}</body>`;
 
   const measure = () => {
     const body = ref.current?.contentDocument?.body;
     if (body) setHeight(Math.max(minHeight, body.scrollHeight + 32));
   };
 
-  return <iframe ref={ref} className="preview-frame" sandbox="allow-same-origin" srcDoc={doc} title={title ?? t("frame.defaultTitle")} style={{ height }} onLoad={measure} />;
+  return (
+    <iframe
+      ref={ref}
+      className="preview-frame"
+      sandbox="allow-same-origin"
+      srcDoc={doc}
+      title={title ?? t("frame.defaultTitle")}
+      style={{ height, ...(width ? { width, maxWidth: "100%", boxSizing: "border-box", margin: "0 auto", borderLeft: "1px solid var(--colorNeutralStroke2)", borderRight: "1px solid var(--colorNeutralStroke2)" } : {}), background }}
+      onLoad={measure}
+    />
+  );
 }
 
 export function StatusBadges({ template }: { template: TemplateSummary }) {

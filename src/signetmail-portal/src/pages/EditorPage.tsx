@@ -6,35 +6,67 @@ import {
   Input,
   MessageBar,
   MessageBarBody,
+  Menu,
+  MenuItem,
+  MenuList,
+  MenuPopover,
+  MenuTrigger,
   Select,
   Spinner,
   Subtitle2,
+  Switch,
   Tab,
   TabList,
-  Textarea,
   ToggleButton,
   Tooltip,
 } from "@fluentui/react-components";
 import {
   ArrowLeftRegular,
+  AddSquareRegular,
   ArrowUndoRegular,
   CheckmarkCircleRegular,
+  CopyRegular,
   DeleteRegular,
+  DesktopRegular,
   EyeRegular,
+  PhoneRegular,
   PauseCircleRegular,
   PersonKeyRegular,
   PlayCircleRegular,
   SaveRegular,
   SendRegular,
 } from "@fluentui/react-icons";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { criteria } from "./RulesPage";
 import { CommentDialog, ConfirmDialog, PersonPicker, SignatureFrame, StatusBadges } from "../components/common";
 import { errorText, useLoad, usePortal } from "../lib/context";
 import { useI18n, type MessageKey } from "../i18n";
 import { atLeast, roleLabelKeys } from "../lib/roles";
+import { lintSignature } from "../lib/lint";
+import { snippets } from "../lib/snippets";
+import { joinStyle, splitStyle } from "../lib/templateParts";
 import type { Preview, SignatureKind, Template, TemplateContent, TemplateSummary } from "../lib/types";
+import { canEditVisually } from "../lib/visual";
+import type { CodeEditorHandle } from "../components/CodeEditor";
+import type { VisualEditorHandle } from "../components/VisualEditor";
+
+// Urejevalnika sta težja (CodeMirror), zato se naložita šele, ko odpreš podpis.
+const CodeEditor = lazy(() => import("../components/CodeEditor"));
+const VisualEditor = lazy(() => import("../components/VisualEditor"));
+
+type Mode = "visual" | "html" | "css";
+const MODE_KEY = "signetmail.editorMode";
+
+function readMode(): Mode {
+  try {
+    const stored = window.localStorage.getItem(MODE_KEY);
+    if (stored === "visual" || stored === "html" || stored === "css") return stored;
+  } catch {
+    // brskalnik brez shrambe: privzeto vizualno
+  }
+  return "visual";
+}
 
 type Part = keyof TemplateContent;
 
@@ -95,7 +127,23 @@ export function EditorPage() {
   const [preview, setPreview] = useState<Preview>();
   const [previewError, setPreviewError] = useState<string | null>(null);
 
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const codeRef = useRef<CodeEditorHandle>(null);
+  const visualRef = useRef<VisualEditorHandle>(null);
+  const [mode, setModeState] = useState<Mode>(readMode);
+  const setMode = (next: Mode) => {
+    setModeState(next);
+    try {
+      window.localStorage.setItem(MODE_KEY, next);
+    } catch {
+      // ni shrambe
+    }
+  };
+
+  // Pogled predogleda
+  const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
+  const [dark, setDark] = useState(false);
+  const [inMail, setInMail] = useState(false);
+  const [hideOptional, setHideOptional] = useState(false);
 
   useEffect(() => {
     if (!loaded.data) return;
@@ -130,6 +178,7 @@ export function EditorPage() {
           upn: previewUpn || null,
           kind: previewKind,
           organizationId: previewOrg || null,
+          hideOptional,
           ...(previewSource === "editor"
             ? { content }
             : previewSource === "live"
@@ -143,7 +192,7 @@ export function EditorPage() {
         .catch((e: unknown) => setPreviewError(errorText(e)));
     }, 350);
     return () => clearTimeout(handle);
-  }, [api, summary, content, previewUpn, previewKind, previewSource, previewOrg]);
+  }, [api, summary, content, previewUpn, previewKind, previewSource, previewOrg, hideOptional]);
 
   const role = summary?.role ?? "None";
   const canEdit = atLeast(role, "Editor");
@@ -176,17 +225,28 @@ export function EditorPage() {
     }, t("editor.saved"));
   };
 
+  const isHtmlPart = part === "newHtml" || part === "replyHtml";
+  const split = useMemo(() => splitStyle(content[part] ?? ""), [content, part]);
+  const visualOk = useMemo(() => canEditVisually(split.body).ok, [split.body]);
+  const activeMode: Mode = !isHtmlPart ? "html" : mode === "visual" && !visualOk ? "html" : mode;
+
+  const setBody = (body: string) => setContent((c) => ({ ...c, [part]: joinStyle(splitStyle(c[part] ?? "").css, body) }));
+  const setCss = (css: string) => setContent((c) => ({ ...c, [part]: joinStyle(css, splitStyle(c[part] ?? "").body) }));
+  const setWhole = (value: string) => setContent((c) => ({ ...c, [part]: value }));
+
   const insert = (code: string) => {
-    const el = textareaRef.current;
-    const current = content[part] ?? "";
-    const start = el?.selectionStart ?? current.length;
-    const end = el?.selectionEnd ?? current.length;
-    const next = current.slice(0, start) + code + current.slice(end);
-    setContent({ ...content, [part]: next });
-    requestAnimationFrame(() => {
-      el?.focus();
-      el?.setSelectionRange(start + code.length, start + code.length);
-    });
+    if (activeMode === "visual") visualRef.current?.insertHtml(code);
+    else if (activeMode === "html") codeRef.current?.insert(code);
+  };
+
+  const lint = useMemo(() => (isHtmlPart ? lintSignature(content[part] ?? "") : []), [content, part, isHtmlPart]);
+
+  const copyHtml = () => {
+    if (!preview) return;
+    void navigator.clipboard
+      .writeText(preview.html)
+      .then(() => notify(t("preview.copied")))
+      .catch(fail);
   };
 
   if (loaded.loading && !summary) return <div className="page"><Spinner label={t("editor.loading")} /></div>;
@@ -294,19 +354,81 @@ export function EditorPage() {
             ))}
           </TabList>
 
-          <Textarea
-            ref={textareaRef}
-            className="code"
-            value={content[part] ?? ""}
-            disabled={!canEdit}
-            resize="vertical"
-            spellCheck={false}
-            placeholder={part.startsWith("reply") ? t("editor.replyPlaceholder") : ""}
-            onChange={(_, d) => setContent({ ...content, [part]: d.value })}
-            aria-label={t(parts.find((p) => p.key === part)!.label)}
-          />
+          {isHtmlPart && (
+            <div className="row" style={{ alignItems: "center", justifyContent: "space-between" }}>
+              <TabList selectedValue={activeMode} onTabSelect={(_, d) => setMode(d.value as Mode)} size="small" aria-label={t("editor.mode.label")}>
+                <Tab value="visual">{t("editor.mode.visual")}</Tab>
+                <Tab value="html">{t("editor.mode.html")}</Tab>
+                <Tab value="css">{t("editor.mode.css")}</Tab>
+              </TabList>
+              {canEdit && activeMode !== "css" && (
+                <Menu>
+                  <MenuTrigger disableButtonEnhancement>
+                    <Button size="small" icon={<AddSquareRegular />}>
+                      {t("editor.insertBlock")}
+                    </Button>
+                  </MenuTrigger>
+                  <MenuPopover>
+                    <MenuList>
+                      {snippets.map((snippet) => (
+                        <MenuItem key={snippet.id} onClick={() => insert(snippet.html)}>
+                          {t(snippet.label)}
+                        </MenuItem>
+                      ))}
+                    </MenuList>
+                  </MenuPopover>
+                </Menu>
+              )}
+            </div>
+          )}
 
-          {canEdit && (
+          {isHtmlPart && mode === "visual" && !visualOk && (
+            <MessageBar intent="info">
+              <MessageBarBody>{t("editor.mode.visualBlocked")}</MessageBarBody>
+            </MessageBar>
+          )}
+
+          <Suspense fallback={<Spinner label={t("editor.loading")} />}>
+            {activeMode === "visual" && (
+              <VisualEditor
+                ref={visualRef}
+                key={part}
+                body={split.body}
+                css={split.css}
+                disabled={!canEdit}
+                label={t(parts.find((p) => p.key === part)!.label)}
+                onChange={setBody}
+              />
+            )}
+            {activeMode === "html" && (
+              <CodeEditor
+                ref={codeRef}
+                key={`${part}-html`}
+                language={isHtmlPart ? "html" : "text"}
+                label={t(parts.find((p) => p.key === part)!.label)}
+                value={isHtmlPart ? split.body : (content[part] ?? "")}
+                readOnly={!canEdit}
+                placeholderText={part.startsWith("reply") ? t("editor.replyPlaceholder") : undefined}
+                onChange={isHtmlPart ? setBody : setWhole}
+              />
+            )}
+            {activeMode === "css" && (
+              <>
+                <CodeEditor
+                  key={`${part}-css`}
+                  language="css"
+                  label={`${t(parts.find((p) => p.key === part)!.label)} · CSS`}
+                  value={split.css}
+                  readOnly={!canEdit}
+                  placeholderText={t("editor.cssPlaceholder")}
+                  onChange={setCss}
+                />
+                <Caption1 className="muted">{t("editor.css.hint")}</Caption1>
+              </>
+            )}
+          </Suspense>
+
+          {canEdit && activeMode !== "css" && (
             <div className="stack" style={{ gap: 6 }}>
               <Caption1 className="muted">{t("editor.insertField")}</Caption1>
               <div className="field-chips">
@@ -368,7 +490,59 @@ export function EditorPage() {
               <MessageBarBody>{previewError}</MessageBarBody>
             </MessageBar>
           ) : null}
-          <div className="preview-box">{preview && <SignatureFrame html={preview.html} minHeight={180} title={t("editor.previewTitle")} />}</div>
+          <div className="row" style={{ alignItems: "center" }}>
+            <ToggleButton size="small" icon={<DesktopRegular />} checked={device === "desktop"} onClick={() => setDevice("desktop")}>
+              {t("preview.device.desktop")}
+            </ToggleButton>
+            <ToggleButton size="small" icon={<PhoneRegular />} checked={device === "mobile"} onClick={() => setDevice("mobile")}>
+              {t("preview.device.mobile")}
+            </ToggleButton>
+            <ToggleButton size="small" checked={dark} onClick={() => setDark(!dark)}>
+              {t("preview.dark")}
+            </ToggleButton>
+            <ToggleButton size="small" checked={inMail} onClick={() => setInMail(!inMail)}>
+              {t("preview.inMail")}
+            </ToggleButton>
+            <Tooltip content={t("preview.hideOptionalHint")} relationship="description">
+              <Switch label={t("preview.hideOptional")} checked={hideOptional} onChange={(_, d) => setHideOptional(d.checked)} />
+            </Tooltip>
+          </div>
+          <div className="preview-box">
+            {preview && (
+              <SignatureFrame html={preview.html} minHeight={180} title={t("editor.previewTitle")} width={device === "mobile" ? 360 : undefined} dark={dark} mail={inMail} />
+            )}
+          </div>
+          {isHtmlPart && (
+            <div className="panel panel-pad stack" style={{ gap: 6 }}>
+              <Subtitle2>{t("lint.title")}</Subtitle2>
+              {lint.length === 0 ? (
+                <Caption1 className="muted">{t("lint.ok")}</Caption1>
+              ) : (
+                <ul className="lint-list">
+                  {lint.map((issue) => (
+                    <li key={issue.code} style={{ color: issue.level === "warning" ? "var(--colorPaletteDarkOrangeForeground1)" : undefined }}>
+                      {t(`lint.${issue.code}`, { count: issue.count ?? 0 })}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+          {preview && (
+            <details>
+              <summary className="muted" style={{ cursor: "pointer" }}>
+                {t("preview.html")}
+              </summary>
+              <div style={{ margin: "8px 0" }}>
+                <Button size="small" icon={<CopyRegular />} onClick={copyHtml}>
+                  {t("preview.copy")}
+                </Button>
+              </div>
+              <pre className="code panel panel-pad" style={{ whiteSpace: "pre-wrap", margin: 0, wordBreak: "break-all" }}>
+                {preview.html}
+              </pre>
+            </details>
+          )}
           {preview && (
             <details>
               <summary className="muted" style={{ cursor: "pointer" }}>

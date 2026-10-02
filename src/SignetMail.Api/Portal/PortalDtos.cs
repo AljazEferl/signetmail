@@ -72,7 +72,8 @@ public sealed record PreviewInput(
     string Source = "draft",
     int? Version = null,
     Guid? OrganizationId = null,
-    PreviewContent? Content = null);
+    PreviewContent? Content = null,
+    bool HideOptional = false);
 
 public sealed record PreviewContent(string NewHtml, string NewText, string? ReplyHtml = null, string? ReplyText = null);
 

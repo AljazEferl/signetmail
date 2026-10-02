@@ -603,6 +603,16 @@ public static partial class PortalEndpoints
             user = directory.FindByUpn(access.User.Upn) ?? SampleUser(access.User);
         }
 
+        // Preizkus "kaj, če oseba nima telefona, funkcije …": izbrani izbirni podatki se skrijejo, da se vidijo pogojni deli {% if %}.
+        if (input.HideOptional)
+        {
+            user = user with
+            {
+                JobTitle = null, Department = null, CompanyName = null, OfficeLocation = null,
+                MobilePhone = null, BusinessPhone = null, Extensions = new Dictionary<string, string>(),
+            };
+        }
+
         try
         {
             var rendered = await renderer.RenderAsync(renderer.Compile(source), input.Kind, user, access.Tree.EffectiveFields(organizationId));

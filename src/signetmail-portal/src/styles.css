@@ -305,3 +305,54 @@ table.simple td {
     padding: 16px;
   }
 }
+
+.code-editor {
+  min-width: 0;
+}
+
+.visual-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.visual-toolbar {
+  border: 1px solid var(--colorNeutralStroke2);
+  border-radius: 4px;
+  background: var(--colorNeutralBackground2);
+  flex-wrap: wrap;
+}
+
+.visual-frame {
+  width: 100%;
+  min-height: 380px;
+  height: 52vh;
+  border: 1px solid var(--colorNeutralStroke1);
+  border-radius: 4px;
+  background: #fff;
+}
+
+.color-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+}
+
+.color-pick input {
+  width: 26px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.lint-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}

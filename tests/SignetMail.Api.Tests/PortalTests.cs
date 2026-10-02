@@ -258,6 +258,24 @@ public sealed class PortalTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Preview_can_hide_optional_fields_to_test_conditionals_and_inlines_css()
+    {
+        var owner = await As(Owner);
+        var root = await RootId(owner);
+        var templateId = await CreateTemplate(owner, root, Unique("minimal"));
+        const string html = "<style>.t{color:#c00}</style><b class=\"t\">{{ user.displayName }}</b>{% if user.jobTitle %}<i>{{ user.jobTitle }}</i>{% endif %}";
+
+        var full = await Read<Preview>(await Post(owner, $"/api/portal/templates/{templateId}/preview",
+            new { upn = Marko, content = new { newHtml = html, newText = "x" } }));
+        var minimal = await Read<Preview>(await Post(owner, $"/api/portal/templates/{templateId}/preview",
+            new { upn = Marko, hideOptional = true, content = new { newHtml = html, newText = "x" } }));
+
+        Assert.Contains("<i>Inženir informacijske infrastrukture</i>", full.Html);
+        Assert.DoesNotContain("<i>", minimal.Html);
+        Assert.Contains("<b class=\"t\" style=\"color: #c00;\">Marko Kranjc</b>", minimal.Html);
+    }
+
+    [Fact]
     public async Task Preview_of_unsaved_content_does_not_change_the_draft_and_reports_liquid_errors()
     {
         var owner = await As(Owner);

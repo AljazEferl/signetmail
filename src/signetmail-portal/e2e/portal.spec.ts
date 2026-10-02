@@ -36,6 +36,7 @@ test("upravljanje podpisa od prijave do revizijske sledi", async ({ page }, test
   await expect(page.getByRole("heading", { name: templateName })).toBeVisible();
 
   // 3. Urejanje s predogledom v živo (še neshranjeno).
+  await page.getByRole("tab", { name: "HTML", exact: true }).click();
   const html = page.getByRole("textbox", { name: "Nov mail · HTML" });
   await html.fill("<b>E2E {{ user.displayName }}</b> · {{ org.name }}");
   const preview = page.frameLocator('iframe[title="Predogled podpisa"]').locator("body");

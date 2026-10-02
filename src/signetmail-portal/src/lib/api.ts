@@ -116,7 +116,7 @@ export class PortalApi {
   restoreVersion = (id: string, version: number) => this.request<TemplateSummary>("POST", `/templates/${id}/versions/${version}/restore`);
   preview = (
     id: string,
-    input: { upn?: string | null; kind?: SignatureKind; source?: "draft" | "live"; version?: number | null; organizationId?: string | null; content?: TemplateContent | null },
+    input: { upn?: string | null; kind?: SignatureKind; source?: "draft" | "live"; version?: number | null; organizationId?: string | null; content?: TemplateContent | null; hideOptional?: boolean },
   ) => this.request<Preview>("POST", `/templates/${id}/preview`, input);
 
   /** Pretvori obstoječ podpis v predlogo (nič se ne shrani). */
