@@ -16,7 +16,9 @@ public sealed class ApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
 
         Assert.Equal("ok", body.RootElement.GetProperty("status").GetString());
-        Assert.True(body.RootElement.GetProperty("users").GetInt32() >= 3);
+        // Javno stanje ne sme razkrivati števila uporabnikov ali besedila napak.
+        Assert.False(body.RootElement.TryGetProperty("users", out _));
+        Assert.False(body.RootElement.TryGetProperty("lastError", out _));
     }
 
     [Fact]

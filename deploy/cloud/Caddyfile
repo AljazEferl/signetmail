@@ -1,7 +1,39 @@
 # Caddy sam pridobi in obnavlja certifikat Let's Encrypt za SIGNETMAIL_HOST.
 # Pogoj: zapis DNS A (in AAAA) kaže na ta strežnik, vrata 80 in 443 so odprta.
+#
+# PORTAL_ALLOWED_IPS (v .env): omejitev skrbniškega portala na naslove, od koder skrbite (pisarna, VPN).
+# Privzeto so dovoljeni vsi — za strožjo zaščito nastavi npr. PORTAL_ALLOWED_IPS="203.0.113.10 198.51.100.0/24".
+# Outlook add-in (/addin, /api/v1) in klik na pasico (/c/) ostanejo javni, ker jih kličejo Microsoft in prejemniki pošte.
 {$SIGNETMAIL_HOST} {
 	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		-Server
+		-X-Powered-By
+	}
+
+	# Zahteve, večje od 2 MB, nimajo kaj iskati pri tem API-ju (največ je logotip 1 MB).
+	request_body {
+		max_size 2MB
+	}
+
+	@portalBlocked {
+		path /portal/* /api/portal/*
+		not remote_ip {$PORTAL_ALLOWED_IPS:0.0.0.0/0 ::/0}
+	}
+	respond @portalBlocked "Forbidden" 403
+
+	# Razvojne poti v produkciji ne obstajajo; za vsak slučaj jih proxy ne spusti.
+	@dev path /dev /dev/*
+	respond @dev "Not found" 404
+
 	# Host ostane nespremenjen, X-Forwarded-Proto/For doda Caddy sam.
-	reverse_proxy signetmail-api:8080
+	reverse_proxy signetmail-api:8080 {
+		transport http {
+			dial_timeout 5s
+			response_header_timeout 30s
+		}
+	}
 }

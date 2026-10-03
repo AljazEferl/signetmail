@@ -20,6 +20,21 @@ services:
       - "443:443/udp"
     environment:
       SIGNETMAIL_HOST: ${SIGNETMAIL_HOST}
+      PORTAL_ALLOWED_IPS: ${PORTAL_ALLOWED_IPS:-0.0.0.0/0 ::/0}
+    # Vsebnik ne dobi ničesar več, kot nujno potrebuje (vrata 80/443 pod 1024 zahtevajo NET_BIND_SERVICE).
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    pids_limit: 256
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -32,6 +47,18 @@ services:
     restart: unless-stopped
     expose:
       - "8080"
+    # Aplikacija ne potrebuje nobene posebne pravice jedra, ne sme pridobiti novih in je omejena po virih.
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    pids_limit: 512
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       # Caddy pošlje X-Forwarded-Proto: https → pravilni naslovi v manifestu in preusmeritvah.

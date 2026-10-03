@@ -12,6 +12,7 @@ using SignetMail.Api.Addin;
 using SignetMail.Api.Auth;
 using SignetMail.Api.Data;
 using SignetMail.Api.Portal;
+using SignetMail.Api.Security;
 using SignetMail.Api.Signatures;
 using SignetMail.Api.Users;
 using SignetMail.Core.Assignment;
@@ -29,6 +30,8 @@ builder.Services.AddOptions<SignetMailOptions>()
 var signetmail = builder.Configuration.GetSection(SignetMailOptions.SectionName).Get<SignetMailOptions>() ?? new SignetMailOptions();
 var devAuthEnabled = builder.Environment.IsDevelopment() && signetmail.EnableDevelopmentAuth;
 var entraConfigured = !string.IsNullOrWhiteSpace(builder.Configuration["AzureAd:ClientId"]);
+
+builder.AddSecurity(signetmail);
 
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
@@ -133,6 +136,8 @@ await using (var scope = app.Services.CreateAsyncScope())
     await scope.ServiceProvider.GetRequiredService<DatabaseInitializer>().InitializeAsync();
 }
 
+app.UseSecurity(signetmail);
+
 // wwwroot/: logotipi in slike za podpise (npr. /assets/logo.png). Prejemniki jih naložijo neposredno,
 // zato morajo biti na javno dosegljivem naslovu.
 app.UseStaticFiles();
@@ -147,12 +152,12 @@ app.UseAuthorization();
 // Za Checkmk / load balancer. 503, dokler ni bila vsaj ena sinhronizacija uspešna.
 app.MapGet("/health", (UserDirectory directory) =>
 {
+    // Javno in brez prijave: samo stanje in čas sinhronizacije. Število uporabnikov in besedilo napake
+    // (lahko vsebuje podrobnosti Graph/tenanta) ostaneta v dnevniku.
     var body = new
     {
         status = directory.LastSyncUtc is null ? "starting" : directory.LastError is null ? "ok" : "degraded",
-        users = directory.Count,
         lastSyncUtc = directory.LastSyncUtc,
-        lastError = directory.LastError,
     };
     return directory.LastSyncUtc is null
         ? Results.Json(body, statusCode: StatusCodes.Status503ServiceUnavailable)

@@ -10,6 +10,7 @@ public sealed class SignetMailOptions
     public DatabaseOptions Database { get; set; } = new();
     public PortalOptions Portal { get; set; } = new();
     public GraphOptions Graph { get; set; } = new();
+    public SecurityOptions Security { get; set; } = new();
 
     /// <summary>Mapa s predlogami, relativno na content root.</summary>
     public string TemplatesPath { get; set; } = "templates";
@@ -111,4 +112,13 @@ public sealed class PortalOptions
 
     /// <summary>Scope API-ja, npr. api://&lt;client-id-API-ja&gt;/access_as_user.</summary>
     public string? ApiScope { get; set; }
+}
+
+public sealed class SecurityOptions
+{
+    /// <summary>Največ zahtevkov na minuto z enega naslova (0 = brez omejitve).</summary>
+    public int RateLimitPerMinute { get; set; } = 600;
+
+    /// <summary>Strožja omejitev za javne poti brez prijave (/c/… klik na pasico, /uploads/…).</summary>
+    public int AnonymousRateLimitPerMinute { get; set; } = 120;
 }

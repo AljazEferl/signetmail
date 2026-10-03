@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using Fluid;
@@ -38,13 +39,15 @@ public sealed class CompiledSignatureTemplate
 /// (npr. "&lt;script&gt;" v funkciji) ne more pokvariti ali zlorabiti podpisa.
 /// </summary>
 /// <remarks>Instanca je varna za sočasno uporabo; registriraj jo kot singleton.</remarks>
-public sealed class LiquidSignatureRenderer
+public sealed partial class LiquidSignatureRenderer
 {
     // Slovenske črke (č, š, ž …) ostanejo berljive namesto &#x10D; entitet.
     private static readonly HtmlEncoder HtmlEncoder = HtmlEncoder.Create(UnicodeRanges.All);
 
     private readonly FluidParser _parser = new();
-    private readonly TemplateOptions _options = new();
+    // Predlogo piše človek z vlogo urejevalca: omejimo koliko ukazov se sme izvesti in kako globoko se sme gnezditi,
+    // da zanka kot {% for i in (1..999999999) %} ne more zasesti strežnika. Navaden podpis porabi nekaj deset ukazov.
+    private readonly TemplateOptions _options = new() { MaxSteps = 20_000, MaxRecursion = 20 };
 
     public CompiledSignatureTemplate Compile(SignatureTemplateSource source)
     {
@@ -76,14 +79,34 @@ public sealed class LiquidSignatureRenderer
             : (template.NewHtml, template.NewText);
 
         // Pravila iz <style> se prenesejo v atribute style (odjemalci blokov <style> v podpisu običajno ne upoštevajo).
-        var html = CssInliner.Inline((await htmlTemplate.RenderAsync(context, HtmlEncoder)).Trim());
-        var text = (await textTemplate.RenderAsync(context, NullEncoder.Default)).Trim();
+        string html;
+        string text;
+        try
+        {
+            html = CssInliner.Inline((await htmlTemplate.RenderAsync(context, HtmlEncoder)).Trim());
+            text = (await textTemplate.RenderAsync(context, NullEncoder.Default)).Trim();
+        }
+        catch (InvalidOperationException ex)
+        {
+            // Presežena omejitev ukazov ali gnezdenja (glej _options).
+            throw new TemplateCompilationException(template.Id, "izris", ex.Message);
+        }
 
         return new RenderedSignature(template.Id, kind, html, text, SignatureHasher.Compute(html, text));
     }
 
+    // Razpon (1..N) Fluid zgradi kot tabelo v pomnilniku, še preden velja omejitev ukazov — (1..2000000000) bi zrušil strežnik.
+    // Podpisi razponov ne potrebujejo, zato jih v oznakah {% %} in {{ }} ne dovolimo.
+    [GeneratedRegex(@"\{[{%]-?[^}%]*\.\.[^}%]*[}%]\}", RegexOptions.CultureInvariant)]
+    private static partial Regex RangePattern();
+
     private IFluidTemplate Parse(string templateId, string part, string source)
     {
+        if (RangePattern().IsMatch(source))
+        {
+            throw new TemplateCompilationException(templateId, part, "razponi (a..b) v predlogah niso dovoljeni.");
+        }
+
         if (!_parser.TryParse(source, out var template, out var error))
         {
             throw new TemplateCompilationException(templateId, part, error);

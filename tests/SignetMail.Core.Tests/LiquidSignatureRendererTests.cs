@@ -130,4 +130,48 @@ public sealed class LiquidSignatureRendererTests
         Assert.Equal("test", ex.TemplateId);
         Assert.Equal("new.html", ex.Part);
     }
+
+    [Theory]
+    [InlineData("{% for i in (1..2000000000) %}x{% endfor %}")]
+    [InlineData("{{ (1..2000000000) | join: ',' }}")]
+    [InlineData("{%- for i in (1..n) -%}x{%- endfor -%}")]
+    public void Ranges_are_rejected_because_they_are_built_in_memory(string html)
+    {
+        var ex = Assert.Throws<TemplateCompilationException>(() => Compile(html));
+
+        Assert.Equal("test", ex.TemplateId);
+        Assert.Contains("razponi", ex.Message);
+    }
+
+    [Fact]
+    public async Task Runaway_loops_over_data_are_stopped_by_the_step_limit()
+    {
+        // Gnezdene zanke nad majhnim seznamom: brez razpona, a še vedno veliko ukazov.
+        var inner = string.Concat(Enumerable.Repeat("{% for a in user.ext %}{% for b in user.ext %}{% for c in user.ext %}{% for d in user.ext %}x{% endfor %}{% endfor %}{% endfor %}{% endfor %}", 1));
+        var template = Compile(inner);
+        var user = User(u => u with { Extensions = Enumerable.Range(0, 60).ToDictionary(i => $"k{i}", i => "v") });
+
+        var ex = await Assert.ThrowsAsync<TemplateCompilationException>(async () => await _renderer.RenderAsync(template, SignatureKind.New, user));
+
+        Assert.Equal("test", ex.TemplateId);
+    }
+
+    [Fact]
+    public async Task Normal_templates_with_conditions_and_text_with_dots_still_work()
+    {
+        var template = Compile("{% if user.mobilePhone %}M {{ user.mobilePhone }}{% endif %} ... www.primer.si");
+        var result = await _renderer.RenderAsync(template, SignatureKind.New, User());
+
+        Assert.Contains("41 123 456", result.Html);
+        Assert.Contains("...", result.Html);
+    }
+
+    [Fact]
+    public async Task Templates_cannot_reach_arbitrary_dotnet_members()
+    {
+        var template = Compile("[{{ user.GetType }}][{{ user.displayName.GetType }}][{{ org.GetHashCode }}]");
+        var result = await _renderer.RenderAsync(template, SignatureKind.New, User());
+
+        Assert.Equal("[][][]", result.Html);
+    }
 }
