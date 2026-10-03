@@ -1,0 +1,71 @@
+using SignetMail.Api.Data;
+using SignetMail.Api.Licensing;
+using SignetMail.Core.Licensing;
+
+namespace SignetMail.Api.Portal;
+
+public sealed record LicenseDto(
+    string State,
+    string Kind,
+    bool BuiltInTrial,
+    string Customer,
+    DateTimeOffset? ExpiresUtc,
+    int? DaysLeft,
+    int MaxUsers,
+    int ActiveUsers,
+    bool OverLimit,
+    bool WritesAllowed,
+    bool VerificationAvailable,
+    int GraceDays)
+{
+    public static LicenseDto From(LicenseStatus s) => new(
+        s.State.ToString(), s.Kind.ToString(), s.IsBuiltInTrial, s.Customer, s.ExpiresUtc, s.DaysLeft, s.MaxUsers, s.ActiveUsers,
+        s.OverLimit, s.WritesAllowed, s.KeyConfigured, LicenseEvaluator.GraceDays);
+}
+
+public sealed record LicenseKeyInput(string? Key);
+
+public static partial class PortalEndpoints
+{
+    /// <summary>Poti, ki ostanejo dovoljene tudi, ko je licenca potekla: predogledi, izklop podpisa (varnostno stikalo), dostopi, licenca.</summary>
+    private static readonly string[] AlwaysAllowedSuffixes = ["/preview", "/disable", "/import"];
+
+    private static bool IsAllowedWithoutLicense(PathString path) =>
+        path.StartsWithSegments("/api/portal/license")
+        || path.StartsWithSegments("/api/portal/access")
+        || AlwaysAllowedSuffixes.Any(s => path.Value?.EndsWith(s, StringComparison.OrdinalIgnoreCase) == true);
+
+    private static void MapLicense(RouteGroupBuilder portal)
+    {
+        portal.MapGet("/license", async (HttpContext http, LicenseService license, CancellationToken ct) =>
+        {
+            if (!Access(http).HasAnyRole)
+            {
+                return Forbidden();
+            }
+
+            return Results.Ok(LicenseDto.From(await license.GetStatusAsync(ct)));
+        });
+
+        portal.MapPut("/license", async (LicenseKeyInput input, HttpContext http, LicenseService license, SignetMailDbContext db, CancellationToken ct) =>
+        {
+            var access = Access(http);
+            if (!access.IsOwner)
+            {
+                return Forbidden("The license can only be changed by an Owner.");
+            }
+
+            var (claims, error) = await license.ApplyKeyAsync(input.Key, ct);
+            if (claims is null)
+            {
+                return Problem(400, error ?? "Invalid license key.");
+            }
+
+            db.AddAudit(Actor(access), "license.apply", "License", null, null,
+                $"License key applied: {claims.Kind}, customer {claims.Customer}, users {(claims.MaxUsers == 0 ? "unlimited" : claims.MaxUsers)}, " +
+                $"expires {(claims.ExpiresUtc is { } e ? e.ToString("yyyy-MM-dd") : "never")} (id {claims.Id})");
+            await db.SaveChangesAsync(ct);
+            return Results.Ok(LicenseDto.From(await license.GetStatusAsync(ct)));
+        });
+    }
+}

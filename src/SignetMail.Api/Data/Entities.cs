@@ -241,3 +241,20 @@ public sealed class AuditEntry
     public Guid? OrganizationId { get; set; }
     public string Summary { get; set; } = "";
 }
+
+/// <summary>Majhne nastavitve sistema (ključ → vrednost): začetek preizkusa, licenčni ključ, sol za razpršitev.</summary>
+public sealed class AppSetting
+{
+    public string Key { get; set; } = "";
+    public string Value { get; set; } = "";
+}
+
+/// <summary>
+/// Kdo je prejel podpis in kdaj nazadnje (dan, UTC) — samo za štetje aktivnih uporabnikov pri licenci.
+/// Shrani se SHA-256 razpršek (s soljo te namestitve), nikoli UPN ali ime.
+/// </summary>
+public sealed class LicenseUsageRow
+{
+    public string UserHash { get; set; } = "";
+    public DateOnly LastSeenDay { get; set; }
+}

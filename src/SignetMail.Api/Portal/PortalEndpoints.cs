@@ -32,6 +32,24 @@ public static partial class PortalEndpoints
                 context.HttpContext.Items[typeof(AccessContext)] =
                     await AccessContext.LoadAsync(db, user, context.HttpContext.RequestAborted);
                 return await next(context);
+            })
+            .AddEndpointFilter(async (context, next) =>
+            {
+                // Licenca: izdani podpisi delujejo vedno; ob izteku (ali močni prekoračitvi) se zaklenejo samo spremembe.
+                var request = context.HttpContext.Request;
+                if (!HttpMethods.IsGet(request.Method) && !HttpMethods.IsHead(request.Method) && !IsAllowedWithoutLicense(request.Path))
+                {
+                    var license = context.HttpContext.RequestServices.GetRequiredService<Licensing.LicenseService>();
+                    var status = await license.GetStatusAsync(context.HttpContext.RequestAborted);
+                    if (!status.WritesAllowed)
+                    {
+                        return Problem(402, status.State == SignetMail.Core.Licensing.LicenseState.Expired
+                            ? "The license has expired. Published signatures keep working, but changes are locked until a new license key is applied (License page)."
+                            : "The number of active users is far above the license limit. Published signatures keep working, but changes are locked until the license is extended (License page).");
+                    }
+                }
+
+                return await next(context);
             });
 
         portal.MapGet("/me", GetMe);
@@ -70,6 +88,7 @@ public static partial class PortalEndpoints
         portal.MapGet("/resolve", Resolve);
         portal.MapGet("/audit", ListAudit);
         MapCampaigns(portal);
+        MapLicense(portal);
     }
 
     // ---------------------------------------------------------------- pomožno
@@ -81,6 +100,7 @@ public static partial class PortalEndpoints
         400 => "Neveljavna zahteva",
         403 => "Ni dovoljenja",
         404 => "Ni najdeno",
+        402 => "License",
         409 => "Spor",
         _ => null,
     });

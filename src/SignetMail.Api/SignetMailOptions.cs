@@ -11,6 +11,7 @@ public sealed class SignetMailOptions
     public PortalOptions Portal { get; set; } = new();
     public GraphOptions Graph { get; set; } = new();
     public SecurityOptions Security { get; set; } = new();
+    public LicenseOptions License { get; set; } = new();
 
     /// <summary>Mapa s predlogami, relativno na content root.</summary>
     public string TemplatesPath { get; set; } = "templates";
@@ -121,4 +122,13 @@ public sealed class SecurityOptions
 
     /// <summary>Strožja omejitev za javne poti brez prijave (/c/… klik na pasico, /uploads/…).</summary>
     public int AnonymousRateLimitPerMinute { get; set; } = 120;
+}
+
+public sealed class LicenseOptions
+{
+    /// <summary>Licenčni ključ (neobvezno). Ključ, vnesen v portalu, ima prednost in se shrani v bazo.</summary>
+    public string? Key { get; set; }
+
+    /// <summary>Javni ključ za preverjanje licenc (base64, SubjectPublicKeyInfo). Prazno = vgrajeni ključ izdajatelja.</summary>
+    public string? PublicKey { get; set; }
 }

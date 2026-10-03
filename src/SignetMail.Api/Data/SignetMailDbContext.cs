@@ -12,6 +12,8 @@ public sealed class SignetMailDbContext(DbContextOptions<SignetMailDbContext> op
     public DbSet<CampaignDayStat> CampaignStats => Set<CampaignDayStat>();
     public DbSet<RoleAssignment> RoleAssignments => Set<RoleAssignment>();
     public DbSet<AuditEntry> Audit => Set<AuditEntry>();
+    public DbSet<AppSetting> Settings => Set<AppSetting>();
+    public DbSet<LicenseUsageRow> LicenseUsage => Set<LicenseUsageRow>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -48,6 +50,21 @@ public sealed class SignetMailDbContext(DbContextOptions<SignetMailDbContext> op
         });
 
         modelBuilder.Entity<CampaignDayStat>(e => e.HasKey(s => new { s.CampaignId, s.Day }));
+
+        modelBuilder.Entity<AppSetting>(e =>
+        {
+            e.ToTable("Settings");
+            e.HasKey(a => a.Key);
+            e.Property(a => a.Key).HasMaxLength(100);
+        });
+
+        modelBuilder.Entity<LicenseUsageRow>(e =>
+        {
+            e.ToTable("LicenseUsage");
+            e.HasKey(u => u.UserHash);
+            e.Property(u => u.UserHash).HasMaxLength(64);
+            e.HasIndex(u => u.LastSeenDay);
+        });
 
         modelBuilder.Entity<RoleAssignment>(e =>
         {

@@ -14,7 +14,7 @@ const nav = [
   { group: "Introduction", pages: ["index", "how-it-works", "requirements"] },
   { group: "Installation", pages: ["install-server", "entra-setup", "delivery"] },
   { group: "Using the portal", pages: ["first-steps", "organizations", "signatures", "template-reference", "rules", "campaigns", "access", "audit"] },
-  { group: "Reference & operations", pages: ["configuration", "security", "operations", "troubleshooting", "faq"] },
+  { group: "Reference & operations", pages: ["configuration", "licensing", "security", "operations", "troubleshooting", "faq"] },
 ];
 
 const fail = (message) => {

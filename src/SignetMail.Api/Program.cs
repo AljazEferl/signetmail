@@ -79,6 +79,9 @@ builder.Services.AddSingleton<TemplateCatalog>();
 builder.Services.AddSingleton<SignatureConfigCache>();
 builder.Services.AddSingleton<CampaignStatsRecorder>();
 builder.Services.AddHostedService<CampaignStatsFlusher>();
+builder.Services.AddSingleton<SignetMail.Api.Licensing.LicenseService>();
+builder.Services.AddSingleton<SignetMail.Api.Licensing.LicenseUsageRecorder>();
+builder.Services.AddHostedService<SignetMail.Api.Licensing.LicenseUsageFlusher>();
 builder.Services.AddSingleton<SignatureService>();
 
 // ---------- Avtentikacija ----------

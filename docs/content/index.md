@@ -8,6 +8,7 @@ This documentation explains **how everything works and how to configure it**, st
 |---|---|
 | An **administrator** installing or running SignetMail | [Requirements](requirements.md), [Installing the server](install-server.md), [Microsoft Entra setup](entra-setup.md), [Operations](operations.md) |
 | A **signature owner** (marketing, communications, IT) designing signatures | [First steps](first-steps.md), [Signatures](signatures.md), [Template reference](template-reference.md), [Rules](rules.md), [Campaigns](campaigns.md) |
+| A **buyer or Owner** wanting to know about trial, users and license keys | [Licensing](licensing.md) |
 | An **end user** who just wants to know why their signature looks the way it does | [Delivery to Outlook](delivery.md), [FAQ](faq.md) |
 
 ## What you can do with SignetMail

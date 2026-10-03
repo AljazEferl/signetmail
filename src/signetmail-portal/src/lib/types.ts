@@ -249,3 +249,18 @@ export interface CampaignStats {
   clicks: number;
   days: { day: string; served: number; clicks: number }[];
 }
+
+export interface License {
+  state: "Active" | "Grace" | "Expired";
+  kind: "Trial" | "Paid" | "Internal";
+  builtInTrial: boolean;
+  customer: string;
+  expiresUtc: string | null;
+  daysLeft: number | null;
+  maxUsers: number;
+  activeUsers: number;
+  overLimit: boolean;
+  writesAllowed: boolean;
+  verificationAvailable: boolean;
+  graceDays: number;
+}

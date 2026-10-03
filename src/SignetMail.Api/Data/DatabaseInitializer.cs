@@ -83,6 +83,12 @@ public sealed partial class DatabaseInitializer(
                   "CampaignId" uuid NOT NULL, "Day" date NOT NULL, "Served" bigint NOT NULL, "Clicks" bigint NOT NULL,
                   PRIMARY KEY ("CampaignId", "Day"))
                 """,
+                """CREATE TABLE IF NOT EXISTS "Settings" ("Key" character varying(100) NOT NULL PRIMARY KEY, "Value" text NOT NULL)""",
+                """
+                CREATE TABLE IF NOT EXISTS "LicenseUsage" (
+                  "UserHash" character varying(64) NOT NULL PRIMARY KEY, "LastSeenDay" date NOT NULL)
+                """,
+                """CREATE INDEX IF NOT EXISTS "IX_LicenseUsage_LastSeenDay" ON "LicenseUsage" ("LastSeenDay")""",
             ]
             :
             [
@@ -101,6 +107,12 @@ public sealed partial class DatabaseInitializer(
                   "CampaignId" TEXT NOT NULL, "Day" TEXT NOT NULL, "Served" INTEGER NOT NULL, "Clicks" INTEGER NOT NULL,
                   CONSTRAINT "PK_CampaignStats" PRIMARY KEY ("CampaignId", "Day"))
                 """,
+                """CREATE TABLE IF NOT EXISTS "Settings" ("Key" TEXT NOT NULL CONSTRAINT "PK_Settings" PRIMARY KEY, "Value" TEXT NOT NULL)""",
+                """
+                CREATE TABLE IF NOT EXISTS "LicenseUsage" (
+                  "UserHash" TEXT NOT NULL CONSTRAINT "PK_LicenseUsage" PRIMARY KEY, "LastSeenDay" TEXT NOT NULL)
+                """,
+                """CREATE INDEX IF NOT EXISTS "IX_LicenseUsage_LastSeenDay" ON "LicenseUsage" ("LastSeenDay")""",
             ];
 
         foreach (var statement in statements)

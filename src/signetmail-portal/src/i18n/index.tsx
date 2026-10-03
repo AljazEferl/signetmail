@@ -13,6 +13,7 @@ import * as check from "./messages/check";
 import * as common from "./messages/common";
 import * as editor from "./messages/editor";
 import * as importing from "./messages/importing";
+import * as license from "./messages/license";
 import * as organizations from "./messages/organizations";
 import * as campaigns from "./messages/campaigns";
 import * as rules from "./messages/rules";
@@ -25,9 +26,9 @@ export const languages: { code: Lang; label: string; locale: string }[] = [
   { code: "sl", label: "Slovenščina", locale: "sl-SI" },
 ];
 
-const en = { ...common.en, ...app.en, ...signatures.en, ...editor.en, ...importing.en, ...campaigns.en, ...rules.en, ...check.en, ...organizations.en, ...access.en, ...audit.en, ...audience.en, ...tools.en };
+const en = { ...common.en, ...app.en, ...signatures.en, ...editor.en, ...importing.en, ...campaigns.en, ...rules.en, ...check.en, ...organizations.en, ...access.en, ...audit.en, ...audience.en, ...tools.en, ...license.en };
 export type MessageKey = keyof typeof en;
-const sl: Record<MessageKey, string> = { ...common.sl, ...app.sl, ...signatures.sl, ...editor.sl, ...importing.sl, ...campaigns.sl, ...rules.sl, ...check.sl, ...organizations.sl, ...access.sl, ...audit.sl, ...audience.sl, ...tools.sl };
+const sl: Record<MessageKey, string> = { ...common.sl, ...app.sl, ...signatures.sl, ...editor.sl, ...importing.sl, ...campaigns.sl, ...rules.sl, ...check.sl, ...organizations.sl, ...access.sl, ...audit.sl, ...audience.sl, ...tools.sl, ...license.sl };
 const dictionaries: Record<Lang, Record<MessageKey, string>> = { en, sl };
 
 export const DEFAULT_LANG: Lang = "en";

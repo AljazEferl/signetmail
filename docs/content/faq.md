@@ -26,6 +26,12 @@ Create one signature per language and select them with rules, or store the trans
 **Does it support shared mailboxes?**
 Signatures are chosen by the identity of the person signed in to Outlook. Test shared mailboxes in your pilot and decide per case whether the add-in or the transport rule covers them.
 
+## Licensing
+
+**Is there a free trial?** Yes: 30 days, all features, up to 50 active users, starting automatically. See [Licensing](licensing.md).
+
+**What happens when the license expires?** Published signatures keep working; only changes in the portal are locked until a new key is applied.
+
 ## Users and access
 
 **Who can publish signatures?**

@@ -6,6 +6,7 @@ import {
   FlowRegular,
   MegaphoneRegular,
   HistoryRegular,
+  KeyRegular,
   PersonKeyRegular,
   PersonSearchRegular,
 } from "@fluentui/react-icons";
@@ -17,13 +18,14 @@ import { PortalApi } from "./lib/api";
 import type { AuthClient } from "./lib/auth";
 import { PortalProvider, errorText, usePortal } from "./lib/context";
 import { roleLabelKeys } from "./lib/roles";
-import type { Me } from "./lib/types";
+import type { License, Me } from "./lib/types";
 import { AccessPage } from "./pages/AccessPage";
 import { AuditPage } from "./pages/AuditPage";
 import { CheckPage } from "./pages/CheckPage";
 import { EditorPage } from "./pages/EditorPage";
 import { OrganizationsPage } from "./pages/OrganizationsPage";
 import { CampaignsPage } from "./pages/CampaignsPage";
+import { LicensePage } from "./pages/LicensePage";
 import { RulesPage } from "./pages/RulesPage";
 import { SignaturesPage } from "./pages/SignaturesPage";
 
@@ -91,6 +93,7 @@ export function App({ auth }: { auth: AuthClient }) {
             <Route path="/structure" element={<OrganizationsPage />} />
             <Route path="/access" element={<AccessPage />} />
             <Route path="/audit" element={<AuditPage />} />
+            <Route path="/license" element={<LicensePage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Shell>
@@ -117,6 +120,7 @@ function Shell({ children }: { children: ReactNode }) {
     { to: "/structure", label: t("nav.organizations"), icon: <BuildingMultipleRegular /> },
     { to: "/access", label: t("nav.access"), icon: <PersonKeyRegular /> },
     { to: "/audit", label: t("nav.audit"), icon: <HistoryRegular /> },
+    { to: "/license", label: t("nav.license"), icon: <KeyRegular /> },
   ];
   // "Podpisi" ostane izbrana tudi pri izbrani organizaciji in v urejevalniku podpisa.
   const isActive = (to: string) =>
@@ -164,9 +168,50 @@ function Shell({ children }: { children: ReactNode }) {
             <MessageBarBody>{t("app.groupsOverage")}</MessageBarBody>
           </MessageBar>
         )}
+        <LicenseBanner />
         {children}
       </main>
     </div>
+  );
+}
+
+/** Opozorilo ob preizkusu, izteku ali prekoračitvi; v normalnem stanju ničesar ne prikaže. */
+function LicenseBanner() {
+  const { api } = usePortal();
+  const { t } = useI18n();
+  const [license, setLicense] = useState<License | null>(null);
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    api
+      .license()
+      .then(setLicense)
+      .catch(() => setLicense(null));
+  }, [api, pathname]);
+
+  if (!license) return null;
+  let text: string | null = null;
+  let intent: "warning" | "error" = "warning";
+  if (license.state === "Expired") {
+    text = t("license.banner.expired");
+    intent = "error";
+  } else if (license.state === "Grace") {
+    text = t("license.banner.grace", { days: Math.max(0, license.graceDays + (license.daysLeft ?? 0)) });
+  } else if (license.overLimit) {
+    text = t("license.banner.over");
+  } else if (license.builtInTrial && license.daysLeft !== null) {
+    text = t("license.banner.trial", { days: license.daysLeft });
+  } else if (!license.builtInTrial && license.daysLeft !== null && license.daysLeft <= 30) {
+    text = t("license.banner.ending", { days: license.daysLeft });
+  }
+
+  if (!text || pathname === "/license") return null;
+  return (
+    <MessageBar intent={intent} style={{ marginBottom: 12 }}>
+      <MessageBarBody>
+        {text} <Link to="/license">{t("license.banner.action")}</Link>
+      </MessageBarBody>
+    </MessageBar>
   );
 }
 

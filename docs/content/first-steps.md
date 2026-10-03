@@ -8,6 +8,8 @@ Open `https://<host>/portal/` and choose **Sign in with Microsoft**. The first s
 
 If you see *"You have no access to SignetMail"* your account has no role yet — ask an Owner to grant one under [Access](access.md).
 
+> **Note.** A new installation starts a free **30-day trial** (all features, up to 50 active users). A banner shows the days left; see [Licensing](licensing.md).
+
 ## The portal at a glance
 
 The left sidebar has two groups.
@@ -22,6 +24,7 @@ The left sidebar has two groups.
 | **Organizations** | The organization tree and the data used in signatures. |
 | **Access** | Roles for people and groups. |
 | **Audit log** | History of every change. |
+| **License** | Plan, validity, active users; apply a license key. |
 
 At the bottom you see who is signed in, the *Sign out* button and the **language switcher** (English / Slovenian). Menu items you have no permission for are simply unusable; you cannot damage anything you are not allowed to change.
 

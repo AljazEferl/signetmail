@@ -25,6 +25,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     /// <summary>Ura strežnika: privzeto prava, test jo lahko premakne (npr. na konec akcije).</summary>
     public TestClock Clock { get; } = new();
 
+    /// <summary>Javni ključ izdajatelja licenc za teste, ki preverjajo licenčne ključe.</summary>
+    public string? LicensePublicKey { get; init; }
+
     public string UploadsPath { get; } = Path.Combine(Path.GetTempPath(), $"signetmail-uploads-{Guid.NewGuid():N}");
 
     protected override void Dispose(bool disposing)
@@ -46,6 +49,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         // Vsaka tovarna (testni razred) ima svojo, prazno bazo.
         builder.UseSetting("SignetMail:Database:ConnectionString", $"Data Source={DatabasePath}");
         builder.UseSetting("SignetMail:Portal:UploadsPath", UploadsPath);
+        if (LicensePublicKey is not null)
+        {
+            builder.UseSetting("SignetMail:License:PublicKey", LicensePublicKey);
+        }
 
         // Pravi Negotiate (Kerberos) handler deluje samo na Kestrelu/IIS. V TestServerju ga nadomestimo
         // s handlerjem, ki se obnaša kot pravi brez Kerberos vstopnice: brez identitete, izziv 401 Negotiate.

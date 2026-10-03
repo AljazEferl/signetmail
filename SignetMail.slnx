@@ -4,6 +4,9 @@
     <Project Path="src/SignetMail.Api/SignetMail.Api.csproj" />
     <Project Path="src/SignetMail.Core/SignetMail.Core.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/SignetMail.LicenseTool/SignetMail.LicenseTool.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/SignetMail.Agent.Tests/SignetMail.Agent.Tests.csproj" />
     <Project Path="tests/SignetMail.Api.Tests/SignetMail.Api.Tests.csproj" />

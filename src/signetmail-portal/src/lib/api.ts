@@ -7,6 +7,7 @@ import type {
   CampaignStats,
   DirectoryGroups,
   DirectoryUser,
+  License,
   Me,
   Organization,
   PortalConfig,
@@ -153,6 +154,8 @@ export class PortalApi {
   directoryGroups = (q: string, take = 20) => this.request<DirectoryGroups>("GET", `/directory/groups?q=${encodeURIComponent(q)}&take=${take}`);
   directory = (q: string, take = 20) => this.request<DirectoryUser[]>("GET", `/directory/users?q=${encodeURIComponent(q)}&take=${take}`);
   resolve = (upn: string) => this.request<Resolved>("GET", `/resolve?upn=${encodeURIComponent(upn)}`);
+  license = () => this.request<License>("GET", "/license");
+  applyLicense = (key: string) => this.request<License>("PUT", "/license", { key });
   audit = (organizationId?: string | null, take = 200) =>
     this.request<AuditEntry[]>("GET", `/audit?take=${take}${organizationId ? `&organizationId=${organizationId}` : ""}`);
 }

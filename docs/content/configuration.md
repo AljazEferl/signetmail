@@ -85,6 +85,13 @@ SQLite is perfectly adequate for a single server. Choose PostgreSQL when you wan
 | `RateLimitPerMinute` | `600` | Requests per minute per client address for the whole API. |
 | `AnonymousRateLimitPerMinute` | `120` | Stricter limit for public paths (`/c/…`, `/uploads/…`). Exceeding either returns HTTP 429. |
 
+### License — `SignetMail:License`
+
+| Key | Description |
+|---|---|
+| `Key` | Optional license key (see [Licensing](licensing.md)). A key applied in the portal takes precedence and is stored in the database. |
+| `PublicKey` | Optional override of the vendor's public key used to verify license keys. Leave empty to use the built-in key. |
+
 ## Seeding settings (first start only)
 
 `Organization`, `Organizations` and `Rules` in `appsettings.json` fill an **empty** database on the very first start and are ignored afterwards; after that, everything is managed in the portal. A fresh production install starts with one organization, **My company**.
