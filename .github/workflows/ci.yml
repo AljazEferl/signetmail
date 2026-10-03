@@ -206,3 +206,23 @@ jobs:
           git fetch -q --depth 1 origin ci-artifacts && git checkout -q ci-artifacts || git checkout -q --orphan ci-artifacts
           rm -rf "$target" && mkdir -p "$target" && cp /tmp/shots/* "$target"/
           git add -A && git commit -qm "Portal screenshots for $target (${GITHUB_SHA::7})" && git push -q origin ci-artifacts
+
+  docs:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: docs
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: docs/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Build dokumentacije (preveri tudi povezave in sidra)
+        run: ../.github/scripts/run.sh "Docs build" npm run build

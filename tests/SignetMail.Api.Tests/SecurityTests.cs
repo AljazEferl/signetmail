@@ -43,6 +43,19 @@ public sealed class SecurityTests(ApiFactory factory) : IClassFixture<ApiFactory
     }
 
     [Fact]
+    public async Task Documentation_gets_a_strict_policy_without_inline_scripts()
+    {
+        var client = await factory.CreateReadyClientAsync();
+        using var response = await client.GetAsync("/docs/index.html");
+
+        var csp = response.Headers.GetValues("Content-Security-Policy").Single();
+        Assert.Contains("script-src 'self'", csp);
+        Assert.DoesNotContain("unsafe-inline", csp);
+        Assert.Contains("frame-ancestors 'none'", csp);
+        Assert.Equal("DENY", response.Headers.GetValues("X-Frame-Options").Single());
+    }
+
+    [Fact]
     public async Task Api_responses_are_never_cached()
     {
         var client = await factory.CreateReadyClientAsync();

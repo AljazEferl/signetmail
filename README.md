@@ -4,6 +4,10 @@ Centralno upravljanje e-poštnih podpisov za Microsoft 365 in on-prem Exchange.
 Podatki pridejo iz Entra ID / AD, podpis se ustvari iz predloge in dostavi v Outlook
 prek treh kanalov: Outlook add-in, Windows agent in (kasneje) transportno pravilo.
 
+## Dokumentacija
+
+Celotna dokumentacija v angleščini (namestitev, Entra, portal, pravila, kampanje, varnost, operacije, odpravljanje težav) je v `docs/content/*.md`. Ob gradnji Docker slike se pretvori v statične strani, ki jih strežnik ponuja na `https://<strežnik>/docs/`. Lokalno: `cd docs && npm ci && npm run build` (izpis v `src/SignetMail.Api/wwwroot/docs`); gradnja preveri tudi vse povezave in sidra.
+
 ## Struktura
 
 ```

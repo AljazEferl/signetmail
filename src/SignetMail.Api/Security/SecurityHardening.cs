@@ -13,6 +13,10 @@ public static class SecurityHardening
     /// CSP za portal: skripte samo iz lastnega izvora (brez inline), povezave samo na API in prijavo Microsoft.
     /// Slike podpisov so lahko na poljubnem https naslovu (logotipi, pasice), zato img-src https:.
     /// </summary>
+    internal const string DocsCsp =
+        "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; " +
+        "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'";
+
     internal const string PortalCsp =
         "default-src 'self'; " +
         "script-src 'self'; " +
@@ -96,6 +100,13 @@ public static class SecurityHardening
                 if (context.Request.Path.StartsWithSegments("/portal"))
                 {
                     headers.ContentSecurityPolicy = PortalCsp;
+                    headers.XFrameOptions = "DENY";
+                }
+
+                // Dokumentacija (/docs): statične strani brez inline skript in slogov.
+                if (context.Request.Path.StartsWithSegments("/docs"))
+                {
+                    headers.ContentSecurityPolicy = DocsCsp;
                     headers.XFrameOptions = "DENY";
                 }
 

@@ -138,6 +138,27 @@ await using (var scope = app.Services.CreateAsyncScope())
 
 app.UseSecurity(signetmail);
 
+// Dokumentacija: /docs/ vrne index.html (zgradi jo docs/build.mjs ob gradnji slike).
+// (UseDefaultFiles z RequestPath bi iskal index.html v korenu wwwroot, zato preusmerimo ročno.)
+app.Use(async (context, next) =>
+{
+    if (HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method))
+    {
+        if (context.Request.Path.Equals("/docs"))
+        {
+            context.Response.Redirect("/docs/");
+            return;
+        }
+
+        if (context.Request.Path.Equals("/docs/"))
+        {
+            context.Request.Path = "/docs/index.html";
+        }
+    }
+
+    await next();
+});
+
 // wwwroot/: logotipi in slike za podpise (npr. /assets/logo.png). Prejemniki jih naložijo neposredno,
 // zato morajo biti na javno dosegljivem naslovu.
 app.UseStaticFiles();

@@ -17,6 +17,15 @@ RUN npm ci
 COPY src/signetmail-addin/ ./
 RUN npm run build:hosted
 
+# Dokumentacija (Markdown → statični HTML) → src/SignetMail.Api/wwwroot/docs
+FROM node:22-alpine AS docs
+WORKDIR /src/docs
+COPY docs/package.json docs/package-lock.json ./
+RUN npm ci
+COPY docs/ ./
+COPY src/signetmail-portal/public/favicon.svg /src/src/signetmail-portal/public/favicon.svg
+RUN node build.mjs /src/src/SignetMail.Api/wwwroot/docs
+
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
@@ -30,6 +39,7 @@ COPY src/SignetMail.Core/ src/SignetMail.Core/
 COPY src/SignetMail.Api/ src/SignetMail.Api/
 COPY --from=portal /src/src/SignetMail.Api/wwwroot/portal src/SignetMail.Api/wwwroot/portal
 COPY --from=addin /src/src/SignetMail.Api/wwwroot/addin src/SignetMail.Api/wwwroot/addin
+COPY --from=docs /src/src/SignetMail.Api/wwwroot/docs src/SignetMail.Api/wwwroot/docs
 RUN dotnet publish src/SignetMail.Api/SignetMail.Api.csproj --configuration Release --no-restore --output /app
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime

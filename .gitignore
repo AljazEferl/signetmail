@@ -502,6 +502,8 @@ src/SignetMail.Api/wwwroot/portal/
 
 # Build add-ina za gostovanje na API-ju (npm run build:hosted v src/signetmail-addin)
 src/SignetMail.Api/wwwroot/addin/
+src/SignetMail.Api/wwwroot/docs/
+docs/node_modules/
 
 # Lokalna SQLite baza (pri zagonu iz Visual Studia/VS Code lahko pristane tudi v src/SignetMail.Api/Data/)
 *.db
