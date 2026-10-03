@@ -40,7 +40,8 @@ if wait_healthy http://localhost:18080 smoke-http; then
   expect_status http://localhost:18080/docs/ 200 "dokumentacija"
   expect_status http://localhost:18080/docs/install-server.html 200 "dokumentacija: podstran"
   expect_status http://localhost:18080/docs/assets/search-index.json 200 "dokumentacija: iskanje"
-  curl -s http://localhost:18080/docs/ | grep -q 'SignetMail documentation' && echo "OK   dokumentacija: vsebina" || fail "dokumentacija ne vrne vsebine"
+  docs_html=$(curl -s http://localhost:18080/docs/)
+  [[ "$docs_html" == *"SignetMail documentation"* ]] && echo "OK   dokumentacija: vsebina" || fail "dokumentacija ne vrne vsebine"
   expect_status http://localhost:18080/addin/taskpane.html 200 "add-in: podokno"
   expect_status http://localhost:18080/addin/commands-classic.js 200 "add-in: klasični Outlook"
   expect_status http://localhost:18080/addin/config.json 200 "add-in: nastavitve"
