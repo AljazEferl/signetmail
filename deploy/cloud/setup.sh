@@ -29,9 +29,9 @@ openssl pkcs12 -export -out certs/graph.pfx -inkey "$tmp/key.pem" -in "$tmp/cert
 openssl x509 -in "$tmp/cert.pem" -outform der -out certs/graph.cer
 
 # Vsebnik teče kot uid 1654 ("app"): mapa in pfx morata biti berljiva zanj, ne pa za vse.
-chmod 755 certs
+as_root chmod 755 certs
 as_root chown 1654 certs/graph.pfx
-chmod 600 certs/graph.pfx
+as_root chmod 600 certs/graph.pfx
 
 echo "Ustvarjeno. Naloži certs/graph.cer v Entra (Certificates & secrets → Certificates)."
 echo "Odtis (SHA-1): $(openssl x509 -in "$tmp/cert.pem" -noout -fingerprint -sha1 | cut -d= -f2 | tr -d :)"
