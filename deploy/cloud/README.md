@@ -18,7 +18,7 @@ Spodaj: kako ga postaviš, kaj je zaščiteno in kaj mora narediti človek.
    Skripta na koncu vpraša, ali prijava s ključem v drugem oknu deluje; šele po odgovoru `da` izklopi root in gesla.
 5. `cp .env.example .env`, izpolni, `./setup.sh` (certifikat za Graph), `docker compose up -d`.
 6. Entra: naloži `certs/graph.cer`, redirect URI `https://app.signetmail.si/portal/`.
-7. Dnevna kopija: `crontab -e` → `0 3 * * * /opt/signetmail/deploy/cloud/backup.sh`, in kopije prenašaj izven strežnika (ali vklopi Hetzner Backups).
+7. Dnevna kopija: `crontab -e` → `0 3 * * * /opt/signetmail/cloud/backup.sh` (mapa je kjer je `docker-compose.yml`). Kopije v GitHub: glej razdelek 4.
 
 ## 2. Kaj je zaščiteno
 
@@ -42,3 +42,28 @@ Spodaj: kako ga postaviš, kaj je zaščiteno in kaj mora narediti človek.
 - Redno `docker compose pull && docker compose up -d` (nove različice slike) in preverjanje `docker compose logs`.
 - Obnovitev: vsaj enkrat preizkusi, da kopija iz `backups/` res deluje na čistem strežniku.
 - Nikoli ne vklopi `ASPNETCORE_ENVIRONMENT=Development` na javnem strežniku (razvojna prijava z glavo in `/dev` poti).
+
+## 4. Šifrirane kopije v zaseben GitHub repozitorij
+
+Kopija vsebuje organizacije, pravila, dostope in revizijsko sled, zato gre v GitHub samo **šifrirana** (AES-256) in v **zaseben** repozitorij.
+
+1. GitHub: nov **zaseben** repozitorij `signetmail-backups` (prazen).
+2. Na strežniku ustvari ključ samo za ta repozitorij:
+   ```bash
+   ssh-keygen -t ed25519 -N "" -f ~/.ssh/backup_deploy
+   cat ~/.ssh/backup_deploy.pub
+   ```
+   Javni del dodaj v repozitoriju: Settings → Deploy keys → Add → **Allow write access**. Ključ tako velja samo za ta repozitorij.
+3. Geslo za šifriranje (shrani ga v upravitelj gesel — brez njega kopije ni mogoče odpreti):
+   ```bash
+   cd /opt/signetmail/cloud
+   openssl rand -base64 32 > .backup-passphrase && chmod 600 .backup-passphrase
+   echo 'BACKUP_GIT_REMOTE=git@github.com:<uporabnik>/signetmail-backups.git' >> .env
+   ./backup.sh
+   ```
+4. Obnovitev:
+   ```bash
+   git clone git@github.com:<uporabnik>/signetmail-backups.git
+   openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in signetmail-<čas>.tar.gz.enc -pass file:.backup-passphrase | tar -xz
+   ```
+   Dobiš `signetmail.db` in `uploads/`; ustavi vsebnik, vsebino skopiraj v `data/` (lastnik uid 1654) in ga zaženi.

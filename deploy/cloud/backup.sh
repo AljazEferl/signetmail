@@ -1,20 +1,63 @@
 #!/usr/bin/env bash
 # Dnevna varnostna kopija baze portala in naloženih logotipov (mapa data/).
-# Uporaba (cron, kot uporabnik z dostopom do docker): 0 3 * * * /opt/signetmail/deploy/cloud/backup.sh
-# Kopije so v ./backups, starejše od 14 dni se brišejo. Kopije prenesi tudi izven strežnika (rsync/scp)
-# ali vklopi Hetzner Backups (+20 % cene strežnika) — kopija na istem disku ne zaščiti pred izgubo strežnika.
+# Uporaba (cron kot uporabnik, ki ima dostop do mape): 0 3 * * * /opt/signetmail/cloud/backup.sh
+#
+# Lokalno: ./backups/signetmail-<čas>.tar.gz (starejše od 14 dni se brišejo).
+# Neobvezno v GitHub (zaseben repozitorij) — kopija se PREJ ŠIFRIRA (AES-256), v repozitorij gre samo .enc:
+#   BACKUP_GIT_REMOTE=git@github.com:<uporabnik>/signetmail-backups.git      (v .env)
+#   BACKUP_PASSPHRASE_FILE=./.backup-passphrase                              (privzeto; geslo za šifriranje)
+#   BACKUP_SSH_KEY=~/.ssh/backup_deploy                                      (deploy ključ z pravico pisanja)
+# Brez gesla ni mogoče obnoviti kopije — shrani ga tudi v upravitelj gesel.
 set -euo pipefail
 cd "$(dirname "$0")"
+# shellcheck disable=SC1091
+[ -f .env ] && set -a && . ./.env && set +a
+
+umask 077
 mkdir -p backups
 stamp=$(date +%Y%m%d-%H%M%S)
-umask 077
+archive="backups/signetmail-$stamp.tar.gz"
+
 if command -v sqlite3 >/dev/null && [ -f data/signetmail.db ]; then
-  sqlite3 data/signetmail.db ".backup 'backups/signetmail-$stamp.db'"
-  tar -czf "backups/signetmail-$stamp.tar.gz" -C backups "signetmail-$stamp.db" -C ../data uploads 2>/dev/null || tar -czf "backups/signetmail-$stamp.tar.gz" -C backups "signetmail-$stamp.db"
-  rm -f "backups/signetmail-$stamp.db"
+  tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' EXIT
+  # .backup naredi dosledno kopijo tudi med delovanjem aplikacije
+  sqlite3 data/signetmail.db ".backup '$tmp/signetmail.db'"
+  if [ -d data/uploads ]; then
+    cp -r data/uploads "$tmp/uploads"
+    tar -czf "$archive" -C "$tmp" signetmail.db uploads
+  else
+    tar -czf "$archive" -C "$tmp" signetmail.db
+  fi
 else
-  # Brez sqlite3: kopija cele mape (baza je med kopiranjem lahko nedosledna; sqlite3 priporočen).
-  tar -czf "backups/signetmail-$stamp.tar.gz" data
+  echo "Opozorilo: sqlite3 ni nameščen ali baza ne obstaja; kopiram celo mapo data (lahko je nedosledna)." >&2
+  tar -czf "$archive" data
 fi
-find backups -name 'signetmail-*.tar.gz' -mtime +14 -delete
-echo "Kopija: backups/signetmail-$stamp.tar.gz"
+find backups -maxdepth 1 -name 'signetmail-*.tar.gz' -mtime +14 -delete
+echo "Kopija: $archive"
+
+if [ -n "${BACKUP_GIT_REMOTE:-}" ]; then
+  pass_file=${BACKUP_PASSPHRASE_FILE:-./.backup-passphrase}
+  [ -s "$pass_file" ] || { echo "Manjka geslo za šifriranje ($pass_file)." >&2; exit 1; }
+  key=${BACKUP_SSH_KEY:-$HOME/.ssh/backup_deploy}
+  export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+
+  repo=backups/git
+  if [ ! -d "$repo/.git" ]; then
+    git init -q -b main "$repo"
+    git -C "$repo" remote add origin "$BACKUP_GIT_REMOTE"
+    # če v oddaljenem repozitoriju že kaj je (npr. po ponovni namestitvi), to najprej povleci
+    git -C "$repo" pull -q origin main 2>/dev/null || true
+  fi
+  git -C "$repo" config user.name "SignetMail backup"
+  git -C "$repo" config user.email "backup@localhost"
+
+  enc="$repo/signetmail-$stamp.tar.gz.enc"
+  openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -in "$archive" -out "$enc" -pass "file:$pass_file"
+  # v git hranimo samo zadnjih 30 šifriranih kopij
+  ls -1t "$repo"/signetmail-*.tar.gz.enc | tail -n +31 | xargs -r rm -f
+  git -C "$repo" add -A
+  git -C "$repo" commit -q -m "Backup $stamp"
+  git -C "$repo" push -q origin main
+  echo "Šifrirana kopija poslana v $BACKUP_GIT_REMOTE"
+fi
