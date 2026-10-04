@@ -7,6 +7,7 @@
 #   Caddyfile         (iz repozitorija)
 #   certs/graph.pfx   certifikat Entra aplikacije za Microsoft Graph (branje imenika)
 #   data/             baza portala (ustvari se sama)
+#   site/             predstavitvena stran (index.html), servira jo Caddy na signetmail.si
 #
 # Zagon: docker compose up -d   ·   Stanje: https://<SIGNETMAIL_HOST>/health
 
@@ -37,6 +38,7 @@ services:
         max-file: "5"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./site:/srv/site:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:

@@ -1,0 +1,531 @@
+<title>SignetMail</title>
+<meta name="description" content="Centralno upravljanje e-poštnih podpisov za Microsoft 365 in Google Workspace.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Young+Serif&display=swap">
+<style>
+/* Zasnova: pečat (signet) kot rdeča nit. Hladno ozadje, črnilo modro-črno, pečatno rdeč poudarek le tam, kjer je podpis potrjen. */
+:root {
+  --bg: #f5f7f9;
+  --surface: #ffffff;
+  --surface-2: #eceff3;
+  --ink: #13202e;
+  --muted: #566475;
+  --line: #d9dfe6;
+  --accent: #b02a37;
+  --accent-ink: #ffffff;
+  --accent-soft: #f6e4e6;
+  --code-bg: #13202e;
+  --code-ink: #dbe6f2;
+  --good: #1d7a4d;
+  --display: "Young Serif", Georgia, "Times New Roman", serif;
+  --sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e141b; --surface: #151d27; --surface-2: #1c2632; --ink: #e8edf3; --muted: #9aa8b8;
+    --line: #2a3644; --accent: #e5636f; --accent-ink: #14090b; --accent-soft: #3a1d22;
+    --code-bg: #0a0f15; --code-ink: #cfdcea; --good: #4fc58a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e141b; --surface: #151d27; --surface-2: #1c2632; --ink: #e8edf3; --muted: #9aa8b8;
+  --line: #2a3644; --accent: #e5636f; --accent-ink: #14090b; --accent-soft: #3a1d22;
+  --code-bg: #0a0f15; --code-ink: #cfdcea; --good: #4fc58a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--sans); padding-inline: 20px; padding-block: 0; overflow-x: hidden; }
+.wrap { max-width: 1120px; margin-inline: auto; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.12; text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(2.1rem, 5.2vw, 3.6rem); }
+h2 { font-size: clamp(1.6rem, 3.4vw, 2.35rem); }
+h3 { font-size: 1.15rem; font-family: var(--sans); font-weight: 650; letter-spacing: 0; }
+p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.eyebrow { font: 600 0.78rem/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.lead { font-size: 1.15rem; color: var(--muted); max-width: 58ch; }
+section { padding-block: clamp(48px, 8vw, 96px); }
+.sec-head { display: flex; flex-direction: column; gap: 12px; margin-bottom: 36px; max-width: 64ch; }
+
+/* Navigacija */
+.nav { display: flex; align-items: center; gap: 20px; padding-block: 16px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; font: 400 1.35rem var(--display); text-decoration: none; }
+.nav-links { display: flex; gap: 22px; margin-left: auto; flex-wrap: wrap; }
+.nav-links a { text-decoration: none; color: var(--muted); font-weight: 500; font-size: 0.95rem; }
+.nav-links a:hover { color: var(--ink); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; border-radius: 8px; font: 600 0.98rem var(--sans); text-decoration: none; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.small { padding: 8px 14px; font-size: 0.9rem; }
+.btn:hover { filter: brightness(1.06); }
+.tools { display: flex; gap: 8px; align-items: center; }
+.seg { display: inline-flex; border: 1.5px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { background: transparent; color: var(--muted); border: 0; padding: 6px 10px; font: 600 0.82rem var(--sans); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+/* Hero */
+.hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: center; padding-block: clamp(32px, 6vw, 72px) clamp(40px, 7vw, 88px); }
+.hero-copy { display: flex; flex-direction: column; gap: 22px; }
+.cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.fine { font-size: 0.88rem; color: var(--muted); }
+
+/* Primerjava podpisov */
+.compare { display: grid; gap: 14px; min-width: 0; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; min-width: 0; }
+.panel-label { font: 600 0.75rem var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.messy { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.sig-m { border: 1px dashed var(--line); border-radius: 8px; padding: 10px; font-size: 0.74rem; line-height: 1.35; background: var(--surface-2); min-width: 0; overflow-wrap: anywhere; }
+.sig-m.a { font-family: "Comic Sans MS", "Chalkboard SE", cursive; color: #2a55c4; }
+.sig-m.b { font-family: "Times New Roman", serif; text-transform: uppercase; letter-spacing: 0.04em; }
+.sig-m.c { font-family: Verdana, sans-serif; color: var(--muted); }
+.sig-m s { opacity: 0.6; }
+.sig-ok { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; border-top: 3px solid var(--accent); padding-top: 12px; }
+.sig-ok .who { font: 650 1.02rem var(--sans); }
+.sig-ok .role { color: var(--muted); font-size: 0.9rem; }
+.sig-ok .line { font-size: 0.85rem; margin-top: 6px; color: var(--ink); overflow-wrap: anywhere; }
+.banner { margin-top: 12px; padding: 9px 12px; border-radius: 6px; background: var(--accent-soft); font-size: 0.82rem; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.banner b { color: var(--accent); }
+.seal { width: 56px; height: 56px; flex: none; }
+.stamp { transform-origin: center; animation: settle 0.7s cubic-bezier(.2,.9,.3,1.2) 0.2s both; }
+@keyframes settle { from { transform: scale(1.5) rotate(-14deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .stamp { animation: none; } html { scroll-behavior: auto; } }
+
+/* Problem */
+.problems { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-block: 1px solid var(--line); }
+.problems > div { padding: 24px 24px 24px 0; display: flex; flex-direction: column; gap: 8px; }
+.problems > div + div { padding-left: 24px; border-left: 1px solid var(--line); }
+.problems p { color: var(--muted); }
+
+/* Kako deluje */
+.flow-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.flow { display: block; min-width: 760px; width: 100%; height: auto; }
+.flow .box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.5; }
+.flow .core { fill: var(--ink); }
+.flow .t { fill: var(--ink); font: 600 15px var(--sans); }
+.flow .s { fill: var(--muted); font: 400 12.5px var(--sans); }
+.flow .t-core { fill: var(--bg); font: 600 16px var(--sans); }
+.flow .s-core { fill: var(--bg); opacity: 0.8; font: 400 12.5px var(--sans); }
+.flow .arrow { stroke: var(--muted); stroke-width: 2; fill: none; }
+.flow .head { fill: var(--muted); }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 28px; }
+.steps > div { display: flex; flex-direction: column; gap: 6px; }
+.steps p { color: var(--muted); }
+
+/* Funkcije */
+.features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; }
+.feat { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; padding-block: 22px; border-top: 1px solid var(--line); }
+.feat svg { width: 36px; height: 36px; stroke: var(--accent); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.feat p { color: var(--muted); margin-top: 4px; }
+
+/* Predloga s kodo */
+.code-block { background: var(--code-bg); color: var(--code-ink); border-radius: 12px; padding: 18px 20px; font: 400 0.86rem/1.7 var(--mono); overflow-x: auto; white-space: pre; margin-top: 16px; }
+.code-block .k { color: #f19aa3; }
+.code-block .v { color: #9fd3ff; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; }
+
+/* Dostava */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 640px; }
+th, td { text-align: left; padding: 14px 18px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 0.95rem; }
+th { font: 600 0.78rem var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); background: var(--surface-2); }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+
+.host-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.host-grid .panel p { color: var(--muted); margin-top: 6px; }
+
+/* Varnost */
+.sec-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.sec-grid .panel p { color: var(--muted); margin-top: 6px; font-size: 0.95rem; }
+
+/* Pilot */
+.pilot { background: var(--ink); color: var(--bg); border-radius: 18px; padding: clamp(28px, 5vw, 56px); display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 36px; }
+.pilot .eyebrow { color: var(--accent-soft); }
+.pilot h2 { color: inherit; }
+.pilot p { opacity: 0.85; }
+.pilot ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; align-content: start; }
+.pilot li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; }
+.pilot li::before { content: ""; width: 14px; height: 14px; margin-top: 6px; border-radius: 50%; background: var(--accent); }
+.pilot .btn { border-color: var(--bg); color: var(--bg); }
+.pilot .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.mailline { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+.mail { font: 500 0.98rem var(--mono); overflow-wrap: anywhere; }
+
+/* FAQ */
+details { border-top: 1px solid var(--line); padding-block: 16px; }
+details:last-of-type { border-bottom: 1px solid var(--line); }
+summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; color: var(--accent); font-size: 1.4rem; line-height: 1; }
+details[open] summary::after { content: "−"; }
+details p { color: var(--muted); margin-top: 10px; max-width: 70ch; }
+
+footer { border-top: 1px solid var(--line); padding-block: 28px 40px; display: flex; gap: 20px; justify-content: space-between; flex-wrap: wrap; color: var(--muted); font-size: 0.9rem; }
+footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
+
+@media (max-width: 880px) {
+  .hero, .split, .pilot { grid-template-columns: minmax(0, 1fr); }
+  .features, .sec-grid, .steps, .host-grid { grid-template-columns: minmax(0, 1fr); }
+  .problems { grid-template-columns: minmax(0, 1fr); }
+  .problems > div, .problems > div + div { padding: 18px 0; border-left: 0; }
+  .problems > div + div { border-top: 1px solid var(--line); }
+  .nav-links { order: 3; width: 100%; margin-left: 0; gap: 16px; }
+}
+@media (max-width: 520px) {
+  .messy { grid-template-columns: minmax(0, 1fr); }
+  .tools { margin-left: auto; }
+}
+</style>
+
+<div class="wrap">
+  <header class="nav">
+    <a class="brand" href="#top" id="top" aria-label="SignetMail">
+      <svg class="seal" style="width:34px;height:34px" viewBox="0 0 64 64" aria-hidden="true"><use href="#seal-mark"/></svg>
+      SignetMail
+    </a>
+    <nav class="nav-links" aria-label="Glavna navigacija">
+      <a href="#kako" data-i="nav.how">Kako deluje</a>
+      <a href="#funkcije" data-i="nav.features">Funkcije</a>
+      <a href="#dostava" data-i="nav.delivery">Dostava</a>
+      <a href="#namestitev" data-i="nav.hosting">Namestitev</a>
+      <a href="#varnost" data-i="nav.security">Varnost</a>
+      <a href="#pilot" data-i="nav.pilot">Pilot</a>
+    </nav>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Jezik / Language">
+        <button type="button" id="lang-sl" aria-pressed="true">SL</button>
+        <button type="button" id="lang-en" aria-pressed="false">EN</button>
+      </div>
+      <a class="btn small primary" href="#pilot" data-i="nav.cta">Pišite nam</a>
+    </div>
+  </header>
+
+  <!-- Simbol pečata, uporabljen v logotipu in v podpisu -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <g id="seal-mark">
+        <circle cx="32" cy="32" r="30" fill="var(--accent)"/>
+        <circle cx="32" cy="32" r="25" fill="none" stroke="var(--accent-ink)" stroke-width="1.6" stroke-dasharray="2.4 2.6" opacity="0.85"/>
+        <path d="M40.5 23.5c-1.6-2.6-4.6-4-8.4-4-5 0-8.2 2.5-8.2 6.2 0 3.5 2.6 5.1 7.4 6.4 3.9 1.1 5.4 1.8 5.4 3.4 0 1.7-1.9 2.8-4.6 2.8-3 0-5.3-1.2-6.8-3.4" fill="none" stroke="var(--accent-ink)" stroke-width="3.4" stroke-linecap="round"/>
+      </g>
+    </defs>
+  </svg>
+
+  <main>
+    <div class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow" data-i="hero.eyebrow">E-poštni podpisi za Microsoft 365 in Google Workspace</span>
+        <h1 data-i="hero.title">Podpisi, ki so pri vseh enaki in vedno pravilni.</h1>
+        <p class="lead" data-i="hero.lead">SignetMail vzame podatke iz vašega imenika, jih vstavi v predlogo, ki jo oblikujete enkrat, in podpis samodejno pripne vsakemu sporočilu v Outlooku in Gmailu. Zamenjan naziv ali telefon v imeniku se pokaže v podpisu brez dela za zaposlene.</p>
+        <div class="cta-row">
+          <a class="btn primary" href="#pilot" data-i="hero.cta1">Prijavite se na pilot</a>
+          <a class="btn" href="#kako" data-i="hero.cta2">Poglejte, kako deluje</a>
+        </div>
+        <p class="fine" data-i="hero.fine">30 dni brezplačno, vse funkcije, do 50 aktivnih uporabnikov.</p>
+      </div>
+
+      <div class="compare" role="img" aria-label="Primerjava: neenotni podpisi danes in enoten podpis s SignetMail">
+        <div class="panel">
+          <div class="panel-label"><span data-i="cmp.before">Danes</span></div>
+          <div class="messy" aria-hidden="true">
+            <div class="sig-m a">Janez K.<br><s>Sales Manager</s><br>041 xxx xxx<br>poslano iz telefona</div>
+            <div class="sig-m b">Maja Horvat<br>Vodja prodaje<br>stara številka<br>nov logo manjka</div>
+            <div class="sig-m c">Lp,<br>Tomaž<br>—<br>(brez podpisa)</div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-label"><span data-i="cmp.after">S SignetMail</span></div>
+          <div class="sig-ok" aria-hidden="true">
+            <svg class="seal stamp" viewBox="0 0 64 64"><use href="#seal-mark"/></svg>
+            <div>
+              <div class="who">Ana Novak</div>
+              <div class="role">Vodja prodaje · Primer d.o.o.</div>
+              <div class="line">+386 40 123 456 · ana.novak@primer.si<br>Obrežna ulica 170, 2000 Maribor</div>
+            </div>
+          </div>
+          <div class="banner" aria-hidden="true"><span data-i="cmp.banner">Obiščite nas na sejmu, 12.–14. november</span><b data-i="cmp.bannerLink">Več →</b></div>
+        </div>
+        <p class="fine" data-i="cmp.note">Primer z izmišljenimi podatki.</p>
+      </div>
+    </div>
+
+    <div class="problems" aria-label="Težave, ki jih rešuje">
+      <div><h3 data-i="prob.1.t">Podpisi se kvarijo počasi</h3><p data-i="prob.1.p">Zaposleni kopirajo podpis od kolega, vsak ga malo spremeni, in čez eno leto ni dveh enakih.</p></div>
+      <div><h3 data-i="prob.2.t">Podatki zastarijo</h3><p data-i="prob.2.p">Nov naziv, nova številka ali selitev pisarne ostane v podpisu, dokler se kdo ne spomni.</p></div>
+      <div><h3 data-i="prob.3.t">Akcije ni mogoče dodati</h3><p data-i="prob.3.p">Pasica za sejem ali novo storitev bi morala biti v vseh podpisih čez noč, ne po prošnji vsakemu posebej.</p></div>
+    </div>
+
+    <section id="kako">
+      <div class="sec-head">
+        <span class="eyebrow" data-i="how.eyebrow">Kako deluje</span>
+        <h2 data-i="how.title">Podatki iz imenika, predloga, dostava v poštni predal</h2>
+      </div>
+      <div class="flow-wrap">
+        <svg class="flow" viewBox="0 0 900 250" role="img" aria-label="Imenik gre v SignetMail, ta pa podpis dostavi v Outlook in Gmail">
+          <rect class="box" x="20" y="40" width="230" height="170" rx="14"/>
+          <text class="t" x="40" y="76" data-i="flow.dir">Imenik</text>
+          <text class="s" x="40" y="104">Microsoft Entra ID</text>
+          <text class="s" x="40" y="126">Google Workspace</text>
+          <text class="s" x="40" y="156" data-i="flow.dir.fields">ime, naziv, oddelek, telefon, skupine</text>
+
+          <path class="arrow" d="M252 125 H314"/><path class="head" d="M314 117 L330 125 L314 133 Z"/>
+
+          <rect class="core" x="332" y="20" width="236" height="210" rx="14"/>
+          <text class="t-core" x="350" y="58">SignetMail</text>
+          <text class="s-core" x="350" y="90" data-i="flow.core.1">predloga (vizualno ali koda)</text>
+          <text class="s-core" x="350" y="114" data-i="flow.core.2">pravila: kdo dobi kateri podpis</text>
+          <text class="s-core" x="350" y="138" data-i="flow.core.3">kampanje s pasico</text>
+          <text class="s-core" x="350" y="162" data-i="flow.core.4">verzije, odobritve, revizijska sled</text>
+          <text class="s-core" x="350" y="204" data-i="flow.core.5">spletni portal</text>
+
+          <path class="arrow" d="M570 125 H632"/><path class="head" d="M632 117 L648 125 L632 133 Z"/>
+
+          <rect class="box" x="650" y="20" width="230" height="95" rx="14"/>
+          <text class="t" x="670" y="54">Outlook</text>
+          <text class="s" x="670" y="78" data-i="flow.out.1">dodatek, Windows agent,</text>
+          <text class="s" x="670" y="98" data-i="flow.out.2">pravilo v Exchangeu</text>
+          <rect class="box" x="650" y="135" width="230" height="95" rx="14"/>
+          <text class="t" x="670" y="169">Gmail</text>
+          <text class="s" x="670" y="193" data-i="flow.gm.1">podpis se nastavi neposredno</text>
+          <text class="s" x="670" y="213" data-i="flow.gm.2">v nastavitvah uporabnika</text>
+        </svg>
+      </div>
+      <div class="steps">
+        <div><h3 data-i="step.1.t">1. Povežete imenik</h3><p data-i="step.1.p">Podatke berete iz Microsoft Entra ID ali Google Workspace. Nihče ne vpisuje podatkov še enkrat.</p></div>
+        <div><h3 data-i="step.2.t">2. Oblikujete podpis</h3><p data-i="step.2.p">V spletnem portalu uredite predlogo in določite pravila. Predogled prikaže rezultat za vsako pravo osebo.</p></div>
+        <div><h3 data-i="step.3.t">3. Podpis prispe sam</h3><p data-i="step.3.p">Podpis se pripne novim sporočilom in odgovorom. Zaposleni ne naredijo ničesar.</p></div>
+      </div>
+    </section>
+
+    <section id="funkcije">
+      <div class="sec-head">
+        <span class="eyebrow" data-i="feat.eyebrow">Funkcije</span>
+        <h2 data-i="feat.title">Vse, kar skupina podjetij potrebuje za enoten videz</h2>
+      </div>
+      <div class="features">
+        <div class="feat"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="12" r="5"/><path d="M7 30c1-6 5-9 11-9s10 3 11 9"/></svg><div><h3 data-i="f.1.t">Podatki iz imenika</h3><p data-i="f.1.p">Ime, naziv, oddelek, podjetje, pisarna in telefoni pridejo iz imenika. Sprememba tam se pozna v podpisu.</p></div></div>
+        <div class="feat"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="5" y="7" width="26" height="22" rx="3"/><path d="M5 14h26M13 14v15"/></svg><div><h3 data-i="f.2.t">Vizualni urejevalnik ali koda</h3><p data-i="f.2.p">Oblikujte z miško ali napišite HTML in Liquid. Predogled prikaže podpis za katerokoli osebo iz imenika.</p></div></div>
+        <div class="feat"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="13" y="5" width="10" height="7" rx="2"/><rect x="4" y="24" width="10" height="7" rx="2"/><rect x="22" y="24" width="10" height="7" rx="2"/><path d="M18 12v6M9 24v-6h18v6"/></svg><div><h3 data-i="f.3.t">Organizacije z dedovanjem</h3><p data-i="f.3.p">Skupino, podjetje in oddelek razvrstite v drevo. Logotip, naslov in barva se podedujejo in se spremenijo le tam, kjer se razlikujejo.</p></div></div>
+        <div class="feat"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 9h26l-10 11v9l-6-3v-6z"/></svg><div><h3 data-i="f.4.t">Pravila</h3><p data-i="f.4.p">Določite, kdo dobi kateri podpis: vsi, skupine, osebe, podjetje ali oddelek. Pregled pokaže rezultat za vsako osebo, preden karkoli spremenite.</p></div></div>
+        <div class="feat"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="5" y="8" width="26" height="22" rx="3"/><path d="M5 15h26M12 5v6M24 5v6M12 22h5"/></svg><div><h3 data-i="f.9.t">Podpis z začetkom in koncem</h3><p data-i="f.9.p">Pravilo ima lahko datum začetka in konca. Ob koncu se samo izklopi, osebe dobijo naslednji ustrezni podpis, zapis pa ostane v reviziji.</p></div></div>
+        <div class="feat"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M6 14v8l6 1 12 7V6l-12 7z"/><path d="M29 13c2 1.5 2 8.500 0 10"/></svg><div><h3 data-i="f.5.t">Kampanje s pasico</h3><p data-i="f.5.p">Za izbrane osebe in obdobje dodajte pasico. Statistika šteje vstavitve in klike, brez sledenja prejemnikom.</p></div></div>
+        <div class="feat"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 5l11 4v8c0 7-5 11-11 14C12 28 7 24 7 17V9z"/><path d="M13 18l4 4 7-8"/></svg><div><h3 data-i="f.6.t">Verzije in odobritve</h3><p data-i="f.6.p">Urejevalci pripravijo osnutek, skrbniki objavijo. Vsaka objava je verzija, ki si jo lahko ogledate in se nanjo vrnete.</p></div></div>
+        <div class="feat"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="13" cy="13" r="5"/><circle cx="25" cy="15" r="4"/><path d="M4 30c1-6 5-9 9-9s8 3 9 9M23 22c4 0 7 2 9 7"/></svg><div><h3 data-i="f.10.t">Več urejevalcev, jasne vloge</h3><p data-i="f.10.p">Ogled, urejanje, objava in lastnik. Vloge veljajo za celotno organizacijo ali za posamezen podpis, urejevalci pošljejo osnutek v pregled.</p></div></div>
+        <div class="feat"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="12"/><path d="M18 11v7l5 3"/></svg><div><h3 data-i="f.7.t">Revizijska sled</h3><p data-i="f.7.p">Vsaka sprememba je zapisana: kdo, kdaj in kaj. Zapisi ostanejo na voljo za pregled.</p></div></div>
+        <div class="feat"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 18h8l3-8 4 16 3-8h8"/></svg><div><h3 data-i="f.8.t">Podpisi delujejo naprej</h3><p data-i="f.8.p">Če licenca poteče, se zaklenejo le spremembe v portalu. Objavljeni podpisi ostanejo v uporabi.</p></div></div>
+      </div>
+
+      <div class="split" style="margin-top:56px">
+        <div>
+          <span class="eyebrow" data-i="code.eyebrow">Za tiste, ki želijo več nadzora</span>
+          <h2 style="margin-top:12px" data-i="code.title">Predloga je koda, če jo želite</h2>
+          <p class="lead" style="margin-top:14px" data-i="code.lead">Liquid omogoča pogoje in zanke, zato se podpis prilagodi osebi: kdor nima telefona, tistega vrstice ne dobi.</p>
+        </div>
+        <div class="code-block" role="img" aria-label="Primer predloge v Liquidu"><span class="k">{{</span> <span class="v">user.displayName</span> <span class="k">}}</span>
+<span class="k">{% if</span> <span class="v">user.jobTitle</span> <span class="k">%}</span>{{ user.jobTitle }}<span class="k">{% endif %}</span>
+<span class="k">{% if</span> <span class="v">user.mobilePhone</span> <span class="k">%}</span>
+  {{ user.mobilePhone }}
+<span class="k">{% endif %}</span>
+{{ org.name }} · {{ org.address }}</div>
+      </div>
+    </section>
+
+    <section id="dostava">
+      <div class="sec-head">
+        <span class="eyebrow" data-i="del.eyebrow">Dostava</span>
+        <h2 data-i="del.title">Podpis na vsaki napravi, kjer zaposleni pišejo pošto</h2>
+        <p class="lead" data-i="del.lead">SignetMail ni v poti pošte. Podpis se doda v odjemalcu ali v nastavitvah poštnega predala, zato pošta ne teče skozi tretjo storitev.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th data-i="del.th1">Kanal</th><th data-i="del.th2">Kje deluje</th><th data-i="del.th3">Opomba</th></tr></thead>
+          <tbody>
+            <tr><td>Outlook dodatek</td><td data-i="del.r1.a">Novi Outlook, Outlook v spletu, Mac</td><td data-i="del.r1.b">Podpis se vstavi ob pisanju sporočila.</td></tr>
+            <tr><td data-i="del.r2.n">Windows agent</td><td data-i="del.r2.a">Klasični Outlook za Windows</td><td data-i="del.r2.b">Posodobi podpise v domeni, prijava prek Kerberosa.</td></tr>
+            <tr><td data-i="del.r3.n">Pravilo v Exchangeu</td><td data-i="del.r3.a">Mobilne naprave</td><td data-i="del.r3.b">Neobvezno. Podpis doda Exchange, ko pošta odhaja.</td></tr>
+            <tr><td>Gmail</td><td>Google Workspace</td><td data-i="del.r4.b">Podpis se nastavi neposredno v nastavitvah vsakega uporabnika.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="namestitev">
+      <div class="sec-head">
+        <span class="eyebrow" data-i="host.eyebrow">Namestitev</span>
+        <h2 data-i="host.title">Mi ga gostimo, ali pa ga zaženete pri sebi</h2>
+        <p class="lead" data-i="host.lead">Vsako podjetje ima svojo namestitev. Izberete, kje teče.</p>
+      </div>
+      <div class="host-grid">
+        <div class="panel">
+          <h3 data-i="host.a.t">Gostimo mi</h3>
+          <p data-i="host.a.p">Namestitev, posodobitve in varnostne kopije opravimo mi. Skrbnik vaše strani samo poveže imenik in oblikuje podpis.</p>
+        </div>
+        <div class="panel">
+          <h3 data-i="host.b.t">Pri vas</h3>
+          <p data-i="host.b.p">Strežnik zaženete v svojem omrežju ali oblaku, kot Docker vsebnik. Podatki ostanejo pri vas, licenčni ključ pa se preverja brez povezave z nami.</p>
+        </div>
+      </div>
+      <p class="fine" style="margin-top:16px" data-i="host.note">Pri lastni namestitvi vam pomagamo pri postavitvi, dokumentacija je javna.</p>
+    </section>
+
+    <section id="varnost">
+      <div class="sec-head">
+        <span class="eyebrow" data-i="sec.eyebrow">Varnost in zasebnost</span>
+        <h2 data-i="sec.title">Ne bere vaše pošte in ne meša podatkov strank</h2>
+      </div>
+      <div class="sec-grid">
+        <div class="panel"><h3 data-i="s.1.t">Brez vpogleda v pošto</h3><p data-i="s.1.p">Strežnik hrani podpise in podatke iz imenika. Vsebine sporočil ne vidi in ne shranjuje.</p></div>
+        <div class="panel"><h3 data-i="s.2.t">Ena namestitev na stranko</h3><p data-i="s.2.p">Vsako podjetje ima svojo namestitev in bazo. Podatki različnih strank se ne mešajo.</p></div>
+        <div class="panel"><h3 data-i="s.3.t">Prijava z MFA</h3><p data-i="s.3.p">V portal se skrbniki prijavijo z računom Microsoft ali Google, torej z vašimi pravili za večstopenjsko prijavo.</p></div>
+        <div class="panel"><h3 data-i="s.4.t">Vloge in revizija</h3><p data-i="s.4.p">Dostop je razdeljen po vlogah in po delih organizacije. Vsaka sprememba je zapisana.</p></div>
+        <div class="panel"><h3 data-i="s.5.t">Šifrirane varnostne kopije</h3><p data-i="s.5.p">Kopije baze se pred shranjevanjem izven strežnika šifrirajo. Promet poteka prek HTTPS.</p></div>
+        <div class="panel"><h3 data-i="s.6.t">Brez sledenja prejemnikom</h3><p data-i="s.6.p">Statistika kampanj šteje vstavitve in klike na pasico in ne zbira podatkov o prejemnikih.</p></div>
+      </div>
+    </section>
+
+    <section id="pilot" style="padding-block: 24px clamp(48px, 8vw, 96px)">
+      <div class="pilot">
+        <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+          <span class="eyebrow" data-i="pil.eyebrow">Pilotni program</span>
+          <h2 data-i="pil.title">Iščemo prva podjetja, ki bi SignetMail preizkusila</h2>
+          <p data-i="pil.lead">Povežemo vaš imenik, skupaj pripravimo prvi podpis in ga preizkusite na izbranih zaposlenih. Poročate nam, kaj manjka, mi pa to dopolnimo.</p>
+          <div class="mailline">
+            <a class="btn primary" id="mail-link" href="mailto:info@signetmail.si" data-i="pil.cta">Pošljite sporočilo</a>
+            <span class="mail" id="mail-text">info@signetmail.si</span>
+            <button class="btn small" type="button" id="mail-copy" data-i="pil.copy">Kopiraj naslov</button>
+          </div>
+        </div>
+        <ul>
+          <li data-i="pil.l1">Preizkus 30 dni, vse funkcije, do 50 aktivnih uporabnikov.</li>
+          <li data-i="pil.l2">Namestitev in nastavitev opravimo skupaj z vami.</li>
+          <li data-i="pil.l3">Aktivni uporabnik je oseba, ki je v zadnjih 30 dneh dobila podpis.</li>
+          <li data-i="pil.l4">Razmišljamo o bolj prijaznem licenciranju in ga oblikujemo skupaj s pilotnimi strankami.</li>
+          <li data-i="pil.l5">Strežnik lahko gostimo mi ali pa ga zaženete pri sebi.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="faq" style="padding-top:0">
+      <div class="sec-head"><span class="eyebrow">FAQ</span><h2 data-i="faq.title">Pogosta vprašanja</h2></div>
+      <details><summary data-i="q1">Ali deluje z Microsoft 365 in Google Workspace hkrati?</summary><p data-i="a1">Ena namestitev uporablja en imenik: Entra ID ali Google Workspace. Podjetje, ki uporablja oba, potrebuje dve namestitvi.</p></details>
+      <details><summary data-i="q2">Kaj se zgodi, če licenca poteče?</summary><p data-i="a2">Objavljeni podpisi delujejo naprej. Zaklenejo se le spremembe v portalu, dokler ne vnesete novega ključa.</p></details>
+      <details><summary data-i="q3">Ali morajo zaposleni karkoli namestiti?</summary><p data-i="a3">Pri Outlooku z dodatkom skrbnik dodatek razporedi centralno prek Microsoft 365. Pri Gmailu ni nameščanja. Pri klasičnem Outlooku za Windows se namesti agent.</p></details>
+      <details><summary data-i="q4">Kje so podatki?</summary><p data-i="a4">V vaši lastni namestitvi, ki jo gostimo mi ali jo zaženete pri sebi. Podatki o uporabnikih se berejo iz imenika in se predpomnijo na strežniku. Vsebine pošte strežnik ne vidi.</p></details>
+      <details><summary data-i="q5">Ali je dokumentacija na voljo?</summary><p data-i="a5">Da. Podrobna angleška dokumentacija z navodili za namestitev in nastavitev je na naslovu app.signetmail.si/docs/.</p></details>
+    </section>
+  </main>
+
+  <footer>
+    <span>© SignetMail</span>
+    <nav aria-label="Noga">
+      <a href="https://app.signetmail.si/docs/" data-i="foot.docs">Dokumentacija</a>
+      <a href="#top" data-i="foot.top">Na vrh</a>
+    </nav>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var dict = {
+    sl: {},
+    en: {
+      "nav.how": "How it works", "nav.features": "Features", "nav.delivery": "Delivery", "nav.hosting": "Hosting", "nav.security": "Security", "nav.pilot": "Pilot", "nav.cta": "Contact us",
+      "hero.eyebrow": "E-mail signatures for Microsoft 365 and Google Workspace",
+      "hero.title": "Signatures that are the same for everyone and always correct.",
+      "hero.lead": "SignetMail takes data from your directory, puts it into a template you design once, and adds the signature to every message in Outlook and Gmail automatically. A changed job title or phone number in the directory shows up in the signature with no work for employees.",
+      "hero.cta1": "Join the pilot", "hero.cta2": "See how it works",
+      "hero.fine": "30 days free, all features, up to 50 active users.",
+      "cmp.before": "Today", "cmp.after": "With SignetMail", "cmp.banner": "Visit us at the trade fair, 12–14 November", "cmp.bannerLink": "More →", "cmp.note": "Example with fictional data.",
+      "prob.1.t": "Signatures decay slowly", "prob.1.p": "People copy a colleague's signature, everyone changes it a little, and a year later no two match.",
+      "prob.2.t": "Data goes stale", "prob.2.p": "A new title, a new number or a moved office stays in the signature until someone remembers.",
+      "prob.3.t": "Campaigns can't be added", "prob.3.p": "A banner for a trade fair or a new service should be in every signature overnight, not after asking each person.",
+      "how.eyebrow": "How it works", "how.title": "Directory data, a template, delivery to the mailbox",
+      "flow.dir": "Directory", "flow.dir.fields": "name, title, department, phone, groups",
+      "flow.core.1": "template (visual or code)", "flow.core.2": "rules: who gets which signature", "flow.core.3": "banner campaigns", "flow.core.4": "versions, approvals, audit log", "flow.core.5": "web portal",
+      "flow.out.1": "add-in, Windows agent,", "flow.out.2": "Exchange rule", "flow.gm.1": "signature is set directly", "flow.gm.2": "in each user's settings",
+      "step.1.t": "1. Connect the directory", "step.1.p": "Read data from Microsoft Entra ID or Google Workspace. Nobody types data a second time.",
+      "step.2.t": "2. Design the signature", "step.2.p": "Edit the template and set the rules in the web portal. The preview shows the result for any real person.",
+      "step.3.t": "3. The signature arrives by itself", "step.3.p": "It is added to new messages and replies. Employees do nothing.",
+      "feat.eyebrow": "Features", "feat.title": "Everything a group of companies needs for a consistent look",
+      "f.1.t": "Data from the directory", "f.1.p": "Name, title, department, company, office and phones come from the directory. A change there shows in the signature.",
+      "f.2.t": "Visual editor or code", "f.2.p": "Design with the mouse or write HTML and Liquid. The preview shows the signature for anyone in the directory.",
+      "f.3.t": "Organizations with inheritance", "f.3.p": "Arrange group, company and division as a tree. Logo, address and colour are inherited and changed only where they differ.",
+      "f.4.t": "Rules", "f.4.p": "Decide who gets which signature: everyone, groups, people, company or department. A check shows the result for each person before you change anything.",
+      "f.5.t": "Banner campaigns", "f.5.p": "Add a banner for chosen people and a chosen period. Statistics count insertions and clicks, with no tracking of recipients.",
+      "f.6.t": "Versions and approvals", "f.6.p": "Editors prepare a draft, administrators publish. Every publication is a version you can inspect and return to.",
+      "f.7.t": "Audit trail", "f.7.p": "Every change is recorded: who, when and what. The records stay available for review.",
+      "f.9.t": "Signatures with a start and an end", "f.9.p": "A rule can have a start and an end date. At the end it switches itself off, people get the next matching signature, and the audit log keeps a record.",
+      "f.10.t": "Several editors, clear roles", "f.10.p": "View, edit, publish and owner. Roles apply to a whole organization or to a single signature, and editors send drafts for review.",
+      "f.8.t": "Signatures keep working", "f.8.p": "If the license expires, only changes in the portal are locked. Published signatures stay in use.",
+      "code.eyebrow": "For those who want more control", "code.title": "The template is code, if you want it to be",
+      "code.lead": "Liquid adds conditions and loops, so the signature adapts to the person: whoever has no phone does not get that line.",
+      "del.eyebrow": "Delivery", "del.title": "The signature on every device where people write mail",
+      "del.lead": "SignetMail is not in the mail path. The signature is added in the client or in the mailbox settings, so mail does not flow through a third service.",
+      "del.th1": "Channel", "del.th2": "Where it works", "del.th3": "Note",
+      "del.r1.a": "New Outlook, Outlook on the web, Mac", "del.r1.b": "The signature is inserted when the message is composed.",
+      "del.r2.n": "Windows agent", "del.r2.a": "Classic Outlook for Windows", "del.r2.b": "Updates signatures in the domain, signs in with Kerberos.",
+      "del.r3.n": "Exchange rule", "del.r3.a": "Mobile devices", "del.r3.b": "Optional. Exchange adds the signature as the mail leaves.",
+      "del.r4.b": "The signature is set directly in each user's settings.",
+      "host.eyebrow": "Hosting", "host.title": "We host it, or you run it yourselves", "host.lead": "Each company has its own installation. You choose where it runs.",
+      "host.a.t": "We host it", "host.a.p": "We handle installation, updates and backups. Your administrator only connects the directory and designs the signature.",
+      "host.b.t": "On your side", "host.b.p": "You run the server in your own network or cloud, as a Docker container. The data stays with you, and the license key is checked offline, without contacting us.",
+      "host.note": "For your own installation we help with the setup, and the documentation is public.",
+      "sec.eyebrow": "Security and privacy", "sec.title": "It does not read your mail and does not mix customers' data",
+      "s.1.t": "No access to mail", "s.1.p": "The server stores signatures and directory data. It does not see or store message content.",
+      "s.2.t": "One installation per customer", "s.2.p": "Each company has its own installation and database. Data of different customers is never mixed.",
+      "s.3.t": "Sign-in with MFA", "s.3.p": "Administrators sign in to the portal with a Microsoft or Google account, so your multi-factor rules apply.",
+      "s.4.t": "Roles and audit", "s.4.p": "Access is divided by role and by part of the organization. Every change is recorded.",
+      "s.5.t": "Encrypted backups", "s.5.p": "Database copies are encrypted before they leave the server. Traffic uses HTTPS.",
+      "s.6.t": "No tracking of recipients", "s.6.p": "Campaign statistics count banner insertions and clicks and collect no data about recipients.",
+      "pil.eyebrow": "Pilot program", "pil.title": "We are looking for the first companies to try SignetMail",
+      "pil.lead": "We connect your directory, prepare the first signature together and you try it on a few employees. You tell us what is missing and we add it.",
+      "pil.cta": "Send a message", "pil.copy": "Copy address", "pil.copied": "Copied",
+      "pil.l1": "30-day trial, all features, up to 50 active users.", "pil.l2": "We do the installation and setup together with you.", "pil.l3": "An active user is a person who received a signature in the last 30 days.", "pil.l4": "We are considering friendlier licensing and shaping it together with the pilot customers.", "pil.l5": "We can host the server, or you can run it yourselves.",
+      "faq.title": "Frequently asked questions",
+      "q1": "Does it work with Microsoft 365 and Google Workspace at the same time?", "a1": "One installation uses one directory: Entra ID or Google Workspace. A company that uses both needs two installations.",
+      "q2": "What happens when the license expires?", "a2": "Published signatures keep working. Only changes in the portal are locked until you enter a new key.",
+      "q3": "Do employees have to install anything?", "a3": "For Outlook with the add-in, the administrator deploys it centrally through Microsoft 365. Gmail needs no installation. Classic Outlook for Windows uses an agent.",
+      "q4": "Where is the data?", "a4": "In your own installation, which we host or you run yourselves. User data is read from the directory and cached on the server. The server does not see mail content.",
+      "q5": "Is there documentation?", "a5": "Yes. Detailed documentation with installation and setup steps is at app.signetmail.si/docs/.",
+      "foot.docs": "Documentation", "foot.top": "Back to top"
+    }
+  };
+  var lang = "sl";
+  var nodes = Array.prototype.slice.call(document.querySelectorAll("[data-i]"));
+  // Slovenske vrednosti so že v HTML: shranimo jih kot privzete.
+  nodes.forEach(function (n) { dict.sl[n.getAttribute("data-i")] = n.textContent; });
+  dict.sl["pil.copied"] = "Kopirano";
+
+  function apply(l) {
+    lang = l;
+    document.documentElement.setAttribute("lang", l);
+    nodes.forEach(function (n) {
+      var k = n.getAttribute("data-i");
+      var v = dict[l][k];
+      if (v !== undefined) n.textContent = v;
+    });
+    document.getElementById("lang-sl").setAttribute("aria-pressed", String(l === "sl"));
+    document.getElementById("lang-en").setAttribute("aria-pressed", String(l === "en"));
+    try { localStorage.setItem("signetmail.lang", l); } catch (e) {}
+  }
+  document.getElementById("lang-sl").addEventListener("click", function () { apply("sl"); });
+  document.getElementById("lang-en").addEventListener("click", function () { apply("en"); });
+  var saved = null;
+  try { saved = localStorage.getItem("signetmail.lang"); } catch (e) {}
+  if (saved === "en" || (!saved && /^en/i.test(navigator.language || ""))) apply("en");
+
+  var copy = document.getElementById("mail-copy");
+  copy.addEventListener("click", function () {
+    var text = document.getElementById("mail-text").textContent;
+    var done = function () {
+      copy.textContent = dict[lang]["pil.copied"];
+      setTimeout(function () { copy.textContent = dict[lang]["pil.copy"]; }, 1500);
+    };
+    try {
+      navigator.clipboard.writeText(text).then(done, function () {});
+    } catch (e) {}
+  });
+})();
+</script>

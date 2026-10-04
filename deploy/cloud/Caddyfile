@@ -37,3 +37,25 @@
 		}
 	}
 }
+
+# Predstavitvena stran produkta (statična datoteka iz ./site; zgradi jo `node site/build.mjs` iz korena repozitorija).
+# Pogoj: zapisa A (in AAAA) za signetmail.si in www.signetmail.si kažeta na ta strežnik.
+signetmail.si {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Content-Security-Policy "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+		-Server
+	}
+
+	root * /srv/site
+	file_server
+}
+
+www.signetmail.si {
+	redir https://signetmail.si{uri} permanent
+}
