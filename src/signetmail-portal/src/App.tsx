@@ -8,6 +8,7 @@ import {
   MegaphoneRegular,
   HistoryRegular,
   KeyRegular,
+  PlugConnectedRegular,
   PersonKeyRegular,
   PersonSearchRegular,
 } from "@fluentui/react-icons";
@@ -22,6 +23,7 @@ import { roleLabelKeys } from "./lib/roles";
 import type { License, Me } from "./lib/types";
 import { AccessPage } from "./pages/AccessPage";
 import { AuditPage } from "./pages/AuditPage";
+import { ConnectionsPage } from "./pages/ConnectionsPage";
 import { CheckPage } from "./pages/CheckPage";
 import { EditorPage } from "./pages/EditorPage";
 import { OrganizationsPage } from "./pages/OrganizationsPage";
@@ -97,6 +99,7 @@ export function App({ auth }: { auth: AuthClient }) {
             <Route path="/audit" element={<AuditPage />} />
             <Route path="/license" element={<LicensePage />} />
             <Route path="/google" element={<GooglePage />} />
+            <Route path="/connections" element={<ConnectionsPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Shell>
@@ -131,6 +134,7 @@ function Shell({ children }: { children: ReactNode }) {
     { to: "/access", label: t("nav.access"), icon: <PersonKeyRegular /> },
     { to: "/audit", label: t("nav.audit"), icon: <HistoryRegular /> },
     ...(googleConfigured ? [{ to: "/google", label: t("nav.google"), icon: <CloudSyncRegular /> }] : []),
+    ...(me.isOwner ? [{ to: "/connections", label: t("nav.connections"), icon: <PlugConnectedRegular /> }] : []),
     { to: "/license", label: t("nav.license"), icon: <KeyRegular /> },
   ];
   // "Podpisi" ostane izbrana tudi pri izbrani organizaciji in v urejevalniku podpisa.

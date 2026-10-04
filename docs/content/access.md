@@ -37,6 +37,8 @@ The table below shows who has which role in that scope and who granted it. **Rev
 
 Admins can grant roles up to Admin inside organizations they administer. Only Owners can grant Owner or global roles.
 
+Only Owners can create and revoke [access tokens for AI tools](mcp.md).
+
 ## Groups
 
 Instead of granting roles person by person, paste the **object ID of an Entra security group** (Entra ID → Groups → *Object Id*). Every member gets the role.

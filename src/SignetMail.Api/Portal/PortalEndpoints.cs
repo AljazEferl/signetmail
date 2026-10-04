@@ -90,6 +90,7 @@ public static partial class PortalEndpoints
         MapCampaigns(portal);
         MapLicense(portal);
         MapGoogle(portal);
+        MapConnections(portal);
     }
 
     // ---------------------------------------------------------------- pomožno

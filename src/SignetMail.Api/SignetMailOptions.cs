@@ -13,6 +13,7 @@ public sealed class SignetMailOptions
     public SecurityOptions Security { get; set; } = new();
     public LicenseOptions License { get; set; } = new();
     public GoogleOptions Google { get; set; } = new();
+    public McpOptions Mcp { get; set; } = new();
 
     /// <summary>Mapa s predlogami, relativno na content root.</summary>
     public string TemplatesPath { get; set; } = "templates";
@@ -155,4 +156,17 @@ public sealed class GoogleOptions
     public bool PushSignatures { get; set; }
 
     public int PushIntervalMinutes { get; set; } = 60;
+}
+
+/// <summary>Povezave za orodja z umetno inteligenco (MCP, Model Context Protocol): bralni dostop do podatkov portala z dostopnim žetonom.</summary>
+public sealed class McpOptions
+{
+    /// <summary>Izklop odstrani endpoint /mcp in ustvarjanje žetonov.</summary>
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>
+    /// Dodatni izvori (Origin), ki smejo klicati /mcp iz brskalnika. Zahteve brez glave Origin (Claude, namizni odjemalci,
+    /// strežniške povezave) in zahteve z izvorom strežnika samega so vedno dovoljene.
+    /// </summary>
+    public List<string> AllowedOrigins { get; set; } = [];
 }

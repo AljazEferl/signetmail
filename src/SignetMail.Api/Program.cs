@@ -15,6 +15,7 @@ using SignetMail.Api.Portal;
 using SignetMail.Api.Security;
 using SignetMail.Api.Signatures;
 using SignetMail.Api.Google;
+using SignetMail.Api.Mcp;
 using SignetMail.Api.Users;
 using SignetMail.Core.Assignment;
 using SignetMail.Core.Models;
@@ -93,6 +94,8 @@ builder.Services.AddSingleton<SignetMail.Api.Licensing.LicenseService>();
 builder.Services.AddSingleton<SignetMail.Api.Licensing.LicenseUsageRecorder>();
 builder.Services.AddHostedService<SignetMail.Api.Licensing.LicenseUsageFlusher>();
 builder.Services.AddSingleton<SignatureService>();
+builder.Services.AddScoped<SignetMail.Api.Mcp.ApiTokenService>();
+builder.Services.AddScoped<SignetMail.Api.Mcp.McpServer>();
 
 // ---------- Avtentikacija ----------
 // En vhod, trije načini:
@@ -246,6 +249,7 @@ api.MapGet("/signature", async (string? kind, HttpContext http, UserResolver res
 // ---------- Portal ----------
 app.MapPortalApi();
 app.MapCampaignRedirect();
+app.MapMcp();
 
 // Nastavitve prijave za spletni portal (SPA je enak za vsa okolja; kaj uporabi, pove ta datoteka).
 app.MapGet("/portal/config.json", (IOptions<SignetMailOptions> options) =>

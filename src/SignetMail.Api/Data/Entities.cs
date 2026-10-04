@@ -258,3 +258,25 @@ public sealed class LicenseUsageRow
     public string UserHash { get; set; } = "";
     public DateOnly LastSeenDay { get; set; }
 }
+
+/// <summary>
+/// Dostopni žeton za povezave (MCP): omogoča orodjem z umetno inteligenco branje podatkov portala.
+/// Shrani se samo SHA-256 razpršek; žeton se pokaže enkrat, ob ustvarjanju. Žeton je samo za branje.
+/// </summary>
+public sealed class ApiToken
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string Name { get; set; } = "";
+
+    /// <summary>SHA-256 (šestnajstiško) celotnega žetona.</summary>
+    public string TokenHash { get; set; } = "";
+
+    /// <summary>Začetek žetona za prepoznavo v seznamu (npr. "smt_AbCd"); sam po sebi ne omogoča dostopa.</summary>
+    public string Prefix { get; set; } = "";
+
+    public string CreatedBy { get; set; } = "";
+    public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
+    public DateTime? ExpiresUtc { get; set; }
+    public DateTime? LastUsedUtc { get; set; }
+    public DateTime? RevokedUtc { get; set; }
+}

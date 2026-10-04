@@ -99,6 +99,13 @@ SQLite is perfectly adequate for a single server. Choose PostgreSQL when you wan
 | `RateLimitPerMinute` | `600` | Requests per minute per client address for the whole API. |
 | `AnonymousRateLimitPerMinute` | `120` | Stricter limit for public paths (`/c/…`, `/uploads/…`). Exceeding either returns HTTP 429. |
 
+### Connections (MCP) — `SignetMail:Mcp`
+
+| Key | Default | Description |
+|---|---|---|
+| `Enabled` | `true` | `false` removes `/mcp` and token creation. See [Connections (MCP)](mcp.md). |
+| `AllowedOrigins` | | Extra browser origins allowed to call `/mcp`. Clients without an `Origin` header (Claude, desktop and server clients) are always allowed. |
+
 ### License — `SignetMail:License`
 
 | Key | Description |
@@ -119,6 +126,7 @@ SQLite is perfectly adequate for a single server. Choose PostgreSQL when you wan
 | `/addin/manifest.xml`, `/addin/…` | Outlook add-in | Public (Microsoft downloads it) |
 | `/api/v1/signature` | Signature for the signed-in user | Entra token (add-in) or Kerberos (agent) |
 | `/api/portal/…` | Portal API | Entra token + role |
+| `/mcp`, `/mcp/<token>` | MCP server for AI tools (read-only) | Access token from **Connections** |
 | `/c/<id>` | Campaign click redirect | Public |
 | `/uploads/<hash>.png` | Uploaded logos and banners | Public (recipients load them) |
 | `/health` | `{status, lastSyncUtc}` | Public, no sensitive data |

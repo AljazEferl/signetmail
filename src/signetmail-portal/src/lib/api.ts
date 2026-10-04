@@ -24,6 +24,8 @@ import type {
   TemplateSummary,
   TemplateVersion,
   GoogleStatus,
+  ConnectionsInfo,
+  CreatedToken,
 } from "./types";
 
 export class ApiError extends Error {
@@ -159,6 +161,10 @@ export class PortalApi {
   applyLicense = (key: string) => this.request<License>("PUT", "/license", { key });
   google = () => this.request<GoogleStatus>("GET", "/google");
   googlePush = (force = false) => this.request<GoogleStatus>("POST", `/google/push${force ? "?force=true" : ""}`);
+  connections = () => this.request<ConnectionsInfo>("GET", "/connections");
+  createToken = (name: string, expiresInDays: number | null) =>
+    this.request<CreatedToken>("POST", "/connections/tokens", { name, expiresInDays });
+  revokeToken = (id: string) => this.request<void>("DELETE", `/connections/tokens/${id}`);
   audit = (organizationId?: string | null, take = 200) =>
     this.request<AuditEntry[]>("GET", `/audit?take=${take}${organizationId ? `&organizationId=${organizationId}` : ""}`);
 }

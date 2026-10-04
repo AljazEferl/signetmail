@@ -14,6 +14,7 @@ public sealed class SignetMailDbContext(DbContextOptions<SignetMailDbContext> op
     public DbSet<AuditEntry> Audit => Set<AuditEntry>();
     public DbSet<AppSetting> Settings => Set<AppSetting>();
     public DbSet<LicenseUsageRow> LicenseUsage => Set<LicenseUsageRow>();
+    public DbSet<ApiToken> ApiTokens => Set<ApiToken>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -64,6 +65,14 @@ public sealed class SignetMailDbContext(DbContextOptions<SignetMailDbContext> op
             e.HasKey(u => u.UserHash);
             e.Property(u => u.UserHash).HasMaxLength(64);
             e.HasIndex(u => u.LastSeenDay);
+        });
+
+        modelBuilder.Entity<ApiToken>(e =>
+        {
+            e.HasIndex(t => t.TokenHash).IsUnique();
+            e.Property(t => t.Name).HasMaxLength(100);
+            e.Property(t => t.TokenHash).HasMaxLength(64);
+            e.Property(t => t.Prefix).HasMaxLength(16);
         });
 
         modelBuilder.Entity<RoleAssignment>(e =>

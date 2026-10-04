@@ -33,6 +33,7 @@ public static partial class PortalEndpoints
     private static bool IsAllowedWithoutLicense(PathString path) =>
         path.StartsWithSegments("/api/portal/license")
         || path.StartsWithSegments("/api/portal/access")
+        || path.StartsWithSegments("/api/portal/connections")
         || AlwaysAllowedSuffixes.Any(s => path.Value?.EndsWith(s, StringComparison.OrdinalIgnoreCase) == true);
 
     private static void MapLicense(RouteGroupBuilder portal)

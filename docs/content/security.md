@@ -41,6 +41,10 @@ The publishing workflow is a security control:
 - Campaigns prepared by an Editor are inactive until an Admin approves, and any later Editor change withdraws the approval.
 - Every version is immutable and restorable; every action is in the audit log. If something wrong is published, **Disable** the signature or restore the previous version.
 
+## Connections for AI tools
+
+[Connections (MCP)](mcp.md) give AI tools **read-only** access with an Owner-created token. Tokens are stored as hashes, can expire and can be revoked at once; the tools cannot change anything. A token can read directory data (names, e-mail addresses, job titles), so create one per person or tool and revoke it when it is no longer needed. Set `SignetMail:Mcp:Enabled=false` if you do not want the feature.
+
 ## Data protection
 
 - SignetMail stores **organization and access data**, signature versions, rules, campaign settings and aggregate statistics. The directory itself is read from Entra ID on a schedule; it is not something you have to back up.

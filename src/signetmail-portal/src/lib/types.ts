@@ -277,3 +277,27 @@ export interface GoogleStatus {
   failed: number;
   errors: string[];
 }
+
+export interface ApiTokenInfo {
+  id: string;
+  name: string;
+  prefix: string;
+  createdBy: string;
+  createdUtc: string;
+  expiresUtc: string | null;
+  lastUsedUtc: string | null;
+  revokedUtc: string | null;
+}
+
+export interface ConnectionsInfo {
+  enabled: boolean;
+  endpoint: string;
+  tokens: ApiTokenInfo[];
+}
+
+export interface CreatedToken {
+  token: ApiTokenInfo;
+  secret: string;
+  endpoint: string;
+  urlWithToken: string;
+}

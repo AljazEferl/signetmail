@@ -20,6 +20,7 @@ This documentation explains **how everything works and how to configure it**, st
 - **Rules.** Decide who gets which signature: everyone, specific Entra groups or people, or by company, department or e-mail domain. A "Who gets which signature" check shows the result for any person before you change anything.
 - **Campaigns.** Add a promotional banner to the signatures of chosen people for a chosen period, with privacy-friendly statistics (inserted, clicks) and no tracking of recipients.
 - **Several delivery channels.** An Outlook add-in (new Outlook, Outlook on the web, Mac), a Windows agent for classic Outlook, an optional Exchange transport rule for mobile devices, and — for [Google Workspace](google-workspace.md) — signatures written straight into Gmail.
+- **AI assistants.** Connect Claude or another MCP-capable assistant with a read-only token and ask about signatures, rules and campaigns in plain language. See [Connections (MCP)](mcp.md).
 - **Audit trail.** Every change — who, when, what — is recorded.
 - **Secure by design.** Hardened server, HTTPS, role-based access, Entra sign-in with MFA, encrypted backups. See [Security](security.md).
 
