@@ -93,7 +93,8 @@ public sealed partial class DatabaseInitializer(
                 CREATE TABLE IF NOT EXISTS "ApiTokens" (
                   "Id" uuid NOT NULL PRIMARY KEY, "Name" character varying(100) NOT NULL, "TokenHash" character varying(64) NOT NULL,
                   "Prefix" character varying(16) NOT NULL, "CreatedBy" text NOT NULL, "CreatedUtc" timestamp with time zone NOT NULL,
-                  "ExpiresUtc" timestamp with time zone NULL, "LastUsedUtc" timestamp with time zone NULL, "RevokedUtc" timestamp with time zone NULL)
+                  "ExpiresUtc" timestamp with time zone NULL, "LastUsedUtc" timestamp with time zone NULL, "RevokedUtc" timestamp with time zone NULL,
+                  "CanWrite" boolean NOT NULL DEFAULT false)
                 """,
                 """CREATE UNIQUE INDEX IF NOT EXISTS "IX_ApiTokens_TokenHash" ON "ApiTokens" ("TokenHash")""",
             ]
@@ -124,7 +125,8 @@ public sealed partial class DatabaseInitializer(
                 CREATE TABLE IF NOT EXISTS "ApiTokens" (
                   "Id" TEXT NOT NULL CONSTRAINT "PK_ApiTokens" PRIMARY KEY, "Name" TEXT NOT NULL, "TokenHash" TEXT NOT NULL,
                   "Prefix" TEXT NOT NULL, "CreatedBy" TEXT NOT NULL, "CreatedUtc" TEXT NOT NULL,
-                  "ExpiresUtc" TEXT NULL, "LastUsedUtc" TEXT NULL, "RevokedUtc" TEXT NULL)
+                  "ExpiresUtc" TEXT NULL, "LastUsedUtc" TEXT NULL, "RevokedUtc" TEXT NULL,
+                  "CanWrite" INTEGER NOT NULL DEFAULT 0)
                 """,
                 """CREATE UNIQUE INDEX IF NOT EXISTS "IX_ApiTokens_TokenHash" ON "ApiTokens" ("TokenHash")""",
             ];
@@ -132,6 +134,23 @@ public sealed partial class DatabaseInitializer(
         foreach (var statement in statements)
         {
             await db.Database.ExecuteSqlRawAsync(statement, cancellationToken);
+        }
+
+        // Žetoni iz prve različice povezav (samo branje) nimajo stolpca CanWrite.
+        if (postgres)
+        {
+            await db.Database.ExecuteSqlRawAsync(
+                "ALTER TABLE \"ApiTokens\" ADD COLUMN IF NOT EXISTS \"CanWrite\" boolean NOT NULL DEFAULT false", cancellationToken);
+        }
+        else
+        {
+            var tokenColumns = await db.Database
+                .SqlQueryRaw<string>("SELECT name AS Value FROM pragma_table_info('ApiTokens')")
+                .ToListAsync(cancellationToken);
+            if (!tokenColumns.Contains("CanWrite", StringComparer.OrdinalIgnoreCase))
+            {
+                await db.Database.ExecuteSqlRawAsync("ALTER TABLE \"ApiTokens\" ADD COLUMN \"CanWrite\" INTEGER NOT NULL DEFAULT 0", cancellationToken);
+            }
         }
 
         // Tabela iz prejšnje različice (brez potrjevanja) dobi novi stolpec; obstoječe kampanje štejejo za potrjene.

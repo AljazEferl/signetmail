@@ -43,7 +43,7 @@ The publishing workflow is a security control:
 
 ## Connections for AI tools
 
-[Connections (MCP)](mcp.md) give AI tools **read-only** access with an Owner-created token. Tokens are stored as hashes, can expire and can be revoked at once; the tools cannot change anything. A token can read directory data (names, e-mail addresses, job titles), so create one per person or tool and revoke it when it is no longer needed. Set `SignetMail:Mcp:Enabled=false` if you do not want the feature.
+[Connections (MCP)](mcp.md) give AI tools access with an Owner-created token. By default it is **read-only**; an Owner can allow a token to also **prepare** drafts, but publishing, approving and enabling stay manual in the portal. Tokens are stored as hashes, can expire and can be revoked at once. A token can read directory data (names, e-mail addresses, job titles), so create one per person or tool and revoke it when it is no longer needed. Set `SignetMail:Mcp:Enabled=false` if you do not want the feature.
 
 ## Data protection
 

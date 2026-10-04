@@ -20,7 +20,7 @@ Use the **Organization** filter to narrow the list.
 - Signatures: created, draft saved, submitted for review, published, disabled, enabled, version restored, deleted.
 - Rules: created, changed, deleted, and *campaign ended, rule switched off* (when a time-limited rule expires).
 - Access: granted, revoked.
-- Connections: access token created, access token revoked (never the token itself; see [Connections (MCP)](mcp.md)).
+- Connections: access token created, access token revoked (never the token itself; changes prepared through a connection appear with the actor `mcp:<token name>`; see [Connections (MCP)](mcp.md)).
 - Campaigns: created, edited, approved, deleted.
 - *Initial seeding*: the data created when an empty database was first filled.
 

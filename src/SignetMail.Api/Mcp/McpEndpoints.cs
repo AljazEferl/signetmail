@@ -50,7 +50,7 @@ public static class McpEndpoints
         }
 
         var token = urlToken ?? BearerToken(http);
-        if (await tokens.ValidateAsync(token, http.RequestAborted) is null)
+        if (await tokens.ValidateAsync(token, http.RequestAborted) is not { } apiToken)
         {
             http.Response.Headers.WWWAuthenticate = "Bearer realm=\"SignetMail\"";
             return Results.Json(McpServer.Error(null, -32001, "Unauthorized: missing, invalid, expired or revoked access token."),
@@ -83,7 +83,7 @@ public static class McpEndpoints
             var replies = new JsonArray();
             foreach (var item in batch)
             {
-                if (await server.HandleAsync(item, http.RequestAborted) is { } reply)
+                if (await server.HandleAsync(item, apiToken, http, http.RequestAborted) is { } reply)
                 {
                     replies.Add(reply);
                 }
@@ -92,7 +92,7 @@ public static class McpEndpoints
             return replies.Count == 0 ? Results.Accepted() : Json(replies);
         }
 
-        return await server.HandleAsync(message, http.RequestAborted) is { } single ? Json(single) : Results.Accepted();
+        return await server.HandleAsync(message, apiToken, http, http.RequestAborted) is { } single ? Json(single) : Results.Accepted();
     }
 
     private static IResult Json(JsonNode node) => Results.Content(node.ToJsonString(), "application/json");

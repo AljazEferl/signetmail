@@ -261,7 +261,7 @@ public sealed class LicenseUsageRow
 
 /// <summary>
 /// Dostopni žeton za povezave (MCP): omogoča orodjem z umetno inteligenco branje podatkov portala.
-/// Shrani se samo SHA-256 razpršek; žeton se pokaže enkrat, ob ustvarjanju. Žeton je samo za branje.
+/// Shrani se samo SHA-256 razpršek; žeton se pokaže enkrat, ob ustvarjanju. Privzeto je samo za branje (glej <see cref="ApiToken.CanWrite"/>).
 /// </summary>
 public sealed class ApiToken
 {
@@ -279,4 +279,10 @@ public sealed class ApiToken
     public DateTime? ExpiresUtc { get; set; }
     public DateTime? LastUsedUtc { get; set; }
     public DateTime? RevokedUtc { get; set; }
+
+    /// <summary>
+    /// Žeton sme tudi pripravljati spremembe (osnutki podpisov, kampanje, izklopljena pravila). Objava in potrditev
+    /// ostaneta ročni v portalu. Brez tega je žeton samo za branje.
+    /// </summary>
+    public bool CanWrite { get; set; }
 }

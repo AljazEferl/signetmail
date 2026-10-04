@@ -8,16 +8,16 @@ using SignetMail.Api.Signatures;
 namespace SignetMail.Api.Portal;
 
 public sealed record ApiTokenDto(
-    Guid Id, string Name, string Prefix, string CreatedBy, DateTime CreatedUtc, DateTime? ExpiresUtc, DateTime? LastUsedUtc, DateTime? RevokedUtc)
+    Guid Id, string Name, string Prefix, string CreatedBy, DateTime CreatedUtc, DateTime? ExpiresUtc, DateTime? LastUsedUtc, DateTime? RevokedUtc, bool CanWrite)
 {
     public static ApiTokenDto From(ApiToken t) => new(
         t.Id, t.Name, t.Prefix, t.CreatedBy, RuleSchedule.AsUtc(t.CreatedUtc)!.Value,
-        RuleSchedule.AsUtc(t.ExpiresUtc), RuleSchedule.AsUtc(t.LastUsedUtc), RuleSchedule.AsUtc(t.RevokedUtc));
+        RuleSchedule.AsUtc(t.ExpiresUtc), RuleSchedule.AsUtc(t.LastUsedUtc), RuleSchedule.AsUtc(t.RevokedUtc), t.CanWrite);
 }
 
 public sealed record ConnectionsDto(bool Enabled, string Endpoint, IReadOnlyList<ApiTokenDto> Tokens);
 
-public sealed record CreateTokenInput(string? Name, int? ExpiresInDays);
+public sealed record CreateTokenInput(string? Name, int? ExpiresInDays, bool CanWrite = false);
 
 /// <summary>Odgovor ob ustvarjanju: žeton je viden samo tukaj.</summary>
 public sealed record CreatedTokenDto(ApiTokenDto Token, string Secret, string Endpoint, string UrlWithToken);
@@ -67,7 +67,7 @@ public static partial class PortalEndpoints
                 return Problem(400, $"Expiry must be between 1 and {MaxTokenDays} days (leave empty for no expiry).");
             }
 
-            var (secret, entity) = await tokens.CreateAsync(name, Actor(access), input.ExpiresInDays, ct);
+            var (secret, entity) = await tokens.CreateAsync(name, Actor(access), input.ExpiresInDays, input.CanWrite, ct);
             http.Response.Headers.CacheControl = "no-store";
             var endpoint = AddinEndpoints.PublicBaseUrl(http, options.Value) + "/mcp";
             return Results.Ok(new CreatedTokenDto(ApiTokenDto.From(entity), secret, endpoint, $"{endpoint}/{secret}"));

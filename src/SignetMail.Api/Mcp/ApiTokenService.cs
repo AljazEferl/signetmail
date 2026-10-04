@@ -28,7 +28,7 @@ public sealed class ApiTokenService(SignetMailDbContext db, TimeProvider time)
         value is { Length: > 8 and <= MaxTokenLength } && value.StartsWith(TokenPrefix, StringComparison.Ordinal);
 
     /// <summary>Ustvari žeton in ga shrani. Vrne čisti žeton (samo zdaj ga je mogoče videti) in zapis.</summary>
-    public async Task<(string Token, ApiToken Entity)> CreateAsync(string name, string createdBy, int? expiresInDays, CancellationToken cancellationToken = default)
+    public async Task<(string Token, ApiToken Entity)> CreateAsync(string name, string createdBy, int? expiresInDays, bool canWrite = false, CancellationToken cancellationToken = default)
     {
         var token = GenerateToken();
         var now = time.GetUtcNow().UtcDateTime;
@@ -40,10 +40,11 @@ public sealed class ApiTokenService(SignetMailDbContext db, TimeProvider time)
             CreatedBy = createdBy,
             CreatedUtc = now,
             ExpiresUtc = expiresInDays is { } days ? now.AddDays(days) : null,
+            CanWrite = canWrite,
         };
         db.ApiTokens.Add(entity);
         db.AddAudit(createdBy, "connection.create", "ApiToken", entity.Id, null,
-            $"Access token created for connections (MCP): {entity.Name} ({entity.Prefix}…), " +
+            $"Access token created for connections (MCP): {entity.Name} ({entity.Prefix}…), {(canWrite ? "can prepare changes (drafts)" : "read-only")}, " +
             $"{(entity.ExpiresUtc is { } e ? "expires " + e.ToString("yyyy-MM-dd") : "no expiry")}");
         await db.SaveChangesAsync(cancellationToken);
         return (token, entity);

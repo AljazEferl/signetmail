@@ -287,6 +287,7 @@ export interface ApiTokenInfo {
   expiresUtc: string | null;
   lastUsedUtc: string | null;
   revokedUtc: string | null;
+  canWrite: boolean;
 }
 
 export interface ConnectionsInfo {

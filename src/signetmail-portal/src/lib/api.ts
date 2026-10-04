@@ -162,8 +162,8 @@ export class PortalApi {
   google = () => this.request<GoogleStatus>("GET", "/google");
   googlePush = (force = false) => this.request<GoogleStatus>("POST", `/google/push${force ? "?force=true" : ""}`);
   connections = () => this.request<ConnectionsInfo>("GET", "/connections");
-  createToken = (name: string, expiresInDays: number | null) =>
-    this.request<CreatedToken>("POST", "/connections/tokens", { name, expiresInDays });
+  createToken = (name: string, expiresInDays: number | null, canWrite: boolean) =>
+    this.request<CreatedToken>("POST", "/connections/tokens", { name, expiresInDays, canWrite });
   revokeToken = (id: string) => this.request<void>("DELETE", `/connections/tokens/${id}`);
   audit = (organizationId?: string | null, take = 200) =>
     this.request<AuditEntry[]>("GET", `/audit?take=${take}${organizationId ? `&organizationId=${organizationId}` : ""}`);

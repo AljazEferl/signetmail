@@ -1,4 +1,4 @@
-import { Badge, Button, Caption1, Field, Input, MessageBar, MessageBarBody, Select, Spinner } from "@fluentui/react-components";
+import { Badge, Button, Caption1, Checkbox, Field, Input, MessageBar, MessageBarBody, Select, Spinner } from "@fluentui/react-components";
 import { useState } from "react";
 import { ConfirmDialog } from "../components/common";
 import { useI18n } from "../i18n";
@@ -22,6 +22,7 @@ export function ConnectionsPage() {
   const data = useLoad(() => (me.isOwner ? api.connections() : Promise.resolve(undefined)), [me.isOwner]);
   const [name, setName] = useState("");
   const [days, setDays] = useState("90");
+  const [canWrite, setCanWrite] = useState(false);
   const [busy, setBusy] = useState(false);
   const [created, setCreated] = useState<CreatedToken | null>(null);
   const [revoking, setRevoking] = useState<ApiTokenInfo | null>(null);
@@ -36,7 +37,7 @@ export function ConnectionsPage() {
   const create = async () => {
     setBusy(true);
     try {
-      const result = await api.createToken(name.trim(), days === "never" ? null : Number(days));
+      const result = await api.createToken(name.trim(), days === "never" ? null : Number(days), canWrite);
       setCreated(result);
       setName("");
       notify(t("connections.toast.created"));
@@ -121,6 +122,12 @@ export function ConnectionsPage() {
                 {t("connections.create.button")}
               </Button>
             </div>
+            <Checkbox
+              checked={canWrite}
+              onChange={(_, d) => setCanWrite(d.checked === true)}
+              label={t("connections.create.canWrite")}
+            />
+            <Caption1 className="muted">{t("connections.create.canWrite.hint")}</Caption1>
           </div>
 
           {created && (
@@ -171,6 +178,7 @@ export function ConnectionsPage() {
                 <thead>
                   <tr>
                     <th>{t("connections.col.name")}</th>
+                    <th>{t("connections.col.access")}</th>
                     <th>{t("connections.col.token")}</th>
                     <th>{t("connections.col.created")}</th>
                     <th>{t("connections.col.lastUsed")}</th>
@@ -188,6 +196,11 @@ export function ConnectionsPage() {
                           {token.name}
                           <br />
                           <Caption1 className="muted">{token.createdBy}</Caption1>
+                        </td>
+                        <td>
+                          <Badge appearance="outline" color={token.canWrite ? "brand" : "subtle"}>
+                            {token.canWrite ? t("connections.access.write") : t("connections.access.read")}
+                          </Badge>
                         </td>
                         <td>
                           <code>{token.prefix}…</code>

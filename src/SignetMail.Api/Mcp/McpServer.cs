@@ -8,6 +8,7 @@ using SignetMail.Api.Portal;
 using SignetMail.Api.Signatures;
 using SignetMail.Api.Users;
 using SignetMail.Core.Models;
+using System.Globalization;
 
 namespace SignetMail.Api.Mcp;
 
@@ -39,7 +40,9 @@ public sealed class McpServer(
         "SignetMail manages e-mail signatures for Microsoft 365 / Google Workspace organizations. "
         + "These tools are read-only: list organizations, signatures (Liquid templates), assignment rules and campaigns, "
         + "preview the signature a user would get, search the directory, read the audit log and the license state. "
-        + "A signature is assigned to a user by the first matching enabled rule (by priority); rules outside their time window are skipped.";
+        + "A signature is assigned to a user by the first matching enabled rule (by priority); rules outside their time window are skipped. "
+        + "Tokens that can prepare changes also get tools to save signature drafts, submit them for review, prepare campaigns and propose rules. "
+        + "Nothing you prepare goes live: a human must publish signatures, approve campaigns and enable rules in the portal.";
 
     public static JsonObject Error(JsonNode? id, int code, string message) => new()
     {
@@ -51,7 +54,7 @@ public sealed class McpServer(
     public static JsonObject ParseFailure() => Error(null, ParseError, "Parse error");
 
     /// <summary>Obdela eno sporočilo. Vrne null za obvestila (brez odgovora).</summary>
-    public async Task<JsonObject?> HandleAsync(JsonNode? message, CancellationToken cancellationToken)
+    public async Task<JsonObject?> HandleAsync(JsonNode? message, ApiToken token, HttpContext http, CancellationToken cancellationToken)
     {
         if (message is not JsonObject request
             || request["jsonrpc"] is not JsonValue version || !version.TryGetValue<string>(out var jsonrpc) || jsonrpc != "2.0")
@@ -83,8 +86,8 @@ public sealed class McpServer(
             {
                 "initialize" => Initialize(parameters),
                 "ping" => new JsonObject(),
-                "tools/list" => new JsonObject { ["tools"] = ToolDefinitions() },
-                "tools/call" => await CallToolAsync(parameters, cancellationToken),
+                "tools/list" => new JsonObject { ["tools"] = ToolDefinitions(token.CanWrite) },
+                "tools/call" => await CallToolAsync(parameters, token, http, cancellationToken),
                 _ => throw new McpException(MethodNotFound, $"Method not found: {method}"),
             };
             return new JsonObject { ["jsonrpc"] = "2.0", ["id"] = id!.DeepClone(), ["result"] = result };
@@ -110,7 +113,7 @@ public sealed class McpServer(
 
     // ---------------------------------------------------------------- orodja
 
-    private sealed record Tool(string Name, string Title, string Description, JsonObject Schema);
+    private sealed record Tool(string Name, string Title, string Description, JsonObject Schema, bool Write = false);
 
     private static JsonObject Schema(JsonObject? properties = null, params string[] required)
     {
@@ -162,19 +165,80 @@ public sealed class McpServer(
         new("get_license_status", "License status",
             "License state, expiry and active-user count versus limit.",
             Schema()),
+        new("preview_signature_draft", "Preview a signature draft",
+            "Render the current DRAFT of a signature (not the published one) for a directory user, to check your edits. Nothing is saved or counted.",
+            Schema(new JsonObject
+            {
+                ["slug"] = Str("Signature slug."),
+                ["upn"] = Str("User principal name / e-mail of a directory user."),
+                ["kind"] = new JsonObject { ["type"] = "string", ["enum"] = new JsonArray(JsonValue.Create("new"), JsonValue.Create("reply")), ["description"] = "New message (default) or reply." },
+            }, "slug", "upn")),
+        new("save_signature_draft", "Save a signature draft",
+            "Create a signature or change the DRAFT of an existing one (Liquid/HTML; fields you omit stay unchanged; new signatures start from a starter or copyFrom). "
+            + "The draft is NOT live: a human must review and publish it in the portal. Saving withdraws any pending review request.",
+            Schema(new JsonObject
+            {
+                ["slug"] = Str("Signature slug (lowercase letters, digits, hyphens). Existing slug = edit, new slug = create."),
+                ["organization"] = Str("Organization slug; required only when creating."),
+                ["name"] = Str("Display name; required when creating."),
+                ["description"] = Str("Optional description."),
+                ["newHtml"] = Str("HTML/Liquid for a new message."),
+                ["newText"] = Str("Plain-text/Liquid for a new message."),
+                ["replyHtml"] = Str("HTML/Liquid for replies (empty string = same as new message)."),
+                ["replyText"] = Str("Plain-text/Liquid for replies (empty string = same as new message)."),
+                ["copyFrom"] = Str("When creating: slug of a signature to copy the content from."),
+            }, "slug"), Write: true),
+        new("submit_signature_for_review", "Submit a signature draft for review",
+            "Mark the draft as ready for an Admin to review. It does not publish anything.",
+            Schema(new JsonObject { ["slug"] = Str("Signature slug.") }, "slug"), Write: true),
+        new("save_campaign_draft", "Prepare a campaign",
+            "Create a banner campaign, or change one (by id; omitted fields stay unchanged). It stays INACTIVE until an Admin approves it in the portal; any change withdraws an earlier approval.",
+            Schema(new JsonObject
+            {
+                ["id"] = Str("Campaign id to change (from list_campaigns); omit to create."),
+                ["organization"] = Str("Organization slug; required when creating."),
+                ["name"] = Str("Campaign name."),
+                ["bannerUrl"] = Str("https:// address of the banner image."),
+                ["targetUrl"] = Str("https:// address the banner links to."),
+                ["altText"] = Str("Alternative text of the banner."),
+                ["utmCampaign"] = Str("utm_campaign value (lowercase letters, digits, - and _)."),
+                ["includeInReplies"] = new JsonObject { ["type"] = "boolean" },
+                ["priority"] = new JsonObject { ["type"] = "integer" },
+                ["department"] = Str("Only people in this department."),
+                ["companyName"] = Str("Only people of this company."),
+                ["upnSuffix"] = Str("Only people whose UPN ends with this, e.g. '@primer.si'."),
+                ["people"] = new JsonObject { ["type"] = "array", ["items"] = new JsonObject { ["type"] = "string" }, ["description"] = "Only these people (UPNs)." },
+                ["startsUtc"] = Str("Start, ISO 8601 UTC."),
+                ["endsUtc"] = Str("End, ISO 8601 UTC."),
+            }), Write: true),
+        new("propose_rule", "Propose an assignment rule",
+            "Create a rule that is DISABLED. It changes nothing until an Admin enables it on the Rules page of the portal. Existing rules cannot be changed with this tool.",
+            Schema(new JsonObject
+            {
+                ["organization"] = Str("Organization slug the rule belongs to."),
+                ["signature"] = Str("Slug of the signature the rule assigns (same or parent organization)."),
+                ["description"] = Str("Why the rule exists."),
+                ["priority"] = new JsonObject { ["type"] = "integer", ["description"] = "Lower is evaluated first; default: after all existing rules." },
+                ["department"] = Str("Only people in this department."),
+                ["companyName"] = Str("Only people of this company."),
+                ["upnSuffix"] = Str("Only people whose UPN ends with this."),
+                ["people"] = new JsonObject { ["type"] = "array", ["items"] = new JsonObject { ["type"] = "string" }, ["description"] = "Only these people (UPNs)." },
+                ["startsUtc"] = Str("Start, ISO 8601 UTC."),
+                ["endsUtc"] = Str("End, ISO 8601 UTC."),
+            }, "organization", "signature"), Write: true),
     ];
 
-    private static JsonArray ToolDefinitions() =>
-        new(Tools.Select(t => (JsonNode?)new JsonObject
+    private static JsonArray ToolDefinitions(bool canWrite) =>
+        new(Tools.Where(t => canWrite || !t.Write).Select(t => (JsonNode?)new JsonObject
         {
             ["name"] = t.Name,
             ["title"] = t.Title,
             ["description"] = t.Description,
             ["inputSchema"] = t.Schema.DeepClone(),
-            ["annotations"] = new JsonObject { ["readOnlyHint"] = true, ["destructiveHint"] = false, ["idempotentHint"] = true, ["openWorldHint"] = false },
+            ["annotations"] = new JsonObject { ["readOnlyHint"] = !t.Write, ["destructiveHint"] = false, ["idempotentHint"] = !t.Write, ["openWorldHint"] = false },
         }).ToArray());
 
-    private async Task<JsonObject> CallToolAsync(JsonObject? parameters, CancellationToken ct)
+    private async Task<JsonObject> CallToolAsync(JsonObject? parameters, ApiToken token, HttpContext http, CancellationToken ct)
     {
         var name = parameters?["name"] is JsonValue n && n.TryGetValue<string>(out var s) ? s : null;
         if (name is null || Tools.All(t => t.Name != name))
@@ -195,6 +259,11 @@ public sealed class McpServer(
                 "search_users" => SearchUsers(Text(args, "query"), Number(args, "limit", 10, 1, 25)),
                 "preview_signature" => await PreviewAsync(Text(args, "upn"), Text(args, "kind"), Text(args, "template"), ct),
                 "get_audit_log" => await AuditAsync(Number(args, "limit", 25, 1, 100), Text(args, "action"), ct),
+                "preview_signature_draft" => await PreviewDraftAsync(args, token, http, ct),
+                "save_signature_draft" => await SaveSignatureDraftAsync(args, token, http, ct),
+                "submit_signature_for_review" => await SubmitForReviewAsync(args, token, http, ct),
+                "save_campaign_draft" => await SaveCampaignAsync(args, token, http, ct),
+                "propose_rule" => await ProposeRuleAsync(args, token, http, ct),
                 _ => LicenseDto.From(await license.GetStatusAsync(ct)),
             };
             return ToolResult(JsonSerializer.Serialize(data, Json), isError: false);
@@ -425,6 +494,260 @@ public sealed class McpServer(
 
         var entries = await query.OrderByDescending(a => a.TimestampUtc).Take(limit).ToListAsync(ct);
         return entries.Select(a => new { timestampUtc = RuleSchedule.AsUtc(a.TimestampUtc), a.Actor, a.Action, a.EntityType, a.Summary });
+    }
+
+    // ---------------------------------------------------------------- pisanje (samo priprava; objava je ročna v portalu)
+
+    private static string? Raw(JsonObject args, string key) =>
+        args[key] is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
+
+    private static string? Pick(JsonObject args, string key, string? current) =>
+        args.ContainsKey(key) ? Raw(args, key) : current;
+
+    private static bool Flag(JsonObject args, string key, bool fallback) =>
+        args[key] is JsonValue v && v.TryGetValue<bool>(out var b) ? b : fallback;
+
+    private static int? OptionalInt(JsonObject args, string key) =>
+        args.ContainsKey(key) ? Number(args, key, 0, int.MinValue, int.MaxValue) : null;
+
+    private static IReadOnlyList<string>? People(JsonObject args, string key)
+    {
+        if (!args.ContainsKey(key))
+        {
+            return null;
+        }
+
+        if (args[key] is not JsonArray array)
+        {
+            throw new ToolInputException($"'{key}' must be an array of e-mail addresses.");
+        }
+
+        return [.. array.Select(item => item is JsonValue v && v.TryGetValue<string>(out var s) ? s.Trim() : throw new ToolInputException($"'{key}' must contain only strings.")).Where(s => s.Length > 0)];
+    }
+
+    private static DateTime? Date(JsonObject args, string key, DateTime? current)
+    {
+        if (!args.ContainsKey(key))
+        {
+            return current;
+        }
+
+        var text = Raw(args, key);
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return null;
+        }
+
+        return DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var value)
+            ? value
+            : throw new ToolInputException($"'{key}' must be an ISO 8601 date-time, e.g. 2026-11-01T00:00:00Z.");
+    }
+
+    private async Task<AccessContext> AccessAsync(ApiToken token, PortalRole role, bool needsWrite, CancellationToken ct)
+    {
+        if (needsWrite)
+        {
+            if (!token.CanWrite)
+            {
+                throw new ToolInputException("This token is read-only. An Owner can create a token that can prepare changes under Connections.");
+            }
+
+            if (!(await license.GetStatusAsync(ct)).WritesAllowed)
+            {
+                throw new ToolInputException("Changes are locked because the license has expired or is far over its limit (License page in the portal).");
+            }
+        }
+
+        return await PortalEndpoints.McpAccessAsync(db, token.Name, role, ct);
+    }
+
+    private static async Task<BridgeResult> RunAsync(HttpContext http, AccessContext access, Func<HttpContext, Task<IResult>> call)
+    {
+        var result = await PortalEndpoints.RunAsync(http.RequestServices, access, call);
+        return result.Ok ? result : throw new ToolInputException(result.ErrorText());
+    }
+
+    private async Task<SignatureTemplate> TemplateAsync(string? slug, CancellationToken ct) =>
+        slug is null
+            ? throw new ToolInputException("'slug' is required.")
+            : await db.Templates.FirstOrDefaultAsync(t => t.Slug == slug.ToLowerInvariant(), ct)
+              ?? throw new ToolInputException($"Signature '{slug}' does not exist (see list_signatures).");
+
+    private async Task<Organization> OrganizationAsync(string? slug, CancellationToken ct) =>
+        slug is null
+            ? throw new ToolInputException("'organization' (slug) is required.")
+            : await db.Organizations.AsNoTracking().FirstOrDefaultAsync(o => o.Slug == slug.ToLowerInvariant(), ct)
+              ?? throw new ToolInputException($"Organization '{slug}' does not exist (see list_organizations).");
+
+    private async Task<object> PreviewDraftAsync(JsonObject args, ApiToken token, HttpContext http, CancellationToken ct)
+    {
+        var template = await TemplateAsync(Text(args, "slug"), ct);
+        var upn = Text(args, "upn") ?? throw new ToolInputException("'upn' is required.");
+        var kind = Text(args, "kind")?.ToLowerInvariant() switch
+        {
+            null or "new" => SignatureKind.New,
+            "reply" => SignatureKind.Reply,
+            _ => throw new ToolInputException("'kind' must be 'new' or 'reply'."),
+        };
+        var access = await AccessAsync(token, PortalRole.Viewer, needsWrite: false, ct);
+        var result = await RunAsync(http, access, c => PortalEndpoints.McpPreviewTemplate(c, template.Id, new PreviewInput(Upn: upn, Kind: kind, Source: "draft")));
+        return JsonNode.Parse(result.Body) ?? new JsonObject();
+    }
+
+    private async Task<object> SaveSignatureDraftAsync(JsonObject args, ApiToken token, HttpContext http, CancellationToken ct)
+    {
+        var slug = Text(args, "slug")?.ToLowerInvariant() ?? throw new ToolInputException("'slug' is required.");
+        var access = await AccessAsync(token, PortalRole.Editor, needsWrite: true, ct);
+        var template = await db.Templates.FirstOrDefaultAsync(t => t.Slug == slug, ct);
+        var created = false;
+        if (template is null)
+        {
+            var name = Text(args, "name");
+            if (name is null || Text(args, "organization") is null)
+            {
+                throw new ToolInputException($"Signature '{slug}' does not exist. To create it, give 'organization' (slug) and 'name'.");
+            }
+
+            var organization = await OrganizationAsync(Text(args, "organization"), ct);
+            Guid? copyFrom = null;
+            if (Text(args, "copyFrom") is { } copySlug)
+            {
+                copyFrom = (await TemplateAsync(copySlug, ct)).Id;
+            }
+
+            await RunAsync(http, access, c => PortalEndpoints.McpCreateTemplate(c, organization.Id, new TemplateCreateInput(slug, name, Text(args, "description"), copyFrom)));
+            created = true;
+            template = await db.Templates.FirstAsync(t => t.Slug == slug, ct);
+        }
+
+        var changes = new[] { "name", "description", "newHtml", "newText", "replyHtml", "replyText" }.Any(args.ContainsKey);
+        if (changes && !(created && !new[] { "newHtml", "newText", "replyHtml", "replyText", "description" }.Any(args.ContainsKey)))
+        {
+            var input = new TemplateUpdateInput(
+                Text(args, "name") ?? template.Name,
+                Pick(args, "description", template.Description),
+                Raw(args, "newHtml") ?? template.NewHtml,
+                Raw(args, "newText") ?? template.NewText,
+                Pick(args, "replyHtml", template.ReplyHtml),
+                Pick(args, "replyText", template.ReplyText));
+            try
+            {
+                await RunAsync(http, access, c => PortalEndpoints.McpUpdateTemplate(c, template.Id, input));
+            }
+            catch (ToolInputException ex) when (created)
+            {
+                throw new ToolInputException($"{ex.Message} (The signature '{slug}' was created with the starter content; fix and save again.)");
+            }
+        }
+
+        await db.Entry(template).ReloadAsync(ct);
+        return new
+        {
+            template.Slug,
+            template.Name,
+            created,
+            status = template.Status,
+            template.PublishedVersion,
+            template.HasUnpublishedChanges,
+            template.ReviewRequested,
+            note = "Saved as a DRAFT only. Nothing is live: preview it with preview_signature_draft, submit it with submit_signature_for_review, and an Admin publishes it in the portal.",
+        };
+    }
+
+    private async Task<object> SubmitForReviewAsync(JsonObject args, ApiToken token, HttpContext http, CancellationToken ct)
+    {
+        var template = await TemplateAsync(Text(args, "slug"), ct);
+        var access = await AccessAsync(token, PortalRole.Editor, needsWrite: true, ct);
+        await RunAsync(http, access, c => PortalEndpoints.McpSubmitTemplate(c, template.Id));
+        await db.Entry(template).ReloadAsync(ct);
+        return new
+        {
+            template.Slug,
+            template.ReviewRequested,
+            note = "Submitted for review. It goes live only when an Admin publishes it in the portal.",
+        };
+    }
+
+    private async Task<object> SaveCampaignAsync(JsonObject args, ApiToken token, HttpContext http, CancellationToken ct)
+    {
+        var access = await AccessAsync(token, PortalRole.Editor, needsWrite: true, ct);
+        Campaign? existing = null;
+        if (Text(args, "id") is { } idText)
+        {
+            existing = Guid.TryParse(idText, out var id)
+                ? await db.Campaigns.FirstOrDefaultAsync(c => c.Id == id, ct)
+                : throw new ToolInputException("'id' must be a campaign id (see list_campaigns).");
+            if (existing is null)
+            {
+                throw new ToolInputException("The campaign does not exist (see list_campaigns).");
+            }
+        }
+
+        string Required(string key, string? current) =>
+            Pick(args, key, current) is { Length: > 0 } value ? value : throw new ToolInputException($"'{key}' is required to create a campaign.");
+
+        var input = new CampaignInput(
+            Required("name", existing?.Name),
+            Required("bannerUrl", existing?.BannerUrl),
+            Required("targetUrl", existing?.TargetUrl),
+            Required("altText", existing?.AltText),
+            Pick(args, "utmCampaign", existing?.UtmCampaign),
+            Flag(args, "includeInReplies", existing?.IncludeInReplies ?? false),
+            OptionalInt(args, "priority") ?? existing?.Priority,
+            existing?.Enabled ?? true,
+            Pick(args, "department", existing?.Department),
+            Pick(args, "companyName", existing?.CompanyName),
+            Pick(args, "upnSuffix", existing?.UpnSuffix),
+            Date(args, "startsUtc", existing?.StartsUtc),
+            Date(args, "endsUtc", existing?.EndsUtc),
+            People(args, "people") ?? (existing is null ? null : Audience.ReadPeople(existing.PeopleJson)),
+            existing is null ? null : Audience.ReadGroups(existing.GroupsJson));
+
+        Guid campaignId;
+        if (existing is null)
+        {
+            var organization = await OrganizationAsync(Text(args, "organization"), ct);
+            var created = await RunAsync(http, access, c => PortalEndpoints.McpCreateCampaign(c, organization.Id, input));
+            campaignId = created.CreatedId() ?? throw new ToolInputException("The campaign was created but its id could not be read.");
+        }
+        else
+        {
+            campaignId = existing.Id;
+            await RunAsync(http, access, c => PortalEndpoints.McpUpdateCampaign(c, campaignId, input));
+        }
+
+        return new
+        {
+            id = campaignId,
+            state = "PendingApproval",
+            note = "Prepared only. The campaign is NOT inserted into signatures until an Admin approves it on the Campaigns page of the portal.",
+        };
+    }
+
+    private async Task<object> ProposeRuleAsync(JsonObject args, ApiToken token, HttpContext http, CancellationToken ct)
+    {
+        // Samo za ta klic se uporabi vloga Admin (pravila ureja Admin); pravilo je vedno izklopljeno, zato nič ne spremeni.
+        var access = await AccessAsync(token, PortalRole.Admin, needsWrite: true, ct);
+        var organization = await OrganizationAsync(Text(args, "organization"), ct);
+        var template = await TemplateAsync(Text(args, "signature"), ct);
+        var input = new RuleInput(
+            template.Id,
+            OptionalInt(args, "priority"),
+            Enabled: false,
+            Description: Text(args, "description"),
+            Department: Text(args, "department"),
+            CompanyName: Text(args, "companyName"),
+            UpnSuffix: Text(args, "upnSuffix"),
+            StartsUtc: Date(args, "startsUtc", null),
+            EndsUtc: Date(args, "endsUtc", null),
+            People: People(args, "people"));
+        var created = await RunAsync(http, access, c => PortalEndpoints.McpCreateRule(c, organization.Id, input));
+        return new
+        {
+            id = created.CreatedId(),
+            state = "Disabled",
+            note = "Created DISABLED, so nothing changes yet. An Admin reviews it and switches it on at the Rules page of the portal.",
+        };
     }
 
     private sealed class ToolInputException(string message) : Exception(message);
