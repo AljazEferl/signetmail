@@ -13,7 +13,7 @@ namespace SignetMail.Api.Licensing;
 public static class LicenseKeys
 {
     /// <summary>Vpiše lastnik produkta po ukazu <c>keygen</c> (orodje tools/SignetMail.LicenseTool). Prazno = licence se ne preverjajo.</summary>
-    public const string IssuerPublicKey = "";
+    public const string IssuerPublicKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAER9kJUrxlvkX/3Fd2SH05oMrwnmsjjFuiavwWMJCbBoW+yuL/mnVVgMfF6VJFMxnzM06AZ2wyDwiQu/UH6S4zjA==";
 }
 
 /// <summary>

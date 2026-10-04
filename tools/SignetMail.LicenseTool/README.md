@@ -9,7 +9,7 @@ dotnet run --project tools/SignetMail.LicenseTool -- keygen --out ~/signetmail-l
 ```
 
 - `license-private.key` — **secret**. Keep it in a password manager plus one offline copy. Never in git, never in chat, never on a server. If it is lost you can no longer issue licenses; if it leaks, anyone can mint licenses.
-- `license-public.key` — public. Put its content into `LicenseKeys.IssuerPublicKey` (`src/SignetMail.Api/Licensing/LicenseService.cs`) and release a new image. Until you do, servers cannot verify keys (they show a notice on the License page) and run the built-in trial only.
+- `license-public.key` — public. Put its content into `LicenseKeys.IssuerPublicKey` (`src/SignetMail.Api/Licensing/LicenseService.cs`) and release a new image. Already done for the production issuer key.
 
 ## Issuing
 
