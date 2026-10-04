@@ -184,8 +184,9 @@ export interface AuditEntry {
 }
 
 export interface PortalConfig {
-  authMode: "entra" | "dev" | "none";
+  authMode: "entra" | "google" | "dev" | "none";
   clientId: string | null;
+  googleClientId: string | null;
   authority: string | null;
   apiScope: string | null;
   devUserHeader: string | null;
@@ -263,4 +264,16 @@ export interface License {
   writesAllowed: boolean;
   verificationAvailable: boolean;
   graceDays: number;
+}
+
+export interface GoogleStatus {
+  configured: boolean;
+  pushEnabled: boolean;
+  adminEmail: string | null;
+  lastRunUtc: string | null;
+  pushed: number;
+  unchanged: number;
+  skipped: number;
+  failed: number;
+  errors: string[];
 }

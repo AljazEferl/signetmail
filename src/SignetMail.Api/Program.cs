@@ -14,6 +14,7 @@ using SignetMail.Api.Data;
 using SignetMail.Api.Portal;
 using SignetMail.Api.Security;
 using SignetMail.Api.Signatures;
+using SignetMail.Api.Google;
 using SignetMail.Api.Users;
 using SignetMail.Core.Assignment;
 using SignetMail.Core.Models;
@@ -24,12 +25,15 @@ var builder = WebApplication.CreateBuilder(args);
 // ---------- Nastavitve ----------
 builder.Services.AddOptions<SignetMailOptions>()
     .Bind(builder.Configuration.GetSection(SignetMailOptions.SectionName))
-    .Validate(o => o.Directory.Source is "Sample" or "Graph", "SignetMail:Directory:Source mora biti 'Sample' ali 'Graph'.")
+    .Validate(o => string.IsNullOrWhiteSpace(o.Google.ClientId) || o.Google.AllowedDomains.Count > 0,
+        "SignetMail:Google:AllowedDomains mora vsebovati vsaj eno domeno, ko je nastavljen Google:ClientId.")
+    .Validate(o => o.Directory.Source is "Sample" or "Graph" or "Google", "SignetMail:Directory:Source mora biti 'Sample', 'Graph' ali 'Google'.")
     .ValidateOnStart();
 
 var signetmail = builder.Configuration.GetSection(SignetMailOptions.SectionName).Get<SignetMailOptions>() ?? new SignetMailOptions();
 var devAuthEnabled = builder.Environment.IsDevelopment() && signetmail.EnableDevelopmentAuth;
 var entraConfigured = !string.IsNullOrWhiteSpace(builder.Configuration["AzureAd:ClientId"]);
+var googleSignInConfigured = !string.IsNullOrWhiteSpace(signetmail.Google.ClientId);
 
 builder.AddSecurity(signetmail);
 
@@ -44,6 +48,12 @@ if (signetmail.Directory.Source == "Graph")
     builder.Services.AddSingleton<GraphClientProvider>();
     builder.Services.AddSingleton<IUserSource, GraphUserSource>();
     builder.Services.AddSingleton<IGroupSource, GraphGroupSource>();
+}
+else if (signetmail.Directory.Source == "Google")
+{
+    builder.Services.AddGoogleWorkspace();
+    builder.Services.AddSingleton<IUserSource, GoogleUserSource>();
+    builder.Services.AddSingleton<IGroupSource, GoogleGroupSource>();
 }
 else
 {
@@ -96,6 +106,11 @@ var auth = builder.Services.AddAuthentication(SelectorScheme)
         options.ForwardDefaultSelector = context =>
         {
             var authorization = context.Request.Headers.Authorization.ToString();
+            if (googleSignInConfigured && GoogleSignIn.LooksLikeGoogleToken(authorization))
+            {
+                return GoogleSignIn.SchemeName;
+            }
+
             if (entraConfigured && authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
             {
                 return JwtBearerDefaults.AuthenticationScheme;
@@ -114,6 +129,11 @@ var auth = builder.Services.AddAuthentication(SelectorScheme)
 if (entraConfigured)
 {
     auth.AddMicrosoftIdentityWebApi(builder.Configuration.GetSection("AzureAd"), JwtBearerDefaults.AuthenticationScheme);
+}
+
+if (googleSignInConfigured)
+{
+    auth.AddGoogleSignIn(signetmail.Google);
 }
 
 if (devAuthEnabled)
@@ -232,9 +252,11 @@ app.MapGet("/portal/config.json", (IOptions<SignetMailOptions> options) =>
 {
     var portal = options.Value.Portal;
     var entra = !string.IsNullOrWhiteSpace(portal.ClientId);
+    var google = !string.IsNullOrWhiteSpace(options.Value.Google.ClientId);
     return Results.Ok(new
     {
-        authMode = entra ? "entra" : devAuthEnabled ? "dev" : "none",
+        authMode = entra ? "entra" : google ? "google" : devAuthEnabled ? "dev" : "none",
+        googleClientId = google ? options.Value.Google.ClientId : null,
         clientId = portal.ClientId,
         authority = entra ? $"https://login.microsoftonline.com/{(string.IsNullOrWhiteSpace(portal.TenantId) ? "organizations" : portal.TenantId)}" : null,
         apiScope = portal.ApiScope,

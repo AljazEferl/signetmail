@@ -2,6 +2,7 @@ import { Body1, Button, Caption1, Field, Input, MessageBar, MessageBarBody, Spin
 import {
   ArrowExitRegular,
   BuildingMultipleRegular,
+  CloudSyncRegular,
   DocumentSignatureRegular,
   FlowRegular,
   MegaphoneRegular,
@@ -10,7 +11,7 @@ import {
   PersonKeyRegular,
   PersonSearchRegular,
 } from "@fluentui/react-icons";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { useI18n } from "./i18n";
@@ -25,6 +26,7 @@ import { CheckPage } from "./pages/CheckPage";
 import { EditorPage } from "./pages/EditorPage";
 import { OrganizationsPage } from "./pages/OrganizationsPage";
 import { CampaignsPage } from "./pages/CampaignsPage";
+import { GooglePage } from "./pages/GooglePage";
 import { LicensePage } from "./pages/LicensePage";
 import { RulesPage } from "./pages/RulesPage";
 import { SignaturesPage } from "./pages/SignaturesPage";
@@ -94,6 +96,7 @@ export function App({ auth }: { auth: AuthClient }) {
             <Route path="/access" element={<AccessPage />} />
             <Route path="/audit" element={<AuditPage />} />
             <Route path="/license" element={<LicensePage />} />
+            <Route path="/google" element={<GooglePage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Shell>
@@ -107,9 +110,16 @@ function Centered({ children }: { children: ReactNode }) {
 }
 
 function Shell({ children }: { children: ReactNode }) {
-  const { me, auth } = usePortal();
+  const { me, auth, api } = usePortal();
   const { t } = useI18n();
   const { pathname } = useLocation();
+  const [googleConfigured, setGoogleConfigured] = useState(false);
+  useEffect(() => {
+    api
+      .google()
+      .then((g) => setGoogleConfigured(g.configured))
+      .catch(() => setGoogleConfigured(false));
+  }, [api]);
   const links = [
     { to: "/", label: t("nav.signatures"), icon: <DocumentSignatureRegular /> },
     { to: "/rules", label: t("nav.rules"), icon: <FlowRegular /> },
@@ -120,6 +130,7 @@ function Shell({ children }: { children: ReactNode }) {
     { to: "/structure", label: t("nav.organizations"), icon: <BuildingMultipleRegular /> },
     { to: "/access", label: t("nav.access"), icon: <PersonKeyRegular /> },
     { to: "/audit", label: t("nav.audit"), icon: <HistoryRegular /> },
+    ...(googleConfigured ? [{ to: "/google", label: t("nav.google"), icon: <CloudSyncRegular /> }] : []),
     { to: "/license", label: t("nav.license"), icon: <KeyRegular /> },
   ];
   // "Podpisi" ostane izbrana tudi pri izbrani organizaciji in v urejevalniku podpisa.
@@ -215,6 +226,26 @@ function LicenseBanner() {
   );
 }
 
+function GoogleSignInButton({ auth, onSignedIn }: { auth: AuthClient; onSignedIn: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [error, setError] = useState<string | null>(null);
+  const done = useRef(onSignedIn);
+  done.current = onSignedIn;
+  useEffect(() => {
+    if (ref.current) auth.renderSignInButton?.(ref.current, () => done.current()).catch((e: unknown) => setError(errorText(e)));
+  }, [auth]);
+  return (
+    <>
+      <div ref={ref} data-testid="google-signin" />
+      {error && (
+        <MessageBar intent="error">
+          <MessageBarBody>{error}</MessageBarBody>
+        </MessageBar>
+      )}
+    </>
+  );
+}
+
 function LoginPage({ auth, onSignedIn }: { auth: AuthClient; onSignedIn: () => void }) {
   const { t } = useI18n();
   const [upn, setUpn] = useState("");
@@ -241,6 +272,7 @@ function LoginPage({ auth, onSignedIn }: { auth: AuthClient; onSignedIn: () => v
           {t("app.login.entra")}
         </Button>
       )}
+      {auth.mode === "google" && <GoogleSignInButton auth={auth} onSignedIn={onSignedIn} />}
       {auth.mode === "dev" && (
         <form
           className="stack"

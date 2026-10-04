@@ -28,6 +28,12 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     /// <summary>Javni ključ izdajatelja licenc za teste, ki preverjajo licenčne ključe.</summary>
     public string? LicensePublicKey { get; init; }
 
+    /// <summary>Dodatne nastavitve (npr. SignetMail:Directory:Source = Google) za teste, ki jih potrebujejo že ob zagonu.</summary>
+    public Dictionary<string, string> Settings { get; init; } = [];
+
+    /// <summary>Lažni odgovori Google API-jev (nadomesti pravi HTTP odjemalec "google").</summary>
+    public HttpMessageHandler? GoogleHandler { get; init; }
+
     public string UploadsPath { get; } = Path.Combine(Path.GetTempPath(), $"signetmail-uploads-{Guid.NewGuid():N}");
 
     protected override void Dispose(bool disposing)
@@ -49,6 +55,11 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         // Vsaka tovarna (testni razred) ima svojo, prazno bazo.
         builder.UseSetting("SignetMail:Database:ConnectionString", $"Data Source={DatabasePath}");
         builder.UseSetting("SignetMail:Portal:UploadsPath", UploadsPath);
+        foreach (var (key, value) in Settings)
+        {
+            builder.UseSetting(key, value);
+        }
+
         if (LicensePublicKey is not null)
         {
             builder.UseSetting("SignetMail:License:PublicKey", LicensePublicKey);
@@ -61,6 +72,11 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
             services.Configure<AuthenticationOptions>(options =>
                 options.Schemes.Single(s => s.Name == NegotiateDefaults.AuthenticationScheme).HandlerType =
                     typeof(NoTicketNegotiateHandler));
+            if (GoogleHandler is not null)
+            {
+                services.AddHttpClient("google").ConfigurePrimaryHttpMessageHandler(() => GoogleHandler);
+            }
+
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Clock);
         });

@@ -37,7 +37,8 @@ public sealed record PortalUser(string Upn, string? ObjectId, string DisplayName
         var upn = principal.FindFirstValue("preferred_username")
                   ?? principal.FindFirstValue(ClaimTypes.Upn)
                   ?? principal.FindFirstValue("upn")
-                  ?? principal.FindFirstValue(ClaimTypes.Email);
+                  ?? principal.FindFirstValue(ClaimTypes.Email)
+                  ?? principal.FindFirstValue("email");
         if (string.IsNullOrWhiteSpace(upn) || !upn.Contains('@'))
         {
             return null;

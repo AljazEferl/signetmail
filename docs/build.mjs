@@ -12,7 +12,7 @@ const outDir = resolve(process.argv[2] ?? join(here, "..", "src", "SignetMail.Ap
 /** Navigation: order and grouping of pages (file names without .md). */
 const nav = [
   { group: "Introduction", pages: ["index", "how-it-works", "requirements"] },
-  { group: "Installation", pages: ["install-server", "entra-setup", "delivery"] },
+  { group: "Installation", pages: ["install-server", "entra-setup", "google-workspace", "delivery"] },
   { group: "Using the portal", pages: ["first-steps", "organizations", "signatures", "template-reference", "rules", "campaigns", "access", "audit"] },
   { group: "Reference & operations", pages: ["configuration", "licensing", "security", "operations", "troubleshooting", "faq"] },
 ];

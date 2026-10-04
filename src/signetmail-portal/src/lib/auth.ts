@@ -13,6 +13,8 @@ export interface AuthClient {
   headers(): Promise<Record<string, string>>;
   signIn(upn?: string): Promise<void>;
   signOut(): Promise<void>;
+  /** Samo Google: izriše gumb "Prijava z Google" v dani element. */
+  renderSignInButton?(element: HTMLElement, onSignedIn: () => void): Promise<void>;
 }
 
 const DEV_STORAGE_KEY = "signetmail.devUser";
@@ -123,6 +125,86 @@ class EntraAuth implements AuthClient {
   }
 }
 
+interface GoogleIdentity {
+  accounts: {
+    id: {
+      initialize(config: { client_id: string; callback: (response: { credential: string }) => void; auto_select?: boolean }): void;
+      renderButton(element: HTMLElement, options: Record<string, unknown>): void;
+      disableAutoSelect(): void;
+    };
+  };
+}
+
+const GOOGLE_STORAGE_KEY = "signetmail.googleCredential";
+const GOOGLE_SCRIPT = "https://accounts.google.com/gsi/client";
+
+function readCredential(): { token: string; email: string; name: string; exp: number } | null {
+  const token = window.sessionStorage.getItem(GOOGLE_STORAGE_KEY);
+  if (!token) return null;
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))) as {
+      email?: string;
+      name?: string;
+      exp?: number;
+    };
+    if (!payload.email || !payload.exp || payload.exp * 1000 <= Date.now()) return null;
+    return { token, email: payload.email, name: payload.name ?? payload.email, exp: payload.exp };
+  } catch {
+    return null;
+  }
+}
+
+function loadGoogleScript(): Promise<GoogleIdentity> {
+  const existing = (window as unknown as { google?: GoogleIdentity }).google;
+  if (existing?.accounts) return Promise.resolve(existing);
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = GOOGLE_SCRIPT;
+    script.async = true;
+    script.onload = () => resolve((window as unknown as { google: GoogleIdentity }).google);
+    script.onerror = () => reject(new Error("Google Sign-In se ni naložil."));
+    document.head.appendChild(script);
+  });
+}
+
+/** Prijava z Google računom (Google Identity Services): ID token se pošilja kot Bearer in velja približno eno uro. */
+class GoogleAuth implements AuthClient {
+  readonly mode = "google" as const;
+
+  constructor(private readonly clientId: string) {}
+
+  get account() {
+    const credential = readCredential();
+    return credential ? { upn: credential.email, name: credential.name } : null;
+  }
+
+  async headers(): Promise<Record<string, string>> {
+    const credential = readCredential();
+    return credential ? { Authorization: `Bearer ${credential.token}` } : {};
+  }
+
+  async signIn(): Promise<void> {
+    throw new Error("Uporabite gumb Prijava z Google.");
+  }
+
+  async renderSignInButton(element: HTMLElement, onSignedIn: () => void): Promise<void> {
+    const google = await loadGoogleScript();
+    google.accounts.id.initialize({
+      client_id: this.clientId,
+      callback: ({ credential }) => {
+        window.sessionStorage.setItem(GOOGLE_STORAGE_KEY, credential);
+        onSignedIn();
+      },
+    });
+    google.accounts.id.renderButton(element, { theme: "outline", size: "large", text: "signin_with", width: 280 });
+  }
+
+  async signOut(): Promise<void> {
+    window.sessionStorage.removeItem(GOOGLE_STORAGE_KEY);
+    (window as unknown as { google?: GoogleIdentity }).google?.accounts.id.disableAutoSelect();
+  }
+}
+
 class NoAuth implements AuthClient {
   readonly mode = "none" as const;
   readonly account = null;
@@ -139,6 +221,9 @@ export async function createAuthClient(config: PortalConfig): Promise<AuthClient
   switch (config.authMode) {
     case "entra":
       return EntraAuth.create(config);
+    case "google":
+      if (!config.googleClientId) throw new Error("Portal nima nastavljenega SignetMail:Google:ClientId.");
+      return new GoogleAuth(config.googleClientId);
     case "dev":
       return new DevAuth(config.devUserHeader ?? "X-SignetMail-Dev-User");
     default:

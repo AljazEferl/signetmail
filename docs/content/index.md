@@ -1,12 +1,12 @@
 # SignetMail documentation
 
-SignetMail manages **e-mail signatures centrally** for Microsoft 365 and on-premises Exchange. Employee data comes from Microsoft Entra ID (or Active Directory), the signature is rendered from a template you design in a web portal, and it is delivered into Outlook automatically — so every employee's signature is correct, consistent and always up to date, without anyone copy-pasting HTML.
+SignetMail manages **e-mail signatures centrally** for Microsoft 365, on-premises Exchange and Google Workspace (Gmail). Employee data comes from Microsoft Entra ID (or Active Directory), the signature is rendered from a template you design in a web portal, and it is delivered into Outlook automatically — so every employee's signature is correct, consistent and always up to date, without anyone copy-pasting HTML.
 
 This documentation explains **how everything works and how to configure it**, step by step. It is written for three kinds of readers:
 
 | You are… | Start here |
 |---|---|
-| An **administrator** installing or running SignetMail | [Requirements](requirements.md), [Installing the server](install-server.md), [Microsoft Entra setup](entra-setup.md), [Operations](operations.md) |
+| An **administrator** installing or running SignetMail | [Requirements](requirements.md), [Installing the server](install-server.md), [Microsoft Entra setup](entra-setup.md) or [Google Workspace setup](google-workspace.md), [Operations](operations.md) |
 | A **signature owner** (marketing, communications, IT) designing signatures | [First steps](first-steps.md), [Signatures](signatures.md), [Template reference](template-reference.md), [Rules](rules.md), [Campaigns](campaigns.md) |
 | A **buyer or Owner** wanting to know about trial, users and license keys | [Licensing](licensing.md) |
 | An **end user** who just wants to know why their signature looks the way it does | [Delivery to Outlook](delivery.md), [FAQ](faq.md) |
@@ -19,7 +19,7 @@ This documentation explains **how everything works and how to configure it**, st
 - **Versions and approvals.** Editors prepare drafts, administrators review and publish. Every publication is an immutable version you can inspect and roll back to.
 - **Rules.** Decide who gets which signature: everyone, specific Entra groups or people, or by company, department or e-mail domain. A "Who gets which signature" check shows the result for any person before you change anything.
 - **Campaigns.** Add a promotional banner to the signatures of chosen people for a chosen period, with privacy-friendly statistics (inserted, clicks) and no tracking of recipients.
-- **Three delivery channels.** An Outlook add-in (new Outlook, Outlook on the web, Mac), a Windows agent for classic Outlook, and an optional Exchange transport rule for mobile devices.
+- **Several delivery channels.** An Outlook add-in (new Outlook, Outlook on the web, Mac), a Windows agent for classic Outlook, an optional Exchange transport rule for mobile devices, and — for [Google Workspace](google-workspace.md) — signatures written straight into Gmail.
 - **Audit trail.** Every change — who, when, what — is recorded.
 - **Secure by design.** Hardened server, HTTPS, role-based access, Entra sign-in with MFA, encrypted backups. See [Security](security.md).
 

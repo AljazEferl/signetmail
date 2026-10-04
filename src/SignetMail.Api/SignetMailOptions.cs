@@ -12,6 +12,7 @@ public sealed class SignetMailOptions
     public GraphOptions Graph { get; set; } = new();
     public SecurityOptions Security { get; set; } = new();
     public LicenseOptions License { get; set; } = new();
+    public GoogleOptions Google { get; set; } = new();
 
     /// <summary>Mapa s predlogami, relativno na content root.</summary>
     public string TemplatesPath { get; set; } = "templates";
@@ -51,7 +52,7 @@ public sealed class SignetMailOptions
 
 public sealed class DirectoryOptions
 {
-    /// <summary>"Sample" (lokalni JSON, za razvoj) ali "Graph" (Entra ID).</summary>
+    /// <summary>"Sample" (lokalni JSON, za razvoj), "Graph" (Entra ID) ali "Google" (Google Workspace).</summary>
     public string Source { get; set; } = "Sample";
 
     public string SampleFile { get; set; } = "sample-users.json";
@@ -131,4 +132,27 @@ public sealed class LicenseOptions
 
     /// <summary>Javni ključ za preverjanje licenc (base64, SubjectPublicKeyInfo). Prazno = vgrajeni ključ izdajatelja.</summary>
     public string? PublicKey { get; set; }
+}
+
+public sealed class GoogleOptions
+{
+    /// <summary>Pot do JSON ključa servisnega računa (z domain-wide delegation).</summary>
+    public string? ServiceAccountKeyFile { get; set; }
+
+    /// <summary>Vsebina JSON ključa (alternativa datoteki; npr. iz skrivnosti okolja).</summary>
+    public string? ServiceAccountKeyJson { get; set; }
+
+    /// <summary>Super admin, v imenu katerega servisni račun bere imenik (Admin SDK zahteva admina).</summary>
+    public string? AdminEmail { get; set; }
+
+    /// <summary>OAuth Client ID (Web) za prijavo v portal z Google računom. Prazno = Google prijava izklopljena.</summary>
+    public string? ClientId { get; set; }
+
+    /// <summary>Domene (Google "hd"), katerih računi se smejo prijaviti v portal, npr. ["podjetje.si"]. Obvezno ob nastavljenem ClientId.</summary>
+    public List<string> AllowedDomains { get; set; } = [];
+
+    /// <summary>Samodejno potiskanje podpisov v Gmail (sendAs) za vse uporabnike z dodeljenim podpisom.</summary>
+    public bool PushSignatures { get; set; }
+
+    public int PushIntervalMinutes { get; set; } = 60;
 }

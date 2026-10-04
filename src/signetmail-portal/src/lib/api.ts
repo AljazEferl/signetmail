@@ -23,6 +23,7 @@ import type {
   TemplateContent,
   TemplateSummary,
   TemplateVersion,
+  GoogleStatus,
 } from "./types";
 
 export class ApiError extends Error {
@@ -156,6 +157,8 @@ export class PortalApi {
   resolve = (upn: string) => this.request<Resolved>("GET", `/resolve?upn=${encodeURIComponent(upn)}`);
   license = () => this.request<License>("GET", "/license");
   applyLicense = (key: string) => this.request<License>("PUT", "/license", { key });
+  google = () => this.request<GoogleStatus>("GET", "/google");
+  googlePush = (force = false) => this.request<GoogleStatus>("POST", `/google/push${force ? "?force=true" : ""}`);
   audit = (organizationId?: string | null, take = 200) =>
     this.request<AuditEntry[]>("GET", `/audit?take=${take}${organizationId ? `&organizationId=${organizationId}` : ""}`);
 }

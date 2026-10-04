@@ -44,7 +44,7 @@ In the cloud setup you normally touch only `.env`; `docker-compose.yml` maps it 
 
 | Key | Default | Description |
 |---|---|---|
-| `Source` | `Sample` | `Graph` (Entra ID) in production; `Sample` reads a JSON file for development. |
+| `Source` | `Sample` | `Graph` (Entra ID) or `Google` ([Google Workspace](google-workspace.md)) in production; `Sample` reads a JSON file for development. |
 | `SyncIntervalMinutes` | `60` | How often the directory is re-read. |
 | `SampleFile` | `sample-users.json` | Development data. |
 
@@ -56,6 +56,20 @@ In the cloud setup you normally touch only `.env`; `docker-compose.yml` maps it 
 | `CertificatePath` | Path to the `.pfx` (in the container: `/certs/graph.pfx`). |
 | `CertificatePassword` | Password of the `.pfx`. |
 | `CertificateThumbprint` | Alternative on Windows: use a certificate from the `My` store. |
+
+### Google Workspace — `SignetMail:Google`
+
+Used when `Directory:Source` is `Google`. See [Google Workspace](google-workspace.md).
+
+| Key | Default | Description |
+|---|---|---|
+| `ServiceAccountKeyFile` | | Path to the service account JSON key (in the container: `/google/service-account.json`). |
+| `ServiceAccountKeyJson` | | The key's content instead of a file (for secret stores). |
+| `AdminEmail` | | Super admin the service account acts as when reading the directory. |
+| `ClientId` | | OAuth Client ID for Google sign-in to the portal. Empty = Google sign-in off. |
+| `AllowedDomains` | | Domains whose accounts may sign in (required when `ClientId` is set). |
+| `PushSignatures` | `false` | Automatically write signatures into Gmail. |
+| `PushIntervalMinutes` | `60` | How often to check for changed signatures (minimum 5). |
 
 ### Portal — `SignetMail:Portal`
 

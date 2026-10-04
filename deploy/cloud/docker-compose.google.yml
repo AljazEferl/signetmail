@@ -1,0 +1,23 @@
+# Google Workspace namesto Microsoft Entra ID. Zagon:
+#   docker compose -f docker-compose.yml -f docker-compose.google.yml up -d
+# V .env dodaj GOOGLE_ADMIN_EMAIL, GOOGLE_CLIENT_ID, GOOGLE_DOMAIN in PORTAL_OWNER (Google e-naslov prvega lastnika).
+# Ključ servisnega računa daj v ./google/service-account.json (chmod 640; mora biti berljiv za uid 1654).
+# Navodila: https://<strežnik>/docs/google-workspace.html
+services:
+  signetmail-api:
+    environment:
+      # Entra prijava izklopljena
+      AzureAd__TenantId: ""
+      AzureAd__ClientId: ""
+      SignetMail__Portal__TenantId: ""
+      SignetMail__Portal__ClientId: ""
+      SignetMail__Portal__ApiScope: ""
+      # Imenik in prijava iz Google Workspace
+      SignetMail__Directory__Source: Google
+      SignetMail__Google__ServiceAccountKeyFile: /google/service-account.json
+      SignetMail__Google__AdminEmail: ${GOOGLE_ADMIN_EMAIL}
+      SignetMail__Google__ClientId: ${GOOGLE_CLIENT_ID}
+      SignetMail__Google__AllowedDomains__0: ${GOOGLE_DOMAIN}
+      SignetMail__Google__PushSignatures: ${GOOGLE_PUSH_SIGNATURES:-true}
+    volumes:
+      - ./google:/google:ro

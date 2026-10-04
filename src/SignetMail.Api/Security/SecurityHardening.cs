@@ -19,12 +19,12 @@ public static class SecurityHardening
 
     internal const string PortalCsp =
         "default-src 'self'; " +
-        "script-src 'self'; " +
-        "style-src 'self' 'unsafe-inline'; " +
+        "script-src 'self' https://accounts.google.com/gsi/client; " +
+        "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; " +
         "img-src 'self' data: https:; " +
         "font-src 'self' data:; " +
-        "connect-src 'self' https://login.microsoftonline.com https://*.microsoftonline.com; " +
-        "frame-src 'self' about: blob:; " +
+        "connect-src 'self' https://login.microsoftonline.com https://*.microsoftonline.com https://accounts.google.com/gsi/; " +
+        "frame-src 'self' about: blob: https://accounts.google.com/gsi/; " +
         "frame-ancestors 'none'; " +
         "base-uri 'none'; " +
         "form-action 'self'; " +

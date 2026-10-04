@@ -6,7 +6,7 @@ Check this list before you start. Everything here is needed either on day one or
 
 | Requirement | Why |
 |---|---|
-| A **Microsoft Entra ID** tenant (included with Microsoft 365) | Sign-in to the portal and the source of user and group data. |
+| A **Microsoft Entra ID** tenant (included with Microsoft 365) | Sign-in to the portal and the source of user and group data. *(Google Workspace customers need a Workspace domain instead; see [Google Workspace](google-workspace.md).)* |
 | An account that can **register applications** and **grant admin consent** (Application Administrator or Global Administrator) | Needed once, to create the SignetMail app registration and approve its permissions. |
 | **Microsoft 365 / Exchange Online** mailboxes | For the Outlook add-in channel and the optional transport rule. |
 | Permission to **deploy add-ins** in the Microsoft 365 admin center | To roll out the Outlook add-in to users. |
