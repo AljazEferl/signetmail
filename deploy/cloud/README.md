@@ -67,3 +67,13 @@ Kopija vsebuje organizacije, pravila, dostope in revizijsko sled, zato gre v Git
    openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in signetmail-<čas>.tar.gz.enc -pass file:.backup-passphrase | tar -xz
    ```
    Dobiš `signetmail.db` in `uploads/`; ustavi vsebnik, vsebino skopiraj v `data/` (lastnik uid 1654) in ga zaženi.
+
+## Predstavitvena stran (signetmail.si)
+
+Stran je statična in jo streže Caddy iz `./site`. Zgradi se iz `site/index.html` in vsebuje slovensko (`/`) in angleško (`/en/`) različico, `sitemap.xml`, `robots.txt`, pisave in slike:
+
+```
+node site/build.mjs          # v korenu repozitorija; zapiše v deploy/cloud/site/
+```
+
+Na strežnik prenesi celotno mapo (z `scp -r deploy/cloud/site/*` v `/opt/signetmail/cloud/site/`), `Caddyfile` in `sudo docker compose up -d`. Pisave so lokalne (brez Google Fonts). Sliki `og.png` in `apple-touch-icon.png` se ponovno ustvarita z `python3 site/make-images.py`.
