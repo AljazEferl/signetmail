@@ -129,6 +129,7 @@ public sealed partial class GmailSignaturePublisher(
 public sealed partial class GmailPushService(
     GmailSignaturePublisher publisher,
     UserDirectory directory,
+    SignetMail.Api.Tenancy.TenantContext tenants,
     IOptions<SignetMailOptions> options,
     TimeProvider time,
     ILogger<GmailPushService> logger) : BackgroundService
@@ -140,6 +141,9 @@ public sealed partial class GmailPushService(
         {
             return;
         }
+
+        // Google je nastavljen v konfiguraciji strežnika, zato velja za privzetega najemnika.
+        using var tenantScope = tenants.Use(tenants.DefaultId);
 
         using var timer = new PeriodicTimer(TimeSpan.FromMinutes(Math.Max(5, google.PushIntervalMinutes)), time);
         try

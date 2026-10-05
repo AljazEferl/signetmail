@@ -1,13 +1,15 @@
 using System.Collections.Frozen;
+using System.Collections.Concurrent;
+using SignetMail.Api.Tenancy;
 using SignetMail.Core.Models;
 
 namespace SignetMail.Api.Users;
 
 /// <summary>
-/// V pomnilniku predpomnjen imenik uporabnikov. Sinhronizacija zamenja celoten
+/// V pomnilniku predpomnjen imenik uporabnikov enega najemnika. Sinhronizacija zamenja celoten
 /// posnetek naenkrat (atomarno), zato bralci nikoli ne vidijo pol posodobljenega stanja.
 /// </summary>
-public sealed class UserDirectory
+public sealed class TenantDirectory
 {
     private Snapshot _snapshot = Snapshot.Empty;
 
@@ -98,4 +100,33 @@ public sealed class UserDirectory
             FrozenDictionary<string, UserProfile>.Empty,
             FrozenDictionary<string, UserProfile>.Empty);
     }
+}
+
+/// <summary>
+/// Imeniki uporabnikov vseh najemnikov. Metode delujejo na imeniku TRENUTNEGA najemnika (<see cref="TenantContext"/>),
+/// zato klicatelji (portal, API za podpis, MCP) ostanejo enaki kot v enonajemniškem sistemu; sinhronizacija izbere najemnika z <see cref="TenantContext.Use"/>.
+/// </summary>
+public sealed class UserDirectory(TenantContext tenants)
+{
+    private readonly ConcurrentDictionary<Guid, TenantDirectory> _byTenant = new();
+
+    /// <summary>Imenik določenega najemnika (ustvari se ob prvi uporabi).</summary>
+    public TenantDirectory For(Guid tenantId) => _byTenant.GetOrAdd(tenantId, _ => new TenantDirectory());
+
+    private TenantDirectory Current => For(tenants.CurrentId);
+
+    public int Count => Current.Count;
+    public IReadOnlyList<UserProfile> All => Current.All;
+    public DateTimeOffset? LastSyncUtc => Current.LastSyncUtc;
+    public string? LastError => Current.LastError;
+    public IReadOnlyList<DirectoryGroup> Groups => Current.Groups;
+    public string? GroupsError => Current.GroupsError;
+
+    public UserProfile? FindById(string id) => Current.FindById(id);
+    public UserProfile? FindByUpn(string upn) => Current.FindByUpn(upn);
+    public UserProfile? FindBySamAccountName(string sam) => Current.FindBySamAccountName(sam);
+    public void SetGroups(IReadOnlyList<DirectoryGroup> groups, string? error = null) => Current.SetGroups(groups, error);
+    public void ApplyMemberships(IReadOnlyDictionary<string, IReadOnlyList<string>> membersByGroup) => Current.ApplyMemberships(membersByGroup);
+    public void Replace(IEnumerable<UserProfile> users, DateTimeOffset syncedAt) => Current.Replace(users, syncedAt);
+    public void ReportError(string error) => Current.ReportError(error);
 }

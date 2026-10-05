@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using SignetMail.Api.Data;
+using SignetMail.Api.Tenancy;
 
 namespace SignetMail.Api.Signatures;
 
@@ -86,7 +87,7 @@ public sealed partial class RuleExpiry(SignetMailDbContext db, SignatureConfigCa
 }
 
 /// <summary>Vsako minuto izklopi potekla pravila. Napaka (npr. baza trenutno ni dosegljiva) ne ustavi storitve.</summary>
-public sealed partial class RuleExpiryService(IServiceScopeFactory scopes, TimeProvider time, ILogger<RuleExpiryService> logger) : BackgroundService
+public sealed partial class RuleExpiryService(IServiceScopeFactory scopes, TenantStore tenantStore, TenantContext tenants, TimeProvider time, ILogger<RuleExpiryService> logger) : BackgroundService
 {
     public static readonly TimeSpan Interval = TimeSpan.FromMinutes(1);
 
@@ -97,8 +98,12 @@ public sealed partial class RuleExpiryService(IServiceScopeFactory scopes, TimeP
         {
             try
             {
-                await using var scope = scopes.CreateAsyncScope();
-                await scope.ServiceProvider.GetRequiredService<RuleExpiry>().ExpireAsync(time.GetUtcNow(), stoppingToken);
+                foreach (var tenantId in await tenantStore.ActiveIdsAsync(stoppingToken))
+                {
+                    using var tenantScope = tenants.Use(tenantId);
+                    await using var scope = scopes.CreateAsyncScope();
+                    await scope.ServiceProvider.GetRequiredService<RuleExpiry>().ExpireAsync(time.GetUtcNow(), stoppingToken);
+                }
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {

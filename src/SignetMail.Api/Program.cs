@@ -14,6 +14,7 @@ using SignetMail.Api.Data;
 using SignetMail.Api.Portal;
 using SignetMail.Api.Security;
 using SignetMail.Api.Signatures;
+using SignetMail.Api.Tenancy;
 using SignetMail.Api.Google;
 using SignetMail.Api.Mcp;
 using SignetMail.Api.Users;
@@ -42,6 +43,8 @@ builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Ad
 
 // ---------- Imenik uporabnikov ----------
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton(new TenantContext { MultiTenant = signetmail.MultiTenant });
+builder.Services.AddSingleton<TenantStore>();
 builder.Services.AddSingleton<UserDirectory>();
 builder.Services.AddSingleton<UserResolver>();
 if (signetmail.Directory.Source == "Graph")
@@ -197,16 +200,18 @@ app.UseAuthorization();
 // ---------- Endpointi ----------
 
 // Za Checkmk / load balancer. 503, dokler ni bila vsaj ena sinhronizacija uspešna.
-app.MapGet("/health", (UserDirectory directory) =>
+app.MapGet("/health", (UserDirectory directory, TenantContext tenants) =>
 {
+    // Stanje strežnika kaže imenik privzetega najemnika (pri SaaS: najemnik ponudnika); napaka stranke ne ruši zdravja storitve.
+    var state = directory.For(tenants.DefaultId);
     // Javno in brez prijave: samo stanje in čas sinhronizacije. Število uporabnikov in besedilo napake
     // (lahko vsebuje podrobnosti Graph/tenanta) ostaneta v dnevniku.
     var body = new
     {
-        status = directory.LastSyncUtc is null ? "starting" : directory.LastError is null ? "ok" : "degraded",
-        lastSyncUtc = directory.LastSyncUtc,
+        status = state.LastSyncUtc is null ? "starting" : state.LastError is null ? "ok" : "degraded",
+        lastSyncUtc = state.LastSyncUtc,
     };
-    return directory.LastSyncUtc is null
+    return state.LastSyncUtc is null
         ? Results.Json(body, statusCode: StatusCodes.Status503ServiceUnavailable)
         : Results.Ok(body);
 }).AllowAnonymous();

@@ -2,6 +2,39 @@ using System.Text.Json;
 
 namespace SignetMail.Api.Data;
 
+/// <summary>Zapis pripada najemniku (podjetju-stranki); baza samodejno prikaže samo zapise trenutnega najemnika.</summary>
+public interface ITenantOwned
+{
+    Guid TenantId { get; set; }
+}
+
+public enum TenantStatus
+{
+    Active,
+
+    /// <summary>Ustavljen (neplačan, zahteva stranke): prijava ni mogoča, podpisi se več ne izdajajo.</summary>
+    Suspended,
+}
+
+/// <summary>Najemnik: stranka storitve. Ena namestitev pri stranki ima samo enega (privzetega).</summary>
+public sealed class Tenant
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string Name { get; set; } = "";
+
+    /// <summary>Microsoft Entra tenant ID (zahtevek "tid" v žetonu); prazno za privzetega najemnika enonajemniške namestitve.</summary>
+    public string? EntraTenantId { get; set; }
+
+    /// <summary>Glavna e-poštna domena (informativno).</summary>
+    public string? PrimaryDomain { get; set; }
+
+    public TenantStatus Status { get; set; } = TenantStatus.Active;
+    public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
+
+    /// <summary>Kdaj je skrbnik stranke dovolil dostop do imenika (admin consent); prazno = še ne.</summary>
+    public DateTime? ConsentedUtc { get; set; }
+}
+
 // Namerno brez navigacijskih lastnosti: odnosi so tuji ključi, celovitost preverja koda portala.
 // Časi so vedno UTC DateTime (SQLite ne zna urejati po DateTimeOffset).
 
@@ -9,8 +42,10 @@ namespace SignetMail.Api.Data;
 /// Organizacija (podjetje) v drevesu, npr. Skupina Primer → Primer. Polja (<c>org.*</c> v predlogi)
 /// se dedujejo od staršev: otrok nastavi samo tisto, kar se razlikuje.
 /// </summary>
-public sealed class Organization
+public sealed class Organization : ITenantOwned
 {
+    public Guid TenantId { get; set; }
+
     public Guid Id { get; set; } = Guid.NewGuid();
 
     /// <summary>Kratko unikatno ime za URL-je in konfiguracijo, npr. "acme".</summary>
@@ -50,8 +85,10 @@ public enum TemplateStatus
 /// Podpis (predloga). Uporabniki vedno dobijo OBJAVLJENO verzijo (<see cref="PublishedVersion"/>);
 /// urejanje spreminja samo osnutek, zato se nedokončane spremembe nikoli ne pokažejo.
 /// </summary>
-public sealed class SignatureTemplate
+public sealed class SignatureTemplate : ITenantOwned
 {
+    public Guid TenantId { get; set; }
+
     public Guid Id { get; set; } = Guid.NewGuid();
     public Guid OrganizationId { get; set; }
 
@@ -85,8 +122,10 @@ public sealed class SignatureTemplate
 }
 
 /// <summary>Nespremenljiv posnetek objavljene vsebine — zgodovina in povrnitev.</summary>
-public sealed class TemplateVersion
+public sealed class TemplateVersion : ITenantOwned
 {
+    public Guid TenantId { get; set; }
+
     public Guid Id { get; set; } = Guid.NewGuid();
     public Guid TemplateId { get; set; }
     public int Version { get; set; }
@@ -103,8 +142,10 @@ public sealed class TemplateVersion
 /// Pravilo: uporabniki, ki ustrezajo kriterijem, dobijo podpis <see cref="TemplateId"/>
 /// s podatki organizacije <see cref="OrganizationId"/>. Pravila se preverjajo po <see cref="Priority"/>.
 /// </summary>
-public sealed class AssignmentRule
+public sealed class AssignmentRule : ITenantOwned
 {
+    public Guid TenantId { get; set; }
+
     public Guid Id { get; set; } = Guid.NewGuid();
     public Guid OrganizationId { get; set; }
     public Guid TemplateId { get; set; }
@@ -135,8 +176,10 @@ public sealed class AssignmentRule
 /// Kampanja s pasico: slika s povezavo se doda na konec podpisa uporabnikov, ki ustrezajo občinstvu, v časovnem oknu.
 /// Kliki gredo prek /c/&lt;Id&gt; (štetje in preusmeritev); preusmeritev deluje tudi po koncu kampanje, ker stari maili ostanejo v nabiralnikih.
 /// </summary>
-public sealed class Campaign
+public sealed class Campaign : ITenantOwned
 {
+    public Guid TenantId { get; set; }
+
     public Guid Id { get; set; } = Guid.NewGuid();
     public Guid OrganizationId { get; set; }
     public string Name { get; set; } = "";
@@ -175,8 +218,10 @@ public sealed class Campaign
 /// <summary>
 /// Dnevni seštevki kampanje. Namenoma NI osebnih podatkov: brez IP naslovov, User-Agenta, piškotkov ali podatkov o prejemniku.
 /// </summary>
-public sealed class CampaignDayStat
+public sealed class CampaignDayStat : ITenantOwned
 {
+    public Guid TenantId { get; set; }
+
     public Guid CampaignId { get; set; }
 
     /// <summary>Dan po UTC.</summary>
@@ -214,8 +259,10 @@ public enum ScopeType
 }
 
 /// <summary>Vloga osebe na ravni celotnega sistema, organizacije (z vsemi pod njo) ali enega podpisa.</summary>
-public sealed class RoleAssignment
+public sealed class RoleAssignment : ITenantOwned
 {
+    public Guid TenantId { get; set; }
+
     public Guid Id { get; set; } = Guid.NewGuid();
 
     /// <summary>UPN (male črke) ali Entra object id.</summary>
@@ -230,8 +277,10 @@ public sealed class RoleAssignment
 }
 
 /// <summary>Revizijska sled: kdo je kdaj kaj spremenil.</summary>
-public sealed class AuditEntry
+public sealed class AuditEntry : ITenantOwned
 {
+    public Guid TenantId { get; set; }
+
     public Guid Id { get; set; } = Guid.NewGuid();
     public DateTime TimestampUtc { get; set; } = DateTime.UtcNow;
     public string Actor { get; set; } = "";
@@ -253,8 +302,10 @@ public sealed class AppSetting
 /// Kdo je prejel podpis in kdaj nazadnje (dan, UTC) — samo za štetje aktivnih uporabnikov pri licenci.
 /// Shrani se SHA-256 razpršek (s soljo te namestitve), nikoli UPN ali ime.
 /// </summary>
-public sealed class LicenseUsageRow
+public sealed class LicenseUsageRow : ITenantOwned
 {
+    public Guid TenantId { get; set; }
+
     public string UserHash { get; set; } = "";
     public DateOnly LastSeenDay { get; set; }
 }
@@ -263,8 +314,10 @@ public sealed class LicenseUsageRow
 /// Dostopni žeton za povezave (MCP): omogoča orodjem z umetno inteligenco branje podatkov portala.
 /// Shrani se samo SHA-256 razpršek; žeton se pokaže enkrat, ob ustvarjanju. Privzeto je samo za branje (glej <see cref="ApiToken.CanWrite"/>).
 /// </summary>
-public sealed class ApiToken
+public sealed class ApiToken : ITenantOwned
 {
+    public Guid TenantId { get; set; }
+
     public Guid Id { get; set; } = Guid.NewGuid();
     public string Name { get; set; } = "";
 

@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using SignetMail.Api.Portal;
 using SignetMail.Api.Data;
+using SignetMail.Api.Tenancy;
+using System.Collections.Concurrent;
 using SignetMail.Core.Assignment;
 using SignetMail.Core.Campaigns;
 using SignetMail.Core.Models;
@@ -35,37 +37,56 @@ public sealed partial class SignatureConfigCache(
     IServiceScopeFactory scopes,
     LiquidSignatureRenderer renderer,
     TimeProvider time,
+    TenantContext tenants,
     ILogger<SignatureConfigCache> logger)
 {
     public static readonly TimeSpan MaxAge = TimeSpan.FromSeconds(60);
 
-    private readonly SemaphoreSlim _lock = new(1, 1);
-    private (SignatureSnapshot Snapshot, DateTimeOffset LoadedAt)? _current;
+    private sealed class Entry
+    {
+        public readonly SemaphoreSlim Lock = new(1, 1);
+        public (SignatureSnapshot Snapshot, DateTimeOffset LoadedAt)? Current;
+    }
 
-    public void Invalidate() => _current = null;
+    // Vsak najemnik ima svoj posnetek; razveljavitev ene stranke ne vpliva na ostale.
+    private readonly ConcurrentDictionary<Guid, Entry> _entries = new();
+
+    /// <summary>Razveljavi posnetek TRENUTNEGA najemnika.</summary>
+    public void Invalidate() => EntryFor(tenants.CurrentId).Current = null;
+
+    public void InvalidateAll()
+    {
+        foreach (var entry in _entries.Values)
+        {
+            entry.Current = null;
+        }
+    }
+
+    private Entry EntryFor(Guid tenantId) => _entries.GetOrAdd(tenantId, _ => new Entry());
 
     public async ValueTask<SignatureSnapshot> GetAsync(CancellationToken cancellationToken = default)
     {
-        if (_current is { } fresh && time.GetUtcNow() - fresh.LoadedAt < MaxAge)
+        var entry = EntryFor(tenants.CurrentId);
+        if (entry.Current is { } fresh && time.GetUtcNow() - fresh.LoadedAt < MaxAge)
         {
             return fresh.Snapshot;
         }
 
-        await _lock.WaitAsync(cancellationToken);
+        await entry.Lock.WaitAsync(cancellationToken);
         try
         {
-            if (_current is { } again && time.GetUtcNow() - again.LoadedAt < MaxAge)
+            if (entry.Current is { } again && time.GetUtcNow() - again.LoadedAt < MaxAge)
             {
                 return again.Snapshot;
             }
 
             var snapshot = await LoadAsync(cancellationToken);
-            _current = (snapshot, time.GetUtcNow());
+            entry.Current = (snapshot, time.GetUtcNow());
             return snapshot;
         }
         finally
         {
-            _lock.Release();
+            entry.Lock.Release();
         }
     }
 

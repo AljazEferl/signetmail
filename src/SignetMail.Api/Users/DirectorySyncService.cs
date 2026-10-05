@@ -8,12 +8,15 @@ public sealed partial class DirectorySyncService(
     IUserSource source,
     UserDirectory directory,
     GroupMembershipService groups,
+    SignetMail.Api.Tenancy.TenantContext tenants,
     Microsoft.Extensions.Options.IOptions<SignetMailOptions> options,
     TimeProvider time,
     ILogger<DirectorySyncService> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        // Vir imenika, nastavljen v konfiguraciji, pripada privzetemu najemniku.
+        using var tenantScope = tenants.Use(tenants.DefaultId);
         var interval = TimeSpan.FromMinutes(Math.Max(1, options.Value.Directory.SyncIntervalMinutes));
         using var timer = new PeriodicTimer(interval, time);
 

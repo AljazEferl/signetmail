@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using SignetMail.Api.Signatures;
+using SignetMail.Api.Tenancy;
 
 namespace SignetMail.Api.Data;
 
@@ -12,6 +13,7 @@ public sealed partial class DatabaseInitializer(
     SignetMailDbContext db,
     IOptions<SignetMailOptions> options,
     IServiceProvider services,
+    TenantContext tenants,
     ILogger<DatabaseInitializer> logger)
 {
     public const string SystemActor = "system";
@@ -22,7 +24,11 @@ public sealed partial class DatabaseInitializer(
         await AddMissingColumnsAsync(cancellationToken);
         await AddMissingTablesAsync(cancellationToken);
         await AddAudienceColumnsAsync(cancellationToken);
+        var defaultTenant = await EnsureTenantsAsync(cancellationToken);
+        tenants.SetDefault(defaultTenant);
 
+        // Vse nadaljnje (polnjenje, lastniki) velja za privzetega najemnika.
+        using var tenantScope = tenants.Use(defaultTenant);
         if (!await db.Organizations.AnyAsync(cancellationToken))
         {
             await SeedFromConfigurationAsync(cancellationToken);
@@ -97,6 +103,13 @@ public sealed partial class DatabaseInitializer(
                   "CanWrite" boolean NOT NULL DEFAULT false)
                 """,
                 """CREATE UNIQUE INDEX IF NOT EXISTS "IX_ApiTokens_TokenHash" ON "ApiTokens" ("TokenHash")""",
+                """
+                CREATE TABLE IF NOT EXISTS "Tenants" (
+                  "Id" uuid NOT NULL PRIMARY KEY, "Name" character varying(200) NOT NULL, "EntraTenantId" character varying(64) NULL,
+                  "PrimaryDomain" character varying(255) NULL, "Status" integer NOT NULL, "CreatedUtc" timestamp with time zone NOT NULL,
+                  "ConsentedUtc" timestamp with time zone NULL)
+                """,
+                """CREATE INDEX IF NOT EXISTS "IX_Tenants_EntraTenantId" ON "Tenants" ("EntraTenantId")""",
             ]
             :
             [
@@ -129,6 +142,12 @@ public sealed partial class DatabaseInitializer(
                   "CanWrite" INTEGER NOT NULL DEFAULT 0)
                 """,
                 """CREATE UNIQUE INDEX IF NOT EXISTS "IX_ApiTokens_TokenHash" ON "ApiTokens" ("TokenHash")""",
+                """
+                CREATE TABLE IF NOT EXISTS "Tenants" (
+                  "Id" TEXT NOT NULL CONSTRAINT "PK_Tenants" PRIMARY KEY, "Name" TEXT NOT NULL, "EntraTenantId" TEXT NULL,
+                  "PrimaryDomain" TEXT NULL, "Status" INTEGER NOT NULL, "CreatedUtc" TEXT NOT NULL, "ConsentedUtc" TEXT NULL)
+                """,
+                """CREATE INDEX IF NOT EXISTS "IX_Tenants_EntraTenantId" ON "Tenants" ("EntraTenantId")""",
             ];
 
         foreach (var statement in statements)
@@ -170,6 +189,65 @@ public sealed partial class DatabaseInitializer(
         await db.Database.ExecuteSqlRawAsync("ALTER TABLE \"Campaigns\" ADD COLUMN \"ApprovedBy\" " + (postgres ? "text" : "TEXT") + " NULL", cancellationToken);
         await db.Database.ExecuteSqlRawAsync("ALTER TABLE \"Campaigns\" ADD COLUMN \"ApprovedUtc\" " + dateType + " NULL", cancellationToken);
         await db.Database.ExecuteSqlRawAsync("UPDATE \"Campaigns\" SET \"ApprovedBy\" = 'system', \"ApprovedUtc\" = \"CreatedUtc\"", cancellationToken);
+    }
+
+    private static readonly string[] TenantOwnedTables =
+    [
+        "Organizations", "Templates", "TemplateVersions", "Rules", "Campaigns", "CampaignStats",
+        "RoleAssignments", "Audit", "LicenseUsage", "ApiTokens",
+    ];
+
+    /// <summary>
+    /// Večnajemništvo: zagotovi privzetega najemnika in v obstoječe baze doda stolpec TenantId (vsi obstoječi podatki
+    /// postanejo podatki privzetega najemnika), skupni indeksi (slug) postanejo unikatni znotraj najemnika,
+    /// licenčne nastavitve pa dobijo predpono najemnika. Idempotentno.
+    /// </summary>
+    private async Task<Guid> EnsureTenantsAsync(CancellationToken cancellationToken)
+    {
+        var postgres = db.Database.ProviderName?.Contains("Npgsql", StringComparison.OrdinalIgnoreCase) == true;
+        var tenant = await db.Tenants.OrderBy(t => t.CreatedUtc).FirstOrDefaultAsync(cancellationToken);
+        if (tenant is null)
+        {
+            var name = options.Value.Organization.GetValueOrDefault("name");
+            tenant = new Tenant
+            {
+                Name = string.IsNullOrWhiteSpace(name) ? "Default" : name,
+                EntraTenantId = string.IsNullOrWhiteSpace(options.Value.Graph.TenantId) ? null : options.Value.Graph.TenantId,
+            };
+            db.Tenants.Add(tenant);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        // SQLite zapiše Guid kot veliki niz, Postgres kot uuid.
+        var literal = postgres ? tenant.Id.ToString() : tenant.Id.ToString().ToUpperInvariant();
+        foreach (var table in TenantOwnedTables)
+        {
+            var existing = postgres
+                ? await db.Database
+                    .SqlQueryRaw<string>($"SELECT column_name AS \"Value\" FROM information_schema.columns WHERE table_name = '{table}'")
+                    .ToListAsync(cancellationToken)
+                : await db.Database
+                    .SqlQueryRaw<string>($"SELECT name AS Value FROM pragma_table_info('{table}')")
+                    .ToListAsync(cancellationToken);
+            if (existing.Count > 0 && !existing.Contains("TenantId", StringComparer.OrdinalIgnoreCase))
+            {
+                await db.Database.ExecuteSqlRawAsync(
+                    $"ALTER TABLE \"{table}\" ADD COLUMN \"TenantId\" {(postgres ? "uuid" : "TEXT")} NOT NULL DEFAULT '{literal}'", cancellationToken);
+            }
+        }
+
+        // Slug je unikaten znotraj najemnika, ne več v celotni bazi.
+        await db.Database.ExecuteSqlRawAsync("""DROP INDEX IF EXISTS "IX_Organizations_Slug" """, cancellationToken);
+        await db.Database.ExecuteSqlRawAsync("""DROP INDEX IF EXISTS "IX_Templates_Slug" """, cancellationToken);
+        await db.Database.ExecuteSqlRawAsync(
+            """CREATE UNIQUE INDEX IF NOT EXISTS "IX_Organizations_TenantId_Slug" ON "Organizations" ("TenantId", "Slug")""", cancellationToken);
+        await db.Database.ExecuteSqlRawAsync(
+            """CREATE UNIQUE INDEX IF NOT EXISTS "IX_Templates_TenantId_Slug" ON "Templates" ("TenantId", "Slug")""", cancellationToken);
+
+        // Licenčne nastavitve (ključ, začetek preizkusa, sol) so po najemniku: predpona "<tenant>:".
+        await db.Database.ExecuteSqlRawAsync(
+            $"UPDATE \"Settings\" SET \"Key\" = '{tenant.Id}:' || \"Key\" WHERE \"Key\" LIKE 'license.%'", cancellationToken);
+        return tenant.Id;
     }
 
     /// <summary>Stolpca za imenovane osebe in skupine v pravilih in kampanjah (obstoječe baze jih nimajo).</summary>

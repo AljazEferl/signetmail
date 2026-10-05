@@ -47,12 +47,22 @@ public sealed partial class CampaignStatsRecorder(IServiceScopeFactory scopes, T
         {
             await using var scope = scopes.CreateAsyncScope();
             var db = scope.ServiceProvider.GetRequiredService<SignetMailDbContext>();
+            // Kampanja določa najemnika; zbrano za izbrisane kampanje se zavrže.
+            var ids = batch.Select(b => b.Key.Campaign).Distinct().ToList();
+            var tenantOf = await db.Campaigns.IgnoreQueryFilters().AsNoTracking()
+                .Where(c => ids.Contains(c.Id))
+                .ToDictionaryAsync(c => c.Id, c => c.TenantId, cancellationToken);
             foreach (var ((campaign, day), (served, clicks)) in batch)
             {
+                if (!tenantOf.TryGetValue(campaign, out var tenantId))
+                {
+                    continue;
+                }
+
                 var row = await db.CampaignStats.FindAsync([campaign, day], cancellationToken);
                 if (row is null)
                 {
-                    db.CampaignStats.Add(new CampaignDayStat { CampaignId = campaign, Day = day, Served = served, Clicks = clicks });
+                    db.CampaignStats.Add(new CampaignDayStat { CampaignId = campaign, Day = day, Served = served, Clicks = clicks, TenantId = tenantId });
                 }
                 else
                 {

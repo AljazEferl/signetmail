@@ -116,7 +116,7 @@ public sealed class CampaignTests(ApiFactory factory) : IClassFixture<ApiFactory
             await using var scope = factory.Services.CreateAsyncScope();
             var db = scope.ServiceProvider.GetRequiredService<SignetMailDbContext>();
             var columns = await db.Database.SqlQueryRaw<string>("SELECT name AS Value FROM pragma_table_info('CampaignStats')").ToListAsync();
-            Assert.True(columns.Order().SequenceEqual(new[] { "CampaignId", "Clicks", "Day", "Served" }));
+            Assert.True(columns.Order().SequenceEqual(new[] { "CampaignId", "Clicks", "Day", "Served", "TenantId" }));
 
             var csv = await owner.GetAsync($"/api/portal/campaigns/{id}/stats.csv");
             Assert.Equal("text/csv", csv.Content.Headers.ContentType!.MediaType);

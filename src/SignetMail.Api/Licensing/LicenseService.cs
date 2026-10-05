@@ -4,6 +4,7 @@ using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using SignetMail.Api.Data;
+using SignetMail.Api.Tenancy;
 using SignetMail.Core.Licensing;
 using SignetMail.Core.Models;
 
@@ -20,7 +21,7 @@ public static class LicenseKeys
 /// Ocenjuje licenco: ključ iz baze (ali nastavitev) + vgrajeni 30-dnevni preizkus + štetje aktivnih uporabnikov.
 /// Rezultat se kratek čas predpomni, ker ga preverja vsak zapis v portalu.
 /// </summary>
-public sealed class LicenseService(IServiceScopeFactory scopes, IOptions<SignetMailOptions> options, TimeProvider time)
+public sealed class LicenseService(IServiceScopeFactory scopes, IOptions<SignetMailOptions> options, TenantContext tenants, TimeProvider time)
 {
     public const string KeySetting = "license.key";
     public const string TrialSetting = "license.trialStartedUtc";
@@ -28,15 +29,23 @@ public sealed class LicenseService(IServiceScopeFactory scopes, IOptions<SignetM
     public static readonly TimeSpan CacheFor = TimeSpan.FromSeconds(30);
 
     private readonly SemaphoreSlim _lock = new(1, 1);
-    private (LicenseStatus Status, DateTimeOffset At)? _cached;
+
+    // Licenca je po najemniku: vsaka stranka ima svoj ključ, preizkus in štetje uporabnikov.
+    private readonly ConcurrentDictionary<Guid, (LicenseStatus Status, DateTimeOffset At)> _cached = new();
+
+    /// <summary>Nastavitve licence so po najemniku: "&lt;tenant&gt;:license.key" itd.</summary>
+    internal static string SettingKey(Guid tenantId, string name) => $"{tenantId}:{name}";
 
     private string PublicKey => string.IsNullOrWhiteSpace(options.Value.License.PublicKey) ? LicenseKeys.IssuerPublicKey : options.Value.License.PublicKey!;
 
-    public void Invalidate() => _cached = null;
+    public void Invalidate() => _cached.TryRemove(tenants.CurrentId, out _);
+
+    public void InvalidateAll() => _cached.Clear();
 
     public async ValueTask<LicenseStatus> GetStatusAsync(CancellationToken cancellationToken = default)
     {
-        if (_cached is { } fresh && time.GetUtcNow() - fresh.At < CacheFor)
+        var tenantId = tenants.CurrentId;
+        if (_cached.TryGetValue(tenantId, out var fresh) && time.GetUtcNow() - fresh.At < CacheFor)
         {
             return fresh.Status;
         }
@@ -44,13 +53,13 @@ public sealed class LicenseService(IServiceScopeFactory scopes, IOptions<SignetM
         await _lock.WaitAsync(cancellationToken);
         try
         {
-            if (_cached is { } again && time.GetUtcNow() - again.At < CacheFor)
+            if (_cached.TryGetValue(tenantId, out var again) && time.GetUtcNow() - again.At < CacheFor)
             {
                 return again.Status;
             }
 
-            var status = await ComputeAsync(cancellationToken);
-            _cached = (status, time.GetUtcNow());
+            var status = await ComputeAsync(tenantId, cancellationToken);
+            _cached[tenantId] = (status, time.GetUtcNow());
             return status;
         }
         finally
@@ -59,15 +68,17 @@ public sealed class LicenseService(IServiceScopeFactory scopes, IOptions<SignetM
         }
     }
 
-    private async Task<LicenseStatus> ComputeAsync(CancellationToken cancellationToken)
+    private async Task<LicenseStatus> ComputeAsync(Guid tenantId, CancellationToken cancellationToken)
     {
         await using var scope = scopes.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<SignetMailDbContext>();
         var now = time.GetUtcNow();
 
-        var trialStart = await EnsureTrialStartAsync(db, now, cancellationToken);
-        var stored = (await db.Settings.AsNoTracking().FirstOrDefaultAsync(s => s.Key == KeySetting, cancellationToken))?.Value;
-        var key = string.IsNullOrWhiteSpace(stored) ? options.Value.License.Key : stored;
+        var trialStart = await EnsureTrialStartAsync(db, tenantId, now, cancellationToken);
+        var keyName = SettingKey(tenantId, KeySetting);
+        var stored = (await db.Settings.AsNoTracking().FirstOrDefaultAsync(s => s.Key == keyName, cancellationToken))?.Value;
+        // Ključ iz nastavitev strežnika velja samo za privzetega najemnika (namestitev pri stranki).
+        var key = !string.IsNullOrWhiteSpace(stored) ? stored : tenantId == tenants.DefaultId ? options.Value.License.Key : null;
 
         LicenseClaims? claims = null;
         if (!string.IsNullOrWhiteSpace(key) && LicenseCodec.TryVerify(key, PublicKey, out var parsed))
@@ -81,12 +92,13 @@ public sealed class LicenseService(IServiceScopeFactory scopes, IOptions<SignetM
     }
 
     /// <summary>Preizkus se začne ob prvem zagonu in se zapiše v bazo, da ga ni mogoče podaljšati z ponovnim zagonom.</summary>
-    internal static async Task<DateTimeOffset> EnsureTrialStartAsync(SignetMailDbContext db, DateTimeOffset now, CancellationToken cancellationToken)
+    internal static async Task<DateTimeOffset> EnsureTrialStartAsync(SignetMailDbContext db, Guid tenantId, DateTimeOffset now, CancellationToken cancellationToken)
     {
-        var row = await db.Settings.FirstOrDefaultAsync(s => s.Key == TrialSetting, cancellationToken);
+        var name = SettingKey(tenantId, TrialSetting);
+        var row = await db.Settings.FirstOrDefaultAsync(s => s.Key == name, cancellationToken);
         if (row is null)
         {
-            row = new AppSetting { Key = TrialSetting, Value = now.ToString("O") };
+            row = new AppSetting { Key = name, Value = now.ToString("O") };
             db.Settings.Add(row);
             await db.SaveChangesAsync(cancellationToken);
         }
@@ -109,10 +121,11 @@ public sealed class LicenseService(IServiceScopeFactory scopes, IOptions<SignetM
 
         await using var scope = scopes.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<SignetMailDbContext>();
-        var row = await db.Settings.FirstOrDefaultAsync(s => s.Key == KeySetting, cancellationToken);
+        var keyName = SettingKey(tenants.CurrentId, KeySetting);
+        var row = await db.Settings.FirstOrDefaultAsync(s => s.Key == keyName, cancellationToken);
         if (row is null)
         {
-            db.Settings.Add(new AppSetting { Key = KeySetting, Value = key!.Trim() });
+            db.Settings.Add(new AppSetting { Key = keyName, Value = key!.Trim() });
         }
         else
         {
@@ -125,12 +138,13 @@ public sealed class LicenseService(IServiceScopeFactory scopes, IOptions<SignetM
     }
 
     /// <summary>Sol te namestitve za razpršek uporabnika (ustvari se ob prvi uporabi).</summary>
-    internal static async Task<string> GetSaltAsync(SignetMailDbContext db, CancellationToken cancellationToken)
+    internal static async Task<string> GetSaltAsync(SignetMailDbContext db, Guid tenantId, CancellationToken cancellationToken)
     {
-        var row = await db.Settings.FirstOrDefaultAsync(s => s.Key == SaltSetting, cancellationToken);
+        var name = SettingKey(tenantId, SaltSetting);
+        var row = await db.Settings.FirstOrDefaultAsync(s => s.Key == name, cancellationToken);
         if (row is null)
         {
-            row = new AppSetting { Key = SaltSetting, Value = Convert.ToHexString(RandomNumberGenerator.GetBytes(16)) };
+            row = new AppSetting { Key = name, Value = Convert.ToHexString(RandomNumberGenerator.GetBytes(16)) };
             db.Settings.Add(row);
             await db.SaveChangesAsync(cancellationToken);
         }
@@ -143,16 +157,16 @@ public sealed class LicenseService(IServiceScopeFactory scopes, IOptions<SignetM
 /// Beleži, kateri uporabniki so prejeli podpis (samo razpršek in dan). Zbira v pomnilniku in zapisuje občasno,
 /// ker se endpoint za podpis kliče ob vsakem novem mailu.
 /// </summary>
-public sealed partial class LicenseUsageRecorder(IServiceScopeFactory scopes, TimeProvider time, LicenseService license, ILogger<LicenseUsageRecorder> logger)
+public sealed partial class LicenseUsageRecorder(IServiceScopeFactory scopes, TimeProvider time, LicenseService license, TenantContext tenants, ILogger<LicenseUsageRecorder> logger)
 {
-    private readonly ConcurrentDictionary<string, DateOnly> _pending = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<(Guid Tenant, string Upn), DateOnly> _pending = new();
 
     public void Record(UserProfile user) =>
-        _pending[user.UserPrincipalName.Trim().ToLowerInvariant()] = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
+        _pending[(tenants.CurrentId, user.UserPrincipalName.Trim().ToLowerInvariant())] = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
 
     public async Task FlushAsync(CancellationToken cancellationToken = default)
     {
-        var batch = new List<KeyValuePair<string, DateOnly>>();
+        var batch = new List<KeyValuePair<(Guid Tenant, string Upn), DateOnly>>();
         foreach (var key in _pending.Keys.ToList())
         {
             if (_pending.TryRemove(key, out var day))
@@ -165,32 +179,32 @@ public sealed partial class LicenseUsageRecorder(IServiceScopeFactory scopes, Ti
         {
             await using var scope = scopes.CreateAsyncScope();
             var db = scope.ServiceProvider.GetRequiredService<SignetMailDbContext>();
-            if (batch.Count > 0)
+            foreach (var group in batch.GroupBy(b => b.Key.Tenant))
             {
-                var salt = await LicenseService.GetSaltAsync(db, cancellationToken);
-                foreach (var (upn, day) in batch)
+                // Vsak najemnik ima svojo sol in svoje štetje.
+                using var tenantScope = tenants.Use(group.Key);
+                var salt = await LicenseService.GetSaltAsync(db, group.Key, cancellationToken);
+                foreach (var entry in group)
                 {
-                    var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(salt + upn)));
+                    var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(salt + entry.Key.Upn)));
                     var row = await db.LicenseUsage.FindAsync([hash], cancellationToken);
                     if (row is null)
                     {
-                        db.LicenseUsage.Add(new LicenseUsageRow { UserHash = hash, LastSeenDay = day });
+                        db.LicenseUsage.Add(new LicenseUsageRow { UserHash = hash, LastSeenDay = entry.Value, TenantId = group.Key });
                     }
-                    else if (day > row.LastSeenDay)
+                    else if (entry.Value > row.LastSeenDay)
                     {
-                        row.LastSeenDay = day;
+                        row.LastSeenDay = entry.Value;
                     }
                 }
-            }
 
-            // Zapisi starejši od 60 dni nimajo več pomena za štetje (okno je 30 dni).
-            var old = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime).AddDays(-60);
-            await db.LicenseUsage.Where(u => u.LastSeenDay < old).ExecuteDeleteAsync(cancellationToken);
-            await db.SaveChangesAsync(cancellationToken);
-            if (batch.Count > 0)
-            {
+                await db.SaveChangesAsync(cancellationToken);
                 license.Invalidate();
             }
+
+            // Zapisi starejši od 60 dni nimajo več pomena za štetje (okno je 30 dni), pri nobenem najemniku.
+            var old = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime).AddDays(-60);
+            await db.LicenseUsage.IgnoreQueryFilters().Where(u => u.LastSeenDay < old).ExecuteDeleteAsync(cancellationToken);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

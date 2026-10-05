@@ -59,7 +59,8 @@ public sealed class ApiTokenService(SignetMailDbContext db, TimeProvider time)
         }
 
         var hash = Hash(token!);
-        var entity = await db.ApiTokens.FirstOrDefaultAsync(t => t.TokenHash == hash, cancellationToken);
+        // Žeton določa najemnika, zato ga iščemo mimo filtra najemnika.
+        var entity = await db.ApiTokens.IgnoreQueryFilters().FirstOrDefaultAsync(t => t.TokenHash == hash, cancellationToken);
         var now = time.GetUtcNow().UtcDateTime;
         if (entity is null || entity.RevokedUtc is not null || (entity.ExpiresUtc is { } expires && expires <= now))
         {

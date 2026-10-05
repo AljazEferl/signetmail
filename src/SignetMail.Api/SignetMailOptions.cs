@@ -15,6 +15,12 @@ public sealed class SignetMailOptions
     public GoogleOptions Google { get; set; } = new();
     public McpOptions Mcp { get; set; } = new();
 
+    /// <summary>
+    /// Večnajemniški način (storitev za več strank): vsak najemnik ima ločene podatke, najemnik se določi ob prijavi.
+    /// Izklopljeno (privzeto) = ena stranka, kot pri namestitvi na lastnem strežniku.
+    /// </summary>
+    public bool MultiTenant { get; set; }
+
     /// <summary>Mapa s predlogami, relativno na content root.</summary>
     public string TemplatesPath { get; set; } = "templates";
 

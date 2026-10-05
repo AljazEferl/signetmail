@@ -1,9 +1,14 @@
 using Microsoft.EntityFrameworkCore;
+using SignetMail.Api.Tenancy;
 
 namespace SignetMail.Api.Data;
 
-public sealed class SignetMailDbContext(DbContextOptions<SignetMailDbContext> options) : DbContext(options)
+public sealed class SignetMailDbContext(DbContextOptions<SignetMailDbContext> options, TenantContext tenants) : DbContext(options)
 {
+    /// <summary>Najemnik, katerega podatke vidi ta kontekst (bere se ob vsaki poizvedbi, zato filtri vedno ustrezajo trenutni zahtevi).</summary>
+    public Guid CurrentTenantId => tenants.CurrentId;
+
+    public DbSet<Tenant> Tenants => Set<Tenant>();
     public DbSet<Organization> Organizations => Set<Organization>();
     public DbSet<SignatureTemplate> Templates => Set<SignatureTemplate>();
     public DbSet<TemplateVersion> TemplateVersions => Set<TemplateVersion>();
@@ -18,9 +23,17 @@ public sealed class SignetMailDbContext(DbContextOptions<SignetMailDbContext> op
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<Tenant>(e =>
+        {
+            e.HasIndex(t => t.EntraTenantId);
+            e.Property(t => t.Name).HasMaxLength(200);
+            e.Property(t => t.EntraTenantId).HasMaxLength(64);
+            e.Property(t => t.PrimaryDomain).HasMaxLength(255);
+        });
+
         modelBuilder.Entity<Organization>(e =>
         {
-            e.HasIndex(o => o.Slug).IsUnique();
+            e.HasIndex(o => new { o.TenantId, o.Slug }).IsUnique();
             e.HasIndex(o => o.ParentId);
             e.Property(o => o.Slug).HasMaxLength(64);
             e.Property(o => o.Name).HasMaxLength(200);
@@ -28,7 +41,7 @@ public sealed class SignetMailDbContext(DbContextOptions<SignetMailDbContext> op
 
         modelBuilder.Entity<SignatureTemplate>(e =>
         {
-            e.HasIndex(t => t.Slug).IsUnique();
+            e.HasIndex(t => new { t.TenantId, t.Slug }).IsUnique();
             e.HasIndex(t => t.OrganizationId);
             e.Property(t => t.Slug).HasMaxLength(64);
             e.Property(t => t.Name).HasMaxLength(200);
@@ -87,6 +100,52 @@ public sealed class SignetMailDbContext(DbContextOptions<SignetMailDbContext> op
             e.HasIndex(a => a.TimestampUtc);
             e.HasIndex(a => a.OrganizationId);
         });
+
+        // Izolacija najemnikov: vsaka poizvedba vidi samo zapise trenutnega najemnika.
+        modelBuilder.Entity<Organization>().HasQueryFilter(x => x.TenantId == CurrentTenantId);
+        modelBuilder.Entity<SignatureTemplate>().HasQueryFilter(x => x.TenantId == CurrentTenantId);
+        modelBuilder.Entity<TemplateVersion>().HasQueryFilter(x => x.TenantId == CurrentTenantId);
+        modelBuilder.Entity<AssignmentRule>().HasQueryFilter(x => x.TenantId == CurrentTenantId);
+        modelBuilder.Entity<Campaign>().HasQueryFilter(x => x.TenantId == CurrentTenantId);
+        modelBuilder.Entity<CampaignDayStat>().HasQueryFilter(x => x.TenantId == CurrentTenantId);
+        modelBuilder.Entity<RoleAssignment>().HasQueryFilter(x => x.TenantId == CurrentTenantId);
+        modelBuilder.Entity<AuditEntry>().HasQueryFilter(x => x.TenantId == CurrentTenantId);
+        modelBuilder.Entity<LicenseUsageRow>().HasQueryFilter(x => x.TenantId == CurrentTenantId);
+        modelBuilder.Entity<ApiToken>().HasQueryFilter(x => x.TenantId == CurrentTenantId);
+    }
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        StampTenant();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        StampTenant();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    /// <summary>
+    /// Novi zapisi dobijo trenutnega najemnika; spreminjanje ali brisanje zapisa drugega najemnika je napaka
+    /// (druga plast zaščite poleg filtrov).
+    /// </summary>
+    private void StampTenant()
+    {
+        var current = CurrentTenantId;
+        foreach (var entry in ChangeTracker.Entries<ITenantOwned>())
+        {
+            switch (entry.State)
+            {
+                case EntityState.Added when entry.Entity.TenantId == Guid.Empty:
+                    entry.Entity.TenantId = current != Guid.Empty
+                        ? current
+                        : throw new InvalidOperationException("Zapisa ni mogoče shraniti brez najemnika (tenant).");
+                    break;
+                case EntityState.Modified or EntityState.Deleted when current != Guid.Empty && entry.Entity.TenantId != current:
+                    throw new InvalidOperationException("Poskus spreminjanja podatkov drugega najemnika.");
+            }
+        }
     }
 
     public void AddAudit(string actor, string action, string entityType, Guid? entityId, Guid? organizationId, string summary) =>
