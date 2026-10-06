@@ -32,6 +32,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: test-results
+          retention-days: 3
           path: TestResults
 
       # Windows agent: en sam self-contained .exe + namestitveni skripti, pripravljeno za Intune/GPO.
@@ -42,9 +43,11 @@ jobs:
           cp deploy/agent/*.ps1 artifacts/agent/
 
       - name: Upload agent
+        if: github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
           name: signetmail-agent-win-x64
+          retention-days: 3
           path: artifacts/agent
 
   addin:
@@ -90,6 +93,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: signetmail-addin-dev
+          retention-days: 3
           path: src/signetmail-addin/dist
 
   scripts:
