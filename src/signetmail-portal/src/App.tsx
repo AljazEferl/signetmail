@@ -16,7 +16,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { useI18n } from "./i18n";
-import { PortalApi } from "./lib/api";
+import { ApiError, PortalApi } from "./lib/api";
 import type { AuthClient } from "./lib/auth";
 import { PortalProvider, errorText, usePortal } from "./lib/context";
 import { roleLabelKeys } from "./lib/roles";
@@ -37,18 +37,35 @@ export function App({ auth }: { auth: AuthClient }) {
   const [me, setMe] = useState<Me | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [signedIn, setSignedIn] = useState(auth.account !== null);
+  const [needsOnboarding, setNeedsOnboarding] = useState(false);
   const { t } = useI18n();
 
   useEffect(() => {
     if (!signedIn) return;
-    new PortalApi(auth)
+    const api = new PortalApi(auth);
+    api
       .me()
       .then(setMe)
-      .catch((e: unknown) => setError(errorText(e)));
+      .catch((e: unknown) => {
+        // SaaS: organizacija prijavljenega uporabnika še ni vpisana → vpisni zaslon namesto napake.
+        if (e instanceof ApiError && e.status === 403) {
+          api
+            .onboardingStatus()
+            .then((status) => (status.registered ? setError(errorText(e)) : setNeedsOnboarding(true)))
+            .catch(() => setError(errorText(e)));
+          return;
+        }
+
+        setError(errorText(e));
+      });
   }, [auth, signedIn]);
 
   if (!signedIn) {
     return <LoginPage auth={auth} onSignedIn={() => setSignedIn(true)} />;
+  }
+
+  if (needsOnboarding) {
+    return <OnboardingPage auth={auth} />;
   }
 
   if (error) {
@@ -105,6 +122,88 @@ export function App({ auth }: { auth: AuthClient }) {
         </Shell>
       </BrowserRouter>
     </PortalProvider>
+  );
+}
+
+function OnboardingPage({ auth }: { auth: AuthClient }) {
+  const { t } = useI18n();
+  const [company, setCompany] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const register = () => {
+    setBusy(true);
+    setError(null);
+    new PortalApi(auth)
+      .registerOrganization(company.trim())
+      .then(() => window.location.assign("/portal/"))
+      .catch((e: unknown) => {
+        setError(errorText(e));
+        setBusy(false);
+      });
+  };
+
+  return (
+    <Centered>
+      <Title2>{t("onboarding.title")}</Title2>
+      <Body1>{t("onboarding.body")}</Body1>
+      <Field label={t("onboarding.company")}>
+        <Input value={company} onChange={(_, d) => setCompany(d.value)} />
+      </Field>
+      {error && (
+        <MessageBar intent="error">
+          <MessageBarBody>{error}</MessageBarBody>
+        </MessageBar>
+      )}
+      <Button appearance="primary" disabled={busy || company.trim().length < 2} onClick={register}>
+        {busy ? t("onboarding.registering") : t("onboarding.register")}
+      </Button>
+      <Button icon={<ArrowExitRegular />} appearance="subtle" onClick={() => void auth.signOut().then(() => window.location.reload())}>
+        {t("app.signOut")}
+      </Button>
+      <LanguageSwitcher />
+    </Centered>
+  );
+}
+
+/** SaaS: dokler skrbnik stranke ni odobril branja imenika, je v portalu opozorilo (samo Lastnik lahko odobri). */
+function ConsentBanner() {
+  const { api, me } = usePortal();
+  const { t } = useI18n();
+  const result = new URLSearchParams(window.location.search).get("consent");
+  const [error, setError] = useState<string | null>(null);
+
+  const grant = () =>
+    api
+      .consentUrl()
+      .then((r) => window.location.assign(r.url))
+      .catch((e: unknown) => setError(errorText(e)));
+
+  return (
+    <>
+      {result === "ok" && (
+        <MessageBar intent="success" style={{ marginBottom: 12 }}>
+          <MessageBarBody>{t("onboarding.consent.ok")}</MessageBarBody>
+        </MessageBar>
+      )}
+      {(result === "denied" || result === "invalid") && (
+        <MessageBar intent="warning" style={{ marginBottom: 12 }}>
+          <MessageBarBody>{t(result === "denied" ? "onboarding.consent.denied" : "onboarding.consent.invalid")}</MessageBarBody>
+        </MessageBar>
+      )}
+      {me.consentRequired && (
+        <MessageBar intent="warning" style={{ marginBottom: 12 }}>
+          <MessageBarBody>
+            <b>{t("onboarding.consent.title")}</b> {t("onboarding.consent.body")} {error}
+            {me.isOwner && (
+              <Button appearance="primary" size="small" style={{ marginLeft: 12 }} onClick={() => void grant()}>
+                {t("onboarding.consent.button")}
+              </Button>
+            )}
+          </MessageBarBody>
+        </MessageBar>
+      )}
+    </>
   );
 }
 
@@ -183,6 +282,7 @@ function Shell({ children }: { children: ReactNode }) {
             <MessageBarBody>{t("app.groupsOverage")}</MessageBarBody>
           </MessageBar>
         )}
+        <ConsentBanner />
         <LicenseBanner />
         {children}
       </main>

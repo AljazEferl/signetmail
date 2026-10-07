@@ -85,6 +85,17 @@ By default every user in your tenant could try to open the portal (they would th
 3. Check `https://<host>/health` — `lastSyncUtc` should be recent.
 4. Open `https://<host>/portal/` and sign in as the owner.
 
+## Hosted service (many customers on one server)
+
+This section is for **operators of a hosted SignetMail** (one server, many customer organizations). Customers of a hosted service only click through the in-portal setup and need nothing from this page. For a normal single-organization install, skip it.
+
+1. In the app registration set **Supported account types** to *Accounts in any organizational directory (multitenant)*.
+2. Set `SignetMail__MultiTenant=true`, `AzureAd__TenantId=organizations` and `SignetMail__Portal__TenantId=organizations`. `SignetMail:Directory:Source` must be `Graph`.
+3. Add this **Web** redirect URI (used after a customer's admin grants consent): `https://<your-host>/api/onboarding/consent-callback`.
+4. Complete [publisher verification](https://learn.microsoft.com/entra/identity-platform/publisher-verification-overview) so customers' admins see a verified publisher instead of a warning on the consent screen.
+
+How a customer joins: they open the portal and sign in with their Microsoft 365 account. The organization is recognised by its directory ID; if it is new, a registration screen creates it and makes the first person its Owner. The Owner then presses **Grant admin consent** and a Global Administrator approves read-only access to user profiles. Each customer's data, directory and license are fully separate.
+
 ## Common errors
 
 | Message | Cause and fix |

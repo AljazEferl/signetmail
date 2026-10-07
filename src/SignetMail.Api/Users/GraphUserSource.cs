@@ -18,13 +18,14 @@ public sealed class GraphUserSource : IUserSource
         "officeLocation", "mail", "mobilePhone", "businessPhones", "onPremisesExtensionAttributes",
     ];
 
-    private readonly GraphServiceClient _client;
+    private readonly GraphClientProvider _graph;
 
-    public GraphUserSource(GraphClientProvider graph) => _client = graph.Client;
+    public GraphUserSource(GraphClientProvider graph) => _graph = graph;
 
     public async Task<IReadOnlyList<UserProfile>> LoadAllAsync(CancellationToken cancellationToken)
     {
-        var firstPage = await _client.Users.GetAsync(request =>
+        var client = _graph.Client;
+        var firstPage = await client.Users.GetAsync(request =>
         {
             request.QueryParameters.Select = SelectFields;
             request.QueryParameters.Top = 999;
@@ -36,7 +37,7 @@ public sealed class GraphUserSource : IUserSource
             return result;
         }
 
-        var iterator = PageIterator<User, UserCollectionResponse>.CreatePageIterator(_client, firstPage, user =>
+        var iterator = PageIterator<User, UserCollectionResponse>.CreatePageIterator(client, firstPage, user =>
         {
             // Onemogočeni računi in računi brez UPN ne dobijo podpisa.
             if (user.AccountEnabled == true && user.Id is not null && user.UserPrincipalName is not null)

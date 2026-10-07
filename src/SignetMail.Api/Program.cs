@@ -67,7 +67,9 @@ else
 
 builder.Services.AddSingleton<GroupMembershipService>();
 
-builder.Services.AddHostedService<DirectorySyncService>();
+builder.Services.AddSingleton<DirectorySyncService>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<DirectorySyncService>());
+builder.Services.AddSingleton<TenantProvisioner>();
 builder.Services.AddScoped<RuleExpiry>();
 builder.Services.AddHostedService<RuleExpiryService>();
 
@@ -165,6 +167,8 @@ await using (var scope = app.Services.CreateAsyncScope())
     await scope.ServiceProvider.GetRequiredService<DatabaseInitializer>().InitializeAsync();
 }
 
+await app.Services.GetRequiredService<TenantStore>().ReloadAsync();
+
 app.UseSecurity(signetmail);
 
 // Dokumentacija: /docs/ vrne index.html (zgradi jo docs/build.mjs ob gradnji slike).
@@ -195,6 +199,8 @@ app.UseStaticFiles();
 // CORS pred avtentikacijo: preflight (OPTIONS) nima žetona in mora uspeti brez prijave.
 app.UseCors(CorsPolicy);
 app.UseAuthentication();
+// Večnajemniški način: najemnik po zahtevku "tid" iz žetona (v enonajemniškem načinu ne naredi nič).
+app.UseMiddleware<TenantResolutionMiddleware>();
 app.UseAuthorization();
 
 // ---------- Endpointi ----------
@@ -255,6 +261,7 @@ api.MapGet("/signature", async (string? kind, HttpContext http, UserResolver res
 app.MapPortalApi();
 app.MapCampaignRedirect();
 app.MapMcp();
+app.MapOnboarding();
 
 // Nastavitve prijave za spletni portal (SPA je enak za vsa okolja; kaj uporabi, pove ta datoteka).
 app.MapGet("/portal/config.json", (IOptions<SignetMailOptions> options) =>

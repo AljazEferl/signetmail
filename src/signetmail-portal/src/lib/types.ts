@@ -13,6 +13,8 @@ export interface Me {
   hasAnyAccess: boolean;
   /** Žeton vsebuje preveč skupin, zato se vloge, dodeljene skupinam, ne ujemajo. */
   groupsOverage?: boolean;
+  /** SaaS: organizacija še ni dala administratorskega soglasja za branje imenika. */
+  consentRequired?: boolean;
 }
 
 export interface Organization {

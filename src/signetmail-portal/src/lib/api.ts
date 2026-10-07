@@ -72,11 +72,15 @@ export class PortalApi {
     private readonly fetchFn: Fetch = (input, init) => fetch(input, init),
   ) {}
 
-  private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  private request<T>(method: string, path: string, body?: unknown): Promise<T> {
+    return this.send<T>(method, `/api/portal${path}`, body);
+  }
+
+  private async send<T>(method: string, url: string, body?: unknown): Promise<T> {
     const headers: Record<string, string> = { Accept: "application/json", ...(await this.auth.headers()) };
     if (body !== undefined) headers["Content-Type"] = "application/json";
 
-    const response = await this.fetchFn(`/api/portal${path}`, {
+    const response = await this.fetchFn(url, {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -89,6 +93,11 @@ export class PortalApi {
   }
 
   me = () => this.request<Me>("GET", "/me");
+
+  /** SaaS vpis: ali je organizacija prijavljenega uporabnika že vpisana (404 = enonajemniški način). */
+  onboardingStatus = () => this.send<{ registered: boolean; name?: string | null; consented?: boolean }>("GET", "/api/onboarding/status");
+  registerOrganization = (companyName: string) => this.send<{ registered: boolean }>("POST", "/api/onboarding/register", { companyName });
+  consentUrl = () => this.send<{ url: string }>("GET", "/api/onboarding/consent-url");
 
   organizations = () => this.request<Organization[]>("GET", "/organizations");
   createOrganization = (input: { name: string; slug: string; parentId: string | null; fields?: Record<string, string> }) =>

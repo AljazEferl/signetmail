@@ -20,6 +20,9 @@ public sealed class DevHeaderAuthenticationHandler(
     /// <summary>Neobvezno: object id-ji skupin, ločeni z vejico (za preizkus vlog, dodeljenih skupinam).</summary>
     public const string GroupsHeaderName = "X-SignetMail-Dev-Groups";
 
+    /// <summary>Neobvezno: Entra tenant ID kot zahtevek "tid" (za preizkus večnajemniškega načina).</summary>
+    public const string TenantHeaderName = "X-SignetMail-Dev-Tenant";
+
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
         var value = Request.Headers[HeaderName].ToString();
@@ -32,6 +35,11 @@ public sealed class DevHeaderAuthenticationHandler(
         foreach (var group in Request.Headers[GroupsHeaderName].ToString().Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             claims.Add(new Claim("groups", group));
+        }
+
+        if (Request.Headers[TenantHeaderName].ToString() is { Length: > 0 } tid)
+        {
+            claims.Add(new Claim("tid", tid.Trim()));
         }
 
         var identity = new ClaimsIdentity(claims, SchemeName);

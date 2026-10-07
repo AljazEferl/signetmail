@@ -1,27 +1,65 @@
 using System.Security.Cryptography.X509Certificates;
+using System.Collections.Concurrent;
 using Azure.Core;
 using Azure.Identity;
 using Microsoft.Extensions.Options;
 using Microsoft.Graph;
+using SignetMail.Api.Tenancy;
 
 namespace SignetMail.Api.Users;
 
-/// <summary>Skupni odjemalec Microsoft Graph (prijava s certifikatom) za uporabnike in skupine.</summary>
+/// <summary>
+/// Odjemalec Microsoft Graph (prijava s certifikatom) za uporabnike in skupine. <see cref="Client"/> vrne odjemalca za
+/// Entra imenik TRENUTNEGA najemnika: ista (večnajemniška) aplikacija se s certifikatom prijavi v imenik vsake stranke,
+/// ki je dala administratorsko soglasje.
+/// </summary>
 public sealed class GraphClientProvider
 {
-    public GraphClientProvider(IOptions<SignetMailOptions> options)
+    private readonly GraphOptions _graph;
+    private readonly X509Certificate2 _certificate;
+    private readonly TenantContext _tenants;
+    private readonly TenantStore _store;
+    private readonly ConcurrentDictionary<string, GraphServiceClient> _clients = new(StringComparer.OrdinalIgnoreCase);
+
+    public GraphClientProvider(IOptions<SignetMailOptions> options, TenantContext tenants, TenantStore store)
     {
-        var graph = options.Value.Graph;
-        if (string.IsNullOrWhiteSpace(graph.TenantId) || string.IsNullOrWhiteSpace(graph.ClientId))
+        _graph = options.Value.Graph;
+        _tenants = tenants;
+        _store = store;
+        if (string.IsNullOrWhiteSpace(_graph.ClientId))
+        {
+            throw new InvalidOperationException("SignetMail:Graph:ClientId mora biti nastavljen.");
+        }
+
+        if (!tenants.MultiTenant && string.IsNullOrWhiteSpace(_graph.TenantId))
         {
             throw new InvalidOperationException("SignetMail:Graph:TenantId in SignetMail:Graph:ClientId morata biti nastavljena.");
         }
 
-        TokenCredential credential = new ClientCertificateCredential(graph.TenantId, graph.ClientId, LoadCertificate(graph));
-        Client = new GraphServiceClient(credential, ["https://graph.microsoft.com/.default"]);
+        _certificate = LoadCertificate(_graph);
     }
 
-    public GraphServiceClient Client { get; }
+    /// <summary>Graph odjemalec za imenik trenutnega najemnika (če najemnik nima Entra ID, velja SignetMail:Graph:TenantId).</summary>
+    public GraphServiceClient Client => ClientFor(EntraTenantOfCurrent());
+
+    public GraphServiceClient ClientFor(string entraTenantId) => _clients.GetOrAdd(entraTenantId, tid =>
+        new GraphServiceClient(new ClientCertificateCredential(tid, _graph.ClientId, _certificate), ["https://graph.microsoft.com/.default"]));
+
+    private string EntraTenantOfCurrent()
+    {
+        var info = _store.Get(_tenants.CurrentId);
+        if (!string.IsNullOrWhiteSpace(info?.EntraTenantId))
+        {
+            return info.EntraTenantId;
+        }
+
+        if (!string.IsNullOrWhiteSpace(_graph.TenantId))
+        {
+            return _graph.TenantId;
+        }
+
+        throw new InvalidOperationException("Najemnik nima povezanega Entra imenika.");
+    }
 
     private static X509Certificate2 LoadCertificate(GraphOptions graph)
     {

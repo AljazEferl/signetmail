@@ -187,10 +187,13 @@ public static partial class PortalEndpoints
 
     // ---------------------------------------------------------------- jaz
 
-    private static IResult GetMe(HttpContext http)
+    private static IResult GetMe(HttpContext http, SignetMail.Api.Tenancy.TenantContext tenants, SignetMail.Api.Tenancy.TenantStore store, Microsoft.Extensions.Options.IOptions<SignetMailOptions> options)
     {
         var access = Access(http);
-        return Results.Ok(new MeDto(access.User.Upn, access.User.DisplayName, access.GlobalRole, access.IsOwner, access.HasAnyRole, access.User.GroupsOverage));
+        // SaaS: dokler stranka ni dala administratorskega soglasja, imenika ni mogoče brati.
+        var consentRequired = tenants.MultiTenant && options.Value.Directory.Source == "Graph"
+            && tenants.CurrentId != tenants.DefaultId && store.Get(tenants.CurrentId) is { ConsentedUtc: null };
+        return Results.Ok(new MeDto(access.User.Upn, access.User.DisplayName, access.GlobalRole, access.IsOwner, access.HasAnyRole, access.User.GroupsOverage, consentRequired));
     }
 
     // ---------------------------------------------------------------- organizacije

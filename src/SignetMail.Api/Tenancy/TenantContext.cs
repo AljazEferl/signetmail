@@ -47,9 +47,53 @@ public sealed class TenantContext
     }
 }
 
-/// <summary>Seznam najemnikov za opravila v ozadju in iskanje najemnika po zunanjem ID (Entra tenant, domena).</summary>
-public sealed class TenantStore(IServiceScopeFactory scopes)
+/// <summary>Podatki o najemniku v pomnilniku (za razreševanje ob vsaki zahtevi brez poizvedbe v bazo).</summary>
+public sealed record TenantInfo(Guid Id, string Name, string EntraTenantId, TenantStatus Status, DateTime? ConsentedUtc);
+
+/// <summary>Seznam najemnikov za opravila v ozadju in iskanje najemnika po zunanjem ID (Entra tenant).</summary>
+public sealed class TenantStore(IServiceScopeFactory scopes, TimeProvider time)
 {
+    private volatile IReadOnlyDictionary<Guid, TenantInfo> _byId = new Dictionary<Guid, TenantInfo>();
+    private volatile IReadOnlyDictionary<string, TenantInfo> _byEntra = new Dictionary<string, TenantInfo>();
+    private long _lastMissReloadTicks;
+
+    /// <summary>Ponovno prebere vse najemnike iz baze (tabela je majhna). Kliči po spremembi najemnika.</summary>
+    public async Task ReloadAsync(CancellationToken cancellationToken = default)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<SignetMailDbContext>();
+        var all = await db.Tenants.AsNoTracking().ToListAsync(cancellationToken);
+        var infos = all.Select(t => new TenantInfo(t.Id, t.Name, t.EntraTenantId, t.Status, t.ConsentedUtc)).ToList();
+        _byId = infos.ToDictionary(t => t.Id);
+        _byEntra = infos.Where(t => !string.IsNullOrWhiteSpace(t.EntraTenantId))
+            .GroupBy(t => t.EntraTenantId.ToLowerInvariant())
+            .ToDictionary(g => g.Key, g => g.First());
+    }
+
+    public IReadOnlyCollection<TenantInfo> All => [.. _byId.Values];
+
+    public TenantInfo? Get(Guid id) => _byId.GetValueOrDefault(id);
+
+    /// <summary>Najemnik po Entra tenant ID (zahtevek "tid"). Neznan ID sproži (največ enkrat na 5 s) ponovno branje baze.</summary>
+    public async Task<TenantInfo?> FindByEntraAsync(string entraTenantId, CancellationToken cancellationToken = default)
+    {
+        var key = entraTenantId.ToLowerInvariant();
+        if (_byEntra.TryGetValue(key, out var known))
+        {
+            return known;
+        }
+
+        var now = time.GetUtcNow().UtcTicks;
+        var last = Interlocked.Read(ref _lastMissReloadTicks);
+        if (now - last < TimeSpan.FromSeconds(5).Ticks || Interlocked.CompareExchange(ref _lastMissReloadTicks, now, last) != last)
+        {
+            return null;
+        }
+
+        await ReloadAsync(cancellationToken);
+        return _byEntra.GetValueOrDefault(key);
+    }
+
     /// <summary>Najemniki, za katere se izvajajo opravila v ozadju (aktivni, ne ustavljeni).</summary>
     public async Task<IReadOnlyList<Guid>> ActiveIdsAsync(CancellationToken cancellationToken = default)
     {
