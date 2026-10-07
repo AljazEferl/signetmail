@@ -175,6 +175,11 @@ public sealed partial class LicenseUsageRecorder(IServiceScopeFactory scopes, Ti
             }
         }
 
+        if (batch.Count == 0)
+        {
+            return;
+        }
+
         try
         {
             await using var scope = scopes.CreateAsyncScope();
