@@ -14,6 +14,7 @@ using SignetMail.Api.Data;
 using SignetMail.Api.Portal;
 using SignetMail.Api.Security;
 using SignetMail.Api.Signatures;
+using SignetMail.Api.Platform;
 using SignetMail.Api.Tenancy;
 using SignetMail.Api.Google;
 using SignetMail.Api.Mcp;
@@ -262,6 +263,7 @@ app.MapPortalApi();
 app.MapCampaignRedirect();
 app.MapMcp();
 app.MapOnboarding();
+app.MapPlatform();
 
 // Nastavitve prijave za spletni portal (SPA je enak za vsa okolja; kaj uporabi, pove ta datoteka).
 app.MapGet("/portal/config.json", (IOptions<SignetMailOptions> options) =>

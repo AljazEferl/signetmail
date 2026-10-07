@@ -193,7 +193,8 @@ public static partial class PortalEndpoints
         // SaaS: dokler stranka ni dala administratorskega soglasja, imenika ni mogoče brati.
         var consentRequired = tenants.MultiTenant && options.Value.Directory.Source == "Graph"
             && tenants.CurrentId != tenants.DefaultId && store.Get(tenants.CurrentId) is { ConsentedUtc: null };
-        return Results.Ok(new MeDto(access.User.Upn, access.User.DisplayName, access.GlobalRole, access.IsOwner, access.HasAnyRole, access.User.GroupsOverage, consentRequired));
+        return Results.Ok(new MeDto(access.User.Upn, access.User.DisplayName, access.GlobalRole, access.IsOwner, access.HasAnyRole, access.User.GroupsOverage, consentRequired,
+            SignetMail.Api.Platform.PlatformEndpoints.IsPlatformAdmin(http, tenants, options.Value)));
     }
 
     // ---------------------------------------------------------------- organizacije

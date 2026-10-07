@@ -19,10 +19,10 @@ public static class McpEndpoints
 
     public static void MapMcp(this IEndpointRouteBuilder app)
     {
-        app.MapPost("/mcp", (HttpContext http, ApiTokenService tokens, McpServer server, TenantContext tenants, IOptions<SignetMailOptions> options) =>
-            HandleAsync(http, null, tokens, server, tenants, options.Value)).AllowAnonymous();
-        app.MapPost("/mcp/{token}", (string token, HttpContext http, ApiTokenService tokens, McpServer server, TenantContext tenants, IOptions<SignetMailOptions> options) =>
-            HandleAsync(http, token, tokens, server, tenants, options.Value)).AllowAnonymous();
+        app.MapPost("/mcp", (HttpContext http, ApiTokenService tokens, McpServer server, TenantContext tenants, TenantStore store, IOptions<SignetMailOptions> options) =>
+            HandleAsync(http, null, tokens, server, tenants, store, options.Value)).AllowAnonymous();
+        app.MapPost("/mcp/{token}", (string token, HttpContext http, ApiTokenService tokens, McpServer server, TenantContext tenants, TenantStore store, IOptions<SignetMailOptions> options) =>
+            HandleAsync(http, token, tokens, server, tenants, store, options.Value)).AllowAnonymous();
 
         // Strežnik ne pošilja sporočil sam (brez SSE) in ne vodi sej, zato GET in DELETE nista podprta.
         app.MapMethods("/mcp", ["GET", "DELETE"], NotAllowed).AllowAnonymous();
@@ -36,7 +36,7 @@ public static class McpEndpoints
     }
 
     private static async Task<IResult> HandleAsync(
-        HttpContext http, string? urlToken, ApiTokenService tokens, McpServer server, TenantContext tenants, SignetMailOptions options)
+        HttpContext http, string? urlToken, ApiTokenService tokens, McpServer server, TenantContext tenants, TenantStore store, SignetMailOptions options)
     {
         http.Response.Headers.CacheControl = "no-store";
         if (!options.Mcp.Enabled)
@@ -56,6 +56,12 @@ public static class McpEndpoints
             http.Response.Headers.WWWAuthenticate = "Bearer realm=\"SignetMail\"";
             return Results.Json(McpServer.Error(null, -32001, "Unauthorized: missing, invalid, expired or revoked access token."),
                 statusCode: StatusCodes.Status401Unauthorized);
+        }
+
+        // Ustavljena stranka ne more uporabljati dostopnih žetonov.
+        if (store.Get(apiToken.TenantId) is { Status: not Data.TenantStatus.Active })
+        {
+            return Results.Json(McpServer.Error(null, -32001, "This organization is suspended."), statusCode: StatusCodes.Status403Forbidden);
         }
 
         // Od tu naprej so vsi podatki podatki najemnika, ki mu žeton pripada.

@@ -11,6 +11,7 @@ import {
   PlugConnectedRegular,
   PersonKeyRegular,
   PersonSearchRegular,
+  PeopleTeamRegular,
 } from "@fluentui/react-icons";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
@@ -30,6 +31,7 @@ import { OrganizationsPage } from "./pages/OrganizationsPage";
 import { CampaignsPage } from "./pages/CampaignsPage";
 import { GooglePage } from "./pages/GooglePage";
 import { LicensePage } from "./pages/LicensePage";
+import { PlatformPage } from "./pages/PlatformPage";
 import { RulesPage } from "./pages/RulesPage";
 import { SignaturesPage } from "./pages/SignaturesPage";
 
@@ -117,6 +119,7 @@ export function App({ auth }: { auth: AuthClient }) {
             <Route path="/license" element={<LicensePage />} />
             <Route path="/google" element={<GooglePage />} />
             <Route path="/connections" element={<ConnectionsPage />} />
+            <Route path="/platform" element={<PlatformPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Shell>
@@ -235,6 +238,7 @@ function Shell({ children }: { children: ReactNode }) {
     ...(googleConfigured ? [{ to: "/google", label: t("nav.google"), icon: <CloudSyncRegular /> }] : []),
     ...(me.isOwner ? [{ to: "/connections", label: t("nav.connections"), icon: <PlugConnectedRegular /> }] : []),
     { to: "/license", label: t("nav.license"), icon: <KeyRegular /> },
+    ...(me.isPlatformAdmin ? [{ to: "/platform", label: t("nav.platform"), icon: <PeopleTeamRegular /> }] : []),
   ];
   // "Podpisi" ostane izbrana tudi pri izbrani organizaciji in v urejevalniku podpisa.
   const isActive = (to: string) =>

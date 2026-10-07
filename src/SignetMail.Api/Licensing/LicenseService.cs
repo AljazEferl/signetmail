@@ -106,6 +106,41 @@ public sealed class LicenseService(IServiceScopeFactory scopes, IOptions<SignetM
         return DateTimeOffset.TryParse(row.Value, out var started) ? started : now;
     }
 
+    /// <summary>Stanje licence izbranega najemnika (za konzolo ponudnika).</summary>
+    public async Task<LicenseStatus> GetStatusForAsync(Guid tenantId, CancellationToken cancellationToken = default)
+    {
+        using var scope = tenants.Use(tenantId);
+        return await GetStatusAsync(cancellationToken);
+    }
+
+    /// <summary>Licenčni ključ za izbranega najemnika (konzola ponudnika).</summary>
+    public async Task<(LicenseClaims? Claims, string? Error)> ApplyKeyForAsync(Guid tenantId, string? key, CancellationToken cancellationToken = default)
+    {
+        using var scope = tenants.Use(tenantId);
+        return await ApplyKeyAsync(key, cancellationToken);
+    }
+
+    /// <summary>Preizkus izbranega najemnika traja še <paramref name="days"/> dni od zdaj (izdani ključ ima prednost).</summary>
+    public async Task ExtendTrialAsync(Guid tenantId, int days, CancellationToken cancellationToken = default)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<SignetMailDbContext>();
+        var name = SettingKey(tenantId, TrialSetting);
+        var start = time.GetUtcNow().AddDays(days - LicenseEvaluator.TrialDays).ToString("O");
+        var row = await db.Settings.FirstOrDefaultAsync(s => s.Key == name, cancellationToken);
+        if (row is null)
+        {
+            db.Settings.Add(new AppSetting { Key = name, Value = start });
+        }
+        else
+        {
+            row.Value = start;
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        _cached.TryRemove(tenantId, out _);
+    }
+
     /// <summary>Preveri ključ in ga shrani. Vrne napako ali null.</summary>
     public async Task<(LicenseClaims? Claims, string? Error)> ApplyKeyAsync(string? key, CancellationToken cancellationToken = default)
     {

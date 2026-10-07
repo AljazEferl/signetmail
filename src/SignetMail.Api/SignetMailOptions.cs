@@ -12,6 +12,9 @@ public sealed class SignetMailOptions
     public GraphOptions Graph { get; set; } = new();
     public SecurityOptions Security { get; set; } = new();
     public LicenseOptions License { get; set; } = new();
+
+    /// <summary>Upravljanje storitve (SaaS): konzola ponudnika za stranke.</summary>
+    public PlatformOptions Platform { get; set; } = new();
     public GoogleOptions Google { get; set; } = new();
     public McpOptions Mcp { get; set; } = new();
 
@@ -175,4 +178,14 @@ public sealed class McpOptions
     /// strežniške povezave) in zahteve z izvorom strežnika samega so vedno dovoljene.
     /// </summary>
     public List<string> AllowedOrigins { get; set; } = [];
+}
+
+/// <summary>Nastavitve ponudnika storitve (večnajemniški način).</summary>
+public sealed class PlatformOptions
+{
+    /// <summary>
+    /// UPN-ji skrbnikov storitve. Konzola za vse stranke je dostopna samo tem osebam, in to samo, če so prijavljeni
+    /// v imenik ponudnika (privzeti najemnik), nikoli iz imenika stranke.
+    /// </summary>
+    public List<string> Admins { get; set; } = [];
 }

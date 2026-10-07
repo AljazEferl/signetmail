@@ -15,6 +15,8 @@ export interface Me {
   groupsOverage?: boolean;
   /** SaaS: organizacija še ni dala administratorskega soglasja za branje imenika. */
   consentRequired?: boolean;
+  /** Skrbnik storitve (SaaS): vidi konzolo ponudnika. */
+  isPlatformAdmin?: boolean;
 }
 
 export interface Organization {
@@ -303,4 +305,19 @@ export interface CreatedToken {
   secret: string;
   endpoint: string;
   urlWithToken: string;
+}
+
+export interface PlatformTenant {
+  id: string;
+  name: string;
+  entraTenantId: string;
+  primaryDomain: string | null;
+  status: "Active" | "Suspended";
+  createdUtc: string;
+  consentedUtc: string | null;
+  license: License;
+  directoryUsers: number;
+  lastSyncUtc: string | null;
+  lastError: string | null;
+  isDefault: boolean;
 }

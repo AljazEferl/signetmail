@@ -26,6 +26,7 @@ import type {
   GoogleStatus,
   ConnectionsInfo,
   CreatedToken,
+  PlatformTenant,
 } from "./types";
 
 export class ApiError extends Error {
@@ -93,6 +94,11 @@ export class PortalApi {
   }
 
   me = () => this.request<Me>("GET", "/me");
+
+  platformTenants = () => this.send<PlatformTenant[]>("GET", "/api/platform/tenants");
+  setTenantStatus = (id: string, status: "Active" | "Suspended") => this.send<void>("POST", `/api/platform/tenants/${id}/status`, { status });
+  extendTenantTrial = (id: string, days: number) => this.send<void>("POST", `/api/platform/tenants/${id}/trial`, { days });
+  setTenantLicense = (id: string, key: string) => this.send<void>("PUT", `/api/platform/tenants/${id}/license`, { key });
 
   /** SaaS vpis: ali je organizacija prijavljenega uporabnika že vpisana (404 = enonajemniški način). */
   onboardingStatus = () => this.send<{ registered: boolean; name?: string | null; consented?: boolean }>("GET", "/api/onboarding/status");
