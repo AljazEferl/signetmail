@@ -17,6 +17,10 @@ public sealed class PlatformTests
             ["SignetMail:MultiTenant"] = "true",
             ["SignetMail:Graph:TenantId"] = VendorTenant,
             ["SignetMail:Platform:Admins:0"] = Vendor,
+            ["SignetMail:Legal:OperatorName"] = "Test s.p.",
+            ["SignetMail:Legal:Address"] = "Ulica 1, 2000 Maribor",
+            ["SignetMail:Legal:RegistrationNumber"] = "1234567000",
+            ["SignetMail:Legal:ContactEmail"] = "info@test.example",
         },
     };
 
@@ -35,7 +39,7 @@ public sealed class PlatformTests
         await factory.CreateReadyClientAsync();
         var customerTid = Guid.NewGuid().ToString();
         var customer = Client(factory, Vendor, customerTid); // isti UPN, a imenik stranke
-        (await customer.PostAsJsonAsync("/api/onboarding/register", new { companyName = "Stranka" })).EnsureSuccessStatusCode();
+        (await customer.PostAsJsonAsync("/api/onboarding/register", new { acceptTerms = true, companyName = "Stranka" })).EnsureSuccessStatusCode();
         using var fromCustomer = await customer.GetAsync("/api/platform/tenants");
         Assert.Equal(HttpStatusCode.Forbidden, fromCustomer.StatusCode);
 
@@ -56,7 +60,7 @@ public sealed class PlatformTests
         await factory.CreateReadyClientAsync();
         var tid = Guid.NewGuid().ToString();
         var customer = Client(factory, "boss@kupec.example", tid);
-        (await customer.PostAsJsonAsync("/api/onboarding/register", new { companyName = "Kupec" })).EnsureSuccessStatusCode();
+        (await customer.PostAsJsonAsync("/api/onboarding/register", new { acceptTerms = true, companyName = "Kupec" })).EnsureSuccessStatusCode();
         var vendor = Client(factory, Vendor, VendorTenant);
         var id = JsonNode.Parse(await vendor.GetStringAsync("/api/platform/tenants"))!.AsArray()
             .Single(t => t!["name"]!.GetValue<string>() == "Kupec")!["id"]!.GetValue<string>();
@@ -82,7 +86,7 @@ public sealed class PlatformTests
         using var factory = Factory();
         await factory.CreateReadyClientAsync();
         var customer = Client(factory, "boss@trial.example", Guid.NewGuid().ToString());
-        (await customer.PostAsJsonAsync("/api/onboarding/register", new { companyName = "Trial d.o.o." })).EnsureSuccessStatusCode();
+        (await customer.PostAsJsonAsync("/api/onboarding/register", new { acceptTerms = true, companyName = "Trial d.o.o." })).EnsureSuccessStatusCode();
         var vendor = Client(factory, Vendor, VendorTenant);
         JsonNode Row() => JsonNode.Parse(vendor.GetStringAsync("/api/platform/tenants").Result)!.AsArray()
             .Single(t => t!["name"]!.GetValue<string>() == "Trial d.o.o.")!;

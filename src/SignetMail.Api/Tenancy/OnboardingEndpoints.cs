@@ -42,11 +42,23 @@ public static class OnboardingEndpoints
         }).RequireAuthorization();
 
         // Vpis organizacije. Prvi, ki jo vpiše, postane Lastnik.
-        group.MapPost("/register", async (RegisterRequest request, HttpContext http, TenantContext tenants, TenantProvisioner provisioner, CancellationToken ct) =>
+        group.MapPost("/register", async (RegisterRequest request, HttpContext http, TenantContext tenants, TenantProvisioner provisioner,
+            IOptions<SignetMailOptions> options, CancellationToken ct) =>
         {
             if (!tenants.MultiTenant)
             {
                 return Results.NotFound();
+            }
+
+            // Nove stranke ni mogoče sprejeti, dokler ni znan ponudnik (pogodbena stranka) in ni sprejetih pogojev.
+            if (!options.Value.Legal.IsComplete)
+            {
+                return Results.Problem("Registracija še ni odprta.", statusCode: StatusCodes.Status503ServiceUnavailable);
+            }
+
+            if (!request.AcceptTerms)
+            {
+                return Results.Problem("Za vpis je treba sprejeti pogoje uporabe in pogodbo o obdelavi podatkov.", statusCode: StatusCodes.Status400BadRequest);
             }
 
             var tid = TenantResolutionMiddleware.EntraTenantOf(http.User);
@@ -56,7 +68,7 @@ public static class OnboardingEndpoints
                 return Results.Problem("Prijava ni z Microsoft 365 računom organizacije.", statusCode: StatusCodes.Status400BadRequest);
             }
 
-            var (tenant, created) = await provisioner.EnsureAsync(tid, request.CompanyName ?? "", user.Upn, ct);
+            var (tenant, created) = await provisioner.EnsureAsync(tid, request.CompanyName ?? "", user.Upn, options.Value.Legal.TermsVersion, ct);
             return created
                 ? Results.Ok(new { registered = true, name = tenant.Name })
                 : Results.Conflict(new { error = "already_registered", message = "Organizacija je že vpisana; prosi lastnika za dostop." });
@@ -80,7 +92,7 @@ public static class OnboardingEndpoints
             var tenant = await db.Tenants.AsNoTracking().SingleAsync(t => t.Id == tenants.CurrentId, ct);
             var state = protection.CreateProtector(Purpose).Protect($"{tenant.Id:N}|{DateTimeOffset.UtcNow.Add(StateLifetime).ToUnixTimeSeconds()}");
             var redirect = AddinEndpoints.PublicBaseUrl(http, options.Value) + "/api/onboarding/consent-callback";
-            var url = $"https://login.microsoftonline.com/{Uri.EscapeDataString(tenant.EntraTenantId)}/adminconsent"
+            var url = $"https://login.microsoftonline.com/{Uri.EscapeDataString(tenant.EntraTenantId ?? "")}/adminconsent"
                       + $"?client_id={Uri.EscapeDataString(options.Value.Graph.ClientId ?? "")}"
                       + $"&redirect_uri={Uri.EscapeDataString(redirect)}&state={Uri.EscapeDataString(state)}";
             return Results.Ok(new { url });
@@ -152,5 +164,5 @@ public static class OnboardingEndpoints
         return null;
     }
 
-    public sealed record RegisterRequest(string? CompanyName);
+    public sealed record RegisterRequest(string? CompanyName, bool AcceptTerms = false);
 }

@@ -15,6 +15,9 @@ public sealed class SignetMailOptions
 
     /// <summary>Upravljanje storitve (SaaS): konzola ponudnika za stranke.</summary>
     public PlatformOptions Platform { get; set; } = new();
+
+    /// <summary>Podatki ponudnika storitve za pravne strani (/legal/…).</summary>
+    public LegalOptions Legal { get; set; } = new();
     public GoogleOptions Google { get; set; } = new();
     public McpOptions Mcp { get; set; } = new();
 
@@ -188,4 +191,37 @@ public sealed class PlatformOptions
     /// v imenik ponudnika (privzeti najemnik), nikoli iz imenika stranke.
     /// </summary>
     public List<string> Admins { get; set; } = [];
+}
+
+/// <summary>Kdo je ponudnik storitve (stranka pogodbe). Brez teh podatkov se nova stranka ne more vpisati.</summary>
+public sealed class LegalOptions
+{
+    /// <summary>Polno ime ponudnika, npr. "Ime Priimek s.p." ali "Podjetje d.o.o.".</summary>
+    public string? OperatorName { get; set; }
+
+    /// <summary>Naslov sedeža (ulica, pošta, država).</summary>
+    public string? Address { get; set; }
+
+    /// <summary>Matična številka.</summary>
+    public string? RegistrationNumber { get; set; }
+
+    /// <summary>Davčna številka oziroma ID za DDV, če ga ima ponudnik.</summary>
+    public string? VatId { get; set; }
+
+    /// <summary>E-pošta za podporo in pravna obvestila.</summary>
+    public string? ContactEmail { get; set; }
+
+    /// <summary>E-pošta za vprašanja o zasebnosti; privzeto <see cref="ContactEmail"/>.</summary>
+    public string? PrivacyEmail { get; set; }
+
+    /// <summary>Datum veljavnosti besedil (ISO), spremeni se ob vsaki spremembi pogojev.</summary>
+    public string TermsVersion { get; set; } = "2026-10-07";
+
+    public string PrivacyContact => string.IsNullOrWhiteSpace(PrivacyEmail) ? ContactEmail ?? "" : PrivacyEmail;
+
+    /// <summary>Vsi podatki, ki jih zahtevajo pogodba in obvestila o zasebnosti, so izpolnjeni.</summary>
+    public bool IsComplete =>
+        !string.IsNullOrWhiteSpace(OperatorName) && !string.IsNullOrWhiteSpace(Address)
+        && !string.IsNullOrWhiteSpace(ContactEmail)
+        && (!string.IsNullOrWhiteSpace(RegistrationNumber) || !string.IsNullOrWhiteSpace(VatId));
 }

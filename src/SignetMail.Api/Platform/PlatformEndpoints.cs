@@ -48,7 +48,7 @@ public static class PlatformEndpoints
             {
                 var state = directory.For(t.Id);
                 result.Add(new PlatformTenantDto(
-                    t.Id, t.Name, t.EntraTenantId, t.PrimaryDomain, t.Status.ToString(), t.CreatedUtc, t.ConsentedUtc,
+                    t.Id, t.Name, t.EntraTenantId ?? "", t.PrimaryDomain, t.Status.ToString(), t.CreatedUtc, t.ConsentedUtc,
                     LicenseDto.From(await license.GetStatusForAsync(t.Id, ct)),
                     state.Count, state.LastSyncUtc, state.LastError, t.Id == tenants.DefaultId));
             }

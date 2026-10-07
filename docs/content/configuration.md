@@ -41,6 +41,22 @@ In the cloud setup you normally touch only `.env`; `docker-compose.yml` maps it 
 | `DefaultTemplate` | `default` | Identifier of the fallback signature. |
 | `MultiTenant` | `false` | Hosted-service mode: one server serves many customer organizations (tenants), each with fully separated data, directory and licence. Leave `false` for a self-hosted single-organization install; existing data is kept in an automatically created default tenant. |
 
+### Hosted service operator — `SignetMail:Platform` and `SignetMail:Legal`
+
+Only needed when you run SignetMail as a service for other organizations (`MultiTenant=true`).
+
+| Key | Description |
+|---|---|
+| `Platform:Admins` | UPNs of service administrators. They see the **Customers** page (suspend, extend trial, apply license keys) and only when signed in to the provider's own directory. |
+| `Legal:OperatorName` | Legal name of the provider (the contracting party), for example `Name Surname s.p.` or `Company d.o.o.`. |
+| `Legal:Address` | Registered address. |
+| `Legal:RegistrationNumber`, `Legal:VatId` | Company registration number and/or tax/VAT ID (at least one). |
+| `Legal:ContactEmail` | Support and legal contact. |
+| `Legal:PrivacyEmail` | Privacy contact; defaults to `ContactEmail`. |
+| `Legal:TermsVersion` | Version date (ISO) shown on the pages and recorded when a customer accepts. Change it whenever the terms change. |
+
+The terms of service, privacy notice, data processing agreement and subprocessor list are published at `/legal/terms`, `/legal/privacy`, `/legal/dpa` and `/legal/subprocessors` (add `?lang=en` for English). **Until the operator details are complete, the pages return 404 and new customers cannot register.** The texts are a starting point: have a lawyer review them before you sign customers.
+
 ### Directory — `SignetMail:Directory`
 
 | Key | Default | Description |

@@ -1,4 +1,4 @@
-import { Body1, Button, Caption1, Field, Input, MessageBar, MessageBarBody, Spinner, Title2 } from "@fluentui/react-components";
+import { Body1, Button, Caption1, Checkbox, Field, Input, MessageBar, MessageBarBody, Spinner, Title2 } from "@fluentui/react-components";
 import {
   ArrowExitRegular,
   BuildingMultipleRegular,
@@ -131,6 +131,7 @@ export function App({ auth }: { auth: AuthClient }) {
 function OnboardingPage({ auth }: { auth: AuthClient }) {
   const { t } = useI18n();
   const [company, setCompany] = useState("");
+  const [accepted, setAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -138,7 +139,7 @@ function OnboardingPage({ auth }: { auth: AuthClient }) {
     setBusy(true);
     setError(null);
     new PortalApi(auth)
-      .registerOrganization(company.trim())
+      .registerOrganization(company.trim(), accepted)
       .then(() => window.location.assign("/portal/"))
       .catch((e: unknown) => {
         setError(errorText(e));
@@ -153,12 +154,32 @@ function OnboardingPage({ auth }: { auth: AuthClient }) {
       <Field label={t("onboarding.company")}>
         <Input value={company} onChange={(_, d) => setCompany(d.value)} />
       </Field>
+      <Checkbox
+        checked={accepted}
+        onChange={(_, d) => setAccepted(d.checked === true)}
+        label={
+          <span>
+            {t("onboarding.accept")}{" "}
+            <a href="/legal/terms" target="_blank" rel="noreferrer">
+              {t("onboarding.terms")}
+            </a>
+            ,{" "}
+            <a href="/legal/dpa" target="_blank" rel="noreferrer">
+              {t("onboarding.dpa")}
+            </a>{" "}
+            {t("onboarding.and")}{" "}
+            <a href="/legal/privacy" target="_blank" rel="noreferrer">
+              {t("onboarding.privacy")}
+            </a>
+          </span>
+        }
+      />
       {error && (
         <MessageBar intent="error">
           <MessageBarBody>{error}</MessageBarBody>
         </MessageBar>
       )}
-      <Button appearance="primary" disabled={busy || company.trim().length < 2} onClick={register}>
+      <Button appearance="primary" disabled={busy || !accepted || company.trim().length < 2} onClick={register}>
         {busy ? t("onboarding.registering") : t("onboarding.register")}
       </Button>
       <Button icon={<ArrowExitRegular />} appearance="subtle" onClick={() => void auth.signOut().then(() => window.location.reload())}>

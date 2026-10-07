@@ -102,7 +102,8 @@ export class PortalApi {
 
   /** SaaS vpis: ali je organizacija prijavljenega uporabnika že vpisana (404 = enonajemniški način). */
   onboardingStatus = () => this.send<{ registered: boolean; name?: string | null; consented?: boolean }>("GET", "/api/onboarding/status");
-  registerOrganization = (companyName: string) => this.send<{ registered: boolean }>("POST", "/api/onboarding/register", { companyName });
+  registerOrganization = (companyName: string, acceptTerms: boolean) =>
+    this.send<{ registered: boolean }>("POST", "/api/onboarding/register", { companyName, acceptTerms });
   consentUrl = () => this.send<{ url: string }>("GET", "/api/onboarding/consent-url");
 
   organizations = () => this.request<Organization[]>("GET", "/organizations");

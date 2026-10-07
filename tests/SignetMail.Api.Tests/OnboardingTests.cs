@@ -10,7 +10,7 @@ namespace SignetMail.Api.Tests;
 /// <summary>Večnajemniški način: vpis stranke, ločenost podatkov in zavrnitev neregistriranih/ustavljenih najemnikov.</summary>
 public sealed class OnboardingTests
 {
-    private static ApiFactory MultiTenantFactory() => new() { Settings = new() { ["SignetMail:MultiTenant"] = "true" } };
+    private static ApiFactory MultiTenantFactory() => new() { Settings = new() { ["SignetMail:MultiTenant"] = "true", ["SignetMail:Legal:OperatorName"] = "Test s.p.", ["SignetMail:Legal:Address"] = "Ulica 1, 2000 Maribor", ["SignetMail:Legal:RegistrationNumber"] = "1234567000", ["SignetMail:Legal:ContactEmail"] = "info@test.example" } };
 
     private static HttpClient Client(ApiFactory factory, string upn, string tid)
     {
@@ -35,7 +35,7 @@ public sealed class OnboardingTests
         Assert.Equal(HttpStatusCode.Forbidden, blocked.StatusCode);
         Assert.Contains("tenant_not_registered", await blocked.Content.ReadAsStringAsync());
 
-        using var registered = await boss.PostAsJsonAsync("/api/onboarding/register", new { companyName = "Acme d.o.o." });
+        using var registered = await boss.PostAsJsonAsync("/api/onboarding/register", new { acceptTerms = true, companyName = "Acme d.o.o." });
         Assert.Equal(HttpStatusCode.OK, registered.StatusCode);
 
         using var me = await boss.GetAsync("/api/portal/me");
@@ -44,7 +44,7 @@ public sealed class OnboardingTests
         Assert.Equal("Acme d.o.o.", organizations.Single()!["name"]!.GetValue<string>());
 
         // Drug uporabnik iste organizacije ne more znova vpisati organizacije.
-        using var again = await Client(factory, "other@acme.example", tid).PostAsJsonAsync("/api/onboarding/register", new { companyName = "X" });
+        using var again = await Client(factory, "other@acme.example", tid).PostAsJsonAsync("/api/onboarding/register", new { acceptTerms = true, companyName = "X" });
         Assert.Equal(HttpStatusCode.Conflict, again.StatusCode);
     }
 
@@ -55,8 +55,8 @@ public sealed class OnboardingTests
         await factory.CreateReadyClientAsync();
         var a = Client(factory, "a@a.example", Guid.NewGuid().ToString());
         var b = Client(factory, "b@b.example", Guid.NewGuid().ToString());
-        (await a.PostAsJsonAsync("/api/onboarding/register", new { companyName = "Alfa" })).EnsureSuccessStatusCode();
-        (await b.PostAsJsonAsync("/api/onboarding/register", new { companyName = "Beta" })).EnsureSuccessStatusCode();
+        (await a.PostAsJsonAsync("/api/onboarding/register", new { acceptTerms = true, companyName = "Alfa" })).EnsureSuccessStatusCode();
+        (await b.PostAsJsonAsync("/api/onboarding/register", new { acceptTerms = true, companyName = "Beta" })).EnsureSuccessStatusCode();
 
         var forA = JsonNode.Parse(await a.GetStringAsync("/api/portal/organizations"))!.AsArray();
         var forB = JsonNode.Parse(await b.GetStringAsync("/api/portal/organizations"))!.AsArray();
@@ -72,7 +72,7 @@ public sealed class OnboardingTests
         await factory.CreateReadyClientAsync();
         var tid = Guid.NewGuid().ToString();
         var client = Client(factory, "boss@gama.example", tid);
-        (await client.PostAsJsonAsync("/api/onboarding/register", new { companyName = "Gama" })).EnsureSuccessStatusCode();
+        (await client.PostAsJsonAsync("/api/onboarding/register", new { acceptTerms = true, companyName = "Gama" })).EnsureSuccessStatusCode();
 
         await using (var scope = factory.Services.CreateAsyncScope())
         {
@@ -95,7 +95,7 @@ public sealed class OnboardingTests
         await factory.CreateReadyClientAsync();
         var tid = Guid.NewGuid().ToString();
         var owner = Client(factory, "boss@delta.example", tid);
-        (await owner.PostAsJsonAsync("/api/onboarding/register", new { companyName = "Delta" })).EnsureSuccessStatusCode();
+        (await owner.PostAsJsonAsync("/api/onboarding/register", new { acceptTerms = true, companyName = "Delta" })).EnsureSuccessStatusCode();
 
         var url = JsonNode.Parse(await owner.GetStringAsync("/api/onboarding/consent-url"))!["url"]!.GetValue<string>();
         Assert.Contains($"/{tid}/adminconsent", url);
@@ -124,5 +124,44 @@ public sealed class OnboardingTests
         var client = await factory.CreateUserClientAsync("ana.novak@primer.si");
         using var response = await client.GetAsync("/api/onboarding/status");
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Registration_requires_accepted_terms_and_a_configured_operator()
+    {
+        using var factory = MultiTenantFactory();
+        await factory.CreateReadyClientAsync();
+        var client = Client(factory, "boss@nope.example", Guid.NewGuid().ToString());
+        using var declined = await client.PostAsJsonAsync("/api/onboarding/register", new { companyName = "Nope", acceptTerms = false });
+        Assert.Equal(HttpStatusCode.BadRequest, declined.StatusCode);
+
+        using var noOperator = new ApiFactory { Settings = new() { ["SignetMail:MultiTenant"] = "true" } };
+        await noOperator.CreateReadyClientAsync();
+        using var closed = await Client(noOperator, "boss@nope.example", Guid.NewGuid().ToString())
+            .PostAsJsonAsync("/api/onboarding/register", new { companyName = "Nope", acceptTerms = true });
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, closed.StatusCode);
+    }
+
+    [Fact]
+    public async Task Legal_pages_are_published_only_with_a_known_operator()
+    {
+        using var configured = MultiTenantFactory();
+        var client = await configured.CreateReadyClientAsync();
+        foreach (var page in new[] { "terms", "privacy", "dpa", "subprocessors" })
+        {
+            foreach (var lang in new[] { "sl", "en" })
+            {
+                var html = await client.GetStringAsync($"/legal/{page}?lang={lang}");
+                Assert.Contains(page == "subprocessors" ? "Hetzner" : "Test s.p.", html);
+                Assert.DoesNotContain("{{", html);
+            }
+        }
+
+        using var missing = await client.GetAsync("/legal/unknown");
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+
+        using var bare = new ApiFactory();
+        using var hidden = await (await bare.CreateReadyClientAsync()).GetAsync("/legal/terms");
+        Assert.Equal(HttpStatusCode.NotFound, hidden.StatusCode);
     }
 }

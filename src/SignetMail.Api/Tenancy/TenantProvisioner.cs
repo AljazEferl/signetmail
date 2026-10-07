@@ -11,7 +11,7 @@ public sealed class TenantProvisioner(IServiceScopeFactory scopes, TenantContext
     public const string Actor = "onboarding";
 
     /// <summary>Vrne obstoječega najemnika z istim Entra ID ali ustvari novega. <paramref name="created"/> pove, kaj se je zgodilo.</summary>
-    public async Task<(TenantInfo Tenant, bool Created)> EnsureAsync(string entraTenantId, string companyName, string ownerUpn, CancellationToken cancellationToken)
+    public async Task<(TenantInfo Tenant, bool Created)> EnsureAsync(string entraTenantId, string companyName, string ownerUpn, string termsVersion, CancellationToken cancellationToken)
     {
         var existing = await store.FindByEntraAsync(entraTenantId, cancellationToken);
         if (existing is not null)
@@ -37,14 +37,14 @@ public sealed class TenantProvisioner(IServiceScopeFactory scopes, TenantContext
         using (tenants.Use(tenant.Id))
         {
             await using var scope = scopes.CreateAsyncScope();
-            await SeedAsync(scope.ServiceProvider.GetRequiredService<SignetMailDbContext>(), tenant, ownerUpn.Trim().ToLowerInvariant(), cancellationToken);
+            await SeedAsync(scope.ServiceProvider.GetRequiredService<SignetMailDbContext>(), tenant, ownerUpn.Trim().ToLowerInvariant(), termsVersion, cancellationToken);
         }
 
         await store.ReloadAsync(cancellationToken);
         return (store.Get(tenant.Id)!, true);
     }
 
-    private async Task SeedAsync(SignetMailDbContext db, Tenant tenant, string ownerUpn, CancellationToken cancellationToken)
+    private async Task SeedAsync(SignetMailDbContext db, Tenant tenant, string ownerUpn, string termsVersion, CancellationToken cancellationToken)
     {
         var settings = options.Value;
         var root = new Organization { Slug = settings.Portal.RootOrganizationSlug, Name = tenant.Name };
@@ -105,6 +105,7 @@ public sealed class TenantProvisioner(IServiceScopeFactory scopes, TenantContext
             ScopeType = ScopeType.Global,
             CreatedBy = Actor,
         });
+        db.AddAudit(ownerUpn, "tenant.terms", "Tenant", tenant.Id, root.Id, $"Sprejeti pogoji uporabe in pogodba o obdelavi podatkov (različica {termsVersion}).");
         db.AddAudit(Actor, "tenant.create", "Tenant", tenant.Id, root.Id, $"Organizacija {tenant.Name} vpisana; prvi lastnik {ownerUpn}.");
         await db.SaveChangesAsync(cancellationToken);
     }

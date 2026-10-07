@@ -63,7 +63,7 @@ public sealed class TenantStore(IServiceScopeFactory scopes, TimeProvider time)
         await using var scope = scopes.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<SignetMailDbContext>();
         var all = await db.Tenants.AsNoTracking().ToListAsync(cancellationToken);
-        var infos = all.Select(t => new TenantInfo(t.Id, t.Name, t.EntraTenantId, t.Status, t.ConsentedUtc)).ToList();
+        var infos = all.Select(t => new TenantInfo(t.Id, t.Name, t.EntraTenantId ?? "", t.Status, t.ConsentedUtc)).ToList();
         _byId = infos.ToDictionary(t => t.Id);
         _byEntra = infos.Where(t => !string.IsNullOrWhiteSpace(t.EntraTenantId))
             .GroupBy(t => t.EntraTenantId.ToLowerInvariant())
