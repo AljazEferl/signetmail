@@ -139,6 +139,31 @@ export function LicensePage() {
               </Button>
             </div>
           </div>
+          {me.isOwner && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 24 }}>
+              <h2>{t("license.export.title")}</h2>
+              <Caption1 className="muted">{t("license.export.body")}</Caption1>
+              <div>
+                <Button
+                  onClick={() =>
+                    void api
+                      .exportData()
+                      .then((blob) => {
+                        const url = URL.createObjectURL(blob);
+                        const link = document.createElement("a");
+                        link.href = url;
+                        link.download = "signetmail-export.json";
+                        link.click();
+                        URL.revokeObjectURL(url);
+                      })
+                      .catch(fail)
+                  }
+                >
+                  {t("license.export.button")}
+                </Button>
+              </div>
+            </div>
+          )}
         </>
       )}
     </div>

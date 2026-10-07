@@ -67,9 +67,10 @@ services:
       ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
       SignetMail__PublicUrl: https://${SIGNETMAIL_HOST}
       # Prijava (portal in add-in) — ena registracija aplikacije v Entra ID
-      AzureAd__TenantId: ${ENTRA_TENANT_ID}
+      # AUTH_TENANT=organizations za večnajemniški način (prijava z M365 katere koli stranke)
+      AzureAd__TenantId: ${AUTH_TENANT:-${ENTRA_TENANT_ID}}
       AzureAd__ClientId: ${ENTRA_CLIENT_ID}
-      SignetMail__Portal__TenantId: ${ENTRA_TENANT_ID}
+      SignetMail__Portal__TenantId: ${AUTH_TENANT:-${ENTRA_TENANT_ID}}
       SignetMail__Portal__ClientId: ${ENTRA_CLIENT_ID}
       SignetMail__Portal__ApiScope: api://${ENTRA_CLIENT_ID}/access_as_user
       SignetMail__Portal__Owners__0: ${PORTAL_OWNER}
@@ -79,6 +80,17 @@ services:
       SignetMail__Graph__ClientId: ${ENTRA_CLIENT_ID}
       SignetMail__Graph__CertificatePath: /certs/graph.pfx
       SignetMail__Graph__CertificatePassword: ${GRAPH_CERT_PASSWORD}
+      # Storitev za več strank (privzeto izklopljeno = ena organizacija). Glej docs: configuration.md
+      SignetMail__MultiTenant: ${SIGNETMAIL_MULTITENANT:-false}
+      SignetMail__Platform__Admins__0: ${PLATFORM_ADMIN:-}
+      SignetMail__Platform__AutoApprove: ${PLATFORM_AUTOAPPROVE:-false}
+      # Zasilno stikalo ob incidentu: true = strežnik odgovarja samo na /health
+      SignetMail__Platform__Lockdown: ${LOCKDOWN:-false}
+      SignetMail__Legal__OperatorName: ${LEGAL_OPERATOR:-}
+      SignetMail__Legal__Address: ${LEGAL_ADDRESS:-}
+      SignetMail__Legal__RegistrationNumber: ${LEGAL_REG:-}
+      SignetMail__Legal__VatId: ${LEGAL_VAT:-}
+      SignetMail__Legal__ContactEmail: ${LEGAL_EMAIL:-}
     volumes:
       - ./data:/app/data
       - ./certs:/certs:ro

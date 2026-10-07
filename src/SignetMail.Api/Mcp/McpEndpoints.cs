@@ -20,9 +20,9 @@ public static class McpEndpoints
     public static void MapMcp(this IEndpointRouteBuilder app)
     {
         app.MapPost("/mcp", (HttpContext http, ApiTokenService tokens, McpServer server, TenantContext tenants, TenantStore store, IOptions<SignetMailOptions> options) =>
-            HandleAsync(http, null, tokens, server, tenants, store, options.Value)).AllowAnonymous();
+            HandleAsync(http, null, tokens, server, tenants, store, options.Value)).AllowAnonymous().RequireRateLimiting("mcp");
         app.MapPost("/mcp/{token}", (string token, HttpContext http, ApiTokenService tokens, McpServer server, TenantContext tenants, TenantStore store, IOptions<SignetMailOptions> options) =>
-            HandleAsync(http, token, tokens, server, tenants, store, options.Value)).AllowAnonymous();
+            HandleAsync(http, token, tokens, server, tenants, store, options.Value)).AllowAnonymous().RequireRateLimiting("mcp");
 
         // Strežnik ne pošilja sporočil sam (brez SSE) in ne vodi sej, zato GET in DELETE nista podprta.
         app.MapMethods("/mcp", ["GET", "DELETE"], NotAllowed).AllowAnonymous();

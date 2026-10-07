@@ -77,3 +77,7 @@ node site/build.mjs          # v korenu repozitorija; zapiše v deploy/cloud/sit
 ```
 
 Na strežnik prenesi celotno mapo (z `scp -r deploy/cloud/site/*` v `/opt/signetmail/cloud/site/`), `Caddyfile` in `sudo docker compose up -d`. Pisave so lokalne (brez Google Fonts). Sliki `og.png` in `apple-touch-icon.png` se ponovno ustvarita z `python3 site/make-images.py`.
+
+## Večnajemniški način (SaaS) — spremenljivke v `.env`
+
+Privzeto vse ostane enonajemniško. Za več strank dodaj v `.env`: `SIGNETMAIL_MULTITENANT=true`, `AUTH_TENANT=organizations`, `PLATFORM_ADMIN=<tvoj UPN>`, podatke ponudnika `LEGAL_OPERATOR`, `LEGAL_ADDRESS`, `LEGAL_REG` ali `LEGAL_VAT`, `LEGAL_EMAIL`. Nove stranke čakajo na tvojo odobritev v portalu (Stranke). Ob incidentu: `LOCKDOWN=true` in `docker compose up -d`.

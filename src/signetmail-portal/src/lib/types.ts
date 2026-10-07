@@ -312,7 +312,7 @@ export interface PlatformTenant {
   name: string;
   entraTenantId: string;
   primaryDomain: string | null;
-  status: "Active" | "Suspended";
+  status: "Active" | "Suspended" | "Pending";
   createdUtc: string;
   consentedUtc: string | null;
   license: License;

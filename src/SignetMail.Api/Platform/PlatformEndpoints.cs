@@ -91,6 +91,40 @@ public static class PlatformEndpoints
             return Results.NoContent();
         });
 
+        // Trajni izbris stranke (samo ustavljena ali čakajoča, ime je treba potrditi).
+        group.MapDelete("/tenants/{id:guid}", async (Guid id, string? confirm, HttpContext http, TenantContext tenants,
+            SignetMailDbContext db, TenantEraser eraser, IOptions<SignetMailOptions> options, CancellationToken ct) =>
+        {
+            if (!IsPlatformAdmin(http, tenants, options.Value))
+            {
+                return Results.StatusCode(StatusCodes.Status403Forbidden);
+            }
+
+            if (id == tenants.DefaultId)
+            {
+                return Results.Problem("Najemnika ponudnika ni mogoče izbrisati.", statusCode: StatusCodes.Status400BadRequest);
+            }
+
+            var tenant = await db.Tenants.AsNoTracking().SingleOrDefaultAsync(t => t.Id == id, ct);
+            if (tenant is null)
+            {
+                return Results.NotFound();
+            }
+
+            if (tenant.Status == TenantStatus.Active)
+            {
+                return Results.Problem("Najprej ustavite stranko.", statusCode: StatusCodes.Status409Conflict);
+            }
+
+            if (!string.Equals(confirm, tenant.Name, StringComparison.Ordinal))
+            {
+                return Results.Problem("Za izbris vpišite točno ime stranke (parameter confirm).", statusCode: StatusCodes.Status400BadRequest);
+            }
+
+            await eraser.DeleteAsync(id, ct);
+            return Results.NoContent();
+        });
+
         group.MapPost("/tenants/{id:guid}/trial", async (Guid id, ExtendTrialInput input, HttpContext http, TenantContext tenants,
             SignetMailDbContext db, LicenseService license, IOptions<SignetMailOptions> options, CancellationToken ct) =>
         {

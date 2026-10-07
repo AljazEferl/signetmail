@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authentication.Negotiate;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Identity.Web;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -72,6 +73,7 @@ builder.Services.AddSingleton<GroupMembershipService>();
 builder.Services.AddSingleton<DirectorySyncService>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<DirectorySyncService>());
 builder.Services.AddSingleton<TenantProvisioner>();
+builder.Services.AddSingleton<TenantEraser>();
 builder.Services.AddScoped<RuleExpiry>();
 builder.Services.AddHostedService<RuleExpiryService>();
 
@@ -153,6 +155,19 @@ if (devAuthEnabled)
 
 builder.Services.AddAuthorization();
 
+// ---------- Omejitev hitrosti (zaščita vpisa in žetonov pred zlorabo) ----------
+static string ClientKey(HttpContext context) => context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+builder.Services.AddRateLimiter(limiter =>
+{
+    limiter.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    limiter.AddPolicy("register", context => System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+        ClientKey(context), _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromHours(1) }));
+    limiter.AddPolicy("consent", context => System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+        ClientKey(context), _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromHours(1) }));
+    limiter.AddPolicy("mcp", context => System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+        ClientKey(context), _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions { PermitLimit = 600, Window = TimeSpan.FromMinutes(1) }));
+});
+
 // ---------- CORS (Outlook add-in in admin portal tečeta v brskalniku na drugem izvoru) ----------
 const string CorsPolicy = "SignetMailClients";
 builder.Services.AddCors(options => options.AddPolicy(CorsPolicy, policy => policy
@@ -172,6 +187,22 @@ await using (var scope = app.Services.CreateAsyncScope())
 await app.Services.GetRequiredService<TenantStore>().ReloadAsync();
 
 app.UseSecurity(signetmail);
+
+// Zasilno stikalo (SignetMail:Platform:Lockdown=true): ob incidentu strežnik odgovarja samo na /health.
+if (signetmail.Platform.Lockdown)
+{
+    app.Use(async (context, next) =>
+    {
+        if (context.Request.Path.StartsWithSegments("/health"))
+        {
+            await next();
+            return;
+        }
+
+        context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+        await context.Response.WriteAsync("SignetMail is temporarily unavailable.");
+    });
+}
 
 // Dokumentacija: /docs/ vrne index.html (zgradi jo docs/build.mjs ob gradnji slike).
 // (UseDefaultFiles z RequestPath bi iskal index.html v korenu wwwroot, zato preusmerimo ročno.)
@@ -200,6 +231,12 @@ app.UseStaticFiles();
 
 // CORS pred avtentikacijo: preflight (OPTIONS) nima žetona in mora uspeti brez prijave.
 app.UseCors(CorsPolicy);
+// (Omejevalnik hitrosti že teče v UseSecurity; tu samo, če je tamkajšnja splošna omejitev izklopljena.)
+if (signetmail.Security.RateLimitPerMinute <= 0)
+{
+    app.UseRateLimiter();
+}
+
 app.UseAuthentication();
 // Večnajemniški način: najemnik po zahtevku "tid" iz žetona (v enonajemniškem načinu ne naredi nič).
 app.UseMiddleware<TenantResolutionMiddleware>();

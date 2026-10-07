@@ -25,6 +25,7 @@ public sealed class TenantProvisioner(IServiceScopeFactory scopes, TenantContext
             Name = companyName.Length > 200 ? companyName[..200] : companyName,
             EntraTenantId = entraTenantId.ToLowerInvariant(),
             PrimaryDomain = ownerUpn[(ownerUpn.IndexOf('@') + 1)..].ToLowerInvariant(),
+            Status = options.Value.Platform.AutoApprove ? TenantStatus.Active : TenantStatus.Pending,
         };
 
         await using (var scope = scopes.CreateAsyncScope())

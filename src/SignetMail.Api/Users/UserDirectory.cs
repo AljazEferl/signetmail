@@ -113,6 +113,9 @@ public sealed class UserDirectory(TenantContext tenants)
     /// <summary>Imenik določenega najemnika (ustvari se ob prvi uporabi).</summary>
     public TenantDirectory For(Guid tenantId) => _byTenant.GetOrAdd(tenantId, _ => new TenantDirectory());
 
+    /// <summary>Odstrani imenik najemnika iz pomnilnika (ob izbrisu stranke).</summary>
+    public void Forget(Guid tenantId) => _byTenant.TryRemove(tenantId, out _);
+
     private TenantDirectory Current => For(tenants.CurrentId);
 
     public int Count => Current.Count;

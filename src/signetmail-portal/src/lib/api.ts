@@ -97,11 +97,12 @@ export class PortalApi {
 
   platformTenants = () => this.send<PlatformTenant[]>("GET", "/api/platform/tenants");
   setTenantStatus = (id: string, status: "Active" | "Suspended") => this.send<void>("POST", `/api/platform/tenants/${id}/status`, { status });
+  deleteTenant = (id: string, confirm: string) => this.send<void>("DELETE", `/api/platform/tenants/${id}?confirm=${encodeURIComponent(confirm)}`);
   extendTenantTrial = (id: string, days: number) => this.send<void>("POST", `/api/platform/tenants/${id}/trial`, { days });
   setTenantLicense = (id: string, key: string) => this.send<void>("PUT", `/api/platform/tenants/${id}/license`, { key });
 
   /** SaaS vpis: ali je organizacija prijavljenega uporabnika že vpisana (404 = enonajemniški način). */
-  onboardingStatus = () => this.send<{ registered: boolean; name?: string | null; consented?: boolean }>("GET", "/api/onboarding/status");
+  onboardingStatus = () => this.send<{ registered: boolean; name?: string | null; consented?: boolean; status?: string | null }>("GET", "/api/onboarding/status");
   registerOrganization = (companyName: string, acceptTerms: boolean) =>
     this.send<{ registered: boolean }>("POST", "/api/onboarding/register", { companyName, acceptTerms });
   consentUrl = () => this.send<{ url: string }>("GET", "/api/onboarding/consent-url");
@@ -153,6 +154,13 @@ export class PortalApi {
   /** CSV s statistiko (z glavo za prijavo, zato ne gre za navadno povezavo). */
   async campaignStatsCsv(id: string): Promise<Blob> {
     const response = await this.fetchFn(`/api/portal/campaigns/${id}/stats.csv`, { headers: await this.auth.headers() });
+    if (!response.ok) throw new ApiError(await errorMessage(response), response.status);
+    return response.blob();
+  }
+
+  /** Izvoz vseh podatkov organizacije (JSON; samo Lastnik). */
+  async exportData(): Promise<Blob> {
+    const response = await this.fetchFn("/api/portal/export", { headers: await this.auth.headers() });
     if (!response.ok) throw new ApiError(await errorMessage(response), response.status);
     return response.blob();
   }

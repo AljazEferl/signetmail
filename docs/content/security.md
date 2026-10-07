@@ -52,6 +52,35 @@ The publishing workflow is a security control:
 - Logs contain technical request information; they are rotated and not shipped anywhere by default.
 - Document SignetMail in your record of processing activities and, if you operate it for other companies, agree a data-processing agreement with them.
 
+## Hosted service: if the server is compromised
+
+When SignetMail runs as a service for several companies, the operator's server is a high-value target. This is what is limited by design, and what is not.
+
+**Limited by design**
+
+- **Tenant isolation:** every row carries a tenant id and every query is filtered by it; a customer's sign-in can only ever see its own data.
+- **Read-only directory access:** the service holds a certificate that can read user profiles (name, title, phone, department) of consenting customers. It cannot read mail, files or chats, and cannot change anything in a customer's Microsoft 365. The directory is held in memory only, not stored in the database.
+- **No customer secrets in the database:** customers sign in with their own Microsoft 365; there are no customer passwords. Connection tokens are stored as hashes.
+- **Customer-side kill switch:** a customer's Global Administrator can delete the SignetMail enterprise application at any time; the service's access to that directory ends immediately, whatever happens on our side.
+- **Registration abuse:** new organizations wait for approval, registration is rate limited, and suspended or pending organizations get no access.
+- **Backups** are encrypted before leaving the server.
+
+**Not eliminated (be honest with customers)**
+
+- An attacker with full control of the server can read the directory data of all consenting customers while the certificate is valid, and can change the signatures that are delivered, for example by inserting a malicious link. Mitigations: the approval workflow and version history for changes, the audit log, monitoring of `/health` and unusual changes, and the steps below.
+
+**Incident response**
+
+1. Set `LOCKDOWN=true` in `/opt/signetmail/cloud/.env` and run `docker compose up -d` — the service now answers only `/health`.
+2. In Entra ID, remove the certificate from the app registration (Certificates & secrets). This cuts Graph access for every customer at once.
+3. Rotate the certificate, `GRAPH_CERT_PASSWORD`, the backup key and server SSH keys; rebuild the server from a clean image if its integrity is in doubt.
+4. Review the audit log of each tenant for unexpected template or rule changes before re-enabling.
+5. Notify affected customers without undue delay and, where personal data is concerned, the Information Commissioner within 72 hours, as the data processing agreement requires.
+
+**Customer data rights:** an Owner can download all data of their organization from the License page (JSON export). On termination the operator deletes the organization from the Customers page (suspend it first, then delete with name confirmation).
+
+**Further hardening (planned):** keep the signing key for Graph in a managed key vault or HSM so it cannot be copied from the server, and sign delivered signature content so the add-in can reject tampered output.
+
 ## Reporting a vulnerability
 
 If you find a security issue, do not open a public issue. Contact the maintainers privately (see the project repository) with steps to reproduce.

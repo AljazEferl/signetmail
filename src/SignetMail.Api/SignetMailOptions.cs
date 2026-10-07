@@ -191,6 +191,15 @@ public sealed class PlatformOptions
     /// v imenik ponudnika (privzeti najemnik), nikoli iz imenika stranke.
     /// </summary>
     public List<string> Admins { get; set; } = [];
+
+    /// <summary>
+    /// Nove stranke so takoj aktivne. Privzeto false: stranka po vpisu čaka na potrditev ponudnika
+    /// (preprečuje, da bi nekdo vpisal tuje podjetje in postal njegov Lastnik).
+    /// </summary>
+    public bool AutoApprove { get; set; }
+
+    /// <summary>Zasilno stikalo: ko je true, strežnik odgovarja samo na /health (vse ostalo 503). Nastavi in ponovno zaženi.</summary>
+    public bool Lockdown { get; set; }
 }
 
 /// <summary>Kdo je ponudnik storitve (stranka pogodbe). Brez teh podatkov se nova stranka ne more vpisati.</summary>

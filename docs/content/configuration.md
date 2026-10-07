@@ -48,6 +48,8 @@ Only needed when you run SignetMail as a service for other organizations (`Multi
 | Key | Description |
 |---|---|
 | `Platform:Admins` | UPNs of service administrators. They see the **Customers** page (suspend, extend trial, apply license keys) and only when signed in to the provider's own directory. |
+| `Platform:AutoApprove` | `false` | Default: a newly registered organization is **Pending** until a service administrator approves it on the Customers page. This stops anyone from registering another company's directory and becoming its Owner. Set `true` only for tests. |
+| `Platform:Lockdown` | `false` | Emergency switch: when `true` the server answers only `/health` (503 elsewhere). Use it during an incident, then rotate secrets (see [Security](security.md)). |
 | `Legal:OperatorName` | Legal name of the provider (the contracting party), for example `Name Surname s.p.` or `Company d.o.o.`. |
 | `Legal:Address` | Registered address. |
 | `Legal:RegistrationNumber`, `Legal:VatId` | Company registration number and/or tax/VAT ID (at least one). |

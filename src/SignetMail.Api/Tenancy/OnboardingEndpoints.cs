@@ -70,9 +70,9 @@ public static class OnboardingEndpoints
 
             var (tenant, created) = await provisioner.EnsureAsync(tid, request.CompanyName ?? "", user.Upn, options.Value.Legal.TermsVersion, ct);
             return created
-                ? Results.Ok(new { registered = true, name = tenant.Name })
+                ? Results.Ok(new { registered = true, name = tenant.Name, status = tenant.Status.ToString() })
                 : Results.Conflict(new { error = "already_registered", message = "Organizacija je že vpisana; prosi lastnika za dostop." });
-        }).RequireAuthorization();
+        }).RequireAuthorization().RequireRateLimiting("register");
 
         // Povezava za administratorsko soglasje (Global Admin imenika stranke). Samo Lastnik.
         group.MapGet("/consent-url", async (HttpContext http, TenantContext tenants, SignetMailDbContext db, IDataProtectionProvider protection,
@@ -136,7 +136,7 @@ public static class OnboardingEndpoints
             // Prvi prenos imenika takoj, ne šele ob naslednji uri.
             _ = Task.Run(() => sync.SyncTenantAsync(row.Id, CancellationToken.None), CancellationToken.None);
             return Results.Redirect("/portal/?consent=ok");
-        }).AllowAnonymous();
+        }).AllowAnonymous().RequireRateLimiting("consent");
     }
 
     internal static Guid? ReadState(IDataProtectionProvider protection, string? state, TimeProvider time)

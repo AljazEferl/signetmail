@@ -53,6 +53,7 @@ public static partial class PortalEndpoints
             });
 
         portal.MapGet("/me", GetMe);
+        portal.MapGet("/export", ExportData);
 
         portal.MapGet("/organizations", ListOrganizations);
         portal.MapPost("/organizations", CreateOrganization);
@@ -195,6 +196,30 @@ public static partial class PortalEndpoints
             && tenants.CurrentId != tenants.DefaultId && store.Get(tenants.CurrentId) is { ConsentedUtc: null };
         return Results.Ok(new MeDto(access.User.Upn, access.User.DisplayName, access.GlobalRole, access.IsOwner, access.HasAnyRole, access.User.GroupsOverage, consentRequired,
             SignetMail.Api.Platform.PlatformEndpoints.IsPlatformAdmin(http, tenants, options.Value)));
+    }
+
+    /// <summary>Izvoz vseh podatkov stranke (predloge, pravila, kampanje, dostopi, dnevnik) v JSON. Samo Lastnik; brez žetonov in licenčnih zapisov.</summary>
+    private static async Task<IResult> ExportData(HttpContext http, SignetMailDbContext db, TimeProvider time, CancellationToken ct)
+    {
+        if (!Access(http).IsOwner)
+        {
+            return Forbidden("Podatke lahko izvozi samo Lastnik.");
+        }
+
+        var export = new
+        {
+            exportedUtc = time.GetUtcNow(),
+            organizations = await db.Organizations.AsNoTracking().ToListAsync(ct),
+            templates = await db.Templates.AsNoTracking().ToListAsync(ct),
+            templateVersions = await db.TemplateVersions.AsNoTracking().ToListAsync(ct),
+            rules = await db.Rules.AsNoTracking().ToListAsync(ct),
+            campaigns = await db.Campaigns.AsNoTracking().ToListAsync(ct),
+            campaignStats = await db.CampaignStats.AsNoTracking().ToListAsync(ct),
+            roleAssignments = await db.RoleAssignments.AsNoTracking().ToListAsync(ct),
+            audit = await db.Audit.AsNoTracking().OrderBy(a => a.TimestampUtc).ToListAsync(ct),
+        };
+        http.Response.Headers.ContentDisposition = $"attachment; filename=\"signetmail-export-{time.GetUtcNow():yyyyMMdd}.json\"";
+        return Results.Json(export);
     }
 
     // ---------------------------------------------------------------- organizacije

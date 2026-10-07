@@ -40,6 +40,7 @@ export function App({ auth }: { auth: AuthClient }) {
   const [error, setError] = useState<string | null>(null);
   const [signedIn, setSignedIn] = useState(auth.account !== null);
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
+  const [pending, setPending] = useState(false);
   const { t } = useI18n();
 
   useEffect(() => {
@@ -53,7 +54,11 @@ export function App({ auth }: { auth: AuthClient }) {
         if (e instanceof ApiError && e.status === 403) {
           api
             .onboardingStatus()
-            .then((status) => (status.registered ? setError(errorText(e)) : setNeedsOnboarding(true)))
+            .then((status) => {
+              if (!status.registered) setNeedsOnboarding(true);
+              else if (status.status === "Pending") setPending(true);
+              else setError(errorText(e));
+            })
             .catch(() => setError(errorText(e)));
           return;
         }
@@ -64,6 +69,19 @@ export function App({ auth }: { auth: AuthClient }) {
 
   if (!signedIn) {
     return <LoginPage auth={auth} onSignedIn={() => setSignedIn(true)} />;
+  }
+
+  if (pending) {
+    return (
+      <Centered>
+        <Title2>{t("onboarding.pending.title")}</Title2>
+        <Body1>{t("onboarding.pending.body")}</Body1>
+        <Button icon={<ArrowExitRegular />} appearance="subtle" onClick={() => void auth.signOut().then(() => window.location.reload())}>
+          {t("app.signOut")}
+        </Button>
+        <LanguageSwitcher />
+      </Centered>
+    );
   }
 
   if (needsOnboarding) {

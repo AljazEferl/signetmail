@@ -35,7 +35,15 @@ public sealed class TenantResolutionMiddleware(RequestDelegate next, TenantConte
 
         if (info.Status != Data.TenantStatus.Active)
         {
-            await Forbid(context, "tenant_suspended", "Dostop za to organizacijo je začasno onemogočen.");
+            // Stanje (čaka na potrditev / ustavljeno) mora ostati vidno v portalu.
+            if (context.Request.Path.StartsWithSegments("/api/onboarding"))
+            {
+                await next(context);
+                return;
+            }
+
+            await Forbid(context, info.Status == Data.TenantStatus.Pending ? "tenant_pending" : "tenant_suspended",
+                info.Status == Data.TenantStatus.Pending ? "Organizacija čaka na potrditev ponudnika." : "Dostop za to organizacijo je začasno onemogočen.");
             return;
         }
 

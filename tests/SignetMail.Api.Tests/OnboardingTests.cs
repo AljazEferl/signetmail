@@ -10,7 +10,7 @@ namespace SignetMail.Api.Tests;
 /// <summary>Večnajemniški način: vpis stranke, ločenost podatkov in zavrnitev neregistriranih/ustavljenih najemnikov.</summary>
 public sealed class OnboardingTests
 {
-    private static ApiFactory MultiTenantFactory() => new() { Settings = new() { ["SignetMail:MultiTenant"] = "true", ["SignetMail:Legal:OperatorName"] = "Test s.p.", ["SignetMail:Legal:Address"] = "Ulica 1, 2000 Maribor", ["SignetMail:Legal:RegistrationNumber"] = "1234567000", ["SignetMail:Legal:ContactEmail"] = "info@test.example" } };
+    private static ApiFactory MultiTenantFactory() => new() { Settings = new() { ["SignetMail:MultiTenant"] = "true", ["SignetMail:Platform:AutoApprove"] = "true", ["SignetMail:Legal:OperatorName"] = "Test s.p.", ["SignetMail:Legal:Address"] = "Ulica 1, 2000 Maribor", ["SignetMail:Legal:RegistrationNumber"] = "1234567000", ["SignetMail:Legal:ContactEmail"] = "info@test.example" } };
 
     private static HttpClient Client(ApiFactory factory, string upn, string tid)
     {

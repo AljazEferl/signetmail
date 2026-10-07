@@ -5,7 +5,7 @@ import { useI18n } from "../i18n";
 import { useLoad, usePortal } from "../lib/context";
 import type { PlatformTenant } from "../lib/types";
 
-type Action = { kind: "suspend" | "trial" | "license"; tenant: PlatformTenant };
+type Action = { kind: "suspend" | "trial" | "license" | "delete"; tenant: PlatformTenant };
 
 export function PlatformPage() {
   const { t, formatDateTime } = useI18n();
@@ -29,6 +29,7 @@ export function PlatformPage() {
   const confirm = () => {
     if (!action) return;
     const id = action.tenant.id;
+    if (action.kind === "delete") return run(() => api.deleteTenant(id, value));
     if (action.kind === "suspend") return run(() => api.setTenantStatus(id, "Suspended"));
     if (action.kind === "trial") return run(() => api.extendTenantTrial(id, Number(value)));
     return run(() => api.setTenantLicense(id, value.trim()));
@@ -80,7 +81,7 @@ export function PlatformPage() {
                   )}
                 </TableCell>
                 <TableCell>
-                  <Badge color={row.status === "Active" ? "success" : "danger"}>{t(row.status === "Active" ? "platform.status.Active" : "platform.status.Suspended")}</Badge>
+                  <Badge color={row.status === "Active" ? "success" : row.status === "Pending" ? "warning" : "danger"}>{t(`platform.status.${row.status}` as never)}</Badge>
                 </TableCell>
                 <TableCell>
                   {t(`license.kind.${row.license.kind}` as never)} · {t(`license.state.${row.license.state}` as never)}
@@ -110,9 +111,14 @@ export function PlatformPage() {
                         </Button>
                       ) : (
                         <Button size="small" appearance="primary" onClick={() => void run(() => api.setTenantStatus(row.id, "Active"))}>
-                          {t("platform.resume")}
+                          {t(row.status === "Pending" ? "platform.approve" : "platform.resume")}
                         </Button>
                       ))}
+                    {!row.isDefault && row.status !== "Active" && (
+                      <Button size="small" appearance="subtle" onClick={() => open("delete", row)}>
+                        {t("platform.delete")}
+                      </Button>
+                    )}
                   </div>
                 </TableCell>
               </TableRow>
@@ -126,17 +132,26 @@ export function PlatformPage() {
         title={
           action?.kind === "suspend"
             ? t("platform.suspend.title", { name: action.tenant.name })
-            : action?.kind === "trial"
+            : action?.kind === "delete"
+              ? t("platform.delete.title", { name: action.tenant.name })
+              : action?.kind === "trial"
               ? t("platform.trial.title", { name: action.tenant.name })
               : t("platform.license.title", { name: action?.tenant.name ?? "" })
         }
-        confirmLabel={action?.kind === "suspend" ? t("platform.suspend") : t("platform.save")}
-        danger={action?.kind === "suspend"}
+        confirmLabel={action?.kind === "suspend" ? t("platform.suspend") : action?.kind === "delete" ? t("platform.delete") : t("platform.save")}
+        danger={action?.kind === "suspend" || action?.kind === "delete"}
         onConfirm={() => void confirm()}
         onCancel={() => setAction(null)}
       >
         {action?.kind === "suspend" ? (
           t("platform.suspend.body")
+        ) : action?.kind === "delete" ? (
+          <>
+            <p>{t("platform.delete.body")}</p>
+            <Field label={action.tenant.name}>
+              <Input value={value} onChange={(_, d) => setValue(d.value)} />
+            </Field>
+          </>
         ) : (
           <Field label={action?.kind === "trial" ? t("platform.trial.days") : t("platform.license.key")}>
             <Input value={value} onChange={(_, d) => setValue(d.value)} type={action?.kind === "trial" ? "number" : "text"} />

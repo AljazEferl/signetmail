@@ -14,6 +14,9 @@ public enum TenantStatus
 
     /// <summary>Ustavljen (neplačan, zahteva stranke): prijava ni mogoča, podpisi se več ne izdajajo.</summary>
     Suspended,
+
+    /// <summary>Nova stranka čaka na potrditev ponudnika (zaščita pred zlorabo vpisa); do potrditve ne more uporabljati storitve.</summary>
+    Pending,
 }
 
 /// <summary>Najemnik: stranka storitve. Ena namestitev pri stranki ima samo enega (privzetega).</summary>
