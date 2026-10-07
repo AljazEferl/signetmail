@@ -51,7 +51,7 @@ const meta = {
     locale: "sl_SI",
     title: "SignetMail: e-poštni podpisi za Microsoft 365 in Google Workspace",
     description:
-      "Centralno upravljanje e-poštnih podpisov za Outlook in Gmail. Podatki iz imenika, pravila, kampanje s pasico, možna lastna namestitev. 30 dni brezplačno.",
+      "Centralno upravljanje e-poštnih podpisov za Outlook in Gmail. Podatki iz imenika, pravila, kampanje s pasico, možna lastna namestitev. Brezplačen pilot 90 dni, nato 1 € na uporabnika na mesec.",
     ogAlt: "SignetMail: enotni e-poštni podpisi iz imenika",
     copied: "Kopirano",
     aria: {},
@@ -62,7 +62,7 @@ const meta = {
     locale: "en_US",
     title: "SignetMail: e-mail signatures for Microsoft 365 and Google Workspace",
     description:
-      "Central e-mail signature management for Outlook and Gmail. Directory data, rules, banner campaigns, optional self-hosting. 30-day free trial.",
+      "Central e-mail signature management for Outlook and Gmail. Directory data, rules, banner campaigns, optional self-hosting. Free 90-day pilot, then €1 per user per month.",
     ogAlt: "SignetMail: consistent e-mail signatures from your directory",
     copied: "Copied",
     aria: {
@@ -111,6 +111,19 @@ function structuredData(lang) {
         operatingSystem: "Web, Windows",
         inLanguage: m.lang,
         publisher: { "@id": `${ORIGIN}/#organization` },
+        offers: [
+          { "@type": "Offer", name: "Pilot", price: "0", priceCurrency: "EUR" },
+          {
+            "@type": "Offer",
+            name: m.lang === "sl" ? "Poslovni" : "Business",
+            priceSpecification: {
+              "@type": "UnitPriceSpecification",
+              price: "1",
+              priceCurrency: "EUR",
+              referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitText: m.lang === "sl" ? "uporabnik na mesec" : "user per month" },
+            },
+          },
+        ],
       },
       {
         "@type": "FAQPage",

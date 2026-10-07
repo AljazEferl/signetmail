@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SignetMail: e-mail signatures for Microsoft 365 and Google Workspace</title>
-<meta name="description" content="Central e-mail signature management for Outlook and Gmail. Directory data, rules, banner campaigns, optional self-hosting. 30-day free trial.">
+<meta name="description" content="Central e-mail signature management for Outlook and Gmail. Directory data, rules, banner campaigns, optional self-hosting. Free 90-day pilot, then €1 per user per month.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#f5f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e141b" media="(prefers-color-scheme: dark)">
@@ -17,7 +17,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SignetMail">
 <meta property="og:title" content="SignetMail: e-mail signatures for Microsoft 365 and Google Workspace">
-<meta property="og:description" content="Central e-mail signature management for Outlook and Gmail. Directory data, rules, banner campaigns, optional self-hosting. 30-day free trial.">
+<meta property="og:description" content="Central e-mail signature management for Outlook and Gmail. Directory data, rules, banner campaigns, optional self-hosting. Free 90-day pilot, then €1 per user per month.">
 <meta property="og:url" content="https://signetmail.si/en/">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="sl_SI">
@@ -27,7 +27,7 @@
 <meta property="og:image:alt" content="SignetMail: consistent e-mail signatures from your directory">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="SignetMail: e-mail signatures for Microsoft 365 and Google Workspace">
-<meta name="twitter:description" content="Central e-mail signature management for Outlook and Gmail. Directory data, rules, banner campaigns, optional self-hosting. 30-day free trial.">
+<meta name="twitter:description" content="Central e-mail signature management for Outlook and Gmail. Directory data, rules, banner campaigns, optional self-hosting. Free 90-day pilot, then €1 per user per month.">
 <meta name="twitter:image" content="https://signetmail.si/og.png">
 <link rel="preload" href="/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/young-serif-latin-ext-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -207,7 +207,22 @@ details p { color: var(--muted); margin-top: 10px; max-width: 70ch; }
 footer { border-top: 1px solid var(--line); padding-block: 28px 40px; display: flex; gap: 20px; justify-content: space-between; flex-wrap: wrap; color: var(--muted); font-size: 0.9rem; }
 footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
 
+/* Cenik */
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.plan { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.plan.featured { border: 2px solid var(--accent); }
+.plan h3 { font: 650 1.1rem var(--sans); }
+.plan .price { font: 700 2.2rem/1 var(--serif, var(--sans)); letter-spacing: -0.01em; }
+.plan .price small { font: 500 0.95rem var(--sans); color: var(--muted); }
+.plan .price:not(:has(small)) { font-size: 1.5rem; padding-block: 6px; }
+.plan ul { align-content: start; list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; color: var(--muted); font-size: 0.95rem; flex: 1; }
+.plan li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; }
+.plan li::before { content: ""; width: 10px; height: 10px; margin-top: 8px; border-radius: 50%; background: var(--accent); }
+.plan .btn { align-self: stretch; }
+.price-note { margin-top: 16px; color: var(--muted); font-size: 0.92rem; max-width: 72ch; }
+
 @media (max-width: 880px) {
+  .plans { grid-template-columns: minmax(0, 1fr); }
   .hero, .split, .pilot { grid-template-columns: minmax(0, 1fr); }
   .features, .sec-grid, .steps, .host-grid { grid-template-columns: minmax(0, 1fr); }
   .problems { grid-template-columns: minmax(0, 1fr); }
@@ -220,7 +235,7 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
   .tools { margin-left: auto; }
 }
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://signetmail.si/#organization","name":"SignetMail","url":"https://signetmail.si/","logo":"https://signetmail.si/favicon.svg","email":"info@signetmail.si"},{"@type":"WebSite","@id":"https://signetmail.si/#website","url":"https://signetmail.si/","name":"SignetMail","publisher":{"@id":"https://signetmail.si/#organization"},"inLanguage":["sl","en"]},{"@type":"SoftwareApplication","@id":"https://signetmail.si/en/#software","name":"SignetMail","url":"https://signetmail.si/en/","description":"Central e-mail signature management for Outlook and Gmail. Directory data, rules, banner campaigns, optional self-hosting. 30-day free trial.","applicationCategory":"BusinessApplication","operatingSystem":"Web, Windows","inLanguage":"en","publisher":{"@id":"https://signetmail.si/#organization"}},{"@type":"FAQPage","@id":"https://signetmail.si/en/#faq","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Does it work with Microsoft 365 and Google Workspace at the same time?","acceptedAnswer":{"@type":"Answer","text":"One installation uses one directory: Entra ID or Google Workspace. A company that uses both needs two installations."}},{"@type":"Question","name":"What happens when the license expires?","acceptedAnswer":{"@type":"Answer","text":"Published signatures keep working. Only changes in the portal are locked until you enter a new key."}},{"@type":"Question","name":"Do employees have to install anything?","acceptedAnswer":{"@type":"Answer","text":"For Outlook with the add-in, the administrator deploys it centrally through Microsoft 365. Gmail needs no installation. Classic Outlook for Windows uses an agent."}},{"@type":"Question","name":"Where is the data?","acceptedAnswer":{"@type":"Answer","text":"In your own installation, which we host or you run yourselves. User data is read from the directory and cached on the server. The server does not see mail content."}},{"@type":"Question","name":"Is there documentation?","acceptedAnswer":{"@type":"Answer","text":"Yes. Detailed documentation with installation and setup steps is at app.signetmail.si/docs/."}},{"@type":"Question","name":"How do I set up one consistent e-mail signature for everyone in Microsoft 365?","acceptedAnswer":{"@type":"Answer","text":"Connect the directory (Entra ID), design the template and rules in the portal, and let the administrator deploy the add-in centrally through Microsoft 365. The signature is then inserted into new messages and replies by itself, with data read from the directory."}},{"@type":"Question","name":"Is SignetMail an alternative to Exclaimer, CodeTwo or Signature 365?","acceptedAnswer":{"@type":"Answer","text":"It solves the same task: consistent signatures from the directory for the whole company. With SignetMail the signature is added in the client or in the mailbox settings and the server is not in the mail path. You can run it on your own side, and published signatures keep working after the license expires."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://signetmail.si/#organization","name":"SignetMail","url":"https://signetmail.si/","logo":"https://signetmail.si/favicon.svg","email":"info@signetmail.si"},{"@type":"WebSite","@id":"https://signetmail.si/#website","url":"https://signetmail.si/","name":"SignetMail","publisher":{"@id":"https://signetmail.si/#organization"},"inLanguage":["sl","en"]},{"@type":"SoftwareApplication","@id":"https://signetmail.si/en/#software","name":"SignetMail","url":"https://signetmail.si/en/","description":"Central e-mail signature management for Outlook and Gmail. Directory data, rules, banner campaigns, optional self-hosting. Free 90-day pilot, then €1 per user per month.","applicationCategory":"BusinessApplication","operatingSystem":"Web, Windows","inLanguage":"en","publisher":{"@id":"https://signetmail.si/#organization"},"offers":[{"@type":"Offer","name":"Pilot","price":"0","priceCurrency":"EUR"},{"@type":"Offer","name":"Business","priceSpecification":{"@type":"UnitPriceSpecification","price":"1","priceCurrency":"EUR","referenceQuantity":{"@type":"QuantitativeValue","value":1,"unitText":"user per month"}}}]},{"@type":"FAQPage","@id":"https://signetmail.si/en/#faq","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Does it work with Microsoft 365 and Google Workspace at the same time?","acceptedAnswer":{"@type":"Answer","text":"One installation uses one directory: Entra ID or Google Workspace. A company that uses both needs two installations."}},{"@type":"Question","name":"What happens when the license expires?","acceptedAnswer":{"@type":"Answer","text":"Published signatures keep working. Only changes in the portal are locked until you enter a new key."}},{"@type":"Question","name":"Do employees have to install anything?","acceptedAnswer":{"@type":"Answer","text":"For Outlook with the add-in, the administrator deploys it centrally through Microsoft 365. Gmail needs no installation. Classic Outlook for Windows uses an agent."}},{"@type":"Question","name":"Where is the data?","acceptedAnswer":{"@type":"Answer","text":"In your own installation, which we host or you run yourselves. User data is read from the directory and cached on the server. The server does not see mail content."}},{"@type":"Question","name":"Is there documentation?","acceptedAnswer":{"@type":"Answer","text":"Yes. Detailed documentation with installation and setup steps is at app.signetmail.si/docs/."}},{"@type":"Question","name":"How do I set up one consistent e-mail signature for everyone in Microsoft 365?","acceptedAnswer":{"@type":"Answer","text":"Connect the directory (Entra ID), design the template and rules in the portal, and let the administrator deploy the add-in centrally through Microsoft 365. The signature is then inserted into new messages and replies by itself, with data read from the directory."}},{"@type":"Question","name":"Is SignetMail an alternative to Exclaimer, CodeTwo or Signature 365?","acceptedAnswer":{"@type":"Answer","text":"It solves the same task: consistent signatures from the directory for the whole company. With SignetMail the signature is added in the client or in the mailbox settings and the server is not in the mail path. You can run it on your own side, and published signatures keep working after the license expires."}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -235,6 +250,7 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
       <a href="#dostava" data-i="nav.delivery">Delivery</a>
       <a href="#namestitev" data-i="nav.hosting">Hosting</a>
       <a href="#varnost" data-i="nav.security">Security</a>
+      <a href="#cenik" data-i="nav.pricing">Pricing</a>
       <a href="#pilot" data-i="nav.pilot">Pilot</a>
     </nav>
     <div class="tools">
@@ -265,9 +281,9 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
         <p class="lead" data-i="hero.lead">SignetMail takes data from your directory, puts it into a template you design once, and adds the signature to every message in Outlook and Gmail automatically. A changed job title or phone number in the directory shows up in the signature with no work for employees.</p>
         <div class="cta-row">
           <a class="btn primary" href="#pilot" data-i="hero.cta1">Join the pilot</a>
-          <a class="btn" href="#kako" data-i="hero.cta2">See how it works</a>
+          <a class="btn" href="#cenik" data-i="hero.cta2">See pricing</a>
         </div>
-        <p class="fine" data-i="hero.fine">30 days free, all features, up to 50 active users.</p>
+        <p class="fine" data-i="hero.fine">Free 90-day pilot, all features, up to 50 active users. Then €1 per user per month.</p>
       </div>
 
       <div class="compare" role="img" aria-label="Comparison: inconsistent signatures today and one consistent signature with SignetMail">
@@ -421,12 +437,54 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
       </div>
       <div class="sec-grid">
         <div class="panel"><h3 data-i="s.1.t">No access to mail</h3><p data-i="s.1.p">The server stores signatures and directory data. It does not see or store message content.</p></div>
-        <div class="panel"><h3 data-i="s.2.t">One installation per customer</h3><p data-i="s.2.p">Each company has its own installation and database. Data of different customers is never mixed.</p></div>
+        <div class="panel"><h3 data-i="s.2.t">Customer data is separated</h3><p data-i="s.2.p">Each company has its own data, directory and license, separated at database level. Or run your own installation if you prefer.</p></div>
         <div class="panel"><h3 data-i="s.3.t">Sign-in with MFA</h3><p data-i="s.3.p">Administrators sign in to the portal with a Microsoft or Google account, so your multi-factor rules apply.</p></div>
         <div class="panel"><h3 data-i="s.4.t">Roles and audit</h3><p data-i="s.4.p">Access is divided by role and by part of the organization. Every change is recorded.</p></div>
         <div class="panel"><h3 data-i="s.5.t">Encrypted backups</h3><p data-i="s.5.p">Database copies are encrypted before they leave the server. Traffic uses HTTPS.</p></div>
         <div class="panel"><h3 data-i="s.6.t">No tracking of recipients</h3><p data-i="s.6.p">Campaign statistics count banner insertions and clicks and collect no data about recipients.</p></div>
       </div>
+    </section>
+
+    <section id="cenik">
+      <div class="sec-head">
+        <span class="eyebrow" data-i="pr.eyebrow">Pricing</span>
+        <h2 data-i="pr.title">One price per active user</h2>
+        <p data-i="pr.lead">You pay only for people who actually receive a signature. Every feature is included in every option.</p>
+      </div>
+      <div class="plans">
+        <div class="plan">
+          <h3 data-i="pr.a.t">Pilot</h3>
+          <div class="price">0 € <small data-i="pr.a.u">90 days</small></div>
+          <ul>
+            <li data-i="pr.a.1">All features, up to 50 active users.</li>
+            <li data-i="pr.a.2">We connect the directory and prepare the first signature together.</li>
+            <li data-i="pr.a.3">No card and no obligation.</li>
+          </ul>
+          <a class="btn" href="mailto:info@signetmail.si?subject=Pilot%20SignetMail" data-i="pr.a.cta">Join the pilot</a>
+        </div>
+        <div class="plan featured">
+          <h3 data-i="pr.b.t">Business</h3>
+          <div class="price">1 € <small data-i="pr.b.u">per user per month</small></div>
+          <ul>
+            <li data-i="pr.b.1">Billed by active users (received a signature in the last 30 days).</li>
+            <li data-i="pr.b.2">Minimum €25 per month. 15% off with annual payment.</li>
+            <li data-i="pr.b.3">Outlook, Gmail, rules, banner campaigns, connection to AI assistants (MCP).</li>
+            <li data-i="pr.b.4">We host it; every customer's data is separated.</li>
+          </ul>
+          <a class="btn primary" href="mailto:info@signetmail.si?subject=Ponudba%20SignetMail" data-i="pr.b.cta">Request a quote</a>
+        </div>
+        <div class="plan">
+          <h3 data-i="pr.c.t">Self-hosted</h3>
+          <div class="price" data-i="pr.c.u">By agreement</div>
+          <ul>
+            <li data-i="pr.c.1">You run the server in your own network or cloud.</li>
+            <li data-i="pr.c.2">The license is checked offline, without contacting us.</li>
+            <li data-i="pr.c.3">Installation help, public documentation.</li>
+          </ul>
+          <a class="btn" href="mailto:info@signetmail.si?subject=Lastna%20namestitev%20SignetMail" data-i="pr.c.cta">Ask us</a>
+        </div>
+      </div>
+      <p class="price-note" data-i="pr.note">Prices are in euro; tax is applied as the law requires. Ordering is by quote and invoice, online payment is on its way. After a license ends, already published signatures keep working; only changes are locked.</p>
     </section>
 
     <section id="pilot" style="padding-block: 24px clamp(48px, 8vw, 96px)">
@@ -442,7 +500,7 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
           </div>
         </div>
         <ul>
-          <li data-i="pil.l1">30-day trial, all features, up to 50 active users.</li>
+          <li data-i="pil.l1">90-day pilot, all features, up to 50 active users.</li>
           <li data-i="pil.l2">We do the installation and setup together with you.</li>
           <li data-i="pil.l3">An active user is a person who received a signature in the last 30 days.</li>
           <li data-i="pil.l4">We are considering friendlier licensing and shaping it together with the pilot customers.</li>

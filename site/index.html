@@ -165,7 +165,22 @@ details p { color: var(--muted); margin-top: 10px; max-width: 70ch; }
 footer { border-top: 1px solid var(--line); padding-block: 28px 40px; display: flex; gap: 20px; justify-content: space-between; flex-wrap: wrap; color: var(--muted); font-size: 0.9rem; }
 footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
 
+/* Cenik */
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.plan { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.plan.featured { border: 2px solid var(--accent); }
+.plan h3 { font: 650 1.1rem var(--sans); }
+.plan .price { font: 700 2.2rem/1 var(--serif, var(--sans)); letter-spacing: -0.01em; }
+.plan .price small { font: 500 0.95rem var(--sans); color: var(--muted); }
+.plan .price:not(:has(small)) { font-size: 1.5rem; padding-block: 6px; }
+.plan ul { align-content: start; list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; color: var(--muted); font-size: 0.95rem; flex: 1; }
+.plan li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; }
+.plan li::before { content: ""; width: 10px; height: 10px; margin-top: 8px; border-radius: 50%; background: var(--accent); }
+.plan .btn { align-self: stretch; }
+.price-note { margin-top: 16px; color: var(--muted); font-size: 0.92rem; max-width: 72ch; }
+
 @media (max-width: 880px) {
+  .plans { grid-template-columns: minmax(0, 1fr); }
   .hero, .split, .pilot { grid-template-columns: minmax(0, 1fr); }
   .features, .sec-grid, .steps, .host-grid { grid-template-columns: minmax(0, 1fr); }
   .problems { grid-template-columns: minmax(0, 1fr); }
@@ -191,6 +206,7 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
       <a href="#dostava" data-i="nav.delivery">Dostava</a>
       <a href="#namestitev" data-i="nav.hosting">Namestitev</a>
       <a href="#varnost" data-i="nav.security">Varnost</a>
+      <a href="#cenik" data-i="nav.pricing">Cenik</a>
       <a href="#pilot" data-i="nav.pilot">Pilot</a>
     </nav>
     <div class="tools">
@@ -221,9 +237,9 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
         <p class="lead" data-i="hero.lead">SignetMail vzame podatke iz vašega imenika, jih vstavi v predlogo, ki jo oblikujete enkrat, in podpis samodejno pripne vsakemu sporočilu v Outlooku in Gmailu. Zamenjan naziv ali telefon v imeniku se pokaže v podpisu brez dela za zaposlene.</p>
         <div class="cta-row">
           <a class="btn primary" href="#pilot" data-i="hero.cta1">Prijavite se na pilot</a>
-          <a class="btn" href="#kako" data-i="hero.cta2">Poglejte, kako deluje</a>
+          <a class="btn" href="#cenik" data-i="hero.cta2">Poglejte cenik</a>
         </div>
-        <p class="fine" data-i="hero.fine">30 dni brezplačno, vse funkcije, do 50 aktivnih uporabnikov.</p>
+        <p class="fine" data-i="hero.fine">Brezplačen pilot 90 dni, vse funkcije, do 50 aktivnih uporabnikov. Nato 1 € na uporabnika na mesec.</p>
       </div>
 
       <div class="compare" role="img" aria-label="Primerjava: neenotni podpisi danes in enoten podpis s SignetMail">
@@ -377,12 +393,54 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
       </div>
       <div class="sec-grid">
         <div class="panel"><h3 data-i="s.1.t">Brez vpogleda v pošto</h3><p data-i="s.1.p">Strežnik hrani podpise in podatke iz imenika. Vsebine sporočil ne vidi in ne shranjuje.</p></div>
-        <div class="panel"><h3 data-i="s.2.t">Ena namestitev na stranko</h3><p data-i="s.2.p">Vsako podjetje ima svojo namestitev in bazo. Podatki različnih strank se ne mešajo.</p></div>
+        <div class="panel"><h3 data-i="s.2.t">Podatki strank so ločeni</h3><p data-i="s.2.p">Vsako podjetje ima svoje podatke, imenik in licenco, ločene na ravni baze. Če želite, zaženete lastno namestitev.</p></div>
         <div class="panel"><h3 data-i="s.3.t">Prijava z MFA</h3><p data-i="s.3.p">V portal se skrbniki prijavijo z računom Microsoft ali Google, torej z vašimi pravili za večstopenjsko prijavo.</p></div>
         <div class="panel"><h3 data-i="s.4.t">Vloge in revizija</h3><p data-i="s.4.p">Dostop je razdeljen po vlogah in po delih organizacije. Vsaka sprememba je zapisana.</p></div>
         <div class="panel"><h3 data-i="s.5.t">Šifrirane varnostne kopije</h3><p data-i="s.5.p">Kopije baze se pred shranjevanjem izven strežnika šifrirajo. Promet poteka prek HTTPS.</p></div>
         <div class="panel"><h3 data-i="s.6.t">Brez sledenja prejemnikom</h3><p data-i="s.6.p">Statistika kampanj šteje vstavitve in klike na pasico in ne zbira podatkov o prejemnikih.</p></div>
       </div>
+    </section>
+
+    <section id="cenik">
+      <div class="sec-head">
+        <span class="eyebrow" data-i="pr.eyebrow">Cenik</span>
+        <h2 data-i="pr.title">Ena cena na aktivnega uporabnika</h2>
+        <p data-i="pr.lead">Plačujete samo ljudi, ki dejansko prejmejo podpis. Vse funkcije so vključene v vsaki možnosti.</p>
+      </div>
+      <div class="plans">
+        <div class="plan">
+          <h3 data-i="pr.a.t">Pilot</h3>
+          <div class="price">0 € <small data-i="pr.a.u">90 dni</small></div>
+          <ul>
+            <li data-i="pr.a.1">Vse funkcije, do 50 aktivnih uporabnikov.</li>
+            <li data-i="pr.a.2">Skupaj povežemo imenik in pripravimo prvi podpis.</li>
+            <li data-i="pr.a.3">Brez kartice in brez obveznosti.</li>
+          </ul>
+          <a class="btn" href="mailto:info@signetmail.si?subject=Pilot%20SignetMail" data-i="pr.a.cta">Prijavite se na pilot</a>
+        </div>
+        <div class="plan featured">
+          <h3 data-i="pr.b.t">Poslovni</h3>
+          <div class="price">1 € <small data-i="pr.b.u">na uporabnika na mesec</small></div>
+          <ul>
+            <li data-i="pr.b.1">Obračun po aktivnih uporabnikih (prejeli podpis v zadnjih 30 dneh).</li>
+            <li data-i="pr.b.2">Najmanj 25 € na mesec. Pri letnem plačilu 15 % popusta.</li>
+            <li data-i="pr.b.3">Outlook, Gmail, pravila, kampanje s pasico, povezava z AI-pomočniki (MCP).</li>
+            <li data-i="pr.b.4">Gostimo mi, podatki vsake stranke so ločeni.</li>
+          </ul>
+          <a class="btn primary" href="mailto:info@signetmail.si?subject=Ponudba%20SignetMail" data-i="pr.b.cta">Zahtevajte ponudbo</a>
+        </div>
+        <div class="plan">
+          <h3 data-i="pr.c.t">Lastna namestitev</h3>
+          <div class="price" data-i="pr.c.u">Po dogovoru</div>
+          <ul>
+            <li data-i="pr.c.1">Strežnik zaženete v svojem omrežju ali oblaku.</li>
+            <li data-i="pr.c.2">Licenca se preveri brez povezave z nami.</li>
+            <li data-i="pr.c.3">Pomoč pri namestitvi, javna dokumentacija.</li>
+          </ul>
+          <a class="btn" href="mailto:info@signetmail.si?subject=Lastna%20namestitev%20SignetMail" data-i="pr.c.cta">Povprašajte</a>
+        </div>
+      </div>
+      <p class="price-note" data-i="pr.note">Cene so v evrih, davek se obračuna po veljavni zakonodaji. Naročilo poteka s ponudbo in računom, spletno plačilo še pripravljamo. Po izteku licence že objavljeni podpisi delujejo naprej, zaklenejo se samo spremembe.</p>
     </section>
 
     <section id="pilot" style="padding-block: 24px clamp(48px, 8vw, 96px)">
@@ -398,7 +456,7 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
           </div>
         </div>
         <ul>
-          <li data-i="pil.l1">Preizkus 30 dni, vse funkcije, do 50 aktivnih uporabnikov.</li>
+          <li data-i="pil.l1">Pilot 90 dni, vse funkcije, do 50 aktivnih uporabnikov.</li>
           <li data-i="pil.l2">Namestitev in nastavitev opravimo skupaj z vami.</li>
           <li data-i="pil.l3">Aktivni uporabnik je oseba, ki je v zadnjih 30 dneh dobila podpis.</li>
           <li data-i="pil.l4">Razmišljamo o bolj prijaznem licenciranju in ga oblikujemo skupaj s pilotnimi strankami.</li>
@@ -435,12 +493,12 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
   var dict = {
     sl: {},
     en: {
-      "nav.how": "How it works", "nav.features": "Features", "nav.delivery": "Delivery", "nav.hosting": "Hosting", "nav.security": "Security", "nav.pilot": "Pilot", "nav.cta": "Contact us",
+      "nav.how": "How it works", "nav.features": "Features", "nav.delivery": "Delivery", "nav.hosting": "Hosting", "nav.security": "Security", "nav.pricing": "Pricing", "nav.pilot": "Pilot", "nav.cta": "Contact us",
       "hero.eyebrow": "E-mail signatures for Microsoft 365 and Google Workspace",
       "hero.title": "E-mail signatures that are the same for everyone and always correct.",
       "hero.lead": "SignetMail takes data from your directory, puts it into a template you design once, and adds the signature to every message in Outlook and Gmail automatically. A changed job title or phone number in the directory shows up in the signature with no work for employees.",
-      "hero.cta1": "Join the pilot", "hero.cta2": "See how it works",
-      "hero.fine": "30 days free, all features, up to 50 active users.",
+      "hero.cta1": "Join the pilot", "hero.cta2": "See pricing",
+      "hero.fine": "Free 90-day pilot, all features, up to 50 active users. Then €1 per user per month.",
       "cmp.before": "Today", "cmp.after": "With SignetMail", "cmp.banner": "Visit us at the trade fair, 12–14 November", "cmp.bannerLink": "More →", "cmp.m1": "sent from my phone", "cmp.m2": "Sales Lead", "cmp.m3": "old number", "cmp.m4": "new logo missing", "cmp.m5": "Regards,", "cmp.m6": "(no signature)", "cmp.role": "Head of Sales", "cmp.company": "Example Ltd.",
       "cmp.note": "Example with fictional data.",
       "prob.1.t": "Signatures decay slowly", "prob.1.p": "People copy a colleague's signature, everyone changes it a little, and a year later no two match.",
@@ -479,15 +537,20 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
       "host.note": "For your own installation we help with the setup, and the documentation is public.",
       "sec.eyebrow": "Security and privacy", "sec.title": "It does not read your mail and does not mix customers' data",
       "s.1.t": "No access to mail", "s.1.p": "The server stores signatures and directory data. It does not see or store message content.",
-      "s.2.t": "One installation per customer", "s.2.p": "Each company has its own installation and database. Data of different customers is never mixed.",
+      "s.2.t": "Customer data is separated", "s.2.p": "Each company has its own data, directory and license, separated at database level. Or run your own installation if you prefer.",
       "s.3.t": "Sign-in with MFA", "s.3.p": "Administrators sign in to the portal with a Microsoft or Google account, so your multi-factor rules apply.",
       "s.4.t": "Roles and audit", "s.4.p": "Access is divided by role and by part of the organization. Every change is recorded.",
       "s.5.t": "Encrypted backups", "s.5.p": "Database copies are encrypted before they leave the server. Traffic uses HTTPS.",
       "s.6.t": "No tracking of recipients", "s.6.p": "Campaign statistics count banner insertions and clicks and collect no data about recipients.",
+      "pr.eyebrow": "Pricing", "pr.title": "One price per active user", "pr.lead": "You pay only for people who actually receive a signature. Every feature is included in every option.",
+      "pr.a.t": "Pilot", "pr.a.u": "90 days", "pr.a.1": "All features, up to 50 active users.", "pr.a.2": "We connect the directory and prepare the first signature together.", "pr.a.3": "No card and no obligation.", "pr.a.cta": "Join the pilot",
+      "pr.b.t": "Business", "pr.b.u": "per user per month", "pr.b.1": "Billed by active users (received a signature in the last 30 days).", "pr.b.2": "Minimum €25 per month. 15% off with annual payment.", "pr.b.3": "Outlook, Gmail, rules, banner campaigns, connection to AI assistants (MCP).", "pr.b.4": "We host it; every customer's data is separated.", "pr.b.cta": "Request a quote",
+      "pr.c.t": "Self-hosted", "pr.c.u": "By agreement", "pr.c.1": "You run the server in your own network or cloud.", "pr.c.2": "The license is checked offline, without contacting us.", "pr.c.3": "Installation help, public documentation.", "pr.c.cta": "Ask us",
+      "pr.note": "Prices are in euro; tax is applied as the law requires. Ordering is by quote and invoice, online payment is on its way. After a license ends, already published signatures keep working; only changes are locked.",
       "pil.eyebrow": "Pilot program", "pil.title": "We are looking for the first companies to try SignetMail",
       "pil.lead": "We connect your directory, prepare the first signature together and you try it on a few employees. You tell us what is missing and we add it.",
       "pil.cta": "Send a message", "pil.copy": "Copy address", "pil.copied": "Copied",
-      "pil.l1": "30-day trial, all features, up to 50 active users.", "pil.l2": "We do the installation and setup together with you.", "pil.l3": "An active user is a person who received a signature in the last 30 days.", "pil.l4": "We are considering friendlier licensing and shaping it together with the pilot customers.", "pil.l5": "We can host the server, or you can run it yourselves.",
+      "pil.l1": "90-day pilot, all features, up to 50 active users.", "pil.l2": "We do the installation and setup together with you.", "pil.l3": "An active user is a person who received a signature in the last 30 days.", "pil.l4": "We are considering friendlier licensing and shaping it together with the pilot customers.", "pil.l5": "We can host the server, or you can run it yourselves.",
       "faq.title": "Frequently asked questions",
       "q1": "Does it work with Microsoft 365 and Google Workspace at the same time?", "a1": "One installation uses one directory: Entra ID or Google Workspace. A company that uses both needs two installations.",
       "q2": "What happens when the license expires?", "a2": "Published signatures keep working. Only changes in the portal are locked until you enter a new key.",
