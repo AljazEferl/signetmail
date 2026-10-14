@@ -37,6 +37,7 @@ code{background:var(--surface);border:1px solid var(--line);border-radius:4px;pa
     <a class="btn primary" id="exe" href="__EXE__" data-t="exe"></a>
     <a class="btn" href="__REPO__/releases/latest" data-t="all"></a>
     <a class="btn" href="https://app.signetmail.si/docs/install-server/" data-t="docker"></a>
+    <p class="small" data-t="terms"></p>
     <p class="small" data-t="smart" style="margin-top:12px"></p>
   </div>
   <div class="card" id="support">
@@ -51,22 +52,22 @@ code{background:var(--surface);border:1px solid var(--line);border-radius:4px;pa
 <script>
 (function () {
   var T = {
-    sl: { title: "Hvala, da uporabljate SignetMail!", lead: "SignetMail je brezplačen za manjša podjetja. Če vam je koristen, ga lahko podprete in s tem omogočite nadaljnji razvoj.",
+    sl: { terms: "Z uporabo se strinjate z licenčnimi pogoji (EULA), ki vključujejo dnevno preverjanje licence. Pogoje sprejme lastnik ob prvi prijavi v portal.", title: "Hvala, da uporabljate SignetMail!", lead: "SignetMail je brezplačen za manjša podjetja. Če vam je koristen, ga lahko podprete in s tem omogočite nadaljnji razvoj.",
       dl: "Prenos se začne samodejno. Če ne, kliknite spodaj.", exe: "Prenesi namestitev za Windows", all: "Vse izdaje (GitHub)", docker: "Namestitev z Dockerjem",
       smart: "Namestitveni program še ni podpisan, zato lahko Windows prikaže opozorilo SmartScreen: izberite »Več informacij« in »Vseeno zaženi«.",
       support: "Podprite razvoj z majhno donacijo ali z zvezdico na GitHubu.", bmc: "Kupi mi kavo", sponsors: "GitHub Sponsors", star: "Zvezdica na GitHubu",
       free: "Donacija ni obvezna: program ostaja brezplačen za manjša podjetja, vse funkcije so vključene.", back: "Nazaj na signetmail.si" },
-    en: { title: "Thank you for using SignetMail!", lead: "SignetMail is free for smaller companies. If it is useful to you, you can support it and help keep development going.",
+    en: { terms: "By using it you accept the licence terms (EULA), which include a daily licence check. The owner accepts them at first sign-in to the portal.", title: "Thank you for using SignetMail!", lead: "SignetMail is free for smaller companies. If it is useful to you, you can support it and help keep development going.",
       dl: "Your download starts automatically. If it does not, click below.", exe: "Download the Windows installer", all: "All releases (GitHub)", docker: "Install with Docker",
       smart: "The installer is not code-signed yet, so Windows may show a SmartScreen warning: choose \"More info\" and \"Run anyway\".",
       support: "Support development with a small donation or a star on GitHub.", bmc: "Buy me a coffee", sponsors: "GitHub Sponsors", star: "Star on GitHub",
       free: "Donating is optional: the software stays free for smaller companies, with every feature included.", back: "Back to signetmail.si" },
-    de: { title: "Danke, dass Sie SignetMail nutzen!", lead: "SignetMail ist für kleinere Unternehmen kostenlos. Wenn es Ihnen nützt, können Sie die Weiterentwicklung unterstützen.",
+    de: { terms: "Mit der Nutzung akzeptieren Sie die Lizenzbedingungen (EULA), die eine tägliche Lizenzprüfung enthalten. Der Eigentümer akzeptiert sie bei der ersten Anmeldung im Portal.", title: "Danke, dass Sie SignetMail nutzen!", lead: "SignetMail ist für kleinere Unternehmen kostenlos. Wenn es Ihnen nützt, können Sie die Weiterentwicklung unterstützen.",
       dl: "Der Download startet automatisch. Falls nicht, klicken Sie unten.", exe: "Windows-Installer herunterladen", all: "Alle Releases (GitHub)", docker: "Installation mit Docker",
       smart: "Der Installer ist noch nicht signiert, daher zeigt Windows evtl. eine SmartScreen-Warnung: wählen Sie „Weitere Informationen“ und „Trotzdem ausführen“.",
       support: "Unterstützen Sie die Entwicklung mit einer kleinen Spende oder einem Stern auf GitHub.", bmc: "Spendiere mir einen Kaffee", sponsors: "GitHub Sponsors", star: "Stern auf GitHub",
       free: "Spenden sind freiwillig: Die Software bleibt für kleinere Unternehmen kostenlos, mit allen Funktionen.", back: "Zurück zu signetmail.si" },
-    hr: { title: "Hvala što koristite SignetMail!", lead: "SignetMail je besplatan za manje tvrtke. Ako vam je koristan, možete ga podržati i omogućiti daljnji razvoj.",
+    hr: { terms: "Korištenjem prihvaćate licencne uvjete (EULA) koji uključuju dnevnu provjeru licence. Vlasnik ih prihvaća pri prvoj prijavi u portal.", title: "Hvala što koristite SignetMail!", lead: "SignetMail je besplatan za manje tvrtke. Ako vam je koristan, možete ga podržati i omogućiti daljnji razvoj.",
       dl: "Preuzimanje počinje automatski. Ako ne, kliknite ispod.", exe: "Preuzmi instalaciju za Windows", all: "Sva izdanja (GitHub)", docker: "Instalacija s Dockerom",
       smart: "Instalacijski program još nije potpisan pa Windows može prikazati upozorenje SmartScreen: odaberite „Više informacija“ i „Svejedno pokreni“.",
       support: "Podržite razvoj malom donacijom ili zvjezdicom na GitHubu.", bmc: "Kupi mi kavu", sponsors: "GitHub Sponsors", star: "Zvjezdica na GitHubu",

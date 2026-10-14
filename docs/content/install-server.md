@@ -92,6 +92,8 @@ This creates `data/` and `certs/graph.pfx` (private key, password protected, rea
 
 ## 5. Pull and start
 
+By installing and using SignetMail you accept the licence terms (see [Licensing](licensing.md)). The Owner confirms this at first sign-in to the portal; until then changes in the portal are locked. This is the same for the Docker, server and Windows installations.
+
 The container image is public (`ghcr.io/aljazeferl/signetmail-api`), so no registry login is needed:
 
 ```bash

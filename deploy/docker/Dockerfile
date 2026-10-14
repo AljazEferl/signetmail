@@ -49,6 +49,12 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends libgssapi-krb5-2 \
     && rm -rf /var/lib/apt/lists/*
 
+LABEL org.opencontainers.image.title="SignetMail" \
+      org.opencontainers.image.vendor="SignetMail" \
+      org.opencontainers.image.licenses="LicenseRef-SignetMail-EULA" \
+      org.opencontainers.image.documentation="https://app.signetmail.si/docs/licensing.html" \
+      org.opencontainers.image.description="SignetMail: free for up to 50 active users. By using it you accept the licence terms (EULA)."
+
 WORKDIR /app
 COPY --from=build /app .
 
