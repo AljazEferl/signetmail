@@ -39,7 +39,7 @@ Applying a valid key unlocks the portal immediately.
 
 ### Privacy of the count
 
-The server stores only a **salted SHA-256 hash** of the user and the date they last received a signature — never a name, e-mail address or UPN — and deletes entries older than 60 days. Nothing is sent to the vendor: SignetMail does not contact any license server, so the count never leaves your server.
+The server stores only a **salted SHA-256 hash** of the user and the date they last received a signature — never a name, e-mail address or UPN — and deletes entries older than 60 days. SignetMail does not contact any license server, so the exact count never leaves your server. The only exception is the optional, opt-in [anonymous statistics](configuration.md) an Owner may allow: they contain a random installation ID, the version and a range for the number of users, never names or addresses.
 
 ## Applying a license key
 

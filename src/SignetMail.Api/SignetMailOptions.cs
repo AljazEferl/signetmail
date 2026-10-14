@@ -16,6 +16,8 @@ public sealed class SignetMailOptions
     /// <summary>Upravljanje storitve (SaaS): konzola ponudnika za stranke.</summary>
     public PlatformOptions Platform { get; set; } = new();
 
+    public TelemetryOptions Telemetry { get; set; } = new();
+
     /// <summary>Podatki ponudnika storitve za pravne strani (/legal/…).</summary>
     public LegalOptions Legal { get; set; } = new();
     public GoogleOptions Google { get; set; } = new();
@@ -136,6 +138,18 @@ public sealed class SecurityOptions
 
     /// <summary>Strožja omejitev za javne poti brez prijave (/c/… klik na pasico, /uploads/…).</summary>
     public int AnonymousRateLimitPerMinute { get; set; } = 120;
+}
+
+public sealed class TelemetryOptions
+{
+    /// <summary>false = funkcija je povsem izklopljena (portal ne vpraša in ne pošilja nič). Privzeto lastnik izbere sam (opt-in).</summary>
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>Naslov, na katerega se pošilja anonimna statistika (samo ob privolitvi lastnika).</summary>
+    public string Endpoint { get; set; } = "https://app.signetmail.si/api/telemetry/ping";
+
+    /// <summary>Samo strežnik ponudnika: sprejema statistiko drugih namestitev.</summary>
+    public bool AcceptPings { get; set; }
 }
 
 public sealed class LicenseOptions

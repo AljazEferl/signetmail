@@ -178,7 +178,7 @@ jobs:
       - name: Start API (Development, vzorčni uporabniki)
         working-directory: .
         run: |
-          ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://localhost:5180 \
+          ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://localhost:5180 SignetMail__Telemetry__Enabled=false \
             dotnet run --project src/SignetMail.Api --no-launch-profile > api.log 2>&1 &
           for i in $(seq 1 90); do
             curl -sf http://localhost:5180/health > /dev/null && exit 0

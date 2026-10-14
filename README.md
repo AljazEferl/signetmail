@@ -6,7 +6,7 @@ prek treh kanalov: Outlook add-in, Windows agent in (kasneje) transportno pravil
 
 ## Licenca in podpora
 
-SignetMail je **source-available** pod licenco [BSL 1.1](LICENSE): **brezplačno do 50 aktivnih uporabnikov** (vse funkcije, brez poteka in zaklepa), nad tem komercialna licenca po povpraševanju (info@signetmail.si). Vsaka različica po najkasneje štirih letih postane Apache 2.0. Gostovanja drugim kot storitve brez dovoljenja licenca ne dovoljuje. Prispevki: [CONTRIBUTING.md](CONTRIBUTING.md), varnost: [SECURITY.md](SECURITY.md).
+SignetMail je **source-available** pod licenco [BSL 1.1](LICENSE): **brezplačno za manjša podjetja** (vse funkcije, brez poteka in zaklepa; natančna meja je v licenci), za večje organizacije in IT-partnerje komercialna licenca po povpraševanju (info@signetmail.si). Vsaka različica po najkasneje štirih letih postane Apache 2.0. Gostovanja drugim kot storitve brez dovoljenja licenca ne dovoljuje. Prispevki: [CONTRIBUTING.md](CONTRIBUTING.md), varnost: [SECURITY.md](SECURITY.md).
 
 Če ti je projekt koristen, ga lahko podpreš z donacijo (povezava na spletni strani projekta).
 

@@ -15,6 +15,7 @@ using SignetMail.Api.Data;
 using SignetMail.Api.Portal;
 using SignetMail.Api.Security;
 using SignetMail.Api.Signatures;
+using SignetMail.Api.Telemetry;
 using SignetMail.Api.Legal;
 using SignetMail.Api.Platform;
 using SignetMail.Api.Tenancy;
@@ -102,6 +103,8 @@ builder.Services.AddHostedService<CampaignStatsFlusher>();
 builder.Services.AddSingleton<SignetMail.Api.Licensing.LicenseService>();
 builder.Services.AddSingleton<SignetMail.Api.Licensing.LicenseUsageRecorder>();
 builder.Services.AddHostedService<SignetMail.Api.Licensing.LicenseUsageFlusher>();
+builder.Services.AddHttpClient();
+builder.Services.AddHostedService<SignetMail.Api.Telemetry.TelemetryService>();
 builder.Services.AddSingleton<SignatureService>();
 builder.Services.AddScoped<SignetMail.Api.Mcp.ApiTokenService>();
 builder.Services.AddScoped<SignetMail.Api.Mcp.McpServer>();
@@ -163,6 +166,8 @@ builder.Services.AddRateLimiter(limiter =>
     limiter.AddPolicy("register", context => System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
         ClientKey(context), _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromHours(1) }));
     limiter.AddPolicy("consent", context => System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+        ClientKey(context), _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromHours(1) }));
+    limiter.AddPolicy("telemetry", context => System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
         ClientKey(context), _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromHours(1) }));
     limiter.AddPolicy("mcp", context => System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
         ClientKey(context), _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions { PermitLimit = 600, Window = TimeSpan.FromMinutes(1) }));
@@ -302,6 +307,7 @@ app.MapCampaignRedirect();
 app.MapMcp();
 app.MapOnboarding();
 app.MapPlatform();
+app.MapTelemetryIngest();
 app.MapLegal();
 
 // Nastavitve prijave za spletni portal (SPA je enak za vsa okolja; kaj uporabi, pove ta datoteka).

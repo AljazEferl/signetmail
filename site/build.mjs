@@ -51,7 +51,7 @@ const meta = {
     locale: "sl_SI",
     title: "SignetMail: e-poštni podpisi za Microsoft 365 in Google Workspace",
     description:
-      "Centralno upravljanje e-poštnih podpisov za Outlook in Gmail. Podatki iz imenika, pravila, kampanje s pasico, možna lastna namestitev. Odprta koda, brezplačno do 50 aktivnih uporabnikov.",
+      "Centralno upravljanje e-poštnih podpisov za Outlook in Gmail. Podatki iz imenika, pravila, kampanje s pasico, možna lastna namestitev. Odprta koda, brezplačno za manjša podjetja.",
     ogAlt: "SignetMail: enotni e-poštni podpisi iz imenika",
     copied: "Kopirano",
     aria: {},
@@ -62,7 +62,7 @@ const meta = {
     locale: "en_US",
     title: "SignetMail: e-mail signatures for Microsoft 365 and Google Workspace",
     description:
-      "Central e-mail signature management for Outlook and Gmail. Directory data, rules, banner campaigns, optional self-hosting. Source-available, free up to 50 active users.",
+      "Central e-mail signature management for Outlook and Gmail. Directory data, rules, banner campaigns, optional self-hosting. Source-available, free for smaller companies.",
     ogAlt: "SignetMail: consistent e-mail signatures from your directory",
     copied: "Copied",
     aria: {
@@ -112,7 +112,7 @@ function structuredData(lang) {
         inLanguage: m.lang,
         publisher: { "@id": `${ORIGIN}/#organization` },
         offers: [
-          { "@type": "Offer", name: "Community", price: "0", priceCurrency: "EUR", description: m.lang === "sl" ? "Brezplačno do 50 aktivnih uporabnikov" : "Free up to 50 active users" },
+          { "@type": "Offer", name: "Community", price: "0", priceCurrency: "EUR", description: m.lang === "sl" ? "Brezplačno za manjša podjetja" : "Free for smaller companies" },
         ],
       },
       {

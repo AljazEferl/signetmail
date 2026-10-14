@@ -1,4 +1,21 @@
-import { Body1, Button, Caption1, Checkbox, Field, Input, MessageBar, MessageBarBody, Spinner, Title2 } from "@fluentui/react-components";
+import {
+  Body1,
+  Button,
+  Caption1,
+  Checkbox,
+  Dialog,
+  DialogActions,
+  DialogBody,
+  DialogContent,
+  DialogSurface,
+  DialogTitle,
+  Field,
+  Input,
+  MessageBar,
+  MessageBarBody,
+  Spinner,
+  Title2,
+} from "@fluentui/react-components";
 import {
   ArrowExitRegular,
   BuildingMultipleRegular,
@@ -327,6 +344,7 @@ function Shell({ children }: { children: ReactNode }) {
         )}
         <ConsentBanner />
         <LicenseBanner />
+        <LicenseDialogs />
         {children}
       </main>
     </div>
@@ -334,6 +352,70 @@ function Shell({ children }: { children: ReactNode }) {
 }
 
 /** Opozorilo ob preizkusu, izteku ali prekoračitvi; v normalnem stanju ničesar ne prikaže. */
+/**
+ * Obvezna okna ob odprtju portala:
+ *  - nad brezplačno mejo (Community) se opozorilo pokaže ob vsakem odprtju in ga je treba zapreti ročno (ne zaklene nič),
+ *  - lastnik, ki o anonimni statistiki še ni odločil, jo lahko dovoli ali zavrne (opt-in).
+ */
+function LicenseDialogs() {
+  const { api, me } = usePortal();
+  const { t } = useI18n();
+  const [license, setLicense] = useState<License | null>(null);
+  const [acknowledged, setAcknowledged] = useState(false);
+  const [telemetry, setTelemetry] = useState<string>("hidden");
+
+  useEffect(() => {
+    api
+      .license()
+      .then(setLicense)
+      .catch(() => setLicense(null));
+    if (me.isOwner) {
+      api
+        .telemetryStatus()
+        .then((s) => setTelemetry(s.available ? s.consent : "hidden"))
+        .catch(() => setTelemetry("hidden"));
+    }
+  }, [api, me.isOwner]);
+
+  const overFree = license !== null && license.kind === "Community" && license.overLimit;
+  const decide = (granted: boolean) => {
+    setTelemetry(granted ? "granted" : "declined");
+    void api.setTelemetry(granted).catch(() => undefined);
+  };
+
+  return (
+    <>
+      <Dialog open={overFree && !acknowledged} modalType="alert">
+        <DialogSurface>
+          <DialogBody>
+            <DialogTitle>{t("license.overDialog.title")}</DialogTitle>
+            <DialogContent>{t("license.overCommunity")}</DialogContent>
+            <DialogActions>
+              <Button appearance="primary" onClick={() => setAcknowledged(true)}>
+                {t("license.overDialog.ok")}
+              </Button>
+            </DialogActions>
+          </DialogBody>
+        </DialogSurface>
+      </Dialog>
+      <Dialog open={telemetry === "unset" && (!overFree || acknowledged)} modalType="alert">
+        <DialogSurface>
+          <DialogBody>
+            <DialogTitle>{t("telemetry.title")}</DialogTitle>
+            <DialogContent>{t("telemetry.body")}</DialogContent>
+            <DialogActions>
+              <Button onClick={() => decide(false)}>{t("telemetry.no")}</Button>
+              <Button appearance="primary" onClick={() => decide(true)}>
+                {t("telemetry.yes")}
+              </Button>
+            </DialogActions>
+          </DialogBody>
+        </DialogSurface>
+      </Dialog>
+    </>
+  );
+}
+
 function LicenseBanner() {
   const { api } = usePortal();
   const { t } = useI18n();

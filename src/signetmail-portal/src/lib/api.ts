@@ -158,6 +158,10 @@ export class PortalApi {
     return response.blob();
   }
 
+  telemetryStatus = () => this.request<{ available: boolean; consent: string }>("GET", "/telemetry");
+  setTelemetry = (granted: boolean) => this.request<void>("PUT", "/telemetry", { granted });
+  telemetrySummary = () => this.request<{ installations: number; activeLast30Days: number; byBucket: Record<string, number> }>("GET", "/telemetry/summary");
+
   /** Izvoz vseh podatkov organizacije (JSON; samo Lastnik). */
   async exportData(): Promise<Blob> {
     const response = await this.fetchFn("/api/portal/export", { headers: await this.auth.headers() });

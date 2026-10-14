@@ -82,6 +82,8 @@ services:
       SignetMail__Graph__CertificatePassword: ${GRAPH_CERT_PASSWORD}
       # Storitev za več strank (privzeto izklopljeno = ena organizacija). Glej docs: configuration.md
       SignetMail__MultiTenant: ${SIGNETMAIL_MULTITENANT:-false}
+      # Sprejem anonimne statistike drugih namestitev (samo strežnik ponudnika)
+      SignetMail__Telemetry__AcceptPings: ${ACCEPT_TELEMETRY:-false}
       SignetMail__Platform__Admins__0: ${PLATFORM_ADMIN:-}
       SignetMail__Platform__AutoApprove: ${PLATFORM_AUTOAPPROVE:-false}
       # Zasilno stikalo ob incidentu: true = strežnik odgovarja samo na /health

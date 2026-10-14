@@ -1,5 +1,5 @@
-import { Badge, Body1, Button, Caption1, Field, MessageBar, MessageBarBody, ProgressBar, Spinner, Textarea } from "@fluentui/react-components";
-import { useState } from "react";
+import { Badge, Body1, Button, Caption1, Checkbox, Field, MessageBar, MessageBarBody, ProgressBar, Spinner, Textarea } from "@fluentui/react-components";
+import { useEffect, useState } from "react";
 import { useI18n } from "../i18n";
 import { useLoad, usePortal } from "../lib/context";
 
@@ -9,6 +9,27 @@ export function LicensePage() {
   const license = useLoad(() => api.license(), []);
   const [key, setKey] = useState("");
   const [busy, setBusy] = useState(false);
+  const [telemetry, setTelemetry] = useState<string>("hidden");
+  const [received, setReceived] = useState<{ installations: number; activeLast30Days: number } | null>(null);
+
+  useEffect(() => {
+    if (!me.isOwner) return;
+    api
+      .telemetryStatus()
+      .then((s) => setTelemetry(s.available ? s.consent : "hidden"))
+      .catch(() => setTelemetry("hidden"));
+    api
+      .telemetrySummary()
+      .then(setReceived)
+      .catch(() => setReceived(null));
+  }, [api, me.isOwner]);
+
+  const toggleTelemetry = (granted: boolean) => {
+    api
+      .setTelemetry(granted)
+      .then(() => setTelemetry(granted ? "granted" : "declined"))
+      .catch(fail);
+  };
 
   const apply = async () => {
     setBusy(true);
@@ -139,6 +160,18 @@ export function LicensePage() {
               </Button>
             </div>
           </div>
+          {me.isOwner && telemetry !== "hidden" && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 24 }}>
+              <h2>{t("telemetry.section")}</h2>
+              <Checkbox checked={telemetry === "granted"} onChange={(_, d) => toggleTelemetry(d.checked === true)} label={t("telemetry.toggle")} />
+              <Caption1 className="muted">{t(`telemetry.state.${telemetry}` as never)}</Caption1>
+            </div>
+          )}
+          {me.isOwner && received && (
+            <Caption1 className="muted" style={{ display: "block", marginTop: 8 }}>
+              {t("telemetry.summary", { total: received.installations, recent: received.activeLast30Days })}
+            </Caption1>
+          )}
           {me.isOwner && (
             <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 24 }}>
               <h2>{t("license.export.title")}</h2>

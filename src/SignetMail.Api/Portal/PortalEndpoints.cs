@@ -90,6 +90,7 @@ public static partial class PortalEndpoints
         portal.MapGet("/audit", ListAudit);
         MapCampaigns(portal);
         MapLicense(portal);
+        MapTelemetry(portal);
         MapGoogle(portal);
         MapConnections(portal);
     }
