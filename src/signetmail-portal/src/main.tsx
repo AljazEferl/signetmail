@@ -1,10 +1,11 @@
-import { FluentProvider, webDarkTheme, webLightTheme } from "@fluentui/react-components";
+import { FluentProvider } from "@fluentui/react-components";
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { LanguageProvider, translate, readStoredLang } from "./i18n";
 import { loadConfig } from "./lib/api";
 import { createAuthClient } from "./lib/auth";
+import { darkTheme, lightTheme } from "./theme";
 import "./styles.css";
 
 function useSystemDarkMode(): boolean {
@@ -25,7 +26,7 @@ function Root({ children }: { children: React.ReactNode }) {
   return (
     // Razreda ne dajemo na FluentProvider: Fluent ga prenese tudi na portale (spustni seznami, namigi),
     // ki bi z height: 100% in ozadjem prekrili celo stran.
-    <FluentProvider theme={dark ? webDarkTheme : webLightTheme} style={{ height: "100%" }}>
+    <FluentProvider theme={dark ? darkTheme : lightTheme} style={{ height: "100%" }}>
       <div className="app-root">{children}</div>
     </FluentProvider>
   );

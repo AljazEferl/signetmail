@@ -225,7 +225,7 @@ function bodyFor(lang) {
     .replace(/(<a id="lang-sl"[^>]*?)\s*aria-current="true"/, "$1")
     .replace(/<a id="lang-sl"/, `<a id="lang-sl"${lang === "sl" ? ' aria-current="true"' : ""}`)
     .replace(/<a id="lang-en"/, `<a id="lang-en"${lang === "en" ? ' aria-current="true"' : ""}`);
-  body = body.replace("__BMC_CLASS__", cfg.buyMeACoffee ? "" : "hidden").replace("__BMC__", cfg.buyMeACoffee ? `https://buymeacoffee.com/${cfg.buyMeACoffee}` : "#");
+  body = body.replaceAll("__L__", lang).replace("__BMC_CLASS__", cfg.buyMeACoffee ? "" : "hidden").replace("__BMC__", cfg.buyMeACoffee ? `https://buymeacoffee.com/${cfg.buyMeACoffee}` : "#");
   return `${body}\n${copyScript}`;
 }
 

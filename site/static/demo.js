@@ -41,3 +41,25 @@
     root.addEventListener("focusin", stop);
   }
 })();
+
+// Pregled portala: zavihki zamenjajo posnetek in podnapis.
+(function () {
+  var root = document.getElementById("shots");
+  if (!root) return;
+  var tabs = Array.prototype.slice.call(root.querySelectorAll("[role=tab]"));
+  var figs = Array.prototype.slice.call(root.querySelectorAll("figure"));
+  var caps = Array.prototype.slice.call(root.querySelectorAll(".shot-cap"));
+  function select(i, focus) {
+    tabs.forEach(function (t, k) { t.setAttribute("aria-selected", String(k === i)); t.tabIndex = k === i ? 0 : -1; if (k === i && focus) t.focus(); });
+    figs.forEach(function (f, k) { f.hidden = k !== i; });
+    caps.forEach(function (c, k) { c.hidden = k !== i; });
+  }
+  tabs.forEach(function (t, i) {
+    t.tabIndex = i === 0 ? 0 : -1;
+    t.addEventListener("click", function () { select(i, false); });
+    t.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { e.preventDefault(); select((i + 1) % tabs.length, true); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); select((i + tabs.length - 1) % tabs.length, true); }
+    });
+  });
+})();

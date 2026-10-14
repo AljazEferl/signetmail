@@ -187,6 +187,30 @@ section { padding-block: clamp(48px, 7vw, 88px); }
 .demo-note { grid-column: 1 / -1; margin-top: 14px; font-size: 0.8rem; color: var(--night-muted); }
 @media (prefers-reduced-motion: reduce) { .sig.restamp .stamp, .sig .role.flash .t, .link path { animation: none; } .sig .role.flash .t { background-size: 100% 100%; } html { scroll-behavior: auto; } .btn { transition: none; } }
 
+
+/* Portal: nočni pas s pravimi posnetki zaslona */
+.band { position: relative; isolation: isolate; color: var(--night-ink); }
+.band::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%);
+  background: repeating-radial-gradient(circle at 12% 0%, transparent 0 13px, rgba(255, 255, 255, 0.04) 13px 14px), radial-gradient(800px 420px at 15% 0%, var(--night-2), transparent 70%), var(--night); }
+.band .sec-head p { color: var(--night-muted); }
+.tabs { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--night-line); border-radius: 12px; margin-bottom: 20px; background: rgba(255, 255, 255, 0.04); }
+.tabs button { font: 600 0.92rem var(--sans); color: var(--night-muted); background: transparent; border: 0; border-radius: 9px; padding: 9px 16px; cursor: pointer; transition: background-color .15s, color .15s; }
+.tabs button:hover { color: var(--night-ink); }
+.tabs button[aria-selected="true"] { background: var(--night-ink); color: var(--night); }
+.frame { background: #0d1a28; border: 1px solid var(--night-line); border-radius: 18px; overflow: hidden; box-shadow: 0 40px 90px rgba(0, 0, 0, 0.5); }
+.frame-bar { display: flex; align-items: center; gap: 7px; padding: 11px 16px; background: rgba(255, 255, 255, 0.05); border-bottom: 1px solid var(--night-line); }
+.frame-bar i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, 0.2); }
+.frame-bar span { margin-left: 10px; font: 500 0.78rem var(--sans); color: var(--night-muted); background: rgba(255, 255, 255, 0.06); border-radius: 6px; padding: 3px 12px; }
+.frame figure { margin: 0; }
+.frame figure[hidden] { display: none; }
+.frame img { display: block; width: 100%; height: auto; }
+.frame figure:not([hidden]) img { animation: fadein .35s ease-out; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+.shot-cap { margin-top: 18px; color: var(--night-muted); max-width: 70ch; min-height: 3em; }
+.shot-cap[hidden], .shot-cap-wrap [hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .frame figure:not([hidden]) img { animation: none; } .tabs button { transition: none; } }
+@media (max-width: 520px) { .tabs { display: flex; } .tabs button { flex: 1; padding-inline: 8px; } }
+
 /* Težave */
 .problems { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; padding-block: clamp(48px, 8vw, 96px) 0; }
 .problems > div { display: flex; flex-direction: column; gap: 12px; }
@@ -443,6 +467,32 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
         <div><h3 data-i="step.1.t">1. Povežete imenik</h3><p data-i="step.1.p">Podatke berete iz Microsoft Entra ID ali Google Workspace. Nihče ne vpisuje podatkov še enkrat.</p></div>
         <div><h3 data-i="step.2.t">2. Oblikujete podpis</h3><p data-i="step.2.p">V spletnem portalu uredite predlogo in določite pravila. Predogled prikaže rezultat za vsako pravo osebo.</p></div>
         <div><h3 data-i="step.3.t">3. Podpis prispe sam</h3><p data-i="step.3.p">Podpis se pripne novim sporočilom in odgovorom. Zaposleni ne naredijo ničesar.</p></div>
+      </div>
+    </section>
+
+    <section id="portal" class="band">
+      <div class="sec-head">
+        <span class="eyebrow" data-i="pv.eyebrow">Portal</span>
+        <h2 data-i="pv.title">Portal, v katerem uredite vse</h2>
+        <p data-i="pv.lead">Podpise, pravila in kampanje urejate v spletnem portalu. Vsaka sprememba ima predogled za izbrano osebo, vsaka objava pa je verzija, na katero se lahko vrnete.</p>
+      </div>
+      <div id="shots">
+        <div class="tabs" role="tablist" aria-label="Portal">
+          <button type="button" role="tab" aria-selected="true" data-s="0" data-i="pv.t1">Podpisi</button>
+          <button type="button" role="tab" aria-selected="false" data-s="1" data-i="pv.t2">Urejevalnik</button>
+          <button type="button" role="tab" aria-selected="false" data-s="2" data-i="pv.t3">Pravila</button>
+        </div>
+        <div class="frame">
+          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>app.signetmail.si/portal</span></div>
+          <figure data-s="0"><picture><source media="(prefers-color-scheme: dark)" srcset="/shots/sl/sig-dark.webp"><img src="/shots/sl/sig-light.webp" width="1200" height="750" alt="" loading="lazy"></picture></figure>
+          <figure hidden data-s="1"><picture><source media="(prefers-color-scheme: dark)" srcset="/shots/sl/editor-dark.webp"><img src="/shots/sl/editor-light.webp" width="1200" height="750" alt="" loading="lazy"></picture></figure>
+          <figure hidden data-s="2"><picture><source media="(prefers-color-scheme: dark)" srcset="/shots/sl/rules-dark.webp"><img src="/shots/sl/rules-light.webp" width="1200" height="750" alt="" loading="lazy"></picture></figure>
+        </div>
+        <div class="shot-cap-wrap">
+          <p class="shot-cap" data-s="0" data-i="pv.c1">Vsi podpisi organizacije na enem mestu, z objavljeno različico in neobjavljenimi spremembami.</p>
+          <p class="shot-cap" data-s="1" hidden data-i="pv.c2">Vizualni urejevalnik ali koda, predogled v živo za katerokoli osebo iz imenika.</p>
+          <p class="shot-cap" data-s="2" hidden data-i="pv.c3">Pravila po prioriteti, skupinah, oddelkih in obdobjih. Prva ujemajoča določi podpis.</p>
+        </div>
       </div>
     </section>
 

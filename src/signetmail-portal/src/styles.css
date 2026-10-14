@@ -1,3 +1,15 @@
+/* Pisave so del paketa (brez zunanjih zahtev), enake kot na spletišču. */
+@font-face { font-family: "Hanken Grotesk"; font-style: normal; font-display: swap; font-weight: 400; src: url("./fonts/hanken-grotesk-latin-ext-400-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Hanken Grotesk"; font-style: normal; font-display: swap; font-weight: 400; src: url("./fonts/hanken-grotesk-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Hanken Grotesk"; font-style: normal; font-display: swap; font-weight: 500; src: url("./fonts/hanken-grotesk-latin-ext-500-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Hanken Grotesk"; font-style: normal; font-display: swap; font-weight: 500; src: url("./fonts/hanken-grotesk-latin-500-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Hanken Grotesk"; font-style: normal; font-display: swap; font-weight: 600; src: url("./fonts/hanken-grotesk-latin-ext-600-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Hanken Grotesk"; font-style: normal; font-display: swap; font-weight: 600; src: url("./fonts/hanken-grotesk-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Hanken Grotesk"; font-style: normal; font-display: swap; font-weight: 700; src: url("./fonts/hanken-grotesk-latin-ext-700-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Hanken Grotesk"; font-style: normal; font-display: swap; font-weight: 700; src: url("./fonts/hanken-grotesk-latin-700-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Young Serif"; font-style: normal; font-display: swap; font-weight: 400; src: url("./fonts/young-serif-latin-ext-400-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Young Serif"; font-style: normal; font-display: swap; font-weight: 400; src: url("./fonts/young-serif-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+
 html,
 body,
 #root {
@@ -7,7 +19,15 @@ body,
 
 .app-root {
   height: 100%;
-  font-family: "Segoe UI", system-ui, sans-serif;
+  font-family: "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+:root {
+  --sm-night: #0b1624;
+  --sm-night-2: #12263d;
+  --sm-seal: #c8323f;
+  --sm-display: "Young Serif", Georgia, serif;
 }
 
 .fatal {
@@ -27,44 +47,72 @@ body,
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 16px 8px;
-  border-right: 1px solid var(--colorNeutralStroke2);
-  background: var(--colorNeutralBackground2);
+  padding: 18px 10px;
+  background: radial-gradient(260px 200px at 100% 0%, var(--sm-night-2), transparent 70%), var(--sm-night);
   overflow-y: auto;
+  /* Fluent komponente v temni navigaciji preslikamo na svetle barve. */
+  --colorNeutralForeground1: #f2f5f9;
+  --colorNeutralForeground2: #c4cedb;
+  --colorNeutralForeground3: #9aa8b8;
+  --colorNeutralForeground2BrandHover: #fff;
+  --colorSubtleBackgroundHover: rgba(255, 255, 255, 0.08);
+  --colorSubtleBackgroundPressed: rgba(255, 255, 255, 0.12);
+  --colorNeutralStroke1: rgba(255, 255, 255, 0.28);
+  --colorNeutralStroke2: rgba(255, 255, 255, 0.14);
+  --colorNeutralBackground1: #12263d;
+  color: #f2f5f9;
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 12px 20px;
+  padding: 4px 12px 22px;
 }
 
 .brand img {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
+}
+
+.nav .brand b {
+  font: 400 1.25rem var(--sm-display);
+  letter-spacing: -0.01em;
 }
 
 .nav-link {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 9px 12px;
-  border-radius: 6px;
-  color: var(--colorNeutralForeground2);
+  border-radius: 8px;
+  color: #c4cedb;
   text-decoration: none;
   font-size: 14px;
+  transition: background-color 0.15s, color 0.15s;
 }
 
 .nav-link:hover {
-  background: var(--colorNeutralBackground2Hover);
-  color: var(--colorNeutralForeground1);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
 }
 
 .nav-link.active {
-  background: var(--colorNeutralBackground1Selected);
-  color: var(--colorBrandForeground1);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
   font-weight: 600;
+}
+
+.nav-link.active::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--sm-seal);
 }
 
 .nav-spacer {
@@ -73,7 +121,7 @@ body,
 
 .nav-user {
   padding: 12px;
-  border-top: 1px solid var(--colorNeutralStroke2);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -101,8 +149,8 @@ body,
 
 .page-header h1 {
   margin: 0;
-  font-size: 24px;
-  font-weight: 600;
+  font: 400 1.9rem/1.15 var(--sm-display);
+  letter-spacing: -0.01em;
 }
 
 .toolbar {
@@ -121,7 +169,7 @@ body,
 
 .panel {
   border: 1px solid var(--colorNeutralStroke2);
-  border-radius: 8px;
+  border-radius: 14px;
   background: var(--colorNeutralBackground1);
 }
 
@@ -143,15 +191,17 @@ body,
   display: flex;
   flex-direction: column;
   border: 1px solid var(--colorNeutralStroke2);
-  border-radius: 8px;
+  border-radius: 14px;
   overflow: hidden;
   cursor: pointer;
   background: var(--colorNeutralBackground1);
-  transition: box-shadow 0.15s;
+  transition: box-shadow 0.2s, transform 0.2s, border-color 0.2s;
 }
 
 .signature-card:hover {
-  box-shadow: var(--shadow8);
+  box-shadow: 0 14px 34px rgba(11, 22, 36, 0.14);
+  transform: translateY(-2px);
+  border-color: var(--colorBrandStroke1);
 }
 
 .signature-card .thumb {
@@ -247,10 +297,27 @@ body,
 .login {
   max-width: 420px;
   margin: 12vh auto;
-  padding: 32px;
+  padding: 36px;
   display: flex;
   flex-direction: column;
   gap: 16px;
+  box-shadow: 0 30px 70px rgba(11, 22, 36, 0.18);
+  position: relative;
+  z-index: 1;
+}
+
+.login h1,
+.login .fui-Title2 {
+  font-family: var(--sm-display);
+  font-weight: 400;
+}
+
+/* Prijavna stran: nočna ploskev z vzorcem pečata, enaka kot vrh spletišča. */
+.app-root:has(.login) {
+  background:
+    repeating-radial-gradient(circle at 80% 20%, transparent 0 13px, rgba(255, 255, 255, 0.045) 13px 14px),
+    radial-gradient(700px 420px at 80% 20%, var(--sm-night-2), transparent 70%),
+    var(--sm-night);
 }
 
 .login .brand {
@@ -276,6 +343,11 @@ table.simple td {
   border-bottom: 1px solid var(--colorNeutralStroke3);
   vertical-align: top;
   font-size: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signature-card, .nav-link { transition: none; }
+  .signature-card:hover { transform: none; }
 }
 
 @media (max-width: 900px) {
@@ -371,9 +443,8 @@ details.more > summary {
 }
 
 .nav-section {
-  padding: 16px 12px 4px;
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--colorNeutralForeground3);
+  padding: 18px 12px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #9aa8b8;
 }
