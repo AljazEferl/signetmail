@@ -79,7 +79,7 @@ const meta = {
   },
 };
 
-const faqKeys = [1, 2, 3, 4, 5, 6, 7];
+const faqKeys = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 function structuredData(lang) {
   const m = meta[lang];
@@ -211,6 +211,8 @@ const copyScript = `<script>
 })();
 </script>`;
 
+const demoScript = `<script>\n${readFileSync(resolve(here, "demo.js"), "utf8")}\n</script>`;
+
 function bodyFor(lang) {
   const m = meta[lang];
   const d = dict[lang];
@@ -226,7 +228,7 @@ function bodyFor(lang) {
     .replace(/<a id="lang-sl"/, `<a id="lang-sl"${lang === "sl" ? ' aria-current="true"' : ""}`)
     .replace(/<a id="lang-en"/, `<a id="lang-en"${lang === "en" ? ' aria-current="true"' : ""}`);
   body = body.replaceAll("__L__", lang).replace("__BMC_CLASS__", cfg.buyMeACoffee ? "" : "hidden").replace("__BMC__", cfg.buyMeACoffee ? `https://buymeacoffee.com/${cfg.buyMeACoffee}` : "#");
-  return `${body}\n${copyScript}`;
+  return `${body}\n${copyScript}\n${demoScript}`;
 }
 
 function page(lang) {

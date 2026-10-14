@@ -211,6 +211,49 @@ section { padding-block: clamp(48px, 7vw, 88px); }
 @media (prefers-reduced-motion: reduce) { .frame figure:not([hidden]) img { animation: none; } .tabs button { transition: none; } }
 @media (max-width: 520px) { .tabs { display: flex; } .tabs button { flex: 1; padding-inline: 8px; } }
 
+
+/* Preizkus: ena sprememba, vsi podpisi */
+.fleet { display: grid; gap: 18px; }
+.fleet-ctl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.fleet-ctl .tg { font: 650 0.92rem var(--sans); color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 16px; cursor: pointer; transition: border-color .15s, background-color .15s, transform .15s; }
+.fleet-ctl .tg:hover { border-color: var(--ink); transform: translateY(-1px); }
+.fleet-ctl .tg[aria-pressed="true"] { background: var(--night); border-color: var(--night); color: var(--night-ink); }
+.fleet-ctl .rs { font: 600 0.88rem var(--sans); color: var(--muted); background: transparent; border: 0; cursor: pointer; text-decoration: underline; padding: 8px; }
+.fleet-ctl .modes { margin-left: auto; display: inline-flex; padding: 4px; gap: 4px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); }
+.fleet-ctl .modes button { font: 650 0.88rem var(--sans); color: var(--muted); background: transparent; border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+.fleet-ctl .modes button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.fleet-grid { --fc: #b02a37; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.fc { position: relative; background: #fff; color: #172235; border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px 12px 12px; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; align-content: start; min-height: 112px; font-size: 0.78rem; line-height: 1.4; transition: border-color .3s, box-shadow .3s; }
+.fc b { font-size: 0.86rem; }
+.fc .t { color: #53627a; }
+.fc .a { display: block; margin-top: 2px; overflow-wrap: anywhere; }
+.fc svg { width: 30px; height: 30px; }
+.fc .seal-bg { fill: var(--fc); transition: fill .4s; }
+.fc .ban[hidden] { display: none; }
+.fc .ban { display: block; margin-top: 6px; padding: 3px 8px; border-radius: 6px; background: color-mix(in srgb, var(--fc) 14%, #fff); color: #172235; font-weight: 600; }
+.fc .flag { display: none; position: absolute; right: 8px; top: 8px; font: 700 0.68rem var(--sans); color: #8a5a00; background: #fff1d6; border-radius: 999px; padding: 2px 8px; }
+.fc.stale { border: 1.5px dashed #d9a441; background: #fffdf8; }
+.fc.stale .flag { display: block; }
+.fc.pulse { animation: ring 1s ease-out both; }
+.fc.pulse svg { animation: settle 0.55s cubic-bezier(.2, .9, .3, 1.25) both; transform-origin: center; }
+@keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(29, 122, 77, 0.55); border-color: #1d7a4d; } 100% { box-shadow: 0 0 0 14px rgba(29, 122, 77, 0); } }
+.fleet-status { min-height: 1.6em; font-weight: 600; }
+.fleet-status.warn { color: #8a5a00; }
+.fleet-status.ok { color: var(--good); }
+@media (max-width: 880px) { .fleet-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .fleet-ctl .modes { margin-left: 0; } }
+@media (max-width: 640px) { .fleet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fc { min-height: 128px; } }
+@media (prefers-reduced-motion: reduce) { .fc.pulse, .fc.pulse svg { animation: none; } .fleet-ctl .tg { transition: none; } }
+
+/* Google Workspace */
+.gw-flow { display: grid; grid-template-columns: 1fr 32px 1fr 32px 1fr; align-items: stretch; gap: 8px; margin-bottom: 36px; }
+.gw-flow div { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; display: grid; gap: 4px; align-content: center; }
+.gw-flow div b { font: 400 1.25rem var(--display); }
+.gw-flow div span { color: var(--muted); font-size: 0.92rem; }
+.gw-flow .core { background: var(--night); border-color: var(--night); color: var(--night-ink); }
+.gw-flow .core span { color: var(--night-muted); }
+.gw-flow i { align-self: center; height: 2px; background: repeating-linear-gradient(90deg, var(--accent) 0 5px, transparent 5px 11px); }
+@media (max-width: 880px) { .gw-flow { grid-template-columns: 1fr; } .gw-flow i { width: 2px; height: 24px; justify-self: center; background: repeating-linear-gradient(180deg, var(--accent) 0 5px, transparent 5px 11px); } }
+
 /* Težave */
 .problems { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; padding-block: clamp(48px, 8vw, 96px) 0; }
 .problems > div { display: flex; flex-direction: column; gap: 12px; }
@@ -330,7 +373,7 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
   .tools { margin-left: auto; }
 }
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://signetmail.si/#organization","name":"SignetMail","url":"https://signetmail.si/","logo":"https://signetmail.si/favicon.svg","email":"info@signetmail.si"},{"@type":"WebSite","@id":"https://signetmail.si/#website","url":"https://signetmail.si/","name":"SignetMail","publisher":{"@id":"https://signetmail.si/#organization"},"inLanguage":["sl","en"]},{"@type":"SoftwareApplication","@id":"https://signetmail.si/#software","name":"SignetMail","url":"https://signetmail.si/","description":"Centralno upravljanje e-poštnih podpisov za Outlook in Gmail. Podatki iz imenika, pravila, kampanje s pasico, možna lastna namestitev. Brezplačno za manjša podjetja, lastna namestitev.","applicationCategory":"BusinessApplication","operatingSystem":"Web, Windows","inLanguage":"sl","publisher":{"@id":"https://signetmail.si/#organization"},"offers":[{"@type":"Offer","name":"Community","price":"0","priceCurrency":"EUR","description":"Brezplačno za manjša podjetja"}]},{"@type":"FAQPage","@id":"https://signetmail.si/#faq","inLanguage":"sl","mainEntity":[{"@type":"Question","name":"Ali deluje z Microsoft 365 in Google Workspace hkrati?","acceptedAnswer":{"@type":"Answer","text":"Ena namestitev uporablja en imenik: Entra ID ali Google Workspace. Podjetje, ki uporablja oba, potrebuje dve namestitvi."}},{"@type":"Question","name":"Kaj se zgodi, če licenca poteče?","acceptedAnswer":{"@type":"Answer","text":"Objavljeni podpisi delujejo naprej. Zaklenejo se le spremembe v portalu, dokler ne vnesete novega ključa."}},{"@type":"Question","name":"Ali morajo zaposleni karkoli namestiti?","acceptedAnswer":{"@type":"Answer","text":"Pri Outlooku z dodatkom skrbnik dodatek razporedi centralno prek Microsoft 365. Pri Gmailu ni nameščanja. Pri klasičnem Outlooku za Windows se namesti agent."}},{"@type":"Question","name":"Kje so podatki?","acceptedAnswer":{"@type":"Answer","text":"V vaši lastni namestitvi, ki jo gostimo mi ali jo zaženete pri sebi. Podatki o uporabnikih se berejo iz imenika in se predpomnijo na strežniku. Vsebine pošte strežnik ne vidi."}},{"@type":"Question","name":"Ali je dokumentacija na voljo?","acceptedAnswer":{"@type":"Answer","text":"Da. Podrobna angleška dokumentacija z navodili za namestitev in nastavitev je na naslovu app.signetmail.si/docs/."}},{"@type":"Question","name":"Kako nastavim enoten e-poštni podpis za vse zaposlene v Microsoft 365?","acceptedAnswer":{"@type":"Answer","text":"Povežete imenik (Entra ID), v portalu oblikujete predlogo in pravila, dodatek pa skrbnik razporedi centralno prek Microsoft 365. Podpis se nato sam vstavi v nova sporočila in odgovore, podatki pa se berejo iz imenika."}},{"@type":"Question","name":"Je SignetMail alternativa za Exclaimer, CodeTwo ali Signature 365?","acceptedAnswer":{"@type":"Answer","text":"Rešuje isto nalogo: enotni podpisi iz imenika za celo podjetje. Pri SignetMail se podpis vstavi v odjemalcu ali v nastavitvah poštnega predala in strežnik ni v poti pošte. Možna je lastna namestitev, objavljeni podpisi pa delujejo naprej tudi po izteku licence."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://signetmail.si/#organization","name":"SignetMail","url":"https://signetmail.si/","logo":"https://signetmail.si/favicon.svg","email":"info@signetmail.si"},{"@type":"WebSite","@id":"https://signetmail.si/#website","url":"https://signetmail.si/","name":"SignetMail","publisher":{"@id":"https://signetmail.si/#organization"},"inLanguage":["sl","en"]},{"@type":"SoftwareApplication","@id":"https://signetmail.si/#software","name":"SignetMail","url":"https://signetmail.si/","description":"Centralno upravljanje e-poštnih podpisov za Outlook in Gmail. Podatki iz imenika, pravila, kampanje s pasico, možna lastna namestitev. Brezplačno za manjša podjetja, lastna namestitev.","applicationCategory":"BusinessApplication","operatingSystem":"Web, Windows","inLanguage":"sl","publisher":{"@id":"https://signetmail.si/#organization"},"offers":[{"@type":"Offer","name":"Community","price":"0","priceCurrency":"EUR","description":"Brezplačno za manjša podjetja"}]},{"@type":"FAQPage","@id":"https://signetmail.si/#faq","inLanguage":"sl","mainEntity":[{"@type":"Question","name":"Ali deluje z Microsoft 365 in Google Workspace hkrati?","acceptedAnswer":{"@type":"Answer","text":"Ena namestitev uporablja en imenik: Entra ID ali Google Workspace. Podjetje, ki uporablja oba, potrebuje dve namestitvi."}},{"@type":"Question","name":"Kaj se zgodi, če licenca poteče?","acceptedAnswer":{"@type":"Answer","text":"Objavljeni podpisi delujejo naprej. Zaklenejo se le spremembe v portalu, dokler ne vnesete novega ključa."}},{"@type":"Question","name":"Ali morajo zaposleni karkoli namestiti?","acceptedAnswer":{"@type":"Answer","text":"Pri Outlooku z dodatkom skrbnik dodatek razporedi centralno prek Microsoft 365. Pri Gmailu ni nameščanja. Pri klasičnem Outlooku za Windows se namesti agent."}},{"@type":"Question","name":"Kje so podatki?","acceptedAnswer":{"@type":"Answer","text":"V vaši lastni namestitvi, ki jo gostimo mi ali jo zaženete pri sebi. Podatki o uporabnikih se berejo iz imenika in se predpomnijo na strežniku. Vsebine pošte strežnik ne vidi."}},{"@type":"Question","name":"Ali je dokumentacija na voljo?","acceptedAnswer":{"@type":"Answer","text":"Da. Podrobna angleška dokumentacija z navodili za namestitev in nastavitev je na naslovu app.signetmail.si/docs/."}},{"@type":"Question","name":"Kako nastavim enoten e-poštni podpis za vse zaposlene v Microsoft 365?","acceptedAnswer":{"@type":"Answer","text":"Povežete imenik (Entra ID), v portalu oblikujete predlogo in pravila, dodatek pa skrbnik razporedi centralno prek Microsoft 365. Podpis se nato sam vstavi v nova sporočila in odgovore, podatki pa se berejo iz imenika."}},{"@type":"Question","name":"Je SignetMail alternativa za Exclaimer, CodeTwo ali Signature 365?","acceptedAnswer":{"@type":"Answer","text":"Rešuje isto nalogo: enotni podpisi iz imenika za celo podjetje. Pri SignetMail se podpis vstavi v odjemalcu ali v nastavitvah poštnega predala in strežnik ni v poti pošte. Možna je lastna namestitev, objavljeni podpisi pa delujejo naprej tudi po izteku licence."}},{"@type":"Question","name":"Kako nastavim enoten e-poštni podpis za vse uporabnike v Google Workspace?","acceptedAnswer":{"@type":"Answer","text":"Povežete Google Workspace (storitveni račun z delegiranim dostopom), v portalu oblikujete predlogo in pravila, strežnik pa podpis zapiše v Gmail vsakega uporabnika. Uporabniki ne namestijo ničesar, podatki se berejo iz imenika, spremembe pa se pokažejo v nekaj minutah."}},{"@type":"Question","name":"Ali lahko SignetMail bere Gmail pošto?","acceptedAnswer":{"@type":"Answer","text":"Ne. Za Gmail strežnik potrebuje le pravico za spreminjanje nastavitev (gmail.settings.basic) in branje imenika. Vsebine sporočil ne vidi."}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -386,13 +429,13 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
           <div class="dir-head"><i></i><span data-i="demo.dir">Imenik · Entra ID</span></div>
           <dl>
             <dt data-i="demo.name">Ime</dt><dd>Ana Novak</dd>
-            <dt data-i="demo.title">Naziv</dt><dd id="demo-title">Vodja prodaje</dd>
+            <dt data-i="demo.title">Naziv</dt><dd id="demo-title" data-i="demo.t0">Vodja prodaje</dd>
           </dl>
           <div class="hint" data-i="demo.hint">Spremenite naziv v imeniku:</div>
           <div class="chips" id="demo-chips">
-            <button type="button" class="chip" data-k="0" aria-pressed="true">Vodja prodaje</button>
-            <button type="button" class="chip" data-k="1" aria-pressed="false">Direktorica prodaje</button>
-            <button type="button" class="chip" data-k="2" aria-pressed="false">Članica uprave</button>
+            <button type="button" class="chip" data-k="0" aria-pressed="true" data-i="demo.t0">Vodja prodaje</button>
+            <button type="button" class="chip" data-k="1" aria-pressed="false" data-i="demo.t1">Direktorica prodaje</button>
+            <button type="button" class="chip" data-k="2" aria-pressed="false" data-i="demo.t2">Članica uprave</button>
           </div>
         </div>
         <svg class="link" viewBox="0 0 56 24" aria-hidden="true"><path d="M2 12 H40"/><polygon points="40,6 54,12 40,18"/></svg>
@@ -408,7 +451,7 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
               <svg class="seal stamp" viewBox="0 0 64 64" aria-hidden="true"><use href="#seal-mark"/></svg>
               <div>
                 <div class="who">Ana Novak</div>
-                <div class="role" id="demo-role"><span class="t" id="demo-role-t">Vodja prodaje</span> · <span data-i="cmp.company">Primer d.o.o.</span></div>
+                <div class="role" id="demo-role"><span class="t" id="demo-role-t" data-i="demo.t0">Vodja prodaje</span> · <span data-i="cmp.company">Primer d.o.o.</span></div>
                 <div class="line">+386 40 123 456 · ana.novak@primer.si<br>Obrežna ulica 170, 2000 Maribor</div>
               </div>
               <span class="synced" aria-live="polite" data-i="demo.synced">Podpis posodobljen</span>
@@ -427,6 +470,16 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
       <div><h3 data-i="prob.2.t">Podatki zastarijo</h3><p data-i="prob.2.p">Nov naziv, nova številka ali selitev pisarne ostane v podpisu, dokler se kdo ne spomni.</p></div>
       <div><h3 data-i="prob.3.t">Akcije ni mogoče dodati</h3><p data-i="prob.3.p">Pasica za sejem ali novo storitev bi morala biti v vseh podpisih čez noč, ne po prošnji vsakemu posebej.</p></div>
     </div>
+
+    <section id="preizkus">
+      <div class="sec-head">
+        <h2 data-i="fl.title">Ena sprememba, vsi podpisi</h2>
+        <p class="lead" data-i="fl.lead">Izberite spremembo in poglejte, kaj se zgodi z dvanajstimi podpisi. Nato preklopite na ročno urejanje, kot je danes v večini podjetij.</p>
+      </div>
+      <div class="fleet" id="fleet">
+        <p class="fine" data-i="fl.nojs">Za ta prikaz je potreben JavaScript.</p>
+      </div>
+    </section>
 
     <section id="kako">
       <div class="sec-head">
@@ -548,6 +601,26 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
       </div>
     </section>
 
+    <section id="google">
+      <div class="sec-head">
+        <h2 data-i="gw.title">Enoten in nadzorovan podpis tudi v Google Workspace</h2>
+        <p class="lead" data-i="gw.lead">Če podjetje uporablja Gmail, SignetMail zapiše podpis neposredno v nastavitve vsakega uporabnika. Na računalnike zaposlenih se ne namešča nič.</p>
+      </div>
+      <div class="gw-flow" aria-hidden="true">
+        <div><b data-i="gw.f1">Google Admin SDK</b><span data-i="gw.f1s">uporabniki, skupine, oddelki</span></div>
+        <i></i>
+        <div class="core"><b>SignetMail</b><span data-i="gw.f2s">predloga, pravila, kampanje</span></div>
+        <i></i>
+        <div><b>Gmail</b><span data-i="gw.f3s">podpis v nastavitvah vsakega uporabnika</span></div>
+      </div>
+      <div class="sec-grid">
+        <div class="panel"><h3 data-i="gw.1.t">Brez dodatka in brez namestitve</h3><p data-i="gw.1.p">Strežnik zapiše podpis v Gmail nastavitve vsakega uporabnika. Sprememba se pokaže v nekaj minutah.</p></div>
+        <div class="panel"><h3 data-i="gw.2.t">Imenik iz Google Workspace</h3><p data-i="gw.2.p">Uporabniki, skupine in oddelki pridejo iz Admin SDK. Pravila in kampanje delujejo enako kot pri Microsoft 365.</p></div>
+        <div class="panel"><h3 data-i="gw.3.t">Pošte ne more brati</h3><p data-i="gw.3.p">Delegirana pravica gmail.settings.basic spreminja le nastavitve in ne dovoljuje branja sporočil. V portal se skrbniki prijavijo z Google računom vaše domene.</p></div>
+      </div>
+      <p class="fine" style="margin-top:20px"><span data-i="gw.note">Ena namestitev uporablja en imenik: Google Workspace ali Microsoft 365.</span> <a href="https://app.signetmail.si/docs/google-workspace/" data-i="gw.docs">Navodila za Google Workspace</a></p>
+    </section>
+
     <section id="namestitev">
       <div class="sec-head">
         <span class="eyebrow" data-i="host.eyebrow">Namestitev</span>
@@ -653,6 +726,8 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
       <details><summary data-i="q4">Kje so podatki?</summary><p data-i="a4">V vaši lastni namestitvi, ki jo gostimo mi ali jo zaženete pri sebi. Podatki o uporabnikih se berejo iz imenika in se predpomnijo na strežniku. Vsebine pošte strežnik ne vidi.</p></details>
       <details><summary data-i="q6">Kako nastavim enoten e-poštni podpis za vse zaposlene v Microsoft 365?</summary><p data-i="a6">Povežete imenik (Entra ID), v portalu oblikujete predlogo in pravila, dodatek pa skrbnik razporedi centralno prek Microsoft 365. Podpis se nato sam vstavi v nova sporočila in odgovore, podatki pa se berejo iz imenika.</p></details>
       <details><summary data-i="q7">Je SignetMail alternativa za Exclaimer, CodeTwo ali Signature 365?</summary><p data-i="a7">Rešuje isto nalogo: enotni podpisi iz imenika za celo podjetje. Pri SignetMail se podpis vstavi v odjemalcu ali v nastavitvah poštnega predala in strežnik ni v poti pošte. Možna je lastna namestitev, objavljeni podpisi pa delujejo naprej tudi po izteku licence.</p></details>
+      <details><summary data-i="q8">Kako nastavim enoten e-poštni podpis za vse uporabnike v Google Workspace?</summary><p data-i="a8">Povežete Google Workspace (storitveni račun z delegiranim dostopom), v portalu oblikujete predlogo in pravila, strežnik pa podpis zapiše v Gmail vsakega uporabnika. Uporabniki ne namestijo ničesar, podatki se berejo iz imenika, spremembe pa se pokažejo v nekaj minutah.</p></details>
+      <details><summary data-i="q9">Ali lahko SignetMail bere Gmail pošto?</summary><p data-i="a9">Ne. Za Gmail strežnik potrebuje le pravico za spreminjanje nastavitev (gmail.settings.basic) in branje imenika. Vsebine sporočil ne vidi.</p></details>
       <details><summary data-i="q5">Ali je dokumentacija na voljo?</summary><p data-i="a5">Da. Podrobna angleška dokumentacija z navodili za namestitev in nastavitev je na naslovu app.signetmail.si/docs/.</p></details>
     </section>
   </main>
@@ -668,8 +743,6 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
     </nav>
   </footer>
 </div>
-
-<script src="/demo.js" defer></script>
 <script>
 (function () {
   var copy = document.getElementById("mail-copy");
@@ -683,6 +756,166 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
     try { navigator.clipboard.writeText(document.getElementById("mail-text").textContent).then(done, function () {}); } catch (e) {}
   });
 })();
+</script>
+<script>
+// Živi prikazi na pristajalni strani. Brez knjižnic in brez omrežja; vstavljeno v stran ob gradnji.
+(function () {
+  var en = /^en/i.test(document.documentElement.lang || "");
+  var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- 1. Vrh strani: sprememba naziva v imeniku preoblikuje podpis ----------
+  (function () {
+    var root = document.getElementById("demo");
+    if (!root) return;
+    var chips = Array.prototype.slice.call(root.querySelectorAll(".chip"));
+    var titles = chips.map(function (c) { return c.textContent; });
+    var dirTitle = document.getElementById("demo-title");
+    var sigTitle = document.getElementById("demo-role-t");
+    var role = document.getElementById("demo-role");
+    var sig = document.getElementById("demo-sig");
+    var current = 0, timer = null, busy = null;
+
+    function show(i, replay) {
+      current = i;
+      chips.forEach(function (c, k) { c.setAttribute("aria-pressed", String(k === i)); });
+      dirTitle.textContent = titles[i];
+      clearTimeout(busy);
+      sig.classList.remove("restamp");
+      role.classList.remove("flash");
+      busy = setTimeout(function () {
+        sigTitle.textContent = titles[i];
+        void sig.offsetWidth;
+        if (replay) { sig.classList.add("restamp"); role.classList.add("flash"); }
+      }, calm ? 0 : 450);
+    }
+    function stop() { if (timer) { clearInterval(timer); timer = null; } }
+    chips.forEach(function (c, i) { c.addEventListener("click", function () { stop(); show(i, true); }); });
+    if (!calm) {
+      timer = setInterval(function () { show((current + 1) % titles.length, true); }, 4200);
+      root.addEventListener("pointerenter", stop);
+      root.addEventListener("focusin", stop);
+    }
+  })();
+
+  // ---------- 2. Ena sprememba, vsi podpisi ----------
+  (function () {
+    var root = document.getElementById("fleet");
+    if (!root) return;
+    var T = en ? {
+      m0: "Today: by hand", m1: "With SignetMail", c: ["The office moved", "Trade-fair banner, sales only", "New brand colour"], reset: "Reset",
+      addr: ["Obrežna ulica 170, Maribor", "Tržaška cesta 20, Ljubljana"], ban: "Trade fair, 12–14 Nov", stale: "outdated", co: "Example Ltd.",
+      idle: "Pick a change above.", modes: "Mode", changes: "Change",
+      si: "Updated in {t} s: {n} {pod}. Nobody had to do anything.",
+      hand: "{k} of {n} fixed so far. {m} stay out of date until people fix them by hand.",
+      people: [["Ana Novak", "Head of Sales", 1], ["Marko Kranjc", "Account Manager", 1], ["Tina Horvat", "Accountant", 0], ["Luka Zupan", "Developer", 0], ["Maja Potočnik", "HR Lead", 0], ["Jure Kovač", "Sales Advisor", 1], ["Eva Bizjak", "Marketing Manager", 0], ["Nejc Vidmar", "Systems Engineer", 0], ["Sara Krajnc", "Legal Counsel", 0], ["Žiga Mlakar", "Logistics Lead", 0], ["Katja Oblak", "Sales Advisor", 1], ["Peter Golob", "Managing Director", 0]]
+    } : {
+      m0: "Danes: ročno", m1: "S SignetMail", c: ["Pisarna se je preselila", "Pasica za sejem, samo prodaja", "Nova barva znamke"], reset: "Ponastavi",
+      addr: ["Obrežna ulica 170, Maribor", "Tržaška cesta 20, Ljubljana"], ban: "Sejem, 12.–14. nov", stale: "zastarelo", co: "Primer d.o.o.",
+      idle: "Izberite spremembo zgoraj.", modes: "Način", changes: "Sprememba",
+      si: "Posodobljeno v {t} s: {n} {pod}. Zaposleni niso naredili ničesar.",
+      hand: "Do zdaj je popravljenih {k} od {n}. {m} jih ostaja zastarelih, dokler jih zaposleni ne popravijo sami.",
+      people: [["Ana Novak", "Vodja prodaje", 1], ["Marko Kranjc", "Komercialist", 1], ["Tina Horvat", "Računovodja", 0], ["Luka Zupan", "Razvijalec", 0], ["Maja Potočnik", "Vodja kadrov", 0], ["Jure Kovač", "Prodajni svetovalec", 1], ["Eva Bizjak", "Vodja marketinga", 0], ["Nejc Vidmar", "Sistemski inženir", 0], ["Sara Krajnc", "Pravna svetovalka", 0], ["Žiga Mlakar", "Vodja logistike", 0], ["Katja Oblak", "Prodajna svetovalka", 1], ["Peter Golob", "Direktor", 0]]
+    };
+    var SEAL = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle class="seal-bg" cx="32" cy="32" r="30"/><circle cx="32" cy="32" r="25" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="2.4 2.6" opacity=".85"/><path d="M40.5 23.5c-1.6-2.6-4.6-4-8.4-4-5 0-8.2 2.5-8.2 6.2 0 3.5 2.6 5.1 7.4 6.4 3.9 1.1 5.4 1.8 5.4 3.4 0 1.7-1.9 2.8-4.6 2.8-3 0-5.3-1.2-6.8-3.4" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>';
+    var fixedByHand = [0, 5, 8]; // kdo bi si "v praksi" sam popravil podpis
+    var state = [false, false, false]; // 0 pisarna, 1 pasica, 2 barva
+    var mode = 1;
+    var P = T.people;
+
+    root.innerHTML = "";
+    var ctl = document.createElement("div"); ctl.className = "fleet-ctl"; ctl.setAttribute("role", "group"); ctl.setAttribute("aria-label", T.changes);
+    var tgs = T.c.map(function (label, k) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "tg"; b.textContent = label; b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function () { state[k] = !state[k]; b.setAttribute("aria-pressed", String(state[k])); update(k); });
+      ctl.appendChild(b); return b;
+    });
+    var rs = document.createElement("button"); rs.type = "button"; rs.className = "rs"; rs.textContent = T.reset;
+    rs.addEventListener("click", function () { state = [false, false, false]; tgs.forEach(function (b) { b.setAttribute("aria-pressed", "false"); }); update(-1); });
+    ctl.appendChild(rs);
+    var modes = document.createElement("div"); modes.className = "modes"; modes.setAttribute("role", "group"); modes.setAttribute("aria-label", T.modes);
+    var mb = [T.m0, T.m1].map(function (label, m) {
+      var b = document.createElement("button"); b.type = "button"; b.textContent = label; b.setAttribute("aria-pressed", String(m === mode));
+      b.addEventListener("click", function () { mode = m; mb.forEach(function (x, k) { x.setAttribute("aria-pressed", String(k === m)); }); update(-2); });
+      modes.appendChild(b); return b;
+    });
+    ctl.appendChild(modes);
+    var grid = document.createElement("div"); grid.className = "fleet-grid";
+    var status = document.createElement("p"); status.className = "fleet-status"; status.setAttribute("aria-live", "polite"); status.textContent = T.idle;
+    root.appendChild(ctl); root.appendChild(grid); root.appendChild(status);
+
+    var cards = P.map(function (p) {
+      var d = document.createElement("div"); d.className = "fc";
+      d.innerHTML = SEAL + '<div><b></b><br><span class="t"></span><span class="a"></span><span class="ban" hidden></span></div><span class="flag"></span>';
+      d.querySelector(".flag").textContent = T.stale; d.querySelector("b").textContent = p[0];
+      grid.appendChild(d); return d;
+    });
+
+    // Ali je podpis osebe i po izbrani spremembi k že "osvežen"?
+    function affects(k, i) { return k === 1 ? P[i][2] === 1 : true; }
+    function fresh(i) { return mode === 1 || fixedByHand.indexOf(i) >= 0; }
+    function paint(i) {
+      var d = cards[i], f = fresh(i);
+      var addr = f && state[0] ? 1 : 0, ban = f && state[1] && P[i][2] === 1, brand = f && state[2];
+      d.querySelector(".t").textContent = P[i][1] + " · " + T.co;
+      d.querySelector(".a").textContent = T.addr[addr];
+      var b = d.querySelector(".ban"); b.hidden = !ban; b.textContent = T.ban;
+      d.style.setProperty("--fc", brand ? "#0f766e" : "#b02a37");
+      var stale = !f && state.some(function (on, k) { return on && affects(k, i); });
+      d.classList.toggle("stale", stale);
+    }
+    function pulse(i, delay) {
+      var d = cards[i]; d.classList.remove("pulse");
+      setTimeout(function () { void d.offsetWidth; d.classList.add("pulse"); }, delay);
+    }
+    function update(k) {
+      var any = state.some(Boolean);
+      var affected = [];
+      for (var i = 0; i < P.length; i++) { if (k >= 0 && affects(k, i)) affected.push(i); else if (k === -2) affected.push(i); }
+      var waveBase = calm ? 0 : 55;
+      P.forEach(function (_, i) {
+        var idx = affected.indexOf(i);
+        if (idx < 0 || !any && k !== -2) { paint(i); return; }
+        if (fresh(i)) { setTimeout(function () { paint(i); }, idx * waveBase); if (!calm) pulse(i, idx * waveBase); else cards[i].classList.add("pulse"); }
+        else { setTimeout(function () { paint(i); }, mode === 1 ? 0 : 250); }
+      });
+      if (!any) { P.forEach(function (_, i) { paint(i); cards[i].classList.remove("pulse"); }); status.className = "fleet-status"; status.textContent = T.idle; return; }
+      var n = k >= 0 ? affected.length : P.length;
+      if (mode === 1) {
+        var t = ((Math.max(n - 1, 0) * 55 + 550) / 1000).toFixed(1); if (en) { /* decimalna pika */ } else { t = t.replace(".", ","); }
+        status.className = "fleet-status ok"; var pod = en ? "signatures" : (n === 1 ? "podpis" : n === 2 ? "podpisa" : n <= 4 ? "podpisi" : "podpisov");
+        status.textContent = T.si.replace("{n}", String(n)).replace("{pod}", pod).replace("{t}", t);
+      } else {
+        var affectedAll = P.map(function (_, i) { return i; }).filter(function (i) { return state.some(function (on, kk) { return on && affects(kk, i); }); });
+        var kfix = affectedAll.filter(fresh).length;
+        status.className = "fleet-status warn"; status.textContent = T.hand.replace("{k}", String(kfix)).replace("{n}", String(affectedAll.length)).replace("{m}", String(affectedAll.length - kfix));
+      }
+    }
+    P.forEach(function (_, i) { paint(i); });
+  })();
+
+  // ---------- 3. Pregled portala: zavihki zamenjajo posnetek in podnapis ----------
+  (function () {
+    var root = document.getElementById("shots");
+    if (!root) return;
+    var tabs = Array.prototype.slice.call(root.querySelectorAll("[role=tab]"));
+    var figs = Array.prototype.slice.call(root.querySelectorAll("figure"));
+    var caps = Array.prototype.slice.call(root.querySelectorAll(".shot-cap"));
+    function select(i, focus) {
+      tabs.forEach(function (t, k) { t.setAttribute("aria-selected", String(k === i)); t.tabIndex = k === i ? 0 : -1; if (k === i && focus) t.focus(); });
+      figs.forEach(function (f, k) { f.hidden = k !== i; });
+      caps.forEach(function (c, k) { c.hidden = k !== i; });
+    }
+    tabs.forEach(function (t, i) {
+      t.tabIndex = i === 0 ? 0 : -1;
+      t.addEventListener("click", function () { select(i, false); });
+      t.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight") { e.preventDefault(); select((i + 1) % tabs.length, true); }
+        if (e.key === "ArrowLeft") { e.preventDefault(); select((i + tabs.length - 1) % tabs.length, true); }
+      });
+    });
+  })();
+})();
+
 </script>
 </body>
 </html>
