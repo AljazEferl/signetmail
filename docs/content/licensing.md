@@ -1,6 +1,6 @@
 # Licensing
 
-SignetMail is **source-available** under the [Business Source License 1.1](https://github.com/AljazEferl/signetmail/blob/main/LICENSE). It is **free for organizations with up to 50 active users**, with every feature included, and it never expires. Above 50 active users, or to offer it to third parties as a hosted service, you need a commercial license: write to info@signetmail.si. Each version automatically becomes Apache 2.0 licensed on its change date (four years at most).
+SignetMail is proprietary software (the source code is not published) that is **free for organizations with up to 50 active users**, with every feature included, and it never expires. Above 50 active users, or to offer it to third parties as a hosted service, you need a commercial license: write to info@signetmail.si. The full terms are in the licence agreement (EULA) shipped with the installer.
 
 A person counts as an **active user** when they actually received a signature in the last 30 days. Accounts that never send mail, shared mailboxes nobody uses and stale directory entries cost nothing.
 

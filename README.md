@@ -6,7 +6,7 @@ prek treh kanalov: Outlook add-in, Windows agent in (kasneje) transportno pravil
 
 ## Licenca in podpora
 
-SignetMail je **source-available** pod licenco [BSL 1.1](LICENSE): **brezplačno za manjša podjetja** (vse funkcije, brez poteka in zaklepa; natančna meja je v licenci), za večje organizacije in IT-partnerje komercialna licenca po povpraševanju (info@signetmail.si). Vsaka različica po najkasneje štirih letih postane Apache 2.0. Gostovanja drugim kot storitve brez dovoljenja licenca ne dovoljuje. Prispevki: [CONTRIBUTING.md](CONTRIBUTING.md), varnost: [SECURITY.md](SECURITY.md).
+SignetMail je lastniški program (izvorna koda ni objavljena), ki je **brezplačen za manjša podjetja** po [licenčni pogodbi](LICENSE): vse funkcije, brez poteka in zaklepa; natančna meja je v licenci. Za večje organizacije in IT-partnerje je komercialna licenca po povpraševanju (info@signetmail.si). Gostovanje drugim kot storitve brez dovoljenja ni dovoljeno. Varnost: [SECURITY.md](SECURITY.md).
 
 Če ti je projekt koristen, ga lahko podpreš z donacijo (povezava na spletni strani projekta).
 
@@ -469,17 +469,17 @@ Posodobitev: `docker compose pull && docker compose up -d`. Baza je v `data/` �
 
 ## Stanje, časovnica in načrt
 
-**Stanje (oktober 2026):** produkt je v **aktivnem razvoju** in se pripravlja na javno objavo kot odprtokodni (BSL 1.1) program, brezplačen za manjša podjetja. Produkcijska namestitev teče pri enem naročniku (en tenant). Namestitev z Dockerjem je pripravljena, Windows namestitveni program je **v izdelavi**.
+**Stanje (oktober 2026):** produkt je v **aktivnem razvoju** in se pripravlja na javno izdajo kot brezplačen program za manjša podjetja (brez objave izvorne kode; javni sta le namestitev in dokumentacija). Produkcijska namestitev teče pri enem naročniku (en tenant). Namestitev z Dockerjem je pripravljena, Windows namestitveni program je **v izdelavi**.
 
 ### Časovnica
 
 | Kdaj | Mejnik | Stanje |
 |---|---|---|
 | 2026 Q3 | Jedro, portal, Outlook add-in, Windows agent, Gmail, dostava | končano |
-| 2026-10 | Zasuk v brezplačen/odprtokodni model, licenca BSL 1.1, Community paket, neobvezna anonimna statistika | končano |
+| 2026-10 | Zasuk v brezplačen model (koda ostane zaprta), licenčna pogodba EULA, Community paket, neobvezna anonimna statistika | končano |
 | 2026-10 | Javni Docker image, oznake različic (`1.0.0`, `1.0`, `latest`), stran zahvale `/hvala/` | končano |
 | 2026-10 / 11 | Windows namestitveni program (storitev + SQLite + Inno Setup, izdaja na GitHub Releases) | v izdelavi |
-| 2026-11 | Nov javni repozitorij z enim začetnim commitom, prva izdaja `v1.0.0`, objava na LinkedInu | načrtovano |
+| 2026-11 | Javni repozitorij samo za izdaje (EXE, namestitveni paket), prva izdaja `v1.0.0`, objava na LinkedInu | načrtovano |
 | 2026-11 / 12 | Posodobitve brez izpada (`update.sh`, samodejni povratek), migracije sheme baze | načrtovano |
 | 2027 H1 | Podpis namestitvenega programa, vloge prek Entra skupin, več jezikov v portalu | razmislek |
 | 2027 H2 | Visoka razpoložljivost (2 strežnika + PostgreSQL), večnajemniški način za IT-partnerje | razmislek |
@@ -493,7 +493,7 @@ Posodobitev: `docker compose pull && docker compose up -d`. Baza je v `data/` �
 | **Windows namestitev z veljavnim HTTPS** | Add-in in Entra zahtevata javno zaupanja vreden certifikat; namestitveni program ne more zaupati samopodpisanemu | Čarovnik prosi za PFX ali nastavi HTTP za obstoječi obratni proxy (IIS/nginx); možna vgradnja ACME odjemalca |
 | **Nepodpisan EXE (SmartScreen)** | Windows opozarja pri nepodpisanih programih | Podpisni certifikat (100–400 €/leto) ali podpisovanje prek Azure Trusted Signing; do takrat navodilo na strani zahvale |
 | **Preverjanje 50-uporabniške meje brez zaklepa** | Brez omrežne povezave in brez zaklepa je meja le moralna | Opozorilo v portalu (že), neobvezna anonimna statistika (že), komercialni ključ za večje; zavestno brez zaščite pred kopiranjem |
-| **Izvor in zgodovina repozitorija** | Zgodovina vsebuje stare interne nize (stranka, strežnik) | Nov javni repozitorij z enim začetnim commitom; zasebni ostane kot delovni |
+| **Zaščita kode** | Koda je zaprta, a prevedeni .NET programi se dajo razstaviti | Licenčna pogodba prepoveduje obratni inženiring in gostovanje drugim; blagovna znamka; kasneje morebitno odprtje (odprtje je reverzibilno, zapiranje ne) |
 | **Varnost ob vdoru v strežnik** | Strežnik bere imenik prek Graph in vstavlja besedilo v vso pošto | Zasilno stikalo `Lockdown`, odstranitev certifikata v Entra, izvoz in brisanje podatkov (že); naslednje: ločeni prikazi pravic za Graph (samo branje), poročilo o integriteti |
 | **Podpora in IT-partnerji** | Brez podjetja ni formalnega SLA | Komercialna licenca po povpraševanju, podpora po dogovoru; podjetje šele ob prvem plačilu |
 | **Skalabilnost pošiljanja podpisov v velikih organizacijah** | Tisoči uporabnikov hkrati ob jutranjem odpiranju Outlooka | Predpomnilnik podpisov v add-inu (že), HTTP predpomnjenje (ETag), PostgreSQL in vodoravno skaliranje |

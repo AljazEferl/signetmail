@@ -70,7 +70,7 @@ sudo docker compose logs --tail 100 signetmail-api
 |---|---|---|
 | Browser: certificate warning | Let's Encrypt failed | DNS must point to the server; ports 80/443 open; `sudo docker compose logs caddy`. |
 | `pull access denied` for the image | Not logged in to GHCR, or token lacks `read:packages` | `sudo docker login ghcr.io`. |
-| `chmod: Operation not permitted` in `setup.sh` | Older script version | `git pull` in `/opt/signetmail`, or run `sudo chmod 600 certs/graph.pfx` manually. |
+| `chmod: Operation not permitted` in `setup.sh` | Older script version | download the current deployment bundle (see Operations), or run `sudo chmod 600 certs/graph.pfx` manually. |
 | `git: command not found` in `backup.sh` | git not installed | `sudo dnf -y install git`. |
 | API restarts in a loop | Invalid configuration | Read `docker compose logs signetmail-api`; typical: bad `.env` value, unwritable `data/` (owner must be uid 1654). |
 | "Operation not permitted" writing to `data/` | Wrong owner | `sudo chown -R 1654 data`. |

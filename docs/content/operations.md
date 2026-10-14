@@ -30,7 +30,7 @@ sudo docker compose pull
 sudo docker compose up -d
 ```
 
-Then verify `/health` and sign in to the portal. Pull the repository (`git -C /opt/signetmail pull`) when release notes mention changes to `docker-compose.yml`, `Caddyfile` or `.env.example`, and compare with your files.
+Then verify `/health` and sign in to the portal. When release notes mention changes to `docker-compose.yml`, `Caddyfile` or `.env.example`, download the new deployment bundle into an empty folder (`curl -fsSL https://github.com/AljazEferl/signetmail-releases/releases/latest/download/signetmail-deploy.tar.gz | tar xz`) and compare with your files.
 
 To control versions, set `SIGNETMAIL_VERSION=1.0.0` (a release) or `sha-<commit>` in `.env` instead of `latest`; rolling back is then a matter of setting the previous value and running `docker compose up -d`.
 

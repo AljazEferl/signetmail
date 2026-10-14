@@ -35,12 +35,11 @@ nslookup app.example.com
 
 ## 3. Harden the operating system
 
-Log in as `root` once and fetch the deployment files:
+Log in as `root` once and fetch the deployment bundle (compose file, Caddyfile, scripts):
 
 ```bash
-dnf -y install git
-git clone https://github.com/AljazEferl/signetmail.git /opt/signetmail
-cd /opt/signetmail/deploy/cloud
+mkdir -p /opt/signetmail/cloud && cd /opt/signetmail/cloud
+curl -fsSL https://github.com/AljazEferl/signetmail-releases/releases/latest/download/signetmail-deploy.tar.gz | tar xz
 sudo ./harden.sh <admin-user> "<your SSH public key>"
 ```
 

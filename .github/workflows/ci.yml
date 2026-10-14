@@ -239,3 +239,30 @@ jobs:
 
       - name: Build dokumentacije (preveri tudi povezave in sidra)
         run: ../.github/scripts/run.sh "Docs build" npm run build
+
+  # Izdaja: ob oznaki v*.*.* se paket za namestitev na strežnik objavi v javnem repozitoriju samo za izdaje
+  # (izvorna koda ostane zasebna). Potrebna je skrivnost RELEASES_TOKEN (fine-grained PAT: Contents write
+  # za AljazEferl/signetmail-releases). Brez nje se korak preskoči.
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [build-test, docker, portal, docs]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy bundle
+        run: |
+          mkdir -p out/bundle
+          cd deploy/cloud
+          cp docker-compose.yml docker-compose.google.yml Caddyfile .env.example setup.sh harden.sh backup.sh update.sh README.md ../../out/bundle/
+          cd ../../out/bundle && chmod +x *.sh
+          tar czf ../signetmail-deploy.tar.gz .
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "RELEASES_TOKEN ni nastavljen: preskakujem objavo."; exit 0; fi
+          gh release create "$GITHUB_REF_NAME" out/signetmail-deploy.tar.gz -R AljazEferl/signetmail-releases \
+            --title "SignetMail ${GITHUB_REF_NAME#v}" \
+            --notes "Docker image: ghcr.io/aljazeferl/signetmail-api:${GITHUB_REF_NAME#v}. Navodila: https://app.signetmail.si/docs/"

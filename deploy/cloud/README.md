@@ -10,9 +10,8 @@ Spodaj: kako ga postaviš, kaj je zaščiteno in kaj mora narediti človek.
 3. DNS pri Neoservu: A (in AAAA) za `app.signetmail.si` → IP strežnika.
 4. Prijava kot root, nato:
    ```bash
-   dnf -y install git
-   git clone https://github.com/AljazEferl/signetmail.git /opt/signetmail
-   cd /opt/signetmail/deploy/cloud
+   mkdir -p /opt/signetmail/cloud && cd /opt/signetmail/cloud
+   curl -fsSL https://github.com/AljazEferl/signetmail-releases/releases/latest/download/signetmail-deploy.tar.gz | tar xz
    sudo ./harden.sh efi "ssh-ed25519 AAAA… efi@pc"      # glej spodaj, kaj naredi
    ```
    Skripta na koncu vpraša, ali prijava s ključem v drugem oknu deluje; šele po odgovoru `da` izklopi root in gesla.
