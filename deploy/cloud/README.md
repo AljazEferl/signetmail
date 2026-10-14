@@ -18,7 +18,8 @@ Spodaj: kako ga postaviš, kaj je zaščiteno in kaj mora narediti človek.
    Skripta na koncu vpraša, ali prijava s ključem v drugem oknu deluje; šele po odgovoru `da` izklopi root in gesla.
 5. `cp .env.example .env`, izpolni, `./setup.sh` (certifikat za Graph), `docker compose up -d`.
 6. Entra: naloži `certs/graph.cer`, redirect URI `https://app.signetmail.si/portal/`.
-7. Dnevna kopija: `crontab -e` → `0 3 * * * /opt/signetmail/cloud/backup.sh` (mapa je kjer je `docker-compose.yml`). Kopije v GitHub: glej razdelek 4.
+7. Posodobitve: `./update.sh` (kopija, nov image, preverjanje `/health`, samodejni povratek; `--reboot-if-needed` za jedrske popravke). Caddy med zamenjavo vsebnika počaka do 30 s, zato uporabniki izpada ne opazijo.
+8. Dnevna kopija: `crontab -e` → `0 3 * * * /opt/signetmail/cloud/backup.sh` (mapa je kjer je `docker-compose.yml`). Kopije v GitHub: glej razdelek 4.
 
 ## 2. Kaj je zaščiteno
 

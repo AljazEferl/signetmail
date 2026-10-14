@@ -14,20 +14,39 @@ Warning signs: `lastSyncUtc` stuck in the past (Graph permissions or certificate
 
 ## Updating
 
-1. **Back up first** (see below).
-2. Pull and restart:
-   ```bash
-   sudo docker login ghcr.io -u <github-user>      # token with read:packages only
-   sudo docker compose pull
-   sudo docker compose up -d
-   sudo docker logout ghcr.io
-   ```
-3. Verify `/health` and sign in to the portal.
-4. Pull the repository (`git -C /opt/signetmail pull`) when release notes mention changes to `docker-compose.yml`, `Caddyfile` or `.env.example`, and compare with your files.
+The recommended way is the update script. It takes a backup, pulls the new image, waits for `/health` and **rolls back automatically** to the previous version if the server does not come up:
 
-To control versions, set `SIGNETMAIL_VERSION=sha-<commit>` in `.env` instead of `latest`; rolling back is then a matter of setting the previous value and running `docker compose up -d`.
+```bash
+cd /opt/signetmail/cloud
+./update.sh
+```
 
-The operating system patches itself (`dnf-automatic`). Reboot occasionally when the kernel was updated (`sudo dnf needs-restarting -r`).
+Caddy waits up to 30 seconds and retries requests while the container restarts (`lb_try_duration`), so the few seconds of an update are normally invisible to users. SignetMail is not in the mail path, so mail keeps flowing in any case.
+
+Manually the same is:
+
+```bash
+sudo docker compose pull
+sudo docker compose up -d
+```
+
+Then verify `/health` and sign in to the portal. Pull the repository (`git -C /opt/signetmail pull`) when release notes mention changes to `docker-compose.yml`, `Caddyfile` or `.env.example`, and compare with your files.
+
+To control versions, set `SIGNETMAIL_VERSION=1.0.0` (a release) or `sha-<commit>` in `.env` instead of `latest`; rolling back is then a matter of setting the previous value and running `docker compose up -d`.
+
+### Operating system patches
+
+The operating system patches itself (`dnf-automatic`, security updates only). Most patches need no restart. A kernel update needs a reboot of about a minute; containers start again on their own. Do it in a quiet window, for example weekly at night:
+
+```bash
+30 3 * * 0 /opt/signetmail/cloud/update.sh --reboot-if-needed
+```
+
+The script reboots only when `needs-restarting -r` says it is required.
+
+### True zero downtime
+
+Not needed for most installations. If you must have it (for example an SLA), run two servers behind a load balancer with a shared PostgreSQL database (`SignetMail__Database__Provider=Postgres`) and update one at a time. See the roadmap in the README.
 
 ## Backups
 

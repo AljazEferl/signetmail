@@ -466,3 +466,35 @@ Posodobitev: `docker compose pull && docker compose up -d`. Baza je v `data/` �
 - [x] Transportno pravilo z izjemo `X-SignetMail` za mobilne naprave
 - [ ] Slike v podpisih kot lokalne datoteke (`Ime_files`) za agenta
 - [x] Docker image + Kerberos keytab za Linux gostovanje
+
+## Stanje, časovnica in načrt
+
+**Stanje (oktober 2026):** produkt je v **aktivnem razvoju** in se pripravlja na javno objavo kot odprtokodni (BSL 1.1) program, brezplačen za manjša podjetja. Produkcijska namestitev teče pri enem naročniku (en tenant). Namestitev z Dockerjem je pripravljena, Windows namestitveni program je **v izdelavi**.
+
+### Časovnica
+
+| Kdaj | Mejnik | Stanje |
+|---|---|---|
+| 2026 Q3 | Jedro, portal, Outlook add-in, Windows agent, Gmail, dostava | končano |
+| 2026-10 | Zasuk v brezplačen/odprtokodni model, licenca BSL 1.1, Community paket, neobvezna anonimna statistika | končano |
+| 2026-10 | Javni Docker image, oznake različic (`1.0.0`, `1.0`, `latest`), stran zahvale `/hvala/` | končano |
+| 2026-10 / 11 | Windows namestitveni program (storitev + SQLite + Inno Setup, izdaja na GitHub Releases) | v izdelavi |
+| 2026-11 | Nov javni repozitorij z enim začetnim commitom, prva izdaja `v1.0.0`, objava na LinkedInu | načrtovano |
+| 2026-11 / 12 | Posodobitve brez izpada (`update.sh`, samodejni povratek), migracije sheme baze | načrtovano |
+| 2027 H1 | Podpis namestitvenega programa, vloge prek Entra skupin, več jezikov v portalu | razmislek |
+| 2027 H2 | Visoka razpoložljivost (2 strežnika + PostgreSQL), večnajemniški način za IT-partnerje | razmislek |
+
+### Razmisleki: zahtevnejši problemi in možne rešitve
+
+| Problem | Zakaj je zahteven | Možna rešitev |
+|---|---|---|
+| **Posodobitve brez izpada** | En strežnik, vsebnik se ob posodobitvi za nekaj sekund ponovno zažene | *Zdaj:* `update.sh` + Caddy `lb_try_duration` (zahtevki počakajo). *Kasneje:* dva strežnika za load balancerjem, skupen PostgreSQL, posodobitev enega po enega |
+| **Migracije sheme baze** | Zdaj `EnsureCreated`: ob spremembi modela je potrebna nova baza, kar za živo namestitev ni sprejemljivo | EF Core migracije, samodejna uporaba ob zagonu, kopija baze pred migracijo, preizkus nadgradnje v CI s staro bazo |
+| **Windows namestitev z veljavnim HTTPS** | Add-in in Entra zahtevata javno zaupanja vreden certifikat; namestitveni program ne more zaupati samopodpisanemu | Čarovnik prosi za PFX ali nastavi HTTP za obstoječi obratni proxy (IIS/nginx); možna vgradnja ACME odjemalca |
+| **Nepodpisan EXE (SmartScreen)** | Windows opozarja pri nepodpisanih programih | Podpisni certifikat (100–400 €/leto) ali podpisovanje prek Azure Trusted Signing; do takrat navodilo na strani zahvale |
+| **Preverjanje 50-uporabniške meje brez zaklepa** | Brez omrežne povezave in brez zaklepa je meja le moralna | Opozorilo v portalu (že), neobvezna anonimna statistika (že), komercialni ključ za večje; zavestno brez zaščite pred kopiranjem |
+| **Izvor in zgodovina repozitorija** | Zgodovina vsebuje stare interne nize (stranka, strežnik) | Nov javni repozitorij z enim začetnim commitom; zasebni ostane kot delovni |
+| **Varnost ob vdoru v strežnik** | Strežnik bere imenik prek Graph in vstavlja besedilo v vso pošto | Zasilno stikalo `Lockdown`, odstranitev certifikata v Entra, izvoz in brisanje podatkov (že); naslednje: ločeni prikazi pravic za Graph (samo branje), poročilo o integriteti |
+| **Podpora in IT-partnerji** | Brez podjetja ni formalnega SLA | Komercialna licenca po povpraševanju, podpora po dogovoru; podjetje šele ob prvem plačilu |
+| **Skalabilnost pošiljanja podpisov v velikih organizacijah** | Tisoči uporabnikov hkrati ob jutranjem odpiranju Outlooka | Predpomnilnik podpisov v add-inu (že), HTTP predpomnjenje (ETag), PostgreSQL in vodoravno skaliranje |
+
