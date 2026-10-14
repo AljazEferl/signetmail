@@ -137,6 +137,7 @@ section { padding-block: clamp(48px, 7vw, 88px); }
 .hero .lead { color: var(--night-muted); }
 .hero .fine { color: var(--night-muted); }
 .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+#namestitev .btn.primary { background: var(--accent); }
 .hero .btn { border-color: var(--night-line); color: var(--night-ink); }
 .hero .btn.primary { background: var(--seal); border-color: var(--seal); color: #fff; }
 .hero .btn:hover { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
@@ -618,7 +619,7 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
         <div class="panel"><h3 data-i="gw.2.t">Imenik iz Google Workspace</h3><p data-i="gw.2.p">Uporabniki, skupine in oddelki pridejo iz Admin SDK. Pravila in kampanje delujejo enako kot pri Microsoft 365.</p></div>
         <div class="panel"><h3 data-i="gw.3.t">Pošte ne more brati</h3><p data-i="gw.3.p">Delegirana pravica gmail.settings.basic spreminja le nastavitve in ne dovoljuje branja sporočil. V portal se skrbniki prijavijo z Google računom vaše domene.</p></div>
       </div>
-      <p class="fine" style="margin-top:20px"><span data-i="gw.note">Ena namestitev uporablja en imenik: Google Workspace ali Microsoft 365.</span> <a href="https://app.signetmail.si/docs/google-workspace/" data-i="gw.docs">Navodila za Google Workspace</a></p>
+      <p class="fine" style="margin-top:20px"><span data-i="gw.note">Ena namestitev uporablja en imenik: Google Workspace ali Microsoft 365.</span> <a href="https://app.signetmail.si/docs/google-workspace.html" data-i="gw.docs">Navodila za Google Workspace</a></p>
     </section>
 
     <section id="namestitev">
@@ -636,6 +637,10 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
           <h3 data-i="host.b.t">Pri vas</h3>
           <p data-i="host.b.p">Strežnik zaženete v svojem omrežju ali oblaku, kot Docker vsebnik. Podatki ostanejo pri vas, licenčni ključ pa se preverja brez povezave z nami.</p>
         </div>
+      </div>
+      <div class="cta-row" style="margin-top:24px">
+        <a class="btn primary" href="/hvala/?d=exe" data-i="host.dl">Prenesite namestitev</a>
+        <a class="btn" href="https://app.signetmail.si/docs/install-server.html" data-i="host.guide">Navodila za namestitev</a>
       </div>
       <p class="fine" style="margin-top:16px" data-i="host.note">Pri lastni namestitvi vam pomagamo pri postavitvi, dokumentacija je javna.</p>
     </section>
@@ -737,8 +742,8 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
     <a class="bmc " href="https://buymeacoffee.com/signetmail" rel="noopener" aria-label="Buy me a coffee"><img src="/bmc-button.png" width="190" height="53" alt="Buy me a coffee"></a>
     <nav aria-label="Noga">
       <a href="https://app.signetmail.si/docs/" data-i="foot.docs">Dokumentacija</a>
-      <a href="https://app.signetmail.si/legal/terms" data-i="foot.terms">Pogoji uporabe</a>
-      <a href="https://app.signetmail.si/legal/privacy" data-i="foot.privacy">Zasebnost</a>
+      <a href="https://app.signetmail.si/docs/licensing.html" data-i="foot.terms">Pogoji uporabe</a>
+      <a href="https://app.signetmail.si/docs/licensing.html#privacy-of-the-count" data-i="foot.privacy">Zasebnost</a>
       <a href="#top" data-i="foot.top">Na vrh</a>
     </nav>
   </footer>
