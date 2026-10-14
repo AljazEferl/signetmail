@@ -11,11 +11,13 @@
 @media (prefers-color-scheme:dark){:root{--bg:#0e141b;--surface:#151d27;--ink:#e8edf3;--muted:#9aa8b8;--line:#2a3644;--accent:#e5636f;--accent-ink:#14090b}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px 20px}
-main{max-width:640px;margin:8vh auto 0}
-h1{font:400 clamp(2rem,6vw,2.8rem)/1.15 Georgia,serif;margin:0 0 12px}
+main{max-width:620px;margin:6vh auto 0}
+.logo{width:56px;height:56px;display:block;margin:0 0 20px}
+h1{font:700 clamp(1.8rem,5vw,2.4rem)/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.02em;margin:0 0 12px}
 p{margin:0 0 16px;color:var(--muted)}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px;margin-top:24px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px;margin-top:20px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .btn{display:inline-flex;align-items:center;padding:12px 20px;border-radius:8px;font-weight:600;text-decoration:none;border:1.5px solid var(--ink);color:var(--ink);margin:4px 8px 4px 0}
+.btn.bmc{background:#FFDD00;border-color:#FFDD00;color:#000;font-weight:700}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .langs{display:flex;gap:12px;justify-content:flex-end;font-size:.9rem}
 .langs a{color:var(--muted);text-decoration:none}
@@ -30,6 +32,7 @@ code{background:var(--surface);border:1px solid var(--line);border-radius:4px;pa
   <nav class="langs" aria-label="Language">
     <a href="?l=sl" data-l="sl">SL</a><a href="?l=en" data-l="en">EN</a><a href="?l=de" data-l="de">DE</a><a href="?l=hr" data-l="hr">HR</a>
   </nav>
+  <img class="logo" src="/favicon.svg" alt="" width="56" height="56">
   <h1 data-t="title"></h1>
   <p data-t="lead"></p>
   <div class="card" id="dl">
@@ -42,7 +45,7 @@ code{background:var(--surface);border:1px solid var(--line);border-radius:4px;pa
   </div>
   <div class="card" id="support">
     <p data-t="support" style="color:var(--ink)"></p>
-    <a class="btn primary " id="bmc" href="https://buymeacoffee.com/signetmail" rel="noopener" data-t="bmc"></a>
+    <a class="btn bmc " id="bmc" href="https://buymeacoffee.com/signetmail" rel="noopener"><span aria-hidden="true" style="margin-right:8px">☕</span><span data-t="bmc"></span></a>
     <a class="btn hidden" id="sponsors" href="#" rel="noopener" data-t="sponsors"></a>
     <a class="btn" href="https://github.com/AljazEferl/signetmail-releases" rel="noopener" data-t="star"></a>
     <p class="small" data-t="free" style="margin-top:12px"></p>
@@ -53,22 +56,22 @@ code{background:var(--surface);border:1px solid var(--line);border-radius:4px;pa
 (function () {
   var T = {
     sl: { terms: "Z uporabo se strinjate z licenčnimi pogoji (EULA), ki vključujejo dnevno preverjanje licence. Pogoje sprejme lastnik ob prvi prijavi v portal.", title: "Hvala, da uporabljate SignetMail!", lead: "SignetMail je brezplačen za manjša podjetja. Če vam je koristen, ga lahko podprete in s tem omogočite nadaljnji razvoj.",
-      dl: "Prenos se začne samodejno. Če ne, kliknite spodaj.", exe: "Prenesi namestitev za Windows", all: "Vse izdaje (GitHub)", docker: "Namestitev z Dockerjem",
+      dl: "Izberite način namestitve.", exe: "Prenesi namestitev za Windows", all: "Vse izdaje (GitHub)", docker: "Namestitev z Dockerjem",
       smart: "Namestitveni program še ni podpisan, zato lahko Windows prikaže opozorilo SmartScreen: izberite »Več informacij« in »Vseeno zaženi«.",
       support: "Podprite razvoj z majhno donacijo ali z zvezdico na GitHubu.", bmc: "Kupi mi kavo", sponsors: "GitHub Sponsors", star: "Zvezdica na GitHubu",
       free: "Donacija ni obvezna: program ostaja brezplačen za manjša podjetja, vse funkcije so vključene.", back: "Nazaj na signetmail.si" },
     en: { terms: "By using it you accept the licence terms (EULA), which include a daily licence check. The owner accepts them at first sign-in to the portal.", title: "Thank you for using SignetMail!", lead: "SignetMail is free for smaller companies. If it is useful to you, you can support it and help keep development going.",
-      dl: "Your download starts automatically. If it does not, click below.", exe: "Download the Windows installer", all: "All releases (GitHub)", docker: "Install with Docker",
+      dl: "Choose how you want to install.", exe: "Download the Windows installer", all: "All releases (GitHub)", docker: "Install with Docker",
       smart: "The installer is not code-signed yet, so Windows may show a SmartScreen warning: choose \"More info\" and \"Run anyway\".",
       support: "Support development with a small donation or a star on GitHub.", bmc: "Buy me a coffee", sponsors: "GitHub Sponsors", star: "Star on GitHub",
       free: "Donating is optional: the software stays free for smaller companies, with every feature included.", back: "Back to signetmail.si" },
     de: { terms: "Mit der Nutzung akzeptieren Sie die Lizenzbedingungen (EULA), die eine tägliche Lizenzprüfung enthalten. Der Eigentümer akzeptiert sie bei der ersten Anmeldung im Portal.", title: "Danke, dass Sie SignetMail nutzen!", lead: "SignetMail ist für kleinere Unternehmen kostenlos. Wenn es Ihnen nützt, können Sie die Weiterentwicklung unterstützen.",
-      dl: "Der Download startet automatisch. Falls nicht, klicken Sie unten.", exe: "Windows-Installer herunterladen", all: "Alle Releases (GitHub)", docker: "Installation mit Docker",
+      dl: "Wählen Sie die Installationsart.", exe: "Windows-Installer herunterladen", all: "Alle Releases (GitHub)", docker: "Installation mit Docker",
       smart: "Der Installer ist noch nicht signiert, daher zeigt Windows evtl. eine SmartScreen-Warnung: wählen Sie „Weitere Informationen“ und „Trotzdem ausführen“.",
       support: "Unterstützen Sie die Entwicklung mit einer kleinen Spende oder einem Stern auf GitHub.", bmc: "Spendiere mir einen Kaffee", sponsors: "GitHub Sponsors", star: "Stern auf GitHub",
       free: "Spenden sind freiwillig: Die Software bleibt für kleinere Unternehmen kostenlos, mit allen Funktionen.", back: "Zurück zu signetmail.si" },
     hr: { terms: "Korištenjem prihvaćate licencne uvjete (EULA) koji uključuju dnevnu provjeru licence. Vlasnik ih prihvaća pri prvoj prijavi u portal.", title: "Hvala što koristite SignetMail!", lead: "SignetMail je besplatan za manje tvrtke. Ako vam je koristan, možete ga podržati i omogućiti daljnji razvoj.",
-      dl: "Preuzimanje počinje automatski. Ako ne, kliknite ispod.", exe: "Preuzmi instalaciju za Windows", all: "Sva izdanja (GitHub)", docker: "Instalacija s Dockerom",
+      dl: "Odaberite način instalacije.", exe: "Preuzmi instalaciju za Windows", all: "Sva izdanja (GitHub)", docker: "Instalacija s Dockerom",
       smart: "Instalacijski program još nije potpisan pa Windows može prikazati upozorenje SmartScreen: odaberite „Više informacija“ i „Svejedno pokreni“.",
       support: "Podržite razvoj malom donacijom ili zvjezdicom na GitHubu.", bmc: "Kupi mi kavu", sponsors: "GitHub Sponsors", star: "Zvjezdica na GitHubu",
       free: "Donacija nije obvezna: program ostaje besplatan za manje tvrtke, sa svim funkcijama.", back: "Natrag na signetmail.si" }
@@ -82,8 +85,6 @@ code{background:var(--surface);border:1px solid var(--line);border-radius:4px;pa
   document.querySelectorAll("[data-t]").forEach(function (e) { e.textContent = t[e.getAttribute("data-t")]; });
   document.querySelectorAll("[data-l]").forEach(function (e) { if (e.getAttribute("data-l") === l) e.setAttribute("aria-current", "true"); });
   var d = q.get("d");
-  if (d !== "exe") document.getElementById("dl").querySelector("p").classList.add("hidden");
-  if (d === "exe") setTimeout(function () { location.href = document.getElementById("exe").href; }, 1500);
   document.querySelectorAll("a[href^='?l=']").forEach(function (a) { if (d) a.href += "&d=" + encodeURIComponent(d); });
 })();
 </script>
