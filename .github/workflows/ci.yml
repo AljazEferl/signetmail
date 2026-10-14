@@ -263,9 +263,24 @@ jobs:
           GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
         run: |
           if [ -z "$GH_TOKEN" ]; then echo "RELEASES_TOKEN ni nastavljen: preskakujem objavo."; exit 0; fi
+          v="${GITHUB_REF_NAME#v}"
+          cat > out/notes.md <<NOTES
+          **English:** SignetMail $v. Windows installer (\`SignetMail-Setup.exe\`), server deployment bundle (\`signetmail-deploy.tar.gz\`) and Docker image \`ghcr.io/aljazeferl/signetmail-api:$v\`. Free for up to 50 active users. By using it you accept the licence terms (LICENSE). Guide: https://app.signetmail.si/docs/
+
+          **Slovenščina:** SignetMail $v. Namestitev za Windows (\`SignetMail-Setup.exe\`), paket za namestitev na strežnik (\`signetmail-deploy.tar.gz\`) in Docker image \`ghcr.io/aljazeferl/signetmail-api:$v\`. Brezplačno do 50 aktivnih uporabnikov. Z uporabo sprejmete licenčne pogoje (LICENSE). Navodila: https://app.signetmail.si/docs/
+          NOTES
+          sed -i 's/^          //' out/notes.md
           gh release create "$GITHUB_REF_NAME" out/signetmail-deploy.tar.gz -R AljazEferl/signetmail-releases \
-            --title "SignetMail ${GITHUB_REF_NAME#v}" \
-            --notes "Docker image: ghcr.io/aljazeferl/signetmail-api:${GITHUB_REF_NAME#v}. Navodila: https://app.signetmail.si/docs/"
+            --title "SignetMail $v" --notes-file out/notes.md
+
+          # README in LICENSE v javnem repozitoriju za izdaje ostaneta enaka kot v zasebnem (dvojezični opis, pogoji).
+          git clone -q "https://x-access-token:${GH_TOKEN}@github.com/AljazEferl/signetmail-releases.git" out/rel
+          cp deploy/releases/README.md out/rel/README.md
+          cp LICENSE out/rel/LICENSE
+          cd out/rel
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "README/LICENSE sta že aktualna."; else git commit -qm "Update README and LICENSE for $GITHUB_REF_NAME" && git push -q origin HEAD:main; fi
 
   # Windows namestitveni program (SignetMail-Setup.exe): samostojen (self-contained) strežnik + Inno Setup.
   # Gradi se ob vsakem PR-ju (preverjanje), ob oznaki v* pa se priloži izdaji.
