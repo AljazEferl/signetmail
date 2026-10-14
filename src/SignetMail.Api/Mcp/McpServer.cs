@@ -6,6 +6,7 @@ using SignetMail.Api.Data;
 using SignetMail.Api.Licensing;
 using SignetMail.Api.Portal;
 using SignetMail.Api.Signatures;
+using SignetMail.Api.Telemetry;
 using SignetMail.Api.Users;
 using SignetMail.Core.Models;
 using System.Globalization;
@@ -21,6 +22,7 @@ public sealed class McpServer(
     UserDirectory directory,
     SignatureService signatures,
     LicenseService license,
+    Microsoft.Extensions.Options.IOptions<SignetMailOptions> options,
     TimeProvider time)
 {
     public static readonly string[] SupportedVersions = ["2025-06-18", "2025-03-26", "2024-11-05"];
@@ -550,6 +552,11 @@ public sealed class McpServer(
             if (!token.CanWrite)
             {
                 throw new ToolInputException("This token is read-only. An Owner can create a token that can prepare changes under Connections.");
+            }
+
+            if (await TelemetryStore.AcceptanceMissingAsync(db, options.Value.Telemetry, ct))
+            {
+                throw new ToolInputException("Licence terms are not accepted yet. An Owner must accept them in the portal before changes can be made.");
             }
 
             if (!(await license.GetStatusAsync(ct)).WritesAllowed)

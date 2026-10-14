@@ -21,8 +21,11 @@ SignetMail (the "Software") is proprietary software. It is provided in binary fo
    this restriction, (d) removing licence notices, or the licence check and reminder.
    IT partners who install the Software for their customers need a partner licence.
 
-4. Optional statistics. The Software can send anonymous statistics (random installation
-   ID, version, user-count range) only if an owner explicitly allows it in the portal.
+4. Licence check. By accepting this agreement (installer, or first sign-in of the owner
+   in the portal) you agree that the installation sends a licence check once a day to
+   the author: a random installation ID, the version and a range for the number of active
+   users. No names, e-mail addresses, domains or directory data are sent. The Software
+   keeps working if the check cannot be sent (no lock, no internet requirement).
 
 5. Ownership. The Software and the name SignetMail remain the property of the author.
    No trademark rights are granted.

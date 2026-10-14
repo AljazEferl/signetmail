@@ -355,7 +355,7 @@ function Shell({ children }: { children: ReactNode }) {
 /**
  * Obvezna okna ob odprtju portala:
  *  - nad brezplačno mejo (Community) se opozorilo pokaže ob vsakem odprtju in ga je treba zapreti ročno (ne zaklene nič),
- *  - lastnik, ki o anonimni statistiki še ni odločil, jo lahko dovoli ali zavrne (opt-in).
+ *  - lastnik mora ob prvem odprtju sprejeti licenčne pogoje (EULA), kar vključuje dnevno preverjanje licence.
  */
 function LicenseDialogs() {
   const { api, me } = usePortal();
@@ -378,9 +378,9 @@ function LicenseDialogs() {
   }, [api, me.isOwner]);
 
   const overFree = license !== null && license.kind === "Community" && license.overLimit;
-  const decide = (granted: boolean) => {
-    setTelemetry(granted ? "granted" : "declined");
-    void api.setTelemetry(granted).catch(() => undefined);
+  const accept = () => {
+    setTelemetry("granted");
+    void api.setTelemetry(true).catch(() => undefined);
   };
 
   return (
@@ -402,10 +402,14 @@ function LicenseDialogs() {
         <DialogSurface>
           <DialogBody>
             <DialogTitle>{t("telemetry.title")}</DialogTitle>
-            <DialogContent>{t("telemetry.body")}</DialogContent>
+            <DialogContent>
+              {t("telemetry.body")}{" "}
+              <a href="/docs/licensing.html" target="_blank" rel="noreferrer">
+                {t("telemetry.terms")}
+              </a>
+            </DialogContent>
             <DialogActions>
-              <Button onClick={() => decide(false)}>{t("telemetry.no")}</Button>
-              <Button appearance="primary" onClick={() => decide(true)}>
+              <Button appearance="primary" onClick={accept}>
                 {t("telemetry.yes")}
               </Button>
             </DialogActions>

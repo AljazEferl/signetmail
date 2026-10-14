@@ -39,7 +39,7 @@ Applying a valid key unlocks the portal immediately.
 
 ### Privacy of the count
 
-The server stores only a **salted SHA-256 hash** of the user and the date they last received a signature — never a name, e-mail address or UPN — and deletes entries older than 60 days. SignetMail does not contact any license server, so the exact count never leaves your server. The only exception is the optional, opt-in [anonymous statistics](configuration.md) an Owner may allow: they contain a random installation ID, the version and a range for the number of users, never names or addresses.
+The server stores only a **salted SHA-256 hash** of the user and the date they last received a signature — never a name, e-mail address or UPN — and deletes entries older than 60 days. The exact count never leaves your server. By accepting the licence terms (installer, and the Owner at first sign-in) you agree to a daily **licence check**: a random installation ID, the version and a *range* for the number of active users (1–10, 11–50, 51–100, 101–250, 251+), never names, e-mail addresses or domains. If it cannot be sent, nothing is locked. See [Configuration](configuration.md).
 
 ## Applying a license key
 

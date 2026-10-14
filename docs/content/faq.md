@@ -60,7 +60,7 @@ New Outlook for Windows, Outlook on the web and Outlook for Mac through the add-
 The add-in inserts the last cached signature. The agent leaves the existing signature files in place. No e-mail is blocked, because SignetMail is not in the mail path (except the optional transport rule, which is Exchange-side).
 
 **Where is the data stored?**
-In the `data/` folder on your server: SQLite database and uploaded images. Nothing is sent to third parties; the only outbound connections are to Microsoft (sign-in and Graph) and Let's Encrypt, plus the optional anonymous statistics if an Owner allows them (see [Configuration](configuration.md)).
+In the `data/` folder on your server: SQLite database and uploaded images. Nothing is sent to third parties; the only outbound connections are to Microsoft (sign-in and Graph) and Let's Encrypt, plus the daily licence check the Owner accepts with the licence terms (see [Licensing](licensing.md)).
 
 **Can it run for several customers?**
 One instance serves one Entra tenant. For several companies in **different** tenants, run one instance per tenant. Several companies inside **one** tenant are modelled as organizations in the tree.

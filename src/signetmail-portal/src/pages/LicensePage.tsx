@@ -1,4 +1,4 @@
-import { Badge, Body1, Button, Caption1, Checkbox, Field, MessageBar, MessageBarBody, ProgressBar, Spinner, Textarea } from "@fluentui/react-components";
+import { Badge, Body1, Button, Caption1, Field, MessageBar, MessageBarBody, ProgressBar, Spinner, Textarea } from "@fluentui/react-components";
 import { useEffect, useState } from "react";
 import { useI18n } from "../i18n";
 import { useLoad, usePortal } from "../lib/context";
@@ -23,13 +23,6 @@ export function LicensePage() {
       .then(setReceived)
       .catch(() => setReceived(null));
   }, [api, me.isOwner]);
-
-  const toggleTelemetry = (granted: boolean) => {
-    api
-      .setTelemetry(granted)
-      .then(() => setTelemetry(granted ? "granted" : "declined"))
-      .catch(fail);
-  };
 
   const apply = async () => {
     setBusy(true);
@@ -163,7 +156,6 @@ export function LicensePage() {
           {me.isOwner && telemetry !== "hidden" && (
             <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 24 }}>
               <h2>{t("telemetry.section")}</h2>
-              <Checkbox checked={telemetry === "granted"} onChange={(_, d) => toggleTelemetry(d.checked === true)} label={t("telemetry.toggle")} />
               <Caption1 className="muted">{t(`telemetry.state.${telemetry}` as never)}</Caption1>
             </div>
           )}

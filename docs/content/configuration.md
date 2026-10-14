@@ -41,15 +41,16 @@ In the cloud setup you normally touch only `.env`; `docker-compose.yml` maps it 
 | `DefaultTemplate` | `default` | Identifier of the fallback signature. |
 | `MultiTenant` | `false` | Hosted-service mode: one server serves many customer organizations (tenants), each with fully separated data, directory and licence. Leave `false` for a self-hosted single-organization install; existing data is kept in an automatically created default tenant. |
 
-### Anonymous statistics (opt-in) — `SignetMail:Telemetry`
+### Licence check — `SignetMail:Telemetry`
 
 | Key | Default | Description |
 |---|---|---|
-| `Enabled` | `true` | `false` removes the feature completely: the portal never asks and never sends anything. When `true`, nothing is sent until an Owner allows it (License page). |
-| `Endpoint` | `https://app.signetmail.si/api/telemetry/ping` | Where the statistics are sent. |
-| `AcceptPings` | `false` | Only for the provider's own server: accept statistics from other installations. |
+| `Enabled` | `true` | When `true`, the portal asks an Owner to accept the licence terms at first sign-in; nothing is sent before they accept. Setting it to `false` is only possible with a commercial or offline licence agreement. |
+| `RequireAcceptance` | `true` | Changes in the portal stay locked until an Owner accepts the licence terms. Published signatures always keep working. |
+| `Endpoint` | `https://app.signetmail.si/api/telemetry/ping` | Where the licence check is sent. |
+| `AcceptPings` | `false` | Only for the provider's own server: accept licence checks from other installations. |
 
-If an Owner allows it, once a day the server sends a random installation ID, the version number and a range for the number of active users (1–10, 11–50, 51–100, 101–250, 251+). Never names, e-mail addresses, domains or directory data. The Owner can switch it off again at any time.
+After an Owner accepts the licence terms, once a day the server sends a random installation ID, the version number and a range for the number of active users (1–10, 11–50, 51–100, 101–250, 251+). Never names, e-mail addresses, domains or directory data. If the check cannot be sent (no internet), nothing is locked.
 
 ### Hosted service operator — `SignetMail:Platform` and `SignetMail:Legal`
 

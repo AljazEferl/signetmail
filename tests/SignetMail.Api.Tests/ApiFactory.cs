@@ -62,6 +62,12 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
             builder.UseSetting(key, value);
         }
 
+        // Sprejem licenčnih pogojev zaklene spremembe; poseben test ga vklopi.
+        if (!Settings.ContainsKey("SignetMail:Telemetry:RequireAcceptance"))
+        {
+            builder.UseSetting("SignetMail:Telemetry:RequireAcceptance", "false");
+        }
+
         // Obstoječi testi preverjajo preizkus in zaklep; Community način ima svoje teste.
         builder.UseSetting("SignetMail:License:Community", Community ? "true" : "false");
         if (LicensePublicKey is not null)

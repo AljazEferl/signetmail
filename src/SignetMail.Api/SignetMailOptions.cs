@@ -145,6 +145,12 @@ public sealed class TelemetryOptions
     /// <summary>false = funkcija je povsem izklopljena (portal ne vpraša in ne pošilja nič). Privzeto lastnik izbere sam (opt-in).</summary>
     public bool Enabled { get; set; } = true;
 
+    /// <summary>
+    /// true = spremembe v portalu so zaklenjene, dokler lastnik ne sprejme licenčnih pogojev (EULA). Velja samo, ko je <see cref="Enabled"/> true.
+    /// Objavljeni podpisi delujejo vedno.
+    /// </summary>
+    public bool RequireAcceptance { get; set; } = true;
+
     /// <summary>Naslov, na katerega se pošilja anonimna statistika (samo ob privolitvi lastnika).</summary>
     public string Endpoint { get; set; } = "https://app.signetmail.si/api/telemetry/ping";
 

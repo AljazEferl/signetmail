@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using SignetMail.Api.Data;
 using SignetMail.Api.Signatures;
 using SignetMail.Api.Users;
@@ -39,7 +40,15 @@ public static partial class PortalEndpoints
                 var request = context.HttpContext.Request;
                 if (!HttpMethods.IsGet(request.Method) && !HttpMethods.IsHead(request.Method) && !IsAllowedWithoutLicense(request.Path))
                 {
-                    var license = context.HttpContext.RequestServices.GetRequiredService<Licensing.LicenseService>();
+                    var services = context.HttpContext.RequestServices;
+                    if (!request.Path.StartsWithSegments("/api/portal/telemetry")
+                        && await Telemetry.TelemetryStore.AcceptanceMissingAsync(services.GetRequiredService<SignetMailDbContext>(),
+                            services.GetRequiredService<IOptions<SignetMailOptions>>().Value.Telemetry, context.HttpContext.RequestAborted))
+                    {
+                        return Problem(403, "Licence terms not accepted. An Owner must accept the terms (shown at sign-in) before changes can be made. Published signatures keep working.");
+                    }
+
+                    var license = services.GetRequiredService<Licensing.LicenseService>();
                     var status = await license.GetStatusAsync(context.HttpContext.RequestAborted);
                     if (!status.WritesAllowed)
                     {
