@@ -6,6 +6,12 @@ public sealed class SignetMailOptions
 {
     public const string SectionName = "SignetMail";
 
+    /// <summary>
+    /// Potrditev licenčnih pogojev (EULA) ob namestitvi. Zunaj razvojnega okolja se strežnik brez nje ne zažene.
+    /// Windows namestitveni program jo nastavi sam (pogoje sprejmeš v čarovniku); pri Dockerju: ACCEPT_EULA=true v .env.
+    /// </summary>
+    public bool AcceptEula { get; set; }
+
     public DirectoryOptions Directory { get; set; } = new();
     public DatabaseOptions Database { get; set; } = new();
     public PortalOptions Portal { get; set; } = new();

@@ -80,6 +80,7 @@ $config = [ordered]@{
   } } }
   AzureAd = @{ TenantId = $EntraTenantId; ClientId = $EntraClientId }
   SignetMail = [ordered]@{
+    AcceptEula = $true   # pogoje je uporabnik sprejel v namestitvenem programu
     PublicUrl = $(if ($Port -eq 443) { "https://$HostName" } else { "https://${HostName}:$Port" })
     Portal = @{ TenantId = $EntraTenantId; ClientId = $EntraClientId; ApiScope = "api://$EntraClientId/access_as_user"; Owners = @($PortalOwner) }
     Directory = @{ Source = 'Graph' }

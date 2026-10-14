@@ -23,8 +23,11 @@ expect_status() { # url, expected, label
   [ "$code" = "$2" ] && echo "OK   $3 ($code)" || fail "$3: pričakovano $2, dobljeno $code"
 }
 
+# ---------- Brez sprejema licenčnih pogojev se strežnik ne sme zagnati ----------
+if timeout 60 docker run --rm --name smoke-eula "$image" >/dev/null 2>&1; then fail "brez ACCEPT_EULA se je strežnik zagnal"; else echo "OK   brez sprejema pogojev se ne zažene"; fi
+
 # ---------- HTTP (privzeto) ----------
-docker run -d --name smoke-http -p 18080:8080 "$image" >/dev/null
+docker run -d --name smoke-http -p 18080:8080 -e SignetMail__AcceptEula=true "$image" >/dev/null
 if wait_healthy http://localhost:18080 smoke-http; then
   expect_status http://localhost:18080/health 200 "health"
   expect_status http://localhost:18080/api/v1/signature 401 "podpis brez prijave"
@@ -55,7 +58,7 @@ if wait_healthy http://localhost:18080 smoke-http; then
 fi
 
 # ---------- Za reverse proxyjem (Caddy) kot v deploy/cloud ----------
-docker run -d --name smoke-proxy -p 18081:8080 -e ASPNETCORE_FORWARDEDHEADERS_ENABLED=true "$image" >/dev/null
+docker run -d --name smoke-proxy -p 18081:8080 -e ASPNETCORE_FORWARDEDHEADERS_ENABLED=true -e SignetMail__AcceptEula=true "$image" >/dev/null
 if wait_healthy http://localhost:18081 smoke-proxy; then
   manifest=$(curl -s -H "Host: app.signetmail.si" -H "X-Forwarded-Proto: https" http://localhost:18081/addin/manifest.xml)
   [[ "$manifest" == *"https://app.signetmail.si/addin/commands.html"* ]] \
@@ -71,7 +74,7 @@ openssl pkcs12 -export -out "$certdir/signetmail.pfx" -inkey "$certdir/key.pem" 
 chmod 755 "$certdir"
 chmod 644 "$certdir/signetmail.pfx"
 
-docker run -d --name smoke-https -p 18443:8443 \
+docker run -d --name smoke-https -p 18443:8443 -e SignetMail__AcceptEula=true \
   -e ASPNETCORE_HTTP_PORTS= -e ASPNETCORE_HTTPS_PORTS=8443 \
   -e ASPNETCORE_Kestrel__Certificates__Default__Path=/certs/signetmail.pfx \
   -e ASPNETCORE_Kestrel__Certificates__Default__Password=smoke \

@@ -17,6 +17,7 @@ services:
       - "${SIGNETMAIL_PORT:-8443}:8443"
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      SignetMail__AcceptEula: "true"   # lokalni razvoj lastnika
       ASPNETCORE_HTTP_PORTS: ""
       ASPNETCORE_HTTPS_PORTS: "8443"
       ASPNETCORE_Kestrel__Certificates__Default__Path: /certs/https.pfx

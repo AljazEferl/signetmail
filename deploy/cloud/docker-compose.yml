@@ -65,6 +65,8 @@ services:
       ASPNETCORE_ENVIRONMENT: Production
       # Caddy pošlje X-Forwarded-Proto: https → pravilni naslovi v manifestu in preusmeritvah.
       ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+      # Potrditev licenčnih pogojev (EULA): brez ACCEPT_EULA=true se strežnik ne zažene.
+      SignetMail__AcceptEula: ${ACCEPT_EULA:-false}
       SignetMail__PublicUrl: https://${SIGNETMAIL_HOST}
       # Prijava (portal in add-in) — ena registracija aplikacije v Entra ID
       # AUTH_TENANT=organizations za večnajemniški način (prijava z M365 katere koli stranke)
