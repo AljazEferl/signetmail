@@ -42,7 +42,7 @@ public sealed class Tenant
 // Časi so vedno UTC DateTime (SQLite ne zna urejati po DateTimeOffset).
 
 /// <summary>
-/// Organizacija (podjetje) v drevesu, npr. Skupina Primer → Primer. Polja (<c>org.*</c> v predlogi)
+/// Organizacija (podjetje) v drevesu, npr. Skupina Acme → Acme. Polja (<c>org.*</c> v predlogi)
 /// se dedujejo od staršev: otrok nastavi samo tisto, kar se razlikuje.
 /// </summary>
 public sealed class Organization : ITenantOwned

@@ -10,7 +10,7 @@ public sealed class TemplateAssignmentTests
         Id = "1",
         UserPrincipalName = "ana@primer.si",
         Department = "Finance",
-        CompanyName = "Primer",
+        CompanyName = "Acme",
     };
 
     private static readonly DateTimeOffset Start = new(2026, 10, 5, 8, 0, 0, TimeSpan.Zero);
@@ -64,7 +64,7 @@ public sealed class TemplateAssignmentTests
         [
             new() { TemplateId = "it", Department = "Informatika" },
             new() { TemplateId = "finance", Department = "finance" },
-            new() { TemplateId = "acme", CompanyName = "Primer" },
+            new() { TemplateId = "acme", CompanyName = "Acme" },
         ];
 
         Assert.Equal("finance", TemplateAssignment.Resolve(Finance, rules));

@@ -15,6 +15,9 @@ public enum LicenseKind
 
     /// <summary>Notranja uporaba (lastnik produkta): brez poteka in brez omejitve uporabnikov.</summary>
     Internal,
+
+    /// <summary>Vgrajeni brezplačni načrt (Community): vse funkcije do omejitve uporabnikov, brez poteka in brez zaklepa.</summary>
+    Community,
 }
 
 /// <summary>Vsebina licence. Podpisana je, zato je ni mogoče spremeniti, ne da bi se podpis pokvaril.</summary>

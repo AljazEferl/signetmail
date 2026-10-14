@@ -1,0 +1,4 @@
+# Enable after you create the profiles, then uncomment (a wrong username makes GitHub complain).
+# github: [YOUR-GITHUB-USERNAME]
+# buy_me_a_coffee: YOUR-USERNAME
+custom: ["https://signetmail.si"]

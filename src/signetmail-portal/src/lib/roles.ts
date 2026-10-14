@@ -82,7 +82,7 @@ export function ancestors(organizations: Organization[], id: string): Organizati
   return result;
 }
 
-/** Slug iz imena: "Primer d.o.o." → "dravske-elektrarne-maribor". */
+/** Slug iz imena: "Primer storitve Maribor" → "primer-storitve-maribor". */
 export function slugify(value: string): string {
   return value
     .normalize("NFD")

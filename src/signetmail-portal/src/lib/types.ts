@@ -257,7 +257,7 @@ export interface CampaignStats {
 
 export interface License {
   state: "Active" | "Grace" | "Expired";
-  kind: "Trial" | "Paid" | "Internal";
+  kind: "Trial" | "Paid" | "Internal" | "Community";
   builtInTrial: boolean;
   customer: string;
   expiresUtc: string | null;

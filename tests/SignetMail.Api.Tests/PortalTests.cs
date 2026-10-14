@@ -107,7 +107,7 @@ public sealed class PortalTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var owner = await As(Owner);
         var root = await RootId(owner);
         var company = await CreateOrganization(owner, root, Unique("acme"));
-        var sibling = await CreateOrganization(owner, root, Unique("beta"));
+        var sibling = await CreateOrganization(owner, root, Unique("tex"));
         Assert.True((await Grant(owner, Marko, "Admin", "Organization", company)).IsSuccessStatusCode);
 
         var marko = await As(Marko);
@@ -119,7 +119,7 @@ public sealed class PortalTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.DoesNotContain(visible, o => o.Id == sibling);
 
         // V svoji družbi lahko ustvari hčerinsko organizacijo in podpis; nad njo ne.
-        var unit = await CreateOrganization(marko, company, Unique("dem-unit"));
+        var unit = await CreateOrganization(marko, company, Unique("acme-unit"));
         Assert.NotEqual(Guid.Empty, await CreateTemplate(marko, unit, Unique("tpl")));
         Assert.Equal(HttpStatusCode.Forbidden, (await Post(marko, $"/api/portal/organizations/{sibling}/templates", new { slug = Unique("no"), name = "x" })).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await Post(marko, $"/api/portal/organizations/{root}/templates", new { slug = Unique("no"), name = "x" })).StatusCode);

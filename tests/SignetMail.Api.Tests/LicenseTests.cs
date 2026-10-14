@@ -43,6 +43,21 @@ public sealed class LicenseApiTests
     }
 
     [Fact]
+    public async Task Community_installation_has_no_expiry_and_never_locks()
+    {
+        using var factory = new ApiFactory { Community = true };
+        var owner = await factory.CreateUserClientAsync(Owner);
+
+        var license = await GetLicense(owner);
+
+        Assert.Equal("Community", license.Kind);
+        Assert.Equal("Active", license.State);
+        Assert.Null(license.DaysLeft);
+        Assert.Equal(50, license.MaxUsers);
+        Assert.True(license.WritesAllowed);
+    }
+
+    [Fact]
     public async Task Expired_trial_locks_changes_but_signatures_keep_being_served()
     {
         using var factory = new ApiFactory();

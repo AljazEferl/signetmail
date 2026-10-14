@@ -28,6 +28,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     /// <summary>Javni ključ izdajatelja licenc za teste, ki preverjajo licenčne ključe.</summary>
     public string? LicensePublicKey { get; init; }
 
+    public bool Community { get; init; }
+
     /// <summary>Dodatne nastavitve (npr. SignetMail:Directory:Source = Google) za teste, ki jih potrebujejo že ob zagonu.</summary>
     public Dictionary<string, string> Settings { get; init; } = [];
 
@@ -60,6 +62,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
             builder.UseSetting(key, value);
         }
 
+        // Obstoječi testi preverjajo preizkus in zaklep; Community način ima svoje teste.
+        builder.UseSetting("SignetMail:License:Community", Community ? "true" : "false");
         if (LicensePublicKey is not null)
         {
             builder.UseSetting("SignetMail:License:PublicKey", LicensePublicKey);

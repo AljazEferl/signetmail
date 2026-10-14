@@ -88,7 +88,7 @@ public sealed class LicenseService(IServiceScopeFactory scopes, IOptions<SignetM
 
         var cutoff = DateOnly.FromDateTime(now.UtcDateTime).AddDays(-29);
         var active = await db.LicenseUsage.AsNoTracking().CountAsync(u => u.LastSeenDay >= cutoff, cancellationToken);
-        return LicenseEvaluator.Evaluate(claims, trialStart, now, active, keyConfigured: !string.IsNullOrWhiteSpace(PublicKey));
+        return LicenseEvaluator.Evaluate(claims, trialStart, now, active, keyConfigured: !string.IsNullOrWhiteSpace(PublicKey), community: options.Value.License.Community);
     }
 
     /// <summary>Preizkus se začne ob prvem zagonu in se zapiše v bazo, da ga ni mogoče podaljšati z ponovnim zagonom.</summary>

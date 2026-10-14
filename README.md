@@ -4,6 +4,12 @@ Centralno upravljanje e-poštnih podpisov za Microsoft 365 in on-prem Exchange.
 Podatki pridejo iz Entra ID / AD, podpis se ustvari iz predloge in dostavi v Outlook
 prek treh kanalov: Outlook add-in, Windows agent in (kasneje) transportno pravilo.
 
+## Licenca in podpora
+
+SignetMail je **source-available** pod licenco [BSL 1.1](LICENSE): **brezplačno do 50 aktivnih uporabnikov** (vse funkcije, brez poteka in zaklepa), nad tem komercialna licenca po povpraševanju (info@signetmail.si). Vsaka različica po najkasneje štirih letih postane Apache 2.0. Gostovanja drugim kot storitve brez dovoljenja licenca ne dovoljuje. Prispevki: [CONTRIBUTING.md](CONTRIBUTING.md), varnost: [SECURITY.md](SECURITY.md).
+
+Če ti je projekt koristen, ga lahko podpreš z donacijo (povezava na spletni strani projekta).
+
 ## Dokumentacija
 
 Celotna dokumentacija v angleščini (namestitev, Entra, portal, pravila, kampanje, varnost, operacije, odpravljanje težav) je v `docs/content/*.md`. Ob gradnji Docker slike se pretvori v statične strani, ki jih strežnik ponuja na `https://<strežnik>/docs/`. Lokalno: `cd docs && npm ci && npm run build` (izpis v `src/SignetMail.Api/wwwroot/docs`); gradnja preveri tudi vse povezave in sidra.
@@ -100,7 +106,7 @@ Gesel in odtisov ne commitaj — za lokalni razvoj uporabi `dotnet user-secrets`
 
 Spletni portal za upravljanje podpisov na `https://<api>/portal/`.
 
-- **Organizacije v drevesu** (npr. Skupina Primer → Primer, Vzorec …). Podatki (`org.*` v predlogah: ime, naslov,
+- **Organizacije v drevesu** (npr. Skupina Acme → Acme, TEX …). Podatki (`org.*` v predlogah: ime, naslov,
   logo, barva, poljubna polja) se dedujejo: podrejena organizacija nastavi samo, kar se razlikuje.
 - **Podpisi z verzijami.** Urejanje spreminja samo osnutek; uporabniki vedno dobijo **objavljeno** verzijo.
   Urednik pošlje osnutek v pregled, admin ga objavi s komentarjem. Vsaka objava je nespremenljiva verzija,
@@ -268,7 +274,7 @@ Dobiš en sam `SignetMail.Agent.exe` (brez odvisnosti od nameščenega .NET). CI
 kot artefakt `signetmail-agent-win-x64` skupaj s skriptama. Namestitev (kot admin):
 
 ```powershell
-.\install.ps1 -ApiUrl https://signetmail.dem.local/
+.\install.ps1 -ApiUrl https://signetmail.example.local/
 ```
 
 Skripta skopira agenta v `C:\Program Files\SignetMail\Agent` in ustvari task `\SignetMail\SignetMail Agent`,
@@ -278,7 +284,7 @@ ki za vsakega uporabnika teče ob prijavi in nato vsake 4 ure. Za Intune: Win32 
 Ročni preizkus na svojem računalniku:
 
 ```cmd
-SignetMail.Agent.exe --api-url https://signetmail.dem.local/ --dry-run
+SignetMail.Agent.exe --api-url https://signetmail.example.local/ --dry-run
 type %LOCALAPPDATA%\SignetMail\agent.log
 ```
 
@@ -290,7 +296,7 @@ Da Windows odjemalec dobi Kerberos vstopnico za API, mora imeti servisni račun,
 registriran SPN za ime, ki ga agent kliče:
 
 ```cmd
-setspn -S HTTP/signetmail.dem.local Primer\svc-signetmail
+setspn -S HTTP/signetmail.example.local CORP\svc-signetmail
 ```
 
 Na Linuxu API potrebuje še keytab za ta SPN (`KRB5_KTNAME`). Brez SPN Windows pade na NTLM ali pa prijava ne uspe.

@@ -45,17 +45,17 @@ public sealed class AddinHostingTests : IDisposable
     {
         using var factory = Factory(
             ("SignetMail:PublicUrl", "https://app.signetmail.si/"),
-            ("SignetMail:Portal:ClientId", "22222222-2222-2222-2222-222222222222"),
-            ("SignetMail:Portal:TenantId", "11111111-1111-1111-1111-111111111111"));
+            ("SignetMail:Portal:ClientId", "00000000-0000-0000-0000-000000000002"),
+            ("SignetMail:Portal:TenantId", "00000000-0000-0000-0000-000000000001"));
         var client = factory.CreateClient();
 
         var config = await client.GetFromJsonAsync<JsonElement>("/addin/config.json");
 
         Assert.Equal("https://app.signetmail.si/", config.GetProperty("apiBaseUrl").GetString());
         var auth = config.GetProperty("auth");
-        Assert.Equal("22222222-2222-2222-2222-222222222222", auth.GetProperty("clientId").GetString());
-        Assert.Equal("https://login.microsoftonline.com/11111111-1111-1111-1111-111111111111", auth.GetProperty("authority").GetString());
-        Assert.Equal("api://22222222-2222-2222-2222-222222222222/access_as_user", auth.GetProperty("scope").GetString());
+        Assert.Equal("00000000-0000-0000-0000-000000000002", auth.GetProperty("clientId").GetString());
+        Assert.Equal("https://login.microsoftonline.com/00000000-0000-0000-0000-000000000001", auth.GetProperty("authority").GetString());
+        Assert.Equal("api://00000000-0000-0000-0000-000000000002/access_as_user", auth.GetProperty("scope").GetString());
     }
 
     [Fact]

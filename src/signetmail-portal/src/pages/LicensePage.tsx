@@ -58,7 +58,7 @@ export function LicensePage() {
           )}
           {data.overLimit && data.writesAllowed && (
             <MessageBar intent="warning">
-              <MessageBarBody>{t("license.overLimit")}</MessageBarBody>
+              <MessageBarBody>{t(data.kind === "Community" ? "license.overCommunity" : "license.overLimit")}</MessageBarBody>
             </MessageBar>
           )}
           {!data.verificationAvailable && (
@@ -84,7 +84,7 @@ export function LicensePage() {
                     {t(`license.kind.${data.kind}`)}
                     {data.builtInTrial && (
                       <Caption1 className="muted" style={{ display: "block" }}>
-                        {t("license.builtInTrial", { users: data.maxUsers })}
+                        {t(data.kind === "Community" ? "license.community" : "license.builtInTrial", { users: data.maxUsers })}
                       </Caption1>
                     )}
                   </td>

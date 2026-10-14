@@ -39,14 +39,14 @@ public sealed class UserResolver(UserDirectory directory)
             return null;
         }
 
-        // Windows: "Primer\ana.novak"
+        // Windows: "CORP\ana.novak"
         var backslash = name.IndexOf('\\', StringComparison.Ordinal);
         if (backslash >= 0)
         {
             return directory.FindBySamAccountName(name[(backslash + 1)..]);
         }
 
-        // Linux Kerberos: "ana.novak@PRIMER.LOCAL" — lahko je tudi pravi UPN.
+        // Linux Kerberos: "ana.novak@CORP.LOCAL" — lahko je tudi pravi UPN.
         var at = name.IndexOf('@', StringComparison.Ordinal);
         if (at > 0)
         {

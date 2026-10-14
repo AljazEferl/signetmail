@@ -1,18 +1,20 @@
 # Licensing
 
-SignetMail is licensed per **active user**: a person counts when they actually received a signature in the last 30 days. Accounts that never send mail, shared mailboxes nobody uses and stale directory entries cost nothing. Every license includes **all features**; plans differ only in the number of active users.
+SignetMail is **source-available** under the [Business Source License 1.1](https://github.com/AljazEferl/signetmail/blob/main/LICENSE). It is **free for organizations with up to 50 active users**, with every feature included, and it never expires. Above 50 active users, or to offer it to third parties as a hosted service, you need a commercial license: write to info@signetmail.si. Each version automatically becomes Apache 2.0 licensed on its change date (four years at most).
 
-## Free 30-day trial
+A person counts as an **active user** when they actually received a signature in the last 30 days. Accounts that never send mail, shared mailboxes nobody uses and stale directory entries cost nothing.
 
-A new installation starts a **30-day trial automatically** — no key, no card, no registration:
+## Community plan (free)
+
+A new installation runs the **Community plan** automatically: no key, no card, no registration.
 
 - all features,
 - up to **50 active users**,
-- a banner in the portal shows the days left.
+- no expiry and no lock.
 
-The start date is stored in the database when the server first runs, so restarting or re-installing the container on the same data does not restart the clock.
+If you go above 50 active users the portal shows a reminder with the contact address. **Nothing is locked or removed**: this is an honour-system limit, so the signature of every employee keeps working.
 
-## What happens when the trial or license ends
+## What happens when a license key or trial ends
 
 SignetMail sits in the path of every outgoing e-mail, so it is built to **fail open**:
 
@@ -31,7 +33,8 @@ Applying a valid key unlocks the portal immediately.
 - The count is shown on **License → Active users**.
 - Over the limit:
   - *Paid license:* a warning, and changes stay possible up to **20 % above** the limit. Further above that, changes are locked until the license is extended.
-  - *Trial:* changes are locked as soon as the 50-user limit is exceeded.
+  - *Community plan:* a reminder only; changes are never locked.
+  - *Trial key (issued by the vendor):* changes are locked as soon as its user limit is exceeded.
 - Published signatures keep being delivered in all cases.
 
 ### Privacy of the count
@@ -52,7 +55,7 @@ Alternatively an administrator can place the key in the `SignetMail__License__Ke
 
 | Plan | Meaning |
 |---|---|
-| **Trial** (built-in) | 30 days, 50 active users, all features. |
+| **Community** (built-in) | Free, up to 50 active users, all features, no expiry. |
 | **Trial** (issued key) | An extended trial issued by the vendor with its own end date and user limit. |
 | **Paid** | Valid until a date, with a maximum number of active users. |
 | **Internal use** | For the product owner's own use: no expiry, no user limit. |
@@ -73,4 +76,4 @@ The same license works if you host SignetMail yourself or if a provider runs an 
 
 **Will mail stop if the license expires?** No. Only changes in the portal are locked; signatures already published keep being delivered.
 
-**How do I get more users or a longer trial?** Ask your supplier for a new key and apply it.
+**How do I get more than 50 users?** Write to info@signetmail.si for a commercial license key and apply it on the License page.

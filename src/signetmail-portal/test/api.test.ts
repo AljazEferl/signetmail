@@ -17,14 +17,14 @@ describe("PortalApi", () => {
     const fetchFn = vi.fn().mockResolvedValue(json({ id: "1" }, 201));
     const api = new PortalApi(auth, fetchFn);
 
-    await api.createOrganization({ name: "Primer", slug: "acme", parentId: null });
+    await api.createOrganization({ name: "Acme", slug: "acme", parentId: null });
 
     const [url, init] = fetchFn.mock.calls[0];
     expect(url).toBe("/api/portal/organizations");
     expect(init.method).toBe("POST");
     expect(init.headers["X-SignetMail-Dev-User"]).toBe("ana@primer.si");
     expect(init.headers["Content-Type"]).toBe("application/json");
-    expect(JSON.parse(init.body)).toEqual({ name: "Primer", slug: "acme", parentId: null });
+    expect(JSON.parse(init.body)).toEqual({ name: "Acme", slug: "acme", parentId: null });
   });
 
   it("returns undefined for 204", async () => {

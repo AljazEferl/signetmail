@@ -5,9 +5,9 @@ import { DEV_USER_HEADER, fetchSignatureForUser, type AddinConfig } from "../src
 
 const fallback: AddinConfig = { apiBaseUrl: "https://localhost:7180/", devAuth: true };
 const auth = {
-  clientId: "22222222-2222-2222-2222-222222222222",
-  authority: "https://login.microsoftonline.com/11111111-1111-1111-1111-111111111111",
-  scope: "api://22222222-2222-2222-2222-222222222222/access_as_user",
+  clientId: "00000000-0000-0000-0000-000000000002",
+  authority: "https://login.microsoftonline.com/00000000-0000-0000-0000-000000000001",
+  scope: "api://00000000-0000-0000-0000-000000000002/access_as_user",
 };
 
 function client(silent: () => Promise<string>, popup: () => Promise<string> = () => Promise.reject(new Error("ni okna"))) {

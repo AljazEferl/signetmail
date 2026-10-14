@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("licenca: vgrajeni preizkus je viden na strani Licenca in v opozorilnem traku", async ({ page }) => {
+test("licenca: načrt Community je viden na strani Licenca in v opozorilnem traku", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -9,13 +9,14 @@ test("licenca: vgrajeni preizkus je viden na strani Licenca in v opozorilnem tra
   await page.getByRole("button", { name: "Prijava" }).click();
   await expect(page.getByRole("heading", { name: "Podpisi" })).toBeVisible();
 
-  // Opozorilni trak ob preizkusu.
-  await expect(page.getByText(/^Preizkus: še \d+ dni/)).toBeVisible();
+  // Community: brez opozorilnega traku in brez poteka.
+  await expect(page.getByText(/^Preizkus: še \d+ dni/)).toHaveCount(0);
 
   await page.getByRole("link", { name: "Licenca", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Licenca" })).toBeVisible();
   await expect(page.getByText("Aktivna", { exact: true })).toBeVisible();
-  await expect(page.getByText(/Vgrajeni 30-dnevni preizkus/)).toBeVisible();
+  await expect(page.getByText(/Community \(brezplačno\)/)).toBeVisible();
+  await expect(page.getByText(/Brezplačno do 50 aktivnih/)).toBeVisible();
   await expect(page.getByText(/od 50/)).toBeVisible();
   // Lastnik sme vnesti ključ.
   await expect(page.getByLabel("Licenčni ključ")).toBeEnabled();

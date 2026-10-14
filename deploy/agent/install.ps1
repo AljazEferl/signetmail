@@ -20,7 +20,7 @@
     Če je podan, se zapiše v signetmail-agent.json kot apiBaseUrl.
 
 .EXAMPLE
-    .\install.ps1 -ApiUrl https://signetmail.dem.local/
+    .\install.ps1 -ApiUrl https://signetmail.example.local/
 #>
 [CmdletBinding()]
 param(

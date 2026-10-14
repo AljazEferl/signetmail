@@ -25,19 +25,19 @@ describe("atLeast", () => {
 });
 
 describe("buildTree", () => {
-  const orgs = [org("acme", "group", "Primer"), org("group", null, "Skupina Primer"), org("beta", "group", "Beta"), org("hc", "acme", "HC"), org("orphan", "invisible", "Osirotela")];
+  const orgs = [org("acme", "group", "Acme"), org("group", null, "Skupina Acme"), org("tex", "group", "TEX"), org("hc", "acme", "HC"), org("orphan", "invisible", "Osirotela")];
 
   it("nests children, sorts by Slovenian name and keeps orgs without a visible parent as roots", () => {
     const roots = buildTree(orgs);
 
     expect(roots.map((r) => r.id)).toEqual(["orphan", "group"]);
     const hse = roots.find((r) => r.id === "group")!;
-    expect(hse.children.map((c) => c.id)).toEqual(["acme", "beta"]);
+    expect(hse.children.map((c) => c.id)).toEqual(["acme", "tex"]);
     expect(hse.children[0].children[0].depth).toBe(2);
   });
 
   it("flattens depth-first", () => {
-    expect(flattenTree(buildTree(orgs)).map((o) => o.id)).toEqual(["orphan", "group", "acme", "hc", "beta"]);
+    expect(flattenTree(buildTree(orgs)).map((o) => o.id)).toEqual(["orphan", "group", "acme", "hc", "tex"]);
   });
 });
 
@@ -50,8 +50,8 @@ describe("ancestors", () => {
 
 describe("slugify", () => {
   it("makes URL-safe slugs from Slovenian names", () => {
-    expect(slugify("Primer d.o.o.")).toBe("dravske-elektrarne-maribor");
-    expect(slugify("  BETA – Šumeča d.o.o. ")).toBe("beta-sumeca-d-o-o");
+    expect(slugify("Primer storitve Maribor")).toBe("primer-storitve-maribor");
+    expect(slugify("  TEX – Šmarje d.o.o. ")).toBe("tex-smarje-d-o-o");
     expect(slugify("Čiščenje & Žaga")).toBe("ciscenje-zaga");
   });
 });

@@ -34,8 +34,8 @@ public sealed class AgentOptionsTests : IDisposable
     }
 
     [Theory]
-    [InlineData("https://signetmail.dem.local", "https://signetmail.dem.local/")]
-    [InlineData("https://signetmail.dem.local/api-root", "https://signetmail.dem.local/api-root/")]
+    [InlineData("https://signetmail.example.local", "https://signetmail.example.local/")]
+    [InlineData("https://signetmail.example.local/api-root", "https://signetmail.example.local/api-root/")]
     public void Base_uri_always_ends_with_slash(string input, string expected)
     {
         Assert.Equal(expected, new AgentOptions { ApiBaseUrl = input }.GetApiBaseUri().ToString());

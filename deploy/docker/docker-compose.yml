@@ -2,16 +2,16 @@
 #
 # Mapa poleg te datoteke:
 #   .env                           spremenljivke (glej .env.example)
-#   certs/signetmail.pfx           TLS certifikat za ime strežnika (npr. signetmail.dem.local)
+#   certs/signetmail.pfx           TLS certifikat za ime strežnika (npr. signetmail.example.local)
 #   certs/graph.pfx                certifikat Entra aplikacije za Microsoft Graph
-#   krb5/signetmail.keytab         keytab za SPN HTTP/signetmail.dem.local (Kerberos za agenta)
+#   krb5/signetmail.keytab         keytab za SPN HTTP/signetmail.example.local (Kerberos za agenta)
 #   config/appsettings.Production.json   pravila, organizacije, CORS (glej appsettings.json v src/SignetMail.Api)
 #   templates/                     neobvezno: lastne predloge (povozijo vgrajene)
 #
 # Vsebnik teče kot neprivilegiran uporabnik (uid 1654, "app"): mape certs/, krb5/, config/ in datoteke v njih
 # morajo biti zanj berljive, npr. chmod 755 za mape in 644 za datoteke (ali chown 1654). Sicer se TLS ne zažene.
 #
-# Zagon: docker compose up -d   ·   Stanje: https://signetmail.dem.local/health
+# Zagon: docker compose up -d   ·   Stanje: https://signetmail.example.local/health
 
 services:
   signetmail-api:

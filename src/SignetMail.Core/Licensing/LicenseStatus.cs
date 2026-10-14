@@ -37,18 +37,21 @@ public static class LicenseEvaluator
     public const int TrialMaxUsers = 50;
     public const int GraceDays = 14;
 
+    /// <summary>Brezplačna meja aktivnih uporabnikov v načrtu Community.</summary>
+    public const int FreeUsers = 50;
+
     /// <summary>Plačana licenca sme prekoračiti število uporabnikov za ta delež, preden se spremembe zaklenejo.</summary>
     public const double PaidOverageTolerance = 0.20;
 
     /// <param name="claims">Veljavna licenca ali null (ni ključa / ključ ni veljaven → vgrajeni trial).</param>
     /// <param name="trialStartedUtc">Prvi zagon sistema (začetek vgrajenega trial obdobja).</param>
     /// <param name="activeUsers">Različni uporabniki, ki so prejeli podpis v zadnjih 30 dneh.</param>
-    public static LicenseStatus Evaluate(LicenseClaims? claims, DateTimeOffset trialStartedUtc, DateTimeOffset now, int activeUsers, bool keyConfigured)
+    public static LicenseStatus Evaluate(LicenseClaims? claims, DateTimeOffset trialStartedUtc, DateTimeOffset now, int activeUsers, bool keyConfigured, bool community = false)
     {
         var builtIn = claims is null;
-        var kind = claims?.Kind ?? LicenseKind.Trial;
-        var expires = claims is null ? trialStartedUtc.AddDays(TrialDays) : claims.ExpiresUtc;
-        var maxUsers = claims is null ? TrialMaxUsers : claims.MaxUsers;
+        var kind = claims?.Kind ?? (community ? LicenseKind.Community : LicenseKind.Trial);
+        var expires = claims is null ? (community ? null : trialStartedUtc.AddDays(TrialDays)) : claims.ExpiresUtc;
+        var maxUsers = claims is null ? (community ? FreeUsers : TrialMaxUsers) : claims.MaxUsers;
         if (kind == LicenseKind.Internal)
         {
             maxUsers = 0;
@@ -69,7 +72,8 @@ public static class LicenseEvaluator
         var hardCap = maxUsers <= 0 ? int.MaxValue
             : kind == LicenseKind.Paid ? (int)Math.Ceiling(maxUsers * (1 + PaidOverageTolerance))
             : maxUsers;
-        var writesAllowed = state != LicenseState.Expired && activeUsers <= hardCap;
+        // Community: nikoli zaklep, nad mejo samo opozorilo (mehka omejitev, v stilu WinRAR).
+        var writesAllowed = kind == LicenseKind.Community || (state != LicenseState.Expired && activeUsers <= hardCap);
         int? daysLeft = expires is null ? null : (int)Math.Ceiling((expires.Value - now).TotalDays);
 
         return new LicenseStatus(

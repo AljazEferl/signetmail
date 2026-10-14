@@ -77,6 +77,41 @@ public class LicenseTests
     }
 
     [Fact]
+    public void Community_plan_is_free_up_to_50_users_without_expiry()
+    {
+        var status = LicenseEvaluator.Evaluate(null, Now.AddDays(-400), Now, 10, keyConfigured: true, community: true);
+
+        Assert.Equal(LicenseKind.Community, status.Kind);
+        Assert.Equal(LicenseState.Active, status.State);
+        Assert.Null(status.ExpiresUtc);
+        Assert.Null(status.DaysLeft);
+        Assert.Equal(50, status.MaxUsers);
+        Assert.False(status.OverLimit);
+        Assert.True(status.WritesAllowed);
+    }
+
+    [Fact]
+    public void Community_plan_above_the_limit_only_warns_and_never_locks()
+    {
+        var status = LicenseEvaluator.Evaluate(null, Now.AddDays(-400), Now, 500, true, community: true);
+
+        Assert.True(status.OverLimit);
+        Assert.True(status.WritesAllowed);
+        Assert.Equal(LicenseState.Active, status.State);
+    }
+
+    [Fact]
+    public void An_issued_key_overrides_the_community_plan()
+    {
+        var claims = new LicenseClaims { Kind = LicenseKind.Paid, MaxUsers = 200, ExpiresUtc = Now.AddDays(30) };
+
+        var status = LicenseEvaluator.Evaluate(claims, Now.AddDays(-400), Now, 120, true, community: true);
+
+        Assert.Equal(LicenseKind.Paid, status.Kind);
+        Assert.Equal(200, status.MaxUsers);
+    }
+
+    [Fact]
     public void Built_in_trial_runs_30_days_with_50_users()
     {
         var status = LicenseEvaluator.Evaluate(null, Now.AddDays(-5), Now, 10, keyConfigured: true);

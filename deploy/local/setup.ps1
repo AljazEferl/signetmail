@@ -10,7 +10,7 @@
     Ponoven zagon je varen: obstoječih certifikatov in gesel ne spreminja.
 
 .EXAMPLE
-    .\setup.ps1 -TenantId 11111111-... -ClientId 22222222-... -Owner ana.novak@signetmail.si
+    .\setup.ps1 -TenantId <tenant-guid> -ClientId <client-guid> -Owner owner@example.com
 #>
 param(
     [Parameter(Mandatory)][string]$TenantId,

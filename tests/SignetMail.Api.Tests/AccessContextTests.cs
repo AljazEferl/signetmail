@@ -5,10 +5,10 @@ namespace SignetMail.Api.Tests;
 
 public sealed class AccessContextTests
 {
-    private static readonly Organization Group = new() { Slug = "group", Name = "Primer" };
-    private static readonly Organization Acme = new() { Slug = "acme", Name = "Primer", ParentId = Group.Id };
-    private static readonly Organization Tes = new() { Slug = "beta", Name = "TES", ParentId = Group.Id };
-    private static readonly Organization AcmeUnit = new() { Slug = "primer-hc", Name = "Primer HC", ParentId = Acme.Id };
+    private static readonly Organization Group = new() { Slug = "group", Name = "Group" };
+    private static readonly Organization Acme = new() { Slug = "acme", Name = "Acme", ParentId = Group.Id };
+    private static readonly Organization Tes = new() { Slug = "tex", Name = "Tex", ParentId = Group.Id };
+    private static readonly Organization AcmeUnit = new() { Slug = "acme-hc", Name = "Acme HC", ParentId = Acme.Id };
     private static readonly Organization[] Organizations = [Group, Acme, Tes, AcmeUnit];
 
     private static readonly Guid AcmeTemplate = Guid.NewGuid();

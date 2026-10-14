@@ -16,7 +16,7 @@ internal sealed record AgentOptions
         AllowTrailingCommas = true,
     };
 
-    /// <summary>Naslov SignetMail API-ja, npr. https://signetmail.dem.local/</summary>
+    /// <summary>Naslov SignetMail API-ja, npr. https://signetmail.example.local/</summary>
     public string ApiBaseUrl { get; init; } = "";
 
     /// <summary>Ime podpisa za nove maile, kot ga uporabnik vidi v Outlooku.</summary>
