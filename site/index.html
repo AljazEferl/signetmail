@@ -4,197 +4,269 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Young+Serif&display=swap">
 <style>
-/* Zasnova: pečat (signet) kot rdeča nit. Hladno ozadje, črnilo modro-črno, pečatno rdeč poudarek le tam, kjer je podpis potrjen. */
+/* Zasnova: pečat (signet) kot rdeča nit. Vrh strani je nočno modro (črnilo), ostalo papir; pečatno rdeča se pojavi le tam, kjer je nekaj potrjeno ali kliče k dejanju. */
 :root {
-  --bg: #f5f7f9;
+  --bg: #f3f5f8;
   --surface: #ffffff;
-  --surface-2: #eceff3;
-  --ink: #13202e;
-  --muted: #566475;
-  --line: #d9dfe6;
+  --surface-2: #e9edf2;
+  --ink: #0f1b2b;
+  --muted: #53627a;
+  --line: #d5dce5;
   --accent: #b02a37;
   --accent-ink: #ffffff;
-  --accent-soft: #f6e4e6;
-  --code-bg: #13202e;
+  --accent-soft: #f7e5e7;
+  --code-bg: #0b1624;
   --code-ink: #dbe6f2;
   --good: #1d7a4d;
+  --night: #0b1624;
+  --night-2: #12263d;
+  --night-ink: #f2f5f9;
+  --night-muted: #a9b6c7;
+  --night-line: rgba(255, 255, 255, 0.14);
+  --seal: #c8323f;
   --display: "Young Serif", Georgia, "Times New Roman", serif;
   --sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0e141b; --surface: #151d27; --surface-2: #1c2632; --ink: #e8edf3; --muted: #9aa8b8;
-    --line: #2a3644; --accent: #e5636f; --accent-ink: #14090b; --accent-soft: #3a1d22;
-    --code-bg: #0a0f15; --code-ink: #cfdcea; --good: #4fc58a; color-scheme: dark;
+    --bg: #0a121c; --surface: #111b27; --surface-2: #182433; --ink: #e8edf3; --muted: #9aa8b8;
+    --line: #243244; --accent: #e5636f; --accent-ink: #14090b; --accent-soft: #3a1d22;
+    --code-bg: #060d16; --code-ink: #cfdcea; --good: #4fc58a; --night: #050c14; --night-2: #0d1b2c; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0e141b; --surface: #151d27; --surface-2: #1c2632; --ink: #e8edf3; --muted: #9aa8b8;
-  --line: #2a3644; --accent: #e5636f; --accent-ink: #14090b; --accent-soft: #3a1d22;
-  --code-bg: #0a0f15; --code-ink: #cfdcea; --good: #4fc58a; color-scheme: dark;
+  --bg: #0a121c; --surface: #111b27; --surface-2: #182433; --ink: #e8edf3; --muted: #9aa8b8;
+  --line: #243244; --accent: #e5636f; --accent-ink: #14090b; --accent-soft: #3a1d22;
+  --code-bg: #060d16; --code-ink: #cfdcea; --good: #4fc58a; --night: #050c14; --night-2: #0d1b2c; color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--sans); padding-inline: 20px; padding-block: 0; overflow-x: hidden; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--sans); padding-inline: 20px; padding-block: 0; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
 .wrap { max-width: 1120px; margin-inline: auto; }
-h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.12; text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
-h1 { font-size: clamp(2.1rem, 5.2vw, 3.6rem); }
-h2 { font-size: clamp(1.6rem, 3.4vw, 2.35rem); }
-h3 { font-size: 1.15rem; font-family: var(--sans); font-weight: 650; letter-spacing: 0; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.1; text-wrap: balance; margin: 0; letter-spacing: -0.012em; }
+h1 { font-size: clamp(2.3rem, 4.9vw, 3.7rem); }
+h2 { font-size: clamp(1.8rem, 3.8vw, 2.7rem); }
+h3 { font-size: 1.12rem; font-family: var(--sans); font-weight: 650; letter-spacing: 0; line-height: 1.3; }
 p { margin: 0; }
 a { color: inherit; }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
-.eyebrow { font: 600 0.78rem/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+:focus-visible { outline: 3px solid var(--seal); outline-offset: 3px; border-radius: 6px; }
 .lead { font-size: 1.15rem; color: var(--muted); max-width: 58ch; }
-section { padding-block: clamp(48px, 8vw, 96px); }
-.sec-head { display: flex; flex-direction: column; gap: 12px; margin-bottom: 36px; max-width: 64ch; }
+section { padding-block: clamp(48px, 7vw, 88px); }
+.sec-head p { color: var(--muted); font-size: 1.1rem; }
+.sec-head { display: flex; flex-direction: column; gap: 14px; margin-bottom: 44px; max-width: 62ch; }
+.sec-head .eyebrow { display: none; }
+.eyebrow { font: 600 0.9rem/1.2 var(--sans); color: var(--accent); }
 
-/* Navigacija */
-.nav { display: flex; align-items: center; gap: 20px; padding-block: 16px; flex-wrap: wrap; }
-.brand { display: flex; align-items: center; gap: 10px; font: 400 1.35rem var(--display); text-decoration: none; }
-.nav-links { display: flex; gap: 22px; margin-left: auto; flex-wrap: wrap; }
-.nav-links a { text-decoration: none; color: var(--muted); font-weight: 500; font-size: 0.95rem; }
-.nav-links a:hover { color: var(--ink); }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; border-radius: 8px; font: 600 0.98rem var(--sans); text-decoration: none; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; }
+/* Gumbi */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 22px; border-radius: 10px; font: 650 0.98rem var(--sans); text-decoration: none; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; transition: transform .15s, box-shadow .15s, background-color .15s; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.btn.small { padding: 8px 14px; font-size: 0.9rem; }
-.btn:hover { filter: brightness(1.06); }
-.tools { display: flex; gap: 8px; align-items: center; }
-.seg { display: inline-flex; border: 1.5px solid var(--line); border-radius: 8px; overflow: hidden; }
-.seg a, .seg button { text-decoration: none; background: transparent; color: var(--muted); border: 0; padding: 6px 10px; font: 600 0.82rem var(--sans); cursor: pointer; }
-.seg [aria-pressed="true"], .seg [aria-current="true"] { background: var(--ink); color: var(--bg); }
-
-/* Hero */
-.hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: center; padding-block: clamp(32px, 6vw, 72px) clamp(40px, 7vw, 88px); }
-.hero-copy { display: flex; flex-direction: column; gap: 22px; }
-.cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn.small { padding: 8px 14px; font-size: 0.9rem; border-radius: 8px; }
+.btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(15, 27, 43, 0.18); }
+.btn:active { transform: none; box-shadow: none; }
+.hidden { display: none !important; }
 .fine { font-size: 0.88rem; color: var(--muted); }
 
-/* Primerjava podpisov */
-.compare { display: grid; gap: 14px; min-width: 0; }
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; min-width: 0; }
-.panel-label { font: 600 0.75rem var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
-.messy { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.sig-m { border: 1px dashed var(--line); border-radius: 8px; padding: 10px; font-size: 0.74rem; line-height: 1.35; background: var(--surface-2); min-width: 0; overflow-wrap: anywhere; }
-.sig-m.a { font-family: "Comic Sans MS", "Chalkboard SE", cursive; color: #2a55c4; }
-.sig-m.b { font-family: "Times New Roman", serif; text-transform: uppercase; letter-spacing: 0.04em; }
-.sig-m.c { font-family: Verdana, sans-serif; color: var(--muted); }
-.sig-m s { opacity: 0.6; }
-.sig-ok { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; border-top: 3px solid var(--accent); padding-top: 12px; }
-.sig-ok .who { font: 650 1.02rem var(--sans); }
-.sig-ok .role { color: var(--muted); font-size: 0.9rem; }
-.sig-ok .line { font-size: 0.85rem; margin-top: 6px; color: var(--ink); overflow-wrap: anywhere; }
-.banner { margin-top: 12px; padding: 9px 12px; border-radius: 6px; background: var(--accent-soft); font-size: 0.82rem; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.banner b { color: var(--accent); }
-.seal { width: 56px; height: 56px; flex: none; }
-.stamp { transform-origin: center; animation: settle 0.7s cubic-bezier(.2,.9,.3,1.2) 0.2s both; }
-@keyframes settle { from { transform: scale(1.5) rotate(-14deg); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .stamp { animation: none; } html { scroll-behavior: auto; } }
+/* Vrh: nočna ploskev čez celotno širino, z vzorcem kot na tiskanih vrednostnicah */
+.top { position: relative; isolation: isolate; color: var(--night-ink); padding-bottom: clamp(40px, 7vw, 88px); }
+.top::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%);
+  background:
+    repeating-radial-gradient(circle at 82% 46%, transparent 0 13px, rgba(255, 255, 255, 0.04) 13px 14px),
+    radial-gradient(900px 520px at 78% 40%, var(--night-2), transparent 70%),
+    var(--night); }
+.nav { display: flex; align-items: center; gap: 20px; padding-block: 18px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; font: 400 1.4rem var(--display); text-decoration: none; }
+.nav-links { display: flex; gap: 22px; margin-left: auto; flex-wrap: wrap; }
+.nav-links a { text-decoration: none; color: var(--night-muted); font-weight: 500; font-size: 0.95rem; transition: color .15s; }
+.nav-links a:hover { color: var(--night-ink); }
+.tools { display: flex; gap: 8px; align-items: center; }
+.seg { display: inline-flex; border: 1.5px solid var(--night-line); border-radius: 8px; overflow: hidden; }
+.seg a, .seg button { text-decoration: none; background: transparent; color: var(--night-muted); border: 0; padding: 6px 10px; font: 600 0.82rem var(--sans); cursor: pointer; }
+.seg [aria-pressed="true"], .seg [aria-current="true"] { background: var(--night-ink); color: var(--night); }
+.top .btn.small { border-color: var(--night-line); color: var(--night-ink); }
+.top .btn.small:hover { background: rgba(255, 255, 255, 0.08); box-shadow: none; }
 
-/* Problem */
-.problems { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-block: 1px solid var(--line); }
-.problems > div { padding: 24px 24px 24px 0; display: flex; flex-direction: column; gap: 8px; }
-.problems > div + div { padding-left: 24px; border-left: 1px solid var(--line); }
+/* Hero */
+.hero { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.2fr); gap: clamp(32px, 5vw, 72px); align-items: center; padding-top: clamp(28px, 6vw, 72px); }
+.hero-copy { display: flex; flex-direction: column; gap: 26px; }
+.hero h1 { color: var(--night-ink); }
+.hero .eyebrow { display: inline-flex; align-items: center; gap: 10px; color: var(--night-muted); font-weight: 500; }
+.hero .eyebrow::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--seal); box-shadow: 0 0 0 4px rgba(200, 50, 63, 0.25); }
+.hero .lead { color: var(--night-muted); }
+.hero .fine { color: var(--night-muted); }
+.cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.hero .btn { border-color: var(--night-line); color: var(--night-ink); }
+.hero .btn.primary { background: var(--seal); border-color: var(--seal); color: #fff; }
+.hero .btn:hover { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
+
+/* Živi prikaz: sprememba v imeniku preoblikuje podpis */
+.stage { display: grid; grid-template-columns: minmax(0, 0.72fr) 48px minmax(0, 1.3fr); align-items: center; min-width: 0; }
+.dir { background: rgba(255, 255, 255, 0.06); border: 1px solid var(--night-line); border-radius: 14px; padding: 16px; display: grid; gap: 12px; backdrop-filter: blur(6px); }
+.dir-head { display: flex; align-items: center; gap: 8px; font: 600 0.84rem var(--sans); color: var(--night-muted); }
+.dir-head i { width: 8px; height: 8px; border-radius: 50%; background: #4fc58a; box-shadow: 0 0 0 3px rgba(79, 197, 138, 0.2); }
+.dir dl { margin: 0; display: grid; gap: 2px; font-size: 0.9rem; }
+.dir dt { color: var(--night-muted); font-size: 0.78rem; margin-top: 8px; }
+.dir dd { margin: 0; font-weight: 600; color: var(--night-ink); }
+.chips { display: grid; gap: 6px; margin-top: 4px; }
+.chip { text-align: left; font: 600 0.84rem var(--sans); color: var(--night-ink); background: transparent; border: 1.5px solid var(--night-line); border-radius: 8px; padding: 7px 10px; cursor: pointer; transition: background-color .15s, border-color .15s; }
+.chip:hover { background: rgba(255, 255, 255, 0.08); }
+.chip[aria-pressed="true"] { border-color: var(--seal); background: rgba(200, 50, 63, 0.18); }
+.hint { font-size: 0.78rem; color: var(--night-muted); }
+.link { width: 48px; height: 24px; display: block; justify-self: center; overflow: visible; }
+.link path { stroke: var(--night-muted); stroke-width: 2; fill: none; stroke-dasharray: 5 6; animation: flow 1.4s linear infinite; }
+.link polygon { fill: var(--night-muted); }
+@keyframes flow { to { stroke-dashoffset: -22; } }
+
+.mailwin { background: #fff; color: #172235; border-radius: 14px; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.08); overflow: hidden; min-width: 0; }
+.mailwin .mail-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; background: #eef1f5; border-bottom: 1px solid #dde3ea; font: 600 0.8rem var(--sans); color: #53627a; }
+.mailwin .mail-bar i { width: 9px; height: 9px; border-radius: 50%; background: #c9d1db; }
+.mailwin .mail-bar span { margin-left: 8px; }
+.mail-body { padding: 16px 18px 18px; display: grid; gap: 12px; }
+.mail-meta { display: grid; gap: 7px; font-size: 0.8rem; color: #6b7a90; }
+.mail-meta div { display: flex; gap: 8px; align-items: center; }
+.mail-meta b { font-weight: 600; width: 54px; flex: none; }
+.bar { height: 8px; border-radius: 4px; background: #e3e8ee; }
+.lines { display: grid; gap: 8px; margin-block: 4px 6px; }
+.sig { border-top: 1px solid #e3e8ee; padding-top: 14px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; position: relative; }
+.seal { width: 56px; height: 56px; flex: none; }
+.sig .who { font: 700 1.02rem var(--sans); }
+.sig .role { color: #53627a; font-size: 0.9rem; }
+.sig .role .t { background: linear-gradient(transparent 62%, rgba(200, 50, 63, 0.2) 62%) no-repeat 0 0 / 0 100%; }
+.sig .role.flash .t { animation: sweep 1.1s ease-out forwards; }
+@keyframes sweep { to { background-size: 100% 100%; } }
+.sig .line { font-size: 0.82rem; margin-top: 6px; overflow-wrap: anywhere; color: #172235; }
+.sig .stamp { transform-origin: center; }
+.sig.restamp .stamp { animation: settle 0.6s cubic-bezier(.2, .9, .3, 1.25) both; }
+@keyframes settle { from { transform: scale(1.7) rotate(-16deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.banner { margin-top: 2px; padding: 9px 12px; border-radius: 8px; background: #f7e5e7; font-size: 0.8rem; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; color: #172235; }
+.banner b { color: #b02a37; }
+.synced { position: absolute; right: 0; top: -11px; font: 600 0.74rem var(--sans); color: #1d7a4d; background: #e4f4ec; border-radius: 999px; padding: 3px 10px; opacity: 0; transform: translateY(4px); transition: opacity .25s, transform .25s; }
+.sig.restamp .synced { opacity: 1; transform: none; }
+.demo-note { grid-column: 1 / -1; margin-top: 14px; font-size: 0.8rem; color: var(--night-muted); }
+@media (prefers-reduced-motion: reduce) { .sig.restamp .stamp, .sig .role.flash .t, .link path { animation: none; } .sig .role.flash .t { background-size: 100% 100%; } html { scroll-behavior: auto; } .btn { transition: none; } }
+
+/* Težave */
+.problems { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; padding-block: clamp(48px, 8vw, 96px) 0; }
+.problems > div { display: flex; flex-direction: column; gap: 12px; }
+.problems h3 { font: 400 1.55rem/1.15 var(--display); }
 .problems p { color: var(--muted); }
+.problems > div::before { content: ""; width: 36px; height: 3px; border-radius: 2px; background: var(--accent); }
 
 /* Kako deluje */
-.flow-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.flow-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 .flow { display: block; min-width: 760px; width: 100%; height: auto; }
 .flow .box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.5; }
-.flow .core { fill: var(--ink); }
+.flow .core { fill: var(--night); }
 .flow .t { fill: var(--ink); font: 600 15px var(--sans); }
 .flow .s { fill: var(--muted); font: 400 12.5px var(--sans); }
-.flow .t-core { fill: var(--bg); font: 600 16px var(--sans); }
-.flow .s-core { fill: var(--bg); opacity: 0.8; font: 400 12.5px var(--sans); }
-.flow .arrow { stroke: var(--muted); stroke-width: 2; fill: none; }
-.flow .head { fill: var(--muted); }
-.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 28px; }
-.steps > div { display: flex; flex-direction: column; gap: 6px; }
+.flow .t-core { fill: #f2f5f9; font: 600 16px var(--sans); }
+.flow .s-core { fill: #f2f5f9; opacity: 0.8; font: 400 12.5px var(--sans); }
+.flow .arrow { stroke: var(--accent); stroke-width: 2; fill: none; stroke-dasharray: 5 6; animation: flow 1.4s linear infinite; }
+.flow .head { fill: var(--accent); }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 36px; counter-reset: s; }
+.steps > div { display: flex; flex-direction: column; gap: 8px; }
+.steps h3 { font: 400 1.35rem/1.2 var(--display); }
 .steps p { color: var(--muted); }
 
 /* Funkcije */
-.features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; }
-.feat { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; padding-block: 22px; border-top: 1px solid var(--line); }
-.feat svg { width: 36px; height: 36px; stroke: var(--accent); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; }
+.feat { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 16px; padding-block: 24px; border-top: 1px solid var(--line); }
+.feat > svg { width: 52px; height: 52px; padding: 11px; border-radius: 14px; background: var(--accent-soft); stroke: var(--accent); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .feat p { color: var(--muted); margin-top: 4px; }
 
 /* Predloga s kodo */
-.code-block { background: var(--code-bg); color: var(--code-ink); border-radius: 12px; padding: 18px 20px; font: 400 0.86rem/1.7 var(--mono); overflow-x: auto; white-space: pre; margin-top: 16px; }
+.code-block { background: var(--code-bg); color: var(--code-ink); border-radius: 16px; padding: 22px 24px; font: 400 0.88rem/1.75 var(--mono); overflow-x: auto; white-space: pre; border: 1px solid var(--line); box-shadow: 0 24px 50px rgba(11, 22, 36, 0.25); }
 .code-block .k { color: #f19aa3; }
 .code-block .v { color: #9fd3ff; }
-.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
 
 /* Dostava */
-.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 table { border-collapse: collapse; width: 100%; min-width: 640px; }
-th, td { text-align: left; padding: 14px 18px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 0.95rem; }
-th { font: 600 0.78rem var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); background: var(--surface-2); }
+th, td { text-align: left; padding: 16px 20px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 0.96rem; }
+th { font: 600 0.84rem var(--sans); color: var(--muted); background: var(--surface-2); }
 tr:last-child td { border-bottom: 0; }
-td:first-child { font-weight: 600; white-space: nowrap; }
+td:first-child { font-weight: 650; white-space: nowrap; }
 
-.host-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.host-grid .panel p { color: var(--muted); margin-top: 6px; }
+/* Namestitev */
+.host-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.host-grid .panel { border-radius: 20px; padding: 32px; border: 1px solid var(--line); background: var(--surface); }
+.host-grid .panel:first-child { background: var(--night); border-color: var(--night); color: var(--night-ink); }
+.host-grid .panel:first-child p { color: var(--night-muted); }
+.host-grid h3 { font: 400 1.6rem/1.15 var(--display); }
+.host-grid .panel p { color: var(--muted); margin-top: 10px; }
 
 /* Varnost */
-.sec-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.sec-grid .panel p { color: var(--muted); margin-top: 6px; font-size: 0.95rem; }
-
-/* Pilot */
-.pilot { background: var(--ink); color: var(--bg); border-radius: 18px; padding: clamp(28px, 5vw, 56px); display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 36px; }
-.pilot .eyebrow { color: var(--accent-soft); }
-.pilot h2 { color: inherit; }
-.pilot p { opacity: 0.85; }
-.pilot ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; align-content: start; }
-.pilot li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; }
-.pilot li::before { content: ""; width: 14px; height: 14px; margin-top: 6px; border-radius: 50%; background: var(--accent); }
-.pilot .btn { border-color: var(--bg); color: var(--bg); }
-.pilot .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.mailline { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
-.mail { font: 500 0.98rem var(--mono); overflow-wrap: anywhere; }
-
-/* FAQ */
-details { border-top: 1px solid var(--line); padding-block: 16px; }
-details:last-of-type { border-bottom: 1px solid var(--line); }
-summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
-summary::-webkit-details-marker { display: none; }
-summary::after { content: "+"; color: var(--accent); font-size: 1.4rem; line-height: 1; }
-details[open] summary::after { content: "−"; }
-details p { color: var(--muted); margin-top: 10px; max-width: 70ch; }
-
-footer { border-top: 1px solid var(--line); padding-block: 28px 40px; display: flex; gap: 20px; justify-content: space-between; flex-wrap: wrap; color: var(--muted); font-size: 0.9rem; }
-footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
+.sec-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 32px; }
+.sec-grid .panel p { color: var(--muted); margin-top: 8px; font-size: 0.96rem; }
+.sec-grid .panel { border-top: 3px solid var(--ink); padding-top: 16px; }
 
 /* Cenik */
-.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
-.plan { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.plan.featured { border: 2px solid var(--accent); }
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+.plan { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.plan.featured { background: var(--night); border-color: var(--night); color: var(--night-ink); position: relative; overflow: hidden; }
+.plan.featured::after { content: ""; position: absolute; right: -60px; top: -60px; width: 200px; height: 200px; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 9px, rgba(255, 255, 255, 0.07) 9px 10px); pointer-events: none; }
 .plan h3 { font: 650 1.1rem var(--sans); }
-.plan .price { font: 700 2.2rem/1 var(--serif, var(--sans)); letter-spacing: -0.01em; }
-.plan .price small { font: 500 0.95rem var(--sans); color: var(--muted); }
-.plan .price:not(:has(small)) { font-size: 1.5rem; padding-block: 6px; }
-.plan ul { align-content: start; list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; color: var(--muted); font-size: 0.95rem; flex: 1; }
+.plan .price { font: 400 2.8rem/1 var(--display); letter-spacing: -0.01em; }
+.plan .price small { font: 500 0.95rem var(--sans); color: var(--muted); letter-spacing: 0; }
+.plan.featured .price small, .plan.featured ul { color: var(--night-muted); }
+.plan .price:not(:has(small)) { font-size: 1.6rem; padding-block: 8px; }
+.plan ul { align-content: start; list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; color: var(--muted); font-size: 0.96rem; flex: 1; }
 .plan li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; }
-.plan li::before { content: ""; width: 10px; height: 10px; margin-top: 8px; border-radius: 50%; background: var(--accent); }
+.plan li::before { content: ""; width: 9px; height: 9px; margin-top: 8px; border-radius: 50%; background: var(--accent); }
+.plan.featured li::before { background: var(--seal); }
 .plan .btn { align-self: stretch; }
-.price-note { margin-top: 16px; color: var(--muted); font-size: 0.92rem; max-width: 72ch; }
+.plan.featured .btn { background: var(--seal); border-color: var(--seal); color: #fff; }
+.price-note { margin-top: 20px; color: var(--muted); font-size: 0.92rem; max-width: 72ch; }
 
+/* Pilot */
+.pilot { position: relative; overflow: hidden; background: var(--night); color: var(--night-ink); border-radius: 24px; padding: clamp(32px, 5vw, 64px); display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 40px; }
+.pilot::before { content: ""; position: absolute; inset: 0; background: repeating-radial-gradient(circle at 100% 0%, transparent 0 14px, rgba(255, 255, 255, 0.04) 14px 15px); pointer-events: none; }
+.pilot > * { position: relative; }
+.pilot .eyebrow { color: var(--night-muted); }
+.pilot h2 { color: inherit; }
+.pilot p { color: var(--night-muted); }
+.pilot ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; align-content: start; }
+.pilot li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; }
+.pilot li::before { content: ""; width: 12px; height: 12px; margin-top: 7px; border-radius: 50%; background: var(--seal); }
+.pilot .btn { border-color: var(--night-line); color: var(--night-ink); }
+.pilot .btn.primary { background: var(--seal); border-color: var(--seal); color: #fff; }
+.mailline { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+.mail-addr { font: 500 0.98rem var(--mono); overflow-wrap: anywhere; }
+
+/* FAQ */
+details { border-top: 1px solid var(--line); padding-block: 18px; }
+details:last-of-type { border-bottom: 1px solid var(--line); }
+summary { cursor: pointer; font-weight: 650; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; color: var(--accent); font-size: 1.5rem; line-height: 1; transition: transform .2s; }
+details[open] summary::after { transform: rotate(45deg); }
+details p { color: var(--muted); margin-top: 10px; max-width: 70ch; }
+
+footer { border-top: 1px solid var(--line); padding-block: 32px 48px; display: flex; gap: 24px; justify-content: space-between; align-items: center; flex-wrap: wrap; color: var(--muted); font-size: 0.9rem; }
+footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
+.bmc { display: inline-block; line-height: 0; border-radius: 12px; transition: transform .15s; }
+.bmc:hover { transform: translateY(-2px) rotate(-1deg); }
+.bmc img { width: 190px; height: auto; display: block; }
+
+@media (max-width: 960px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 880px) {
   .plans { grid-template-columns: minmax(0, 1fr); }
-  .hero, .split, .pilot { grid-template-columns: minmax(0, 1fr); }
-  .features, .sec-grid, .steps, .host-grid { grid-template-columns: minmax(0, 1fr); }
-  .problems { grid-template-columns: minmax(0, 1fr); }
-  .problems > div, .problems > div + div { padding: 18px 0; border-left: 0; }
-  .problems > div + div { border-top: 1px solid var(--line); }
+  .split, .pilot { grid-template-columns: minmax(0, 1fr); }
+  .features, .sec-grid, .steps, .host-grid, .problems { grid-template-columns: minmax(0, 1fr); }
   .nav-links { order: 3; width: 100%; margin-left: 0; gap: 16px; }
 }
-@media (max-width: 520px) {
-  .messy { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 640px) {
+  .stage { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .link { transform: rotate(90deg); margin-block: 14px; }
   .tools { margin-left: auto; }
 }
 </style>
 
 <div class="wrap">
+  <div class="top">
   <header class="nav">
     <a class="brand" href="#top" id="top" aria-label="SignetMail">
       <svg class="seal" style="width:34px;height:34px" viewBox="0 0 64 64" aria-hidden="true"><use href="#seal-mark"/></svg>
@@ -229,7 +301,6 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
     </defs>
   </svg>
 
-  <main>
     <div class="hero">
       <div class="hero-copy">
         <span class="eyebrow" data-i="hero.eyebrow">E-poštni podpisi za Microsoft 365 in Google Workspace</span>
@@ -242,31 +313,47 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
         <p class="fine" data-i="hero.fine">Brezplačno za manjša podjetja, vse funkcije, brez poteka.</p>
       </div>
 
-      <div class="compare" role="img" aria-label="Primerjava: neenotni podpisi danes in enoten podpis s SignetMail">
-        <div class="panel">
-          <div class="panel-label"><span data-i="cmp.before">Danes</span></div>
-          <div class="messy" aria-hidden="true">
-            <div class="sig-m a">Janez K.<br><s>Sales Manager</s><br>041 xxx xxx<br><span data-i="cmp.m1">poslano iz telefona</span></div>
-            <div class="sig-m b">Maja Horvat<br><span data-i="cmp.m2">Vodja prodaje</span><br><span data-i="cmp.m3">stara številka</span><br><span data-i="cmp.m4">nov logo manjka</span></div>
-            <div class="sig-m c"><span data-i="cmp.m5">Lp,</span><br>Tomaž<br>—<br><span data-i="cmp.m6">(brez podpisa)</span></div>
+      <div class="stage" id="demo" role="group" aria-label="Prikaz: sprememba naziva v imeniku posodobi podpis">
+        <div class="dir">
+          <div class="dir-head"><i></i><span data-i="demo.dir">Imenik · Entra ID</span></div>
+          <dl>
+            <dt data-i="demo.name">Ime</dt><dd>Ana Novak</dd>
+            <dt data-i="demo.title">Naziv</dt><dd id="demo-title">Vodja prodaje</dd>
+          </dl>
+          <div class="hint" data-i="demo.hint">Spremenite naziv v imeniku:</div>
+          <div class="chips" id="demo-chips">
+            <button type="button" class="chip" data-k="0" aria-pressed="true">Vodja prodaje</button>
+            <button type="button" class="chip" data-k="1" aria-pressed="false">Direktorica prodaje</button>
+            <button type="button" class="chip" data-k="2" aria-pressed="false">Članica uprave</button>
           </div>
         </div>
-        <div class="panel">
-          <div class="panel-label"><span data-i="cmp.after">S SignetMail</span></div>
-          <div class="sig-ok" aria-hidden="true">
-            <svg class="seal stamp" viewBox="0 0 64 64"><use href="#seal-mark"/></svg>
-            <div>
-              <div class="who">Ana Novak</div>
-              <div class="role"><span data-i="cmp.role">Vodja prodaje</span> · <span data-i="cmp.company">Primer d.o.o.</span></div>
-              <div class="line">+386 40 123 456 · ana.novak@primer.si<br>Obrežna ulica 170, 2000 Maribor</div>
+        <svg class="link" viewBox="0 0 56 24" aria-hidden="true"><path d="M2 12 H40"/><polygon points="40,6 54,12 40,18"/></svg>
+        <div class="mailwin">
+          <div class="mail-bar" aria-hidden="true"><i></i><i></i><i></i><span data-i="demo.compose">Novo sporočilo</span></div>
+          <div class="mail-body">
+            <div class="mail-meta" aria-hidden="true">
+              <div><b data-i="demo.to">Za</b><span>stranka@primer.si</span></div>
+              <div><b data-i="demo.subj">Zadeva</b><span data-i="demo.subjv">Ponudba za nov sistem</span></div>
             </div>
+            <div class="lines" aria-hidden="true"><div class="bar" style="width:92%"></div><div class="bar" style="width:78%"></div><div class="bar" style="width:55%"></div></div>
+            <div class="sig" id="demo-sig">
+              <svg class="seal stamp" viewBox="0 0 64 64" aria-hidden="true"><use href="#seal-mark"/></svg>
+              <div>
+                <div class="who">Ana Novak</div>
+                <div class="role" id="demo-role"><span class="t" id="demo-role-t">Vodja prodaje</span> · <span data-i="cmp.company">Primer d.o.o.</span></div>
+                <div class="line">+386 40 123 456 · ana.novak@primer.si<br>Obrežna ulica 170, 2000 Maribor</div>
+              </div>
+              <span class="synced" aria-live="polite" data-i="demo.synced">Podpis posodobljen</span>
+            </div>
+            <div class="banner" aria-hidden="true"><span data-i="cmp.banner">Obiščite nas na sejmu, 12.–14. november</span><b data-i="cmp.bannerLink">Več →</b></div>
           </div>
-          <div class="banner" aria-hidden="true"><span data-i="cmp.banner">Obiščite nas na sejmu, 12.–14. november</span><b data-i="cmp.bannerLink">Več →</b></div>
         </div>
-        <p class="fine" data-i="cmp.note">Primer z izmišljenimi podatki.</p>
+        <p class="demo-note" data-i="cmp.note">Primer z izmišljenimi podatki.</p>
       </div>
     </div>
+  </div>
 
+  <main>
     <div class="problems" aria-label="Težave, ki jih rešuje">
       <div><h3 data-i="prob.1.t">Podpisi se kvarijo počasi</h3><p data-i="prob.1.p">Zaposleni kopirajo podpis od kolega, vsak ga malo spremeni, in čez eno leto ni dveh enakih.</p></div>
       <div><h3 data-i="prob.2.t">Podatki zastarijo</h3><p data-i="prob.2.p">Nov naziv, nova številka ali selitev pisarne ostane v podpisu, dokler se kdo ne spomni.</p></div>
@@ -450,7 +537,7 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
           <p data-i="pil.lead">Povežemo vaš imenik, skupaj pripravimo prvi podpis in ga preizkusite na izbranih zaposlenih. Poročate nam, kaj manjka, mi pa to dopolnimo.</p>
           <div class="mailline">
             <a class="btn primary" id="mail-link" href="mailto:info@signetmail.si" data-i="pil.cta">Pošljite sporočilo</a>
-            <span class="mail" id="mail-text">info@signetmail.si</span>
+            <span class="mail-addr" id="mail-text">info@signetmail.si</span>
             <button class="btn small" type="button" id="mail-copy" data-i="pil.copy">Kopiraj naslov</button>
           </div>
         </div>
@@ -478,6 +565,7 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
 
   <footer>
     <span>© SignetMail</span>
+    <a class="bmc __BMC_CLASS__" href="__BMC__" rel="noopener" aria-label="Buy me a coffee"><img src="/bmc-button.png" width="190" height="53" alt="Buy me a coffee"></a>
     <nav aria-label="Noga">
       <a href="https://app.signetmail.si/docs/" data-i="foot.docs">Dokumentacija</a>
       <a href="https://app.signetmail.si/legal/terms" data-i="foot.terms">Pogoji uporabe</a>
@@ -487,6 +575,7 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
   </footer>
 </div>
 
+<script src="/demo.js" defer></script>
 <script>
 (function () {
   var dict = {
@@ -496,6 +585,7 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
       "hero.eyebrow": "E-mail signatures for Microsoft 365 and Google Workspace",
       "hero.title": "E-mail signatures that are the same for everyone and always correct.",
       "hero.lead": "SignetMail takes data from your directory, puts it into a template you design once, and adds the signature to every message in Outlook and Gmail automatically. A changed job title or phone number in the directory shows up in the signature with no work for employees.",
+      "demo.dir": "Directory · Entra ID", "demo.name": "Name", "demo.title": "Title", "demo.hint": "Change the title in the directory:", "demo.compose": "New message", "demo.to": "To", "demo.subj": "Subject", "demo.subjv": "Offer for the new system", "demo.synced": "Signature updated",
       "hero.cta1": "Join the pilot", "hero.cta2": "See pricing",
       "hero.fine": "Free for smaller companies, all features, no expiry.",
       "cmp.before": "Today", "cmp.after": "With SignetMail", "cmp.banner": "Visit us at the trade fair, 12–14 November", "cmp.bannerLink": "More →", "cmp.m1": "sent from my phone", "cmp.m2": "Sales Lead", "cmp.m3": "old number", "cmp.m4": "new logo missing", "cmp.m5": "Regards,", "cmp.m6": "(no signature)", "cmp.role": "Head of Sales", "cmp.company": "Example Ltd.",

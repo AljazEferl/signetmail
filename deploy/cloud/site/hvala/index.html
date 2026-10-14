@@ -4,76 +4,130 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#0b1624">
 <title>SignetMail</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
-:root{--bg:#f5f7f9;--surface:#fff;--ink:#13202e;--muted:#566475;--line:#d9dfe6;--accent:#b02a37;--accent-ink:#fff}
-@media (prefers-color-scheme:dark){:root{--bg:#0e141b;--surface:#151d27;--ink:#e8edf3;--muted:#9aa8b8;--line:#2a3644;--accent:#e5636f;--accent-ink:#14090b}}
+:root{--bg:#f3f5f8;--surface:#fff;--ink:#0f1b2b;--muted:#53627a;--line:#d5dce5;--accent:#b02a37;--accent-soft:#f7e5e7;--night:#0b1624;--night-2:#12263d;--night-ink:#f2f5f9;--night-muted:#a9b6c7;--seal:#c8323f;
+--display:"Young Serif",Georgia,serif;--sans:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0a121c;--surface:#111b27;--ink:#e8edf3;--muted:#9aa8b8;--line:#243244;--accent:#e5636f;--accent-soft:#3a1d22;--night:#050c14;--night-2:#0d1b2c}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px 20px}
-main{max-width:620px;margin:6vh auto 0}
-.logo{width:56px;height:56px;display:block;margin:0 0 20px}
-h1{font:700 clamp(1.8rem,5vw,2.4rem)/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.02em;margin:0 0 12px}
-p{margin:0 0 16px;color:var(--muted)}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px;margin-top:20px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.btn{display:inline-flex;align-items:center;padding:12px 20px;border-radius:8px;font-weight:600;text-decoration:none;border:1.5px solid var(--ink);color:var(--ink);margin:4px 8px 4px 0}
-.btn.bmc{background:#FFDD00;border-color:#FFDD00;color:#000;font-weight:700}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.langs{display:flex;gap:12px;justify-content:flex-end;font-size:.9rem}
-.langs a{color:var(--muted);text-decoration:none}
-.langs a[aria-current]{color:var(--ink);font-weight:700;text-decoration:underline}
-code{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:1px 6px}
-.hidden{display:none}
-.small{font-size:.9rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--seal);outline-offset:3px;border-radius:6px}
+.wrap{max-width:760px;margin-inline:auto;padding-inline:20px}
+.top{position:relative;isolation:isolate;color:var(--night-ink);padding-bottom:84px;background:repeating-radial-gradient(circle at 88% 30%,transparent 0 13px,rgba(255,255,255,.04) 13px 14px),radial-gradient(700px 420px at 85% 25%,var(--night-2),transparent 70%),var(--night)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:18px}
+.brand{display:flex;align-items:center;gap:10px;font:400 1.35rem var(--display);text-decoration:none}
+.brand svg{width:32px;height:32px}
+.langs{display:inline-flex;border:1.5px solid rgba(255,255,255,.14);border-radius:8px;overflow:hidden}
+.langs a{color:var(--night-muted);text-decoration:none;padding:6px 10px;font:600 .82rem var(--sans)}
+.langs a[aria-current]{background:var(--night-ink);color:var(--night)}
+h1{font:400 clamp(2.2rem,6.5vw,3.4rem)/1.1 var(--display);letter-spacing:-.012em;margin:clamp(28px,6vw,56px) 0 16px;text-wrap:balance}
+.lead{color:var(--night-muted);font-size:1.12rem;max-width:54ch;margin:0}
+.cards{position:relative;z-index:1;margin-top:-52px;display:grid;gap:20px;padding-bottom:56px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:clamp(22px,4vw,32px);box-shadow:0 18px 50px rgba(11,22,36,.10)}
+.card h2{font:400 1.5rem/1.2 var(--display);margin:0 0 6px}
+.card p{margin:0;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 22px;border-radius:10px;font:650 .98rem var(--sans);text-decoration:none;border:1.5px solid var(--ink);color:var(--ink);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(15,27,43,.18)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.need{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
+.need li{display:grid;grid-template-columns:22px 1fr;gap:10px;color:var(--ink)}
+.need li::before{content:"";width:12px;height:12px;margin-top:7px;border-radius:50%;background:var(--accent)}
+.small{font-size:.88rem;color:var(--muted);margin-top:16px}
+.bmc{display:inline-block;line-height:0;border-radius:12px;transition:transform .15s}
+.bmc:hover{transform:translateY(-2px) rotate(-1deg)}
+.bmc img{width:230px;height:auto;display:block}
+.hidden{display:none!important}
+footer{padding-block:8px 48px;color:var(--muted);font-size:.9rem}
+@media (prefers-reduced-motion:reduce){.btn,.bmc{transition:none}}
 </style>
+<style>@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/hanken-grotesk-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/hanken-grotesk-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/hanken-grotesk-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/hanken-grotesk-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/hanken-grotesk-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/hanken-grotesk-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:700;src:url(/fonts/hanken-grotesk-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:700;src:url(/fonts/hanken-grotesk-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Young Serif";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/young-serif-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Young Serif";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/young-serif-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/jetbrains-mono-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/jetbrains-mono-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
 </head>
 <body>
-<main>
-  <nav class="langs" aria-label="Language">
-    <a href="?l=sl" data-l="sl">SL</a><a href="?l=en" data-l="en">EN</a><a href="?l=de" data-l="de">DE</a><a href="?l=hr" data-l="hr">HR</a>
-  </nav>
-  <img class="logo" src="/favicon.svg" alt="" width="56" height="56">
+<div class="top"><div class="wrap">
+  <div class="bar">
+    <a class="brand" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#c8323f"/><circle cx="32" cy="32" r="25" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="2.4 2.6" opacity=".85"/><path d="M40.5 23.5c-1.6-2.6-4.6-4-8.4-4-5 0-8.2 2.5-8.2 6.2 0 3.5 2.6 5.1 7.4 6.4 3.9 1.1 5.4 1.8 5.4 3.4 0 1.7-1.9 2.8-4.6 2.8-3 0-5.3-1.2-6.8-3.4" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>SignetMail</a>
+    <nav class="langs" aria-label="Language">
+      <a href="?l=sl" data-l="sl">SL</a><a href="?l=en" data-l="en">EN</a><a href="?l=de" data-l="de">DE</a><a href="?l=hr" data-l="hr">HR</a>
+    </nav>
+  </div>
   <h1 data-t="title"></h1>
-  <p data-t="lead"></p>
-  <div class="card" id="dl">
-    <p data-t="dl" style="color:var(--ink)"></p>
-    <a class="btn primary" id="exe" href="https://github.com/AljazEferl/signetmail-releases/releases/latest/download/SignetMail-Setup.exe" data-t="exe"></a>
-    <a class="btn" href="https://github.com/AljazEferl/signetmail-releases/releases/latest" data-t="all"></a>
-    <a class="btn" href="https://app.signetmail.si/docs/install-server/" data-t="docker"></a>
-    <p class="small" data-t="terms"></p>
-    <p class="small" data-t="smart" style="margin-top:12px"></p>
-  </div>
-  <div class="card" id="support">
-    <p data-t="support" style="color:var(--ink)"></p>
-    <a class="btn bmc " id="bmc" href="https://buymeacoffee.com/signetmail" rel="noopener"><span aria-hidden="true" style="margin-right:8px">☕</span><span data-t="bmc"></span></a>
-    <a class="btn hidden" id="sponsors" href="#" rel="noopener" data-t="sponsors"></a>
-    <a class="btn" href="https://github.com/AljazEferl/signetmail-releases" rel="noopener" data-t="star"></a>
-    <p class="small" data-t="free" style="margin-top:12px"></p>
-  </div>
-  <p class="small" style="margin-top:24px"><a href="/" data-t="back" style="color:var(--muted)"></a> · info@signetmail.si</p>
+  <p class="lead" data-t="lead"></p>
+</div></div>
+<main class="wrap cards">
+  <section class="card" aria-labelledby="h-dl">
+    <h2 id="h-dl" data-t="dlTitle"></h2>
+    <p data-t="dl"></p>
+    <div class="row">
+      <a class="btn primary" id="exe" href="https://github.com/AljazEferl/signetmail-releases/releases/latest/download/SignetMail-Setup.exe" data-t="exe"></a>
+      <a class="btn" href="https://app.signetmail.si/docs/install-server/" data-t="docker"></a>
+      <a class="btn" href="https://github.com/AljazEferl/signetmail-releases/releases/latest" data-t="all"></a>
+    </div>
+    <p class="small" data-t="smart"></p>
+    <p class="small" style="margin-top:8px" data-t="terms"></p>
+  </section>
+  <section class="card" aria-labelledby="h-need">
+    <h2 id="h-need" data-t="needTitle"></h2>
+    <ul class="need"><li data-t="n1"></li><li data-t="n2"></li><li data-t="n3"></li></ul>
+  </section>
+  <section class="card" aria-labelledby="h-sup">
+    <h2 id="h-sup" data-t="supTitle"></h2>
+    <p data-t="support"></p>
+    <div class="row" style="align-items:center">
+      <a class="bmc " id="bmc" href="https://buymeacoffee.com/signetmail" rel="noopener" aria-label="Buy me a coffee"><img src="/bmc-button.png" width="230" height="65" alt="Buy me a coffee"></a>
+      <a class="btn hidden" id="sponsors" href="#" rel="noopener" data-t="sponsors"></a>
+      <a class="btn" href="https://github.com/AljazEferl/signetmail-releases" rel="noopener" data-t="star"></a>
+    </div>
+    <p class="small" data-t="free"></p>
+  </section>
+  <footer><a href="/" data-t="back"></a> · info@signetmail.si</footer>
 </main>
 <script>
 (function () {
   var T = {
-    sl: { terms: "Z uporabo se strinjate z licenčnimi pogoji (EULA), ki vključujejo dnevno preverjanje licence. Pogoje sprejme lastnik ob prvi prijavi v portal.", title: "Hvala, da uporabljate SignetMail!", lead: "SignetMail je brezplačen za manjša podjetja. Če vam je koristen, ga lahko podprete in s tem omogočite nadaljnji razvoj.",
-      dl: "Izberite način namestitve.", exe: "Prenesi namestitev za Windows", all: "Vse izdaje (GitHub)", docker: "Namestitev z Dockerjem",
+    sl: { title: "Hvala, da uporabljate SignetMail!", lead: "SignetMail je brezplačen za manjša podjetja. Če vam je koristen, ga lahko podprete in s tem omogočite nadaljnji razvoj.",
+      dlTitle: "Prenos", dl: "Izberite način namestitve.", exe: "Prenesi namestitev za Windows", all: "Vse izdaje (GitHub)", docker: "Namestitev z Dockerjem",
       smart: "Namestitveni program še ni podpisan, zato lahko Windows prikaže opozorilo SmartScreen: izberite »Več informacij« in »Vseeno zaženi«.",
-      support: "Podprite razvoj z majhno donacijo ali z zvezdico na GitHubu.", bmc: "Kupi mi kavo", sponsors: "GitHub Sponsors", star: "Zvezdica na GitHubu",
+      terms: "Z uporabo se strinjate z licenčnimi pogoji (EULA), ki vključujejo dnevno preverjanje licence. Pogoje sprejme lastnik ob prvi prijavi v portal.",
+      needTitle: "Kaj boste potrebovali", n1: "Aplikacijo v Microsoft Entra ID (ID imenika in ID aplikacije)", n2: "Ime strežnika (DNS) in TLS certifikat v obliki PFX", n3: "E-poštni naslov lastnika portala",
+      supTitle: "Podprite razvoj", support: "Majhna donacija ali zvezdica na GitHubu pomaga, da SignetMail raste.", sponsors: "GitHub Sponsors", star: "Zvezdica na GitHubu",
       free: "Donacija ni obvezna: program ostaja brezplačen za manjša podjetja, vse funkcije so vključene.", back: "Nazaj na signetmail.si" },
-    en: { terms: "By using it you accept the licence terms (EULA), which include a daily licence check. The owner accepts them at first sign-in to the portal.", title: "Thank you for using SignetMail!", lead: "SignetMail is free for smaller companies. If it is useful to you, you can support it and help keep development going.",
-      dl: "Choose how you want to install.", exe: "Download the Windows installer", all: "All releases (GitHub)", docker: "Install with Docker",
+    en: { title: "Thank you for using SignetMail!", lead: "SignetMail is free for smaller companies. If it is useful to you, you can support it and help keep development going.",
+      dlTitle: "Download", dl: "Choose how you want to install.", exe: "Download the Windows installer", all: "All releases (GitHub)", docker: "Install with Docker",
       smart: "The installer is not code-signed yet, so Windows may show a SmartScreen warning: choose \"More info\" and \"Run anyway\".",
-      support: "Support development with a small donation or a star on GitHub.", bmc: "Buy me a coffee", sponsors: "GitHub Sponsors", star: "Star on GitHub",
+      terms: "By using it you accept the licence terms (EULA), which include a daily licence check. The owner accepts them at first sign-in to the portal.",
+      needTitle: "What you will need", n1: "An app registration in Microsoft Entra ID (tenant ID and client ID)", n2: "A server host name (DNS) and a TLS certificate as a PFX file", n3: "The e-mail address of the portal owner",
+      supTitle: "Support development", support: "A small donation or a star on GitHub helps SignetMail grow.", sponsors: "GitHub Sponsors", star: "Star on GitHub",
       free: "Donating is optional: the software stays free for smaller companies, with every feature included.", back: "Back to signetmail.si" },
-    de: { terms: "Mit der Nutzung akzeptieren Sie die Lizenzbedingungen (EULA), die eine tägliche Lizenzprüfung enthalten. Der Eigentümer akzeptiert sie bei der ersten Anmeldung im Portal.", title: "Danke, dass Sie SignetMail nutzen!", lead: "SignetMail ist für kleinere Unternehmen kostenlos. Wenn es Ihnen nützt, können Sie die Weiterentwicklung unterstützen.",
-      dl: "Wählen Sie die Installationsart.", exe: "Windows-Installer herunterladen", all: "Alle Releases (GitHub)", docker: "Installation mit Docker",
+    de: { title: "Danke, dass Sie SignetMail nutzen!", lead: "SignetMail ist für kleinere Unternehmen kostenlos. Wenn es Ihnen nützt, können Sie die Weiterentwicklung unterstützen.",
+      dlTitle: "Download", dl: "Wählen Sie die Installationsart.", exe: "Windows-Installer herunterladen", all: "Alle Releases (GitHub)", docker: "Installation mit Docker",
       smart: "Der Installer ist noch nicht signiert, daher zeigt Windows evtl. eine SmartScreen-Warnung: wählen Sie „Weitere Informationen“ und „Trotzdem ausführen“.",
-      support: "Unterstützen Sie die Entwicklung mit einer kleinen Spende oder einem Stern auf GitHub.", bmc: "Spendiere mir einen Kaffee", sponsors: "GitHub Sponsors", star: "Stern auf GitHub",
+      terms: "Mit der Nutzung akzeptieren Sie die Lizenzbedingungen (EULA), die eine tägliche Lizenzprüfung enthalten. Der Eigentümer akzeptiert sie bei der ersten Anmeldung im Portal.",
+      needTitle: "Was Sie benötigen", n1: "Eine App-Registrierung in Microsoft Entra ID (Verzeichnis-ID und Anwendungs-ID)", n2: "Einen Servernamen (DNS) und ein TLS-Zertifikat als PFX-Datei", n3: "Die E-Mail-Adresse des Portal-Eigentümers",
+      supTitle: "Entwicklung unterstützen", support: "Eine kleine Spende oder ein Stern auf GitHub hilft SignetMail beim Wachsen.", sponsors: "GitHub Sponsors", star: "Stern auf GitHub",
       free: "Spenden sind freiwillig: Die Software bleibt für kleinere Unternehmen kostenlos, mit allen Funktionen.", back: "Zurück zu signetmail.si" },
-    hr: { terms: "Korištenjem prihvaćate licencne uvjete (EULA) koji uključuju dnevnu provjeru licence. Vlasnik ih prihvaća pri prvoj prijavi u portal.", title: "Hvala što koristite SignetMail!", lead: "SignetMail je besplatan za manje tvrtke. Ako vam je koristan, možete ga podržati i omogućiti daljnji razvoj.",
-      dl: "Odaberite način instalacije.", exe: "Preuzmi instalaciju za Windows", all: "Sva izdanja (GitHub)", docker: "Instalacija s Dockerom",
+    hr: { title: "Hvala što koristite SignetMail!", lead: "SignetMail je besplatan za manje tvrtke. Ako vam je koristan, možete ga podržati i omogućiti daljnji razvoj.",
+      dlTitle: "Preuzimanje", dl: "Odaberite način instalacije.", exe: "Preuzmi instalaciju za Windows", all: "Sva izdanja (GitHub)", docker: "Instalacija s Dockerom",
       smart: "Instalacijski program još nije potpisan pa Windows može prikazati upozorenje SmartScreen: odaberite „Više informacija“ i „Svejedno pokreni“.",
-      support: "Podržite razvoj malom donacijom ili zvjezdicom na GitHubu.", bmc: "Kupi mi kavu", sponsors: "GitHub Sponsors", star: "Zvjezdica na GitHubu",
+      terms: "Korištenjem prihvaćate licencne uvjete (EULA) koji uključuju dnevnu provjeru licence. Vlasnik ih prihvaća pri prvoj prijavi u portal.",
+      needTitle: "Što će vam trebati", n1: "Registraciju aplikacije u Microsoft Entra ID-u (ID direktorija i ID aplikacije)", n2: "Naziv poslužitelja (DNS) i TLS certifikat u PFX formatu", n3: "E-adresu vlasnika portala",
+      supTitle: "Podržite razvoj", support: "Mala donacija ili zvjezdica na GitHubu pomaže SignetMailu da raste.", sponsors: "GitHub Sponsors", star: "Zvjezdica na GitHubu",
       free: "Donacija nije obvezna: program ostaje besplatan za manje tvrtke, sa svim funkcijama.", back: "Natrag na signetmail.si" }
   };
   var q = new URLSearchParams(location.search);
@@ -83,9 +137,8 @@ code{background:var(--surface);border:1px solid var(--line);border-radius:4px;pa
   document.documentElement.lang = l;
   document.title = t.title + " · SignetMail";
   document.querySelectorAll("[data-t]").forEach(function (e) { e.textContent = t[e.getAttribute("data-t")]; });
-  document.querySelectorAll("[data-l]").forEach(function (e) { if (e.getAttribute("data-l") === l) e.setAttribute("aria-current", "true"); });
   var d = q.get("d");
-  document.querySelectorAll("a[href^='?l=']").forEach(function (a) { if (d) a.href += "&d=" + encodeURIComponent(d); });
+  document.querySelectorAll("[data-l]").forEach(function (e) { if (e.getAttribute("data-l") === l) e.setAttribute("aria-current", "true"); if (d) e.href += "&d=" + encodeURIComponent(d); });
 })();
 </script>
 </body>

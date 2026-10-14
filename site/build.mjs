@@ -14,6 +14,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const out = resolve(process.argv[2] ?? resolve(here, "../deploy/cloud/site/index.html"));
 const outDir = dirname(out);
 const ORIGIN = "https://signetmail.si";
+const cfg = JSON.parse(readFileSync(resolve(here, "config.json"), "utf8"));
 const source = readFileSync(resolve(here, "index.html"), "utf8");
 
 const split = source.indexOf('<div class="wrap">');
@@ -51,7 +52,7 @@ const meta = {
     locale: "sl_SI",
     title: "SignetMail: e-poštni podpisi za Microsoft 365 in Google Workspace",
     description:
-      "Centralno upravljanje e-poštnih podpisov za Outlook in Gmail. Podatki iz imenika, pravila, kampanje s pasico, možna lastna namestitev. Odprta koda, brezplačno za manjša podjetja.",
+      "Centralno upravljanje e-poštnih podpisov za Outlook in Gmail. Podatki iz imenika, pravila, kampanje s pasico, možna lastna namestitev. Brezplačno za manjša podjetja, lastna namestitev.",
     ogAlt: "SignetMail: enotni e-poštni podpisi iz imenika",
     copied: "Kopirano",
     aria: {},
@@ -62,13 +63,14 @@ const meta = {
     locale: "en_US",
     title: "SignetMail: e-mail signatures for Microsoft 365 and Google Workspace",
     description:
-      "Central e-mail signature management for Outlook and Gmail. Directory data, rules, banner campaigns, optional self-hosting. Source-available, free for smaller companies.",
+      "Central e-mail signature management for Outlook and Gmail. Directory data, rules, banner campaigns, optional self-hosting. Free for smaller companies, self-hosted.",
     ogAlt: "SignetMail: consistent e-mail signatures from your directory",
     copied: "Copied",
     aria: {
       "Glavna navigacija": "Main navigation",
       "Jezik / Language": "Language",
       "Primerjava: neenotni podpisi danes in enoten podpis s SignetMail": "Comparison: inconsistent signatures today and one consistent signature with SignetMail",
+      "Prikaz: sprememba naziva v imeniku posodobi podpis": "Demo: changing a title in the directory updates the signature",
       "Težave, ki jih rešuje": "Problems it solves",
       "Imenik gre v SignetMail, ta pa podpis dostavi v Outlook in Gmail": "The directory feeds SignetMail, which delivers the signature to Outlook and Gmail",
       "Primer predloge v Liquidu": "Example of a Liquid template",
@@ -163,8 +165,8 @@ function headFor(lang) {
   return `<title>${esc(m.title)}</title>
 <meta name="description" content="${attr(m.description)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="theme-color" content="#f5f7f9" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e141b" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0b1624" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#050c14" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="${url}">
 <link rel="alternate" hreflang="sl" href="${ORIGIN}/">
 <link rel="alternate" hreflang="en" href="${ORIGIN}/en/">
@@ -223,6 +225,7 @@ function bodyFor(lang) {
     .replace(/(<a id="lang-sl"[^>]*?)\s*aria-current="true"/, "$1")
     .replace(/<a id="lang-sl"/, `<a id="lang-sl"${lang === "sl" ? ' aria-current="true"' : ""}`)
     .replace(/<a id="lang-en"/, `<a id="lang-en"${lang === "en" ? ' aria-current="true"' : ""}`);
+  body = body.replace("__BMC_CLASS__", cfg.buyMeACoffee ? "" : "hidden").replace("__BMC__", cfg.buyMeACoffee ? `https://buymeacoffee.com/${cfg.buyMeACoffee}` : "#");
   return `${body}\n${copyScript}`;
 }
 
@@ -247,13 +250,13 @@ writeFileSync(out, page("sl"));
 writeFileSync(resolve(outDir, "en/index.html"), page("en"));
 
 // Stran zahvale (/hvala/): večjezična (sl/en/de/hr), gumba Buy me a coffee / GitHub Sponsors se pokažeta le, če sta v site/config.json vpisana.
-const cfg = JSON.parse(readFileSync(resolve(here, "config.json"), "utf8"));
 const bmc = cfg.buyMeACoffee ? `https://buymeacoffee.com/${cfg.buyMeACoffee}` : "#";
 const sponsors = cfg.githubSponsors ? `https://github.com/sponsors/${cfg.githubSponsors}` : "#";
 mkdirSync(resolve(outDir, "hvala"), { recursive: true });
 writeFileSync(
   resolve(outDir, "hvala/index.html"),
   readFileSync(resolve(here, "hvala.html"), "utf8")
+    .replace("</head>", `<style>${faces.join("\n")}</style>\n</head>`)
     .replaceAll("__REPO__", cfg.repo)
     .replace("__EXE__", `${cfg.repo}/releases/latest/download/${cfg.exeAsset}`)
     .replace("__BMC_CLASS__", cfg.buyMeACoffee ? "" : "hidden")
