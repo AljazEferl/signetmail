@@ -93,19 +93,14 @@ This creates `data/` and `certs/graph.pfx` (private key, password protected, rea
 
 ## 5. Pull and start
 
-The container image is private. Log in to the GitHub Container Registry once with a personal access token that has only the `read:packages` scope:
+The container image is public (`ghcr.io/aljazeferl/signetmail-api`), so no registry login is needed:
 
 ```bash
-sudo docker login ghcr.io -u <github-user>
 sudo docker compose pull
 sudo docker compose up -d
 ```
 
-Afterwards **log out and delete the token** if you do not need it for updates:
-
-```bash
-sudo docker logout ghcr.io
-```
+By default `SIGNETMAIL_VERSION=latest` is used. For production you can pin a release in `.env` (for example `SIGNETMAIL_VERSION=1.0.0`; `1.0` follows patch releases) and update on your own schedule: change the value, then run `docker compose pull && docker compose up -d`.
 
 Check that everything runs:
 

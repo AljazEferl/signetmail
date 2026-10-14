@@ -246,6 +246,22 @@ mkdirSync(resolve(outDir, "en"), { recursive: true });
 writeFileSync(out, page("sl"));
 writeFileSync(resolve(outDir, "en/index.html"), page("en"));
 
+// Stran zahvale (/hvala/): večjezična (sl/en/de/hr), gumba Buy me a coffee / GitHub Sponsors se pokažeta le, če sta v site/config.json vpisana.
+const cfg = JSON.parse(readFileSync(resolve(here, "config.json"), "utf8"));
+const bmc = cfg.buyMeACoffee ? `https://buymeacoffee.com/${cfg.buyMeACoffee}` : "#";
+const sponsors = cfg.githubSponsors ? `https://github.com/sponsors/${cfg.githubSponsors}` : "#";
+mkdirSync(resolve(outDir, "hvala"), { recursive: true });
+writeFileSync(
+  resolve(outDir, "hvala/index.html"),
+  readFileSync(resolve(here, "hvala.html"), "utf8")
+    .replaceAll("__REPO__", cfg.repo)
+    .replace("__EXE__", `${cfg.repo}/releases/latest/download/${cfg.exeAsset}`)
+    .replace("__BMC_CLASS__", cfg.buyMeACoffee ? "" : "hidden")
+    .replace("__SPONSORS_CLASS__", cfg.githubSponsors ? "" : "hidden")
+    .replace("__BMC__", bmc)
+    .replace("__SPONSORS__", sponsors),
+);
+
 const staticDir = resolve(here, "static");
 if (existsSync(staticDir)) cpSync(staticDir, outDir, { recursive: true });
 

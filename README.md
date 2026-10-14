@@ -408,8 +408,8 @@ Image vsebuje tudi portal (`/portal/`); baza je v `/app/data` (volume).
 
 Produkcijska postavitev: `deploy/docker/docker-compose.yml` (TLS neposredno v Kestrelu, Entra ID/Graph,
 Kerberos keytab, lastna konfiguracija in predloge prek priklopljenih datotek) in `.env.example`.
-Ker je repozitorij zaseben, je zaseben tudi image: na strežniku se prijavi z
-`docker login ghcr.io` in osebnim žetonom s pravico `read:packages`.
+Image je javen (`ghcr.io/aljazeferl/signetmail-api`), prijava ni potrebna. Za produkcijo lahko
+različico pripneš (`SIGNETMAIL_VERSION=1.0.0`).
 
 ## Docker na svojem računalniku (s pravim tenantom)
 
@@ -442,7 +442,6 @@ in Outlook add-in (`/addin/`) na enem naslovu. Brez Kerberosa (za Windows agenta
    # iz repozitorija: deploy/cloud/docker-compose.yml, Caddyfile, .env.example, setup.sh
    cp .env.example .env && nano .env        # SIGNETMAIL_HOST, ENTRA_*, PORTAL_OWNER, GRAPH_CERT_PASSWORD
    ./setup.sh                               # data/ in certs/graph.pfx + graph.cer
-   docker login ghcr.io                     # osebni žeton s pravico read:packages (zaseben image)
    docker compose up -d
    ```
 3. **Entra ID** (registracija SignetMail):
