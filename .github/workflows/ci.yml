@@ -266,3 +266,60 @@ jobs:
           gh release create "$GITHUB_REF_NAME" out/signetmail-deploy.tar.gz -R AljazEferl/signetmail-releases \
             --title "SignetMail ${GITHUB_REF_NAME#v}" \
             --notes "Docker image: ghcr.io/aljazeferl/signetmail-api:${GITHUB_REF_NAME#v}. Navodila: https://app.signetmail.si/docs/"
+
+  # Windows namestitveni program (SignetMail-Setup.exe): samostojen (self-contained) strežnik + Inno Setup.
+  # Gradi se ob vsakem PR-ju (preverjanje), ob oznaki v* pa se priloži izdaji.
+  windows-installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Portal, add-in, dokumentacija
+        shell: bash
+        run: |
+          (cd src/signetmail-portal && npm ci && npm run build)
+          (cd src/signetmail-addin && npm ci && npm run build:hosted)
+          (cd docs && npm ci && node build.mjs)
+
+      - name: Publish (win-x64, self-contained)
+        shell: bash
+        run: dotnet publish src/SignetMail.Api/SignetMail.Api.csproj --configuration Release --runtime win-x64 --self-contained --output artifacts/server
+
+      - name: Namestitveni program (Inno Setup)
+        shell: pwsh
+        run: |
+          $v = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.TrimStart('v') } else { '0.0.0' }
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) { choco install innosetup -y --no-progress | Out-Null }
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue)?.Source
+          if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          & $iscc "/DAppVersion=$v" deploy/windows/signetmail.iss
+          if ($LASTEXITCODE -ne 0) { throw "iscc failed" }
+          Get-Item artifacts/SignetMail-Setup.exe | Format-List Name, Length
+
+      - name: Upload (artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: SignetMail-Setup
+          retention-days: 7
+          path: artifacts/SignetMail-Setup.exe
+
+      - name: Attach to release
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "RELEASES_TOKEN ni nastavljen: preskakujem."; exit 0; fi
+          for i in 1 2 3 4 5 6; do
+            gh release upload "$GITHUB_REF_NAME" artifacts/SignetMail-Setup.exe -R AljazEferl/signetmail-releases --clobber && exit 0
+            sleep 20
+          done
+          exit 1

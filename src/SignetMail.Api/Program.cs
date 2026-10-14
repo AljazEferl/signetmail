@@ -28,6 +28,15 @@ using SignetMail.Core.Rendering;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Windows namestitev: storitev "SignetMail" (content root = mapa programa, ne System32) in nastavitve,
+// ki jih zapiše namestitveni program (%ProgramData%\SignetMail\config.json). Drugje (Docker, razvoj) se ne zgodi nič.
+if (OperatingSystem.IsWindows())
+{
+    builder.Host.UseWindowsService(o => o.ServiceName = "SignetMail");
+    var machineConfig = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "SignetMail", "config.json");
+    builder.Configuration.AddJsonFile(machineConfig, optional: true, reloadOnChange: false);
+}
+
 // ---------- Nastavitve ----------
 builder.Services.AddOptions<SignetMailOptions>()
     .Bind(builder.Configuration.GetSection(SignetMailOptions.SectionName))
