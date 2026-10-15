@@ -10,9 +10,19 @@ A new installation runs the **Community plan** automatically: no key, no card, n
 
 - all features,
 - up to **50 active users**,
-- no expiry and no lock.
+- no expiry.
 
-If you go above 50 active users the portal shows a reminder with the contact address. **Nothing is locked or removed**: this is an honour-system limit, so the signature of every employee keeps working.
+Above 50 active users without a license the portal shows a reminder and the **Pro features** are locked: new or changed **campaigns**, new **AI connections** (MCP), and the **Overview** and **Users** pages. Everything else keeps working — signatures are delivered to every employee, existing campaigns and connections keep running, and signatures, rules and organizations can still be edited. A license key unlocks the Pro features immediately.
+
+## Commercial license
+
+For more than 50 active users (or to offer SignetMail to others as a hosted service). A commercial license includes, for its term:
+
+- all features for the licensed number of users,
+- **updates** to new versions,
+- **support by e-mail on working days, 8:00–16:00 (CET)**.
+
+Write to info@signetmail.si.
 
 ## What happens when a license key or trial ends
 
@@ -33,7 +43,7 @@ Applying a valid key unlocks the portal immediately.
 - The count is shown on **License → Active users**.
 - Over the limit:
   - *Paid license:* a warning, and changes stay possible up to **20 % above** the limit. Further above that, changes are locked until the license is extended.
-  - *Community plan:* a reminder only; changes are never locked.
+  - *Community plan:* a reminder, and the Pro features (campaigns, AI connections, Overview, Users) are locked; all other changes stay possible.
   - *Trial key (issued by the vendor):* changes are locked as soon as its user limit is exceeded.
 - Published signatures keep being delivered in all cases.
 

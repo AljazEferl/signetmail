@@ -103,6 +103,16 @@ export function LicensePage() {
                     )}
                   </td>
                 </tr>
+                <tr>
+                  <th>{t("license.included")}</th>
+                  <td>
+                    {data.kind === "Paid" || data.kind === "Internal"
+                      ? t("license.included.paid", { date: data.expiresUtc ? formatDateTime(data.expiresUtc) : "—" })
+                      : data.proFeatures
+                        ? t("license.included.community", { users: data.freeUsers })
+                        : t("license.included.communityOver", { users: data.freeUsers })}
+                  </td>
+                </tr>
                 {data.customer && (
                   <tr>
                     <th>{t("license.customer")}</th>

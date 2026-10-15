@@ -22,6 +22,7 @@ public sealed class SignetMailDbContext(DbContextOptions<SignetMailDbContext> op
     public DbSet<ApiToken> ApiTokens => Set<ApiToken>();
     public DbSet<ClientActivity> ClientActivity => Set<ClientActivity>();
     public DbSet<UploadedImage> Images => Set<UploadedImage>();
+    public DbSet<PersonalFieldValue> PersonalFields => Set<PersonalFieldValue>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -91,6 +92,15 @@ public sealed class SignetMailDbContext(DbContextOptions<SignetMailDbContext> op
             e.Property(a => a.ClientVersion).HasMaxLength(64);
         });
 
+        modelBuilder.Entity<PersonalFieldValue>(e =>
+        {
+            e.ToTable("PersonalFields");
+            e.HasKey(p => new { p.TenantId, p.Upn, p.Key });
+            e.Property(p => p.Upn).HasMaxLength(256);
+            e.Property(p => p.Key).HasMaxLength(32);
+            e.Property(p => p.Value).HasMaxLength(200);
+        });
+
         modelBuilder.Entity<UploadedImage>(e =>
         {
             e.ToTable("Images");
@@ -134,6 +144,7 @@ public sealed class SignetMailDbContext(DbContextOptions<SignetMailDbContext> op
         modelBuilder.Entity<ApiToken>().HasQueryFilter(x => x.TenantId == CurrentTenantId);
         modelBuilder.Entity<ClientActivity>().HasQueryFilter(x => x.TenantId == CurrentTenantId);
         modelBuilder.Entity<UploadedImage>().HasQueryFilter(x => x.TenantId == CurrentTenantId);
+        modelBuilder.Entity<PersonalFieldValue>().HasQueryFilter(x => x.TenantId == CurrentTenantId);
     }
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)

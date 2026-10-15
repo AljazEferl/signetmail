@@ -110,3 +110,6 @@ footer {
   margin-top: 16px;
   word-break: break-all;
 }
+
+.field { display: grid; gap: 4px; margin-bottom: 10px; font-size: 13px; }
+.field input { padding: 6px 8px; border: 1px solid #c8ced6; border-radius: 6px; font: inherit; }

@@ -233,3 +233,48 @@ async function readProblemDetail(response: Response): Promise<string | undefined
 export function describe(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
+
+// ---------- Moji podatki (polja, ki jih uporabnik uredi sam) ----------
+
+export interface MyField {
+  key: string;
+  label: string;
+  value: string | null;
+}
+
+function identityHeaders(config: AddinConfig, userEmail: string, accessToken?: string): Record<string, string> {
+  const headers: Record<string, string> = { Accept: "application/json", "X-SignetMail-Client": "addin" };
+  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+  else if (config.devAuth) headers[DEV_USER_HEADER] = userEmail;
+  return headers;
+}
+
+function apiUrl(apiBaseUrl: string, path: string): string {
+  const base = apiBaseUrl.endsWith("/") ? apiBaseUrl : `${apiBaseUrl}/`;
+  return new URL(path, base).toString();
+}
+
+export async function fetchMyFields(fetchFn: FetchLike, config: AddinConfig, userEmail: string, accessToken?: string): Promise<MyField[]> {
+  const response = await fetchFn(apiUrl(config.apiBaseUrl, "api/v1/me/fields"), { method: "GET", headers: identityHeaders(config, userEmail, accessToken) });
+  if (!response.ok) {
+    const detail = await readProblemDetail(response);
+    throw new SignatureApiError(`API je vrnil ${response.status}${detail ? `: ${detail}` : ""}`, response.status);
+  }
+
+  return (await response.json()) as MyField[];
+}
+
+export async function saveMyFields(
+  fetchFn: FetchLike,
+  config: AddinConfig,
+  userEmail: string,
+  values: Record<string, string>,
+  accessToken?: string,
+): Promise<void> {
+  const headers = { ...identityHeaders(config, userEmail, accessToken), "Content-Type": "application/json" };
+  const response = await fetchFn(apiUrl(config.apiBaseUrl, "api/v1/me/fields"), { method: "PUT", headers, body: JSON.stringify({ values }) });
+  if (!response.ok) {
+    const detail = await readProblemDetail(response);
+    throw new SignatureApiError(`API je vrnil ${response.status}${detail ? `: ${detail}` : ""}`, response.status);
+  }
+}

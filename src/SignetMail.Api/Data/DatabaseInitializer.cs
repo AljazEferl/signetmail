@@ -123,6 +123,11 @@ public sealed partial class DatabaseInitializer(
                   "UploadedUtc" timestamp with time zone NOT NULL, "UploadedBy" text NOT NULL)
                 """,
                 """CREATE UNIQUE INDEX IF NOT EXISTS "IX_Images_TenantId_FileName" ON "Images" ("TenantId", "FileName")""",
+                """
+                CREATE TABLE IF NOT EXISTS "PersonalFields" (
+                  "TenantId" uuid NOT NULL, "Upn" character varying(256) NOT NULL, "Key" character varying(32) NOT NULL,
+                  "Value" character varying(200) NOT NULL, PRIMARY KEY ("TenantId", "Upn", "Key"))
+                """,
             ]
             :
             [
@@ -172,6 +177,11 @@ public sealed partial class DatabaseInitializer(
                   "OriginalName" TEXT NULL, "Kind" TEXT NOT NULL, "Size" INTEGER NOT NULL, "UploadedUtc" TEXT NOT NULL, "UploadedBy" TEXT NOT NULL)
                 """,
                 """CREATE UNIQUE INDEX IF NOT EXISTS "IX_Images_TenantId_FileName" ON "Images" ("TenantId", "FileName")""",
+                """
+                CREATE TABLE IF NOT EXISTS "PersonalFields" (
+                  "TenantId" TEXT NOT NULL, "Upn" TEXT NOT NULL, "Key" TEXT NOT NULL, "Value" TEXT NOT NULL,
+                  CONSTRAINT "PK_PersonalFields" PRIMARY KEY ("TenantId", "Upn", "Key"))
+                """,
             ];
 
         foreach (var statement in statements)

@@ -100,6 +100,7 @@ const fields: { code: string; label: MessageKey | string }[] = [
   { code: "{{ org.logoUrl }}", label: "Logo URL" },
   { code: "{{ org.accentColor }}", label: "editor.field.orgAccent" },
   { code: "{% if user.mobilePhone %}M {{ user.mobilePhone }}{% endif %}", label: "editor.field.conditional" },
+  { code: "{% if user.my.linkedin %}<a href=\"{{ user.my.linkedin }}\">LinkedIn</a>{% endif %}", label: "editor.field.personal" },
   { code: '{% if user.vcardUrl %}<a href="{{ user.vcardUrl }}">vCard</a>{% endif %}', label: "editor.field.vcard" },
   {
     code: '{% if org.linkedinUrl %}<a href="{{ org.linkedinUrl }}">LinkedIn</a>{% endif %}{% if org.facebookUrl %} | <a href="{{ org.facebookUrl }}">Facebook</a>{% endif %}{% if org.instagramUrl %} | <a href="{{ org.instagramUrl }}">Instagram</a>{% endif %}',

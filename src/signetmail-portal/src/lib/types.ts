@@ -273,6 +273,9 @@ export interface License {
   writesAllowed: boolean;
   verificationAvailable: boolean;
   graceDays: number;
+  /** Funkcije Pro (kampanje, povezave z UI, Pregled, Uporabniki); v Community nad mejo brez licence false. */
+  proFeatures: boolean;
+  freeUsers: number;
 }
 
 export interface GoogleStatus {
@@ -366,4 +369,19 @@ export interface LibraryImage {
   size: number;
   uploadedUtc: string;
   uploadedBy: string;
+}
+
+/** Obvestilo v portalu. */
+export interface PortalNotification {
+  kind: "review" | "campaign" | "sync" | "license";
+  subject: string;
+  actor: string | null;
+  whenUtc: string | null;
+  link: string;
+}
+
+/** Polje, ki ga uporabnik izpolni sam (user.my.<key>). */
+export interface PersonalFieldDefinition {
+  key: string;
+  label: string;
 }

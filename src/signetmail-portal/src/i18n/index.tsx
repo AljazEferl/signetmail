@@ -25,6 +25,7 @@ import * as signatures from "./messages/signatures";
 import * as tools from "./messages/tools";
 import * as overview from "./messages/overview";
 import * as images from "./messages/images";
+import * as notifications from "./messages/notifications";
 
 export type Lang = "en" | "sl";
 export const languages: { code: Lang; label: string; locale: string }[] = [
@@ -32,9 +33,9 @@ export const languages: { code: Lang; label: string; locale: string }[] = [
   { code: "sl", label: "Slovenščina", locale: "sl-SI" },
 ];
 
-const en = { ...common.en, ...app.en, ...signatures.en, ...editor.en, ...importing.en, ...campaigns.en, ...rules.en, ...check.en, ...organizations.en, ...access.en, ...audit.en, ...audience.en, ...tools.en, ...license.en, ...google.en, ...connections.en, ...onboarding.en, ...platform.en, ...overview.en, ...images.en };
+const en = { ...common.en, ...app.en, ...signatures.en, ...editor.en, ...importing.en, ...campaigns.en, ...rules.en, ...check.en, ...organizations.en, ...access.en, ...audit.en, ...audience.en, ...tools.en, ...license.en, ...google.en, ...connections.en, ...onboarding.en, ...platform.en, ...overview.en, ...images.en, ...notifications.en };
 export type MessageKey = keyof typeof en;
-const sl: Record<MessageKey, string> = { ...common.sl, ...app.sl, ...signatures.sl, ...editor.sl, ...importing.sl, ...campaigns.sl, ...rules.sl, ...check.sl, ...organizations.sl, ...access.sl, ...audit.sl, ...audience.sl, ...tools.sl, ...license.sl, ...google.sl, ...connections.sl, ...onboarding.sl, ...platform.sl, ...overview.sl, ...images.sl };
+const sl: Record<MessageKey, string> = { ...common.sl, ...app.sl, ...signatures.sl, ...editor.sl, ...importing.sl, ...campaigns.sl, ...rules.sl, ...check.sl, ...organizations.sl, ...access.sl, ...audit.sl, ...audience.sl, ...tools.sl, ...license.sl, ...google.sl, ...connections.sl, ...onboarding.sl, ...platform.sl, ...overview.sl, ...images.sl, ...notifications.sl };
 const dictionaries: Record<Lang, Record<MessageKey, string>> = { en, sl };
 
 export const DEFAULT_LANG: Lang = "en";

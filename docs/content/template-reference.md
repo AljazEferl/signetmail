@@ -37,6 +37,7 @@ Read from Microsoft Entra ID.
 | `user.city` | City | Ljubljana |
 | `user.state` | State or province | |
 | `user.country` | Country | Slovenia |
+| `user.my.<key>` | A field the person fills in themselves in the Outlook add-in (defined by the Owner under **Organizations → Fields people fill in themselves**), e.g. `user.my.linkedin` | https://linkedin.com/in/… |
 | `user.vcardUrl` | Public link to the person's contact card (.vcf), for an "Add to contacts" link | https://…/vcard/… |
 | `user.ext.ext1` … `user.ext.ext15` | Extension attributes 1–15 | any text |
 

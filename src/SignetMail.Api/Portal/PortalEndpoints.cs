@@ -39,6 +39,15 @@ public static partial class PortalEndpoints
             {
                 // Licenca: izdani podpisi delujejo vedno; ob izteku (ali močni prekoračitvi) se zaklenejo samo spremembe.
                 var request = context.HttpContext.Request;
+                if (IsProFeature(request))
+                {
+                    var pro = await context.HttpContext.RequestServices.GetRequiredService<Licensing.LicenseService>().GetStatusAsync(context.HttpContext.RequestAborted);
+                    if (!pro.ProFeatures)
+                    {
+                        return Problem(402, $"This is a Pro feature (campaigns, AI connections, overview and users). Above {SignetMail.Core.Licensing.LicenseEvaluator.FreeUsers} active users it needs a license (info@signetmail.si). Published signatures and existing campaigns keep working.");
+                    }
+                }
+
                 if (!HttpMethods.IsGet(request.Method) && !HttpMethods.IsHead(request.Method) && !IsAllowedWithoutLicense(request.Path))
                 {
                     var services = context.HttpContext.RequestServices;
@@ -105,6 +114,8 @@ public static partial class PortalEndpoints
         MapConnections(portal);
         MapOverview(portal);
         MapImages(portal);
+        MapNotifications(portal);
+        MapPersonalFields(portal);
     }
 
     // ---------------------------------------------------------------- pomožno

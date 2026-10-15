@@ -370,3 +370,12 @@ public sealed class UploadedImage : ITenantOwned
     public DateTime UploadedUtc { get; set; }
     public string UploadedBy { get; set; } = "";
 }
+
+/// <summary>Vrednost polja, ki ga uporabnik uredi sam (glej <c>PersonalFields</c>).</summary>
+public sealed class PersonalFieldValue : ITenantOwned
+{
+    public Guid TenantId { get; set; }
+    public string Upn { get; set; } = "";
+    public string Key { get; set; } = "";
+    public string Value { get; set; } = "";
+}

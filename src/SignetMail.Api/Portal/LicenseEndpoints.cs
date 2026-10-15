@@ -16,11 +16,13 @@ public sealed record LicenseDto(
     bool OverLimit,
     bool WritesAllowed,
     bool VerificationAvailable,
-    int GraceDays)
+    int GraceDays,
+    bool ProFeatures,
+    int FreeUsers)
 {
     public static LicenseDto From(LicenseStatus s) => new(
         s.State.ToString(), s.Kind.ToString(), s.IsBuiltInTrial, s.Customer, s.ExpiresUtc, s.DaysLeft, s.MaxUsers, s.ActiveUsers,
-        s.OverLimit, s.WritesAllowed, s.KeyConfigured, LicenseEvaluator.GraceDays);
+        s.OverLimit, s.WritesAllowed, s.KeyConfigured, LicenseEvaluator.GraceDays, s.ProFeatures, LicenseEvaluator.FreeUsers);
 }
 
 public sealed record LicenseKeyInput(string? Key);
@@ -29,6 +31,24 @@ public static partial class PortalEndpoints
 {
     /// <summary>Poti, ki ostanejo dovoljene tudi, ko je licenca potekla: predogledi, izklop podpisa (varnostno stikalo), dostopi, licenca.</summary>
     private static readonly string[] AlwaysAllowedSuffixes = ["/preview", "/disable", "/import"];
+
+    /// <summary>
+    /// Funkcije Pro: nad brezplačno mejo brez licence ni novih ali spremenjenih kampanj, novih povezav z UI ter strani
+    /// Pregled in Uporabniki. Obstoječe kampanje in povezave delujejo naprej.
+    /// </summary>
+    private static bool IsProFeature(HttpRequest request)
+    {
+        var path = request.Path;
+        if (HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method))
+        {
+            return path.StartsWithSegments("/api/portal/overview") || path.StartsWithSegments("/api/portal/users");
+        }
+
+        if (HttpMethods.IsDelete(request.Method)) return false; // brisanje ostane dovoljeno
+        return path.StartsWithSegments("/api/portal/campaigns")
+            || (path.StartsWithSegments("/api/portal/organizations") && path.Value?.EndsWith("/campaigns", StringComparison.OrdinalIgnoreCase) == true)
+            || path.StartsWithSegments("/api/portal/connections/tokens");
+    }
 
     private static bool IsAllowedWithoutLicense(PathString path) =>
         path.StartsWithSegments("/api/portal/license")

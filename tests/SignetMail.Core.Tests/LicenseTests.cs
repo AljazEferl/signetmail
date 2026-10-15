@@ -98,6 +98,8 @@ public class LicenseTests
         Assert.True(status.OverLimit);
         Assert.True(status.WritesAllowed);
         Assert.Equal(LicenseState.Active, status.State);
+        Assert.False(status.ProFeatures);
+        Assert.True(LicenseEvaluator.Evaluate(null, Now.AddDays(-400), Now, 50, true, community: true).ProFeatures);
     }
 
     [Fact]

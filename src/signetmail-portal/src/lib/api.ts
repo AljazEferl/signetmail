@@ -32,6 +32,8 @@ import type {
   UserRow,
   UserFilter,
   LibraryImage,
+  PortalNotification,
+  PersonalFieldDefinition,
 } from "./types";
 
 export class ApiError extends Error {
@@ -130,6 +132,9 @@ export class PortalApi {
     return (await response.json()) as { url: string };
   }
 
+  personalFields = () => this.request<PersonalFieldDefinition[]>("GET", "/personal-fields");
+  savePersonalFields = (fields: PersonalFieldDefinition[]) => this.request<void>("PUT", "/personal-fields", fields);
+  notifications = () => this.request<PortalNotification[]>("GET", "/notifications");
   images = () => this.request<LibraryImage[]>("GET", "/images");
   deleteImage = (id: string) => this.request<void>("DELETE", `/images/${id}`);
 

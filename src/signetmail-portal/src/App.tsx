@@ -32,6 +32,7 @@ import {
   DataPieRegular,
   PeopleRegular,
   ImageMultipleRegular,
+  AlertRegular,
 } from "@fluentui/react-icons";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
@@ -49,6 +50,8 @@ import { CheckPage } from "./pages/CheckPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { UsersPage } from "./pages/UsersPage";
 import { ImagesPage } from "./pages/ImagesPage";
+import { ProGate } from "./components/ProGate";
+import { NotificationsPage } from "./pages/NotificationsPage";
 import { EditorPage } from "./pages/EditorPage";
 import { OrganizationsPage } from "./pages/OrganizationsPage";
 import { CampaignsPage } from "./pages/CampaignsPage";
@@ -154,9 +157,10 @@ export function App({ auth }: { auth: AuthClient }) {
             <Route path="/rules" element={<RulesPage />} />
             <Route path="/campaigns" element={<CampaignsPage />} />
             <Route path="/check" element={<CheckPage />} />
-            <Route path="/overview" element={<OverviewPage />} />
-            <Route path="/users" element={<UsersPage />} />
+            <Route path="/overview" element={<ProGate title={t("overview.title")}><OverviewPage /></ProGate>} />
+            <Route path="/users" element={<ProGate title={t("users.title")}><UsersPage /></ProGate>} />
             <Route path="/images" element={<ImagesPage />} />
+            <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/structure" element={<OrganizationsPage />} />
             <Route path="/access" element={<AccessPage />} />
             <Route path="/audit" element={<AuditPage />} />
@@ -284,6 +288,14 @@ function Shell({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const { pathname } = useLocation();
   const [googleConfigured, setGoogleConfigured] = useState(false);
+  const [pending, setPending] = useState(0);
+  // Število obvestil v navigaciji se osveži ob vsaki menjavi strani.
+  useEffect(() => {
+    api
+      .notifications()
+      .then((items) => setPending(items.length))
+      .catch(() => setPending(0));
+  }, [api, pathname]);
   useEffect(() => {
     api
       .google()
@@ -297,6 +309,7 @@ function Shell({ children }: { children: ReactNode }) {
     { to: "/images", label: t("nav.images"), icon: <ImageMultipleRegular /> },
   ];
   const adminLinks = [
+    { to: "/notifications", label: t("nav.notifications"), icon: <AlertRegular />, badge: pending },
     { to: "/overview", label: t("nav.overview"), icon: <DataPieRegular /> },
     ...(me.isOwner || organizations.some((o) => atLeast(o.role, "Admin")) ? [{ to: "/users", label: t("nav.users"), icon: <PeopleRegular /> }] : []),
     { to: "/check", label: t("nav.check"), icon: <PersonSearchRegular /> },
@@ -332,6 +345,7 @@ function Shell({ children }: { children: ReactNode }) {
           <Link key={link.to} to={link.to} className={`nav-link${isActive(link.to) ? " active" : ""}`}>
             {link.icon}
             {link.label}
+            {"badge" in link && link.badge ? <span className="nav-badge">{link.badge}</span> : null}
           </Link>
         ))}
         <div className="nav-spacer" />

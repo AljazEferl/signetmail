@@ -6,6 +6,10 @@ Day-to-day running of a SignetMail server: updating, monitoring, backups, restor
 
 **Overview** in the portal shows how many people in the directory get a signature, how many received it in the last 30 days through the Outlook add-in or the Windows agent, and how many signatures, rules and campaigns are live. **Users** lists everyone with their signature and the last time the add-in or the agent delivered it, with filters for *without a signature* and *with a signature but no activity in 30 days* — the quickest way to find PCs where the agent is not installed or people whose Outlook does not run the add-in. Click a name to see **Who gets which signature** for that person.
 
+## Notifications
+
+**Notifications** in the portal lists what is waiting for you: signature drafts submitted for your review, campaigns waiting for approval (for Admins of that organization) and, for Owners, a failed directory synchronization or a license that needs attention. The number next to the menu item updates on every page change.
+
 ## Daily checks (30 seconds)
 
 ```bash

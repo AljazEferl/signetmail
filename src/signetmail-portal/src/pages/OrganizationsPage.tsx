@@ -16,6 +16,7 @@ import {
 } from "@fluentui/react-components";
 import { AddRegular, ArrowUploadRegular, DeleteRegular, SaveRegular } from "@fluentui/react-icons";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { PersonalFieldsPanel } from "../components/PersonalFieldsPanel";
 import { useI18n, type MessageKey } from "../i18n";
 import { ConfirmDialog, OrganizationTree } from "../components/common";
 import { usePortal } from "../lib/context";
@@ -77,6 +78,8 @@ export function OrganizationsPage() {
           <Body1 className="muted">{t("organizations.selectPrompt")}</Body1>
         )}
       </div>
+
+      {me.isOwner && <PersonalFieldsPanel />}
 
       <NewOrganizationDialog parentId={creatingUnder} onClose={() => setCreatingUnder(undefined)} onCreated={(id) => setSelectedId(id)} />
     </div>

@@ -1,6 +1,7 @@
 import { Badge, Button, Caption1, Checkbox, Field, Input, MessageBar, MessageBarBody, Select, Spinner } from "@fluentui/react-components";
 import { useState } from "react";
 import { ConfirmDialog } from "../components/common";
+import { ProNotice, useProFeatures } from "../components/ProGate";
 import { useI18n } from "../i18n";
 import { useLoad, usePortal } from "../lib/context";
 import type { ApiTokenInfo, CreatedToken } from "../lib/types";
@@ -17,6 +18,7 @@ const codeStyle = {
 } as const;
 
 export function ConnectionsPage() {
+  const { pro, license } = useProFeatures();
   const { t, formatDateTime } = useI18n();
   const { api, me, notify, fail } = usePortal();
   const data = useLoad(() => (me.isOwner ? api.connections() : Promise.resolve(undefined)), [me.isOwner]);
@@ -99,7 +101,8 @@ export function ConnectionsPage() {
             </div>
           </div>
 
-          <div className="panel stack" style={{ padding: 16 }}>
+          {!pro && <ProNotice license={license} />}
+          <div className="panel stack" style={{ padding: 16, ...(pro ? {} : { opacity: 0.5, pointerEvents: "none" }) }} aria-disabled={!pro}>
             <b>{t("connections.create.title")}</b>
             <div style={{ display: "flex", gap: 12, alignItems: "flex-end", flexWrap: "wrap" }}>
               <Field label={t("connections.create.name")} style={{ minWidth: 260 }}>

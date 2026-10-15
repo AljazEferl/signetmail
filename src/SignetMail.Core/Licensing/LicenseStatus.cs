@@ -25,7 +25,8 @@ public sealed record LicenseStatus(
     bool OverLimit,
     bool WritesAllowed,
     bool KeyConfigured,
-    string? LicenseId);
+    string? LicenseId,
+    bool ProFeatures = true);
 
 /// <summary>
 /// Pravila licenciranja. Načelo: strežnik je v poti vsakega maila, zato se nikoli ne zlomi —
@@ -39,6 +40,12 @@ public static class LicenseEvaluator
 
     /// <summary>Brezplačna meja aktivnih uporabnikov v načrtu Community.</summary>
     public const int FreeUsers = 50;
+
+    /// <summary>
+    /// Funkcije Pro (kampanje, povezave z UI, Pregled in Uporabniki) so v načrtu Community na voljo do <see cref="FreeUsers"/>
+    /// aktivnih uporabnikov; nad mejo brez licence se zaklenejo (obstoječe deluje naprej, podpisi vedno).
+    /// </summary>
+    public static readonly string[] ProFeatureNames = ["campaigns", "connections", "overview"];
 
     /// <summary>Plačana licenca sme prekoračiti število uporabnikov za ta delež, preden se spremembe zaklenejo.</summary>
     public const double PaidOverageTolerance = 0.20;
@@ -77,6 +84,7 @@ public static class LicenseEvaluator
         int? daysLeft = expires is null ? null : (int)Math.Ceiling((expires.Value - now).TotalDays);
 
         return new LicenseStatus(
-            state, kind, builtIn, claims?.Customer ?? "", expires, daysLeft, maxUsers, activeUsers, over, writesAllowed, keyConfigured, claims?.Id);
+            state, kind, builtIn, claims?.Customer ?? "", expires, daysLeft, maxUsers, activeUsers, over, writesAllowed, keyConfigured, claims?.Id,
+            ProFeatures: kind != LicenseKind.Community || activeUsers <= FreeUsers);
     }
 }

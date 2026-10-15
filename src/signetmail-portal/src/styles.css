@@ -470,3 +470,5 @@ details.more > summary {
 .image-preview img { max-width: 100%; max-height: 106px; object-fit: contain; }
 .image-card figcaption { padding: 12px; }
 .image-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+
+.nav-badge { margin-left: auto; min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--colorBrandBackground, #b02a37); color: #fff; font: 700 0.75rem/20px "Hanken Grotesk", system-ui, sans-serif; text-align: center; }

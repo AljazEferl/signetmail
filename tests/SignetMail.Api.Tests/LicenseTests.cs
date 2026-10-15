@@ -58,6 +58,33 @@ public sealed class LicenseApiTests
     }
 
     [Fact]
+    public async Task Community_above_the_limit_locks_pro_features_only()
+    {
+        using var factory = new ApiFactory { Community = true };
+        var owner = await factory.CreateUserClientAsync(Owner);
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var tenants = scope.ServiceProvider.GetRequiredService<SignetMail.Api.Tenancy.TenantContext>();
+            using var tenant = tenants.Use(tenants.DefaultId);
+            var db = scope.ServiceProvider.GetRequiredService<SignetMailDbContext>();
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            for (var i = 0; i < 60; i++) db.LicenseUsage.Add(new LicenseUsageRow { UserHash = $"H{i:D3}", LastSeenDay = today, TenantId = tenants.DefaultId });
+            await db.SaveChangesAsync();
+        }
+
+        factory.Services.GetRequiredService<LicenseService>().Invalidate();
+
+        Assert.Equal(HttpStatusCode.PaymentRequired, (await owner.GetAsync("/api/portal/overview")).StatusCode);
+        Assert.Equal(HttpStatusCode.PaymentRequired, (await owner.GetAsync("/api/portal/users")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync("/api/portal/campaigns")).StatusCode);
+        using var org = await TryCreateOrganization(owner, "still-allowed");
+        Assert.True(org.IsSuccessStatusCode);
+
+        using var signature = await owner.GetAsync("/api/v1/signature?kind=new");
+        Assert.Equal(HttpStatusCode.OK, signature.StatusCode);
+    }
+
+    [Fact]
     public async Task Expired_trial_locks_changes_but_signatures_keep_being_served()
     {
         using var factory = new ApiFactory();

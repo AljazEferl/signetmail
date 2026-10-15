@@ -9,7 +9,7 @@ namespace SignetMail.Api.Signatures;
 public sealed class NoSignatureAssignedException(string upn)
     : KeyNotFoundException($"Za uporabnika {upn} ni dodeljenega objavljenega podpisa.");
 
-public sealed class SignatureService(SignatureConfigCache cache, LiquidSignatureRenderer renderer, CampaignStatsRecorder stats, Licensing.LicenseUsageRecorder usage, VcardLinks vcards, TimeProvider time)
+public sealed class SignatureService(SignatureConfigCache cache, LiquidSignatureRenderer renderer, CampaignStatsRecorder stats, Licensing.LicenseUsageRecorder usage, VcardLinks vcards, PersonalFields personal, TimeProvider time)
 {
     /// <param name="templateOverride">Samo za predogled: prisili podpis (slug) ne glede na pravila.</param>
     /// <param name="organizationOverride">Samo za predogled: prisili organizacijo (slug).</param>
@@ -38,6 +38,12 @@ public sealed class SignatureService(SignatureConfigCache cache, LiquidSignature
         if (publicBaseUrl is not null)
         {
             user = user with { VcardUrl = await vcards.UrlAsync(publicBaseUrl, user, cancellationToken) };
+        }
+
+        var mine = await personal.ValuesForAsync(user.UserPrincipalName, cancellationToken);
+        if (mine.Count > 0)
+        {
+            user = user with { Personal = mine };
         }
 
         var rendered = await renderer.RenderAsync(template, kind, user, organization);

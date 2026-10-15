@@ -23,8 +23,18 @@ internal static class SignatureModel
             }
         }
 
+        var my = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (key, value) in user.Personal)
+        {
+            if (Clean(value) is { } clean)
+            {
+                my[key] = clean;
+            }
+        }
+
         return new Dictionary<string, object?>
         {
+            ["my"] = my,
             ["id"] = user.Id,
             ["upn"] = user.UserPrincipalName,
             ["displayName"] = Clean(user.DisplayName),

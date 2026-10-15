@@ -123,6 +123,7 @@ builder.Services.AddHostedService<SignetMail.Api.Licensing.LicenseUsageFlusher>(
 builder.Services.AddHttpClient();
 builder.Services.AddHostedService<SignetMail.Api.Telemetry.TelemetryService>();
 builder.Services.AddSingleton<VcardLinks>();
+builder.Services.AddSingleton<PersonalFields>();
 builder.Services.AddSingleton<SignatureService>();
 builder.Services.AddScoped<SignetMail.Api.Mcp.ApiTokenService>();
 builder.Services.AddScoped<SignetMail.Api.Mcp.McpServer>();
@@ -285,6 +286,8 @@ app.MapGet("/health", (UserDirectory directory, TenantContext tenants) =>
 }).AllowAnonymous();
 
 var api = app.MapGroup("/api/v1").RequireAuthorization();
+
+PersonalFields.Map(api);
 
 // Podpis za prijavljenega uporabnika: GET /api/v1/signature?kind=new|reply
 api.MapGet("/signature", async (string? kind, string? images, HttpContext http, UserResolver resolver, SignatureService signatures, SignetMail.Api.Activity.ClientActivityRecorder activity, IOptions<SignetMailOptions> options, IHostEnvironment environment) =>

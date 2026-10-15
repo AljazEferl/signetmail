@@ -23,6 +23,7 @@ import { AddRegular, ArrowDownloadRegular, CheckmarkRegular, ArrowUploadRegular,
 import { useEffect, useRef, useState } from "react";
 import { AudienceFields, audienceSummary } from "../components/AudienceFields";
 import { ConfirmDialog } from "../components/common";
+import { ProNotice, useProFeatures } from "../components/ProGate";
 import { useI18n, type I18n } from "../i18n";
 import { useLoad, usePortal } from "../lib/context";
 import { atLeast, buildTree, flattenTree } from "../lib/roles";
@@ -57,6 +58,7 @@ function windowText(c: Campaign, t: I18n["t"], formatDateTime: I18n["formatDateT
 }
 
 export function CampaignsPage() {
+  const { pro, license } = useProFeatures();
   const { t, formatDateTime, locale } = useI18n();
   const { api, organizations, notify, fail } = usePortal();
   const campaigns = useLoad(() => api.campaigns(), []);
@@ -81,11 +83,12 @@ export function CampaignsPage() {
           <Caption1 className="muted">{t("campaigns.intro")}</Caption1>
         </div>
         {canCreate && (
-          <Button appearance="primary" icon={<AddRegular />} onClick={() => setEditing("new")}>
+          <Button appearance="primary" icon={<AddRegular />} disabled={!pro} onClick={() => setEditing("new")}>
             {t("campaigns.new")}
           </Button>
         )}
       </div>
+      {!pro && <ProNotice license={license} />}
       <MessageBar intent="info">
         <MessageBarBody>{t("campaigns.privacy")}</MessageBarBody>
       </MessageBar>
