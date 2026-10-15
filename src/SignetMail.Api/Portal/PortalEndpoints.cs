@@ -103,6 +103,7 @@ public static partial class PortalEndpoints
         MapTelemetry(portal);
         MapGoogle(portal);
         MapConnections(portal);
+        MapOverview(portal);
     }
 
     // ---------------------------------------------------------------- pomožno

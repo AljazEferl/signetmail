@@ -28,6 +28,9 @@ import type {
   ConnectionsInfo,
   CreatedToken,
   PlatformTenant,
+  Overview,
+  UserRow,
+  UserFilter,
 } from "./types";
 
 export class ApiError extends Error {
@@ -188,6 +191,9 @@ export class PortalApi {
 
   directoryGroups = (q: string, take = 20) => this.request<DirectoryGroups>("GET", `/directory/groups?q=${encodeURIComponent(q)}&take=${take}`);
   directory = (q: string, take = 20) => this.request<DirectoryUser[]>("GET", `/directory/users?q=${encodeURIComponent(q)}&take=${take}`);
+  overview = () => this.request<Overview>("GET", "/overview");
+  users = (search: string, filter: UserFilter) =>
+    this.request<UserRow[]>("GET", `/users?search=${encodeURIComponent(search)}&filter=${filter}&take=500`);
   resolve = (upn: string) => this.request<Resolved>("GET", `/resolve?upn=${encodeURIComponent(upn)}`);
   license = () => this.request<License>("GET", "/license");
   applyLicense = (key: string) => this.request<License>("PUT", "/license", { key });

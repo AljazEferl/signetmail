@@ -5,7 +5,7 @@ A published signature reaches users through up to three channels. Most organizat
 | Channel | Works in | Where the signature appears | Needs |
 |---|---|---|---|
 | [Outlook add-in](#outlook-add-in) | New Outlook for Windows, Outlook on the web, Outlook for Mac | Inserted into the message while composing; user sees it | Add-in deployment, Entra redirect URI |
-| [Windows agent](#windows-agent) | Classic Outlook for Windows (domain-joined PCs) | Written into Outlook's signature folder; user sees it | Install on PCs, Kerberos on the server |
+| [Windows agent](#windows-agent) | Classic Outlook for Windows | Written into Outlook's signature folder; user sees it | Install on PCs; Entra sign-in (Entra-joined or hybrid PCs) or Kerberos (domain) |
 | [Transport rule](#transport-rule-for-mobile-devices) | Any client, including mobile apps | Appended by Exchange on the server; sender does not see it | Exchange Online admin |
 
 Outlook for iOS/Android and the built-in mail apps do not run add-ins; the transport rule covers those messages.
@@ -17,9 +17,10 @@ Outlook for iOS/Android and the built-in mail apps do not run add-ins; the trans
 - **Automatically.** When a user starts a new message, a reply or a forward, Outlook runs the add-in, which requests the signature from the server and inserts it (new message → full signature; reply/forward → short signature).
 - **Manually.** The **Signature** button on the ribbon opens a pane with a preview and an *Insert signature* button. It works everywhere, even where automatic insertion is not available.
 - **Offline.** The last signature is cached in the user's roaming settings and inserted if the server cannot be reached.
+- **Embedded logo.** Images uploaded to SignetMail are attached inline (`cid:`), so recipients see the logo without clicking *Download pictures*. If the client cannot do that, the linked version is inserted. See `EmbedImages` in [Configuration](configuration.md).
 - **No duplicates.** The add-in marks messages with an `X-SignetMail` header and turns off the user's own Outlook signature, so there are never two.
 
-Sign-in uses **Nested App Auth**: the add-in reuses the account the user is already signed in with, silently and without a pop-up. Classic Outlook for Windows does not support this; use the agent there.
+Sign-in uses **Nested App Auth**: the add-in reuses the account the user is already signed in with, silently and without a pop-up. For classic Outlook for Windows use the [Windows agent](#windows-agent).
 
 ### Prerequisites
 
@@ -61,12 +62,24 @@ For **classic Outlook** (the desktop application) on domain-joined PCs, the agen
 
 Everything is in the user's own profile and `HKCU`, so no admin rights are needed at run time. Log and state: `%LOCALAPPDATA%\SignetMail\agent.log` and `state.json`.
 
+### Sign-in
+
+The agent signs in to the server as the user who is signed in to Windows, without passwords:
+
+| `auth` | How | Use for |
+|---|---|---|
+| `auto` (default) | Entra ID first, Kerberos if that is not available | Most cases |
+| `entra` | Entra ID token through Windows (Web Account Manager); the server address comes from the agent's config and the sign-in settings from the server | PCs joined to Entra ID (no domain), hybrid PCs, and a **hosted** server |
+| `kerberos` | Windows domain sign-in (Negotiate) | Domain PCs with the server in the same domain |
+
+Entra sign-in needs the redirect URI `ms-appx-web://microsoft.aad.brokerplugin/<client-id>` (see [Entra setup](entra-setup.md#2-sign-in-redirect-addresses)). If the silent sign-in fails, run the agent once by hand with `--sign-in`; it then shows the Windows sign-in window.
+
 ### Install
 
 Download `SignetMail-Agent-win-x64.zip` (contains `SignetMail.Agent.exe`, `install.ps1`, `uninstall.ps1`) from the [latest release](https://github.com/AljazEferl/signetmail-releases/releases/latest), unpack it, then on a PC as administrator:
 
 ```powershell
-.\install.ps1 -ApiUrl https://<host>/
+.\install.ps1 -ApiUrl https://<host>/ -Auth auto
 ```
 
 The script copies the agent to `C:\Program Files\SignetMail\Agent` and creates the scheduled task `\SignetMail\SignetMail Agent`, which runs for each user **at sign-in and then every 4 hours**.

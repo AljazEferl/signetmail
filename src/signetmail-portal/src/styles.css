@@ -453,3 +453,12 @@ details.more > summary {
 .trace { display: grid; grid-template-columns: max-content 1fr; gap: 8px 24px; margin: 4px 0 8px; padding: 16px 20px; border: 1px solid var(--colorNeutralStroke2, #d5dce5); border-radius: 12px; background: var(--colorNeutralBackground1, #fff); }
 .trace dt { color: var(--colorNeutralForeground3, #53627a); font-size: 0.9rem; }
 .trace dd { margin: 0; font-weight: 600; }
+
+/* Pregled: ploščice s števili */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.stat { display: flex; flex-direction: column; gap: 6px; padding: 20px; border: 1px solid var(--colorNeutralStroke2, #d5dce5); border-radius: 14px; background: var(--colorNeutralBackground1, #fff); }
+.stat-value { font: 400 2.2rem/1.1 "Young Serif", Georgia, serif; }
+.stat-value small { font: 600 0.95rem "Hanken Grotesk", system-ui, sans-serif; color: var(--colorNeutralForeground3, #53627a); margin-left: 6px; }
+.stats.small .stat-value { font-size: 1.6rem; }
+.meter { height: 8px; border-radius: 4px; background: var(--colorNeutralBackground3, #eef1f5); overflow: hidden; }
+.meter span { display: block; height: 100%; border-radius: 4px; background: var(--colorBrandBackground, #b02a37); }

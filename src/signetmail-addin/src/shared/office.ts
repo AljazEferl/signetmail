@@ -86,6 +86,27 @@ export function loadSignature(context: SignatureContext, kind: SignatureKind) {
  * Pridobi podpis (API → predpomnilnik) in ga vstavi v trenutno sporočilo.
  * @param kind če ni podan, se določi iz vrste sporočila (nov mail / odgovor).
  */
+/**
+ * Vdelane slike (logotip) priloži kot inline priloge in vrne HTML s cid: — prejemnik jih vidi brez klika
+ * "prenesi slike". Če odjemalec tega ne podpira ali gre kaj narobe, ostane povezana različica.
+ */
+async function withInlineImages(item: Office.MessageCompose, signature: ResolvedSignature): Promise<string> {
+  if (!signature.embeddedHtml || !signature.images?.length) return signature.html;
+  if (!Office.context.requirements?.isSetSupported("Mailbox", "1.8")) return signature.html;
+  try {
+    const existing = await asPromise<Office.AttachmentDetailsCompose[]>((cb) => item.getAttachmentsAsync(cb));
+    const names = new Set(existing.map((a) => a.name));
+    for (const image of signature.images) {
+      if (names.has(image.contentId)) continue; // ponovno vstavljanje ne podvoji prilog
+      await asPromise<string>((cb) => item.addFileAttachmentFromBase64Async(image.base64, image.contentId, { isInline: true }, cb));
+    }
+
+    return signature.embeddedHtml;
+  } catch {
+    return signature.html;
+  }
+}
+
 export async function insertSignature(context: SignatureContext, kind?: SignatureKind): Promise<InsertResult> {
   const item = composeItem();
   const resolvedKind = kind ?? (await getComposeKind());
@@ -96,9 +117,8 @@ export async function insertSignature(context: SignatureContext, kind?: Signatur
     resolvedKind,
   );
 
-  await asPromise<void>((cb) =>
-    item.body.setSignatureAsync(signature.html, { coercionType: Office.CoercionType.Html }, cb),
-  );
+  const html = await withInlineImages(item, signature);
+  await asPromise<void>((cb) => item.body.setSignatureAsync(html, { coercionType: Office.CoercionType.Html }, cb));
 
   // Izklopi uporabnikov ročni podpis v Outlooku, sicer bi imel sporočilo dva.
   try {

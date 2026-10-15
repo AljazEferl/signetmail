@@ -19,6 +19,10 @@
 .PARAMETER ApiUrl
     Če je podan, se zapiše v signetmail-agent.json kot apiBaseUrl.
 
+.PARAMETER Auth
+    Prijava agenta: auto (privzeto: Entra ID, sicer Kerberos), entra (naprave, pridružene Entra ID, ali gostovan
+    strežnik) ali kerberos (samo domena). Zapiše se v signetmail-agent.json.
+
 .EXAMPLE
     .\install.ps1 -ApiUrl https://signetmail.example.local/
 #>
@@ -26,6 +30,8 @@
 param(
     [string] $SourceDirectory = $PSScriptRoot,
     [string] $ApiUrl,
+    [ValidateSet('auto', 'entra', 'kerberos')]
+    [string] $Auth,
     [string] $InstallDirectory = (Join-Path $env:ProgramFiles 'SignetMail\Agent'),
     [int] $RepeatHours = 4
 )
@@ -51,9 +57,10 @@ if ((Test-Path $sourceConfig) -and -not (Test-Path $targetConfig)) {
     Copy-Item $sourceConfig -Destination $targetConfig
 }
 
-if ($ApiUrl) {
+if ($ApiUrl -or $Auth) {
     $config = if (Test-Path $targetConfig) { Get-Content $targetConfig -Raw | ConvertFrom-Json } else { [pscustomobject]@{} }
-    $config | Add-Member -NotePropertyName apiBaseUrl -NotePropertyValue $ApiUrl -Force
+    if ($ApiUrl) { $config | Add-Member -NotePropertyName apiBaseUrl -NotePropertyValue $ApiUrl -Force }
+    if ($Auth) { $config | Add-Member -NotePropertyName auth -NotePropertyValue $Auth -Force }
     $config | ConvertTo-Json | Set-Content -Path $targetConfig -Encoding UTF8
 }
 

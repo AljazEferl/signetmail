@@ -26,6 +26,8 @@ You need an account that can register applications and grant admin consent.
 
 Click **Configure**. Do not tick any *Implicit grant* boxes. Remove any other redirect URIs (for example leftovers from testing) that you do not need.
 
+For the **Windows agent** with Entra sign-in (classic Outlook on PCs joined to Entra ID, or a hosted server), also add **Add a platform → Mobile and desktop applications** with the redirect URI `ms-appx-web://microsoft.aad.brokerplugin/<client-id>` (your application's client ID). The agent then signs in silently with the account the user is signed in to Windows with. Agents that use Kerberos (domain PCs and a server in the same domain) do not need it.
+
 ## 3. Expose an API
 
 1. **Expose an API → Application ID URI → Add** and accept `api://<client-id>`.

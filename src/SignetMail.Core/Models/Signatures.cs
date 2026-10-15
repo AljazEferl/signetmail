@@ -33,4 +33,17 @@ public sealed record RenderedSignature(
     SignatureKind Kind,
     string Html,
     string Text,
-    string Hash);
+    string Hash)
+{
+    /// <summary>
+    /// Različica HTML, v kateri so slike s tega strežnika vdelane (<c>cid:</c>) namesto povezane — prejemnik jih vidi
+    /// brez "prenesi slike". Samo, če odjemalec to zahteva (add-in, agent); sicer null.
+    /// </summary>
+    public string? EmbeddedHtml { get; init; }
+
+    /// <summary>Slike za <see cref="EmbeddedHtml"/>.</summary>
+    public IReadOnlyList<SignatureImage>? Images { get; init; }
+}
+
+/// <summary>Vdelana slika podpisa: <paramref name="ContentId"/> je ime, na katero kaže <c>cid:</c> v HTML.</summary>
+public sealed record SignatureImage(string ContentId, string ContentType, string Base64);

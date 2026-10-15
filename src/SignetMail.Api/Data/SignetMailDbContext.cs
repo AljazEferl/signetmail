@@ -20,6 +20,7 @@ public sealed class SignetMailDbContext(DbContextOptions<SignetMailDbContext> op
     public DbSet<AppSetting> Settings => Set<AppSetting>();
     public DbSet<LicenseUsageRow> LicenseUsage => Set<LicenseUsageRow>();
     public DbSet<ApiToken> ApiTokens => Set<ApiToken>();
+    public DbSet<ClientActivity> ClientActivity => Set<ClientActivity>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -80,6 +81,15 @@ public sealed class SignetMailDbContext(DbContextOptions<SignetMailDbContext> op
             e.HasIndex(u => u.LastSeenDay);
         });
 
+        modelBuilder.Entity<ClientActivity>(e =>
+        {
+            e.ToTable("ClientActivity");
+            e.HasKey(a => new { a.TenantId, a.Upn, a.Channel });
+            e.Property(a => a.Upn).HasMaxLength(256);
+            e.Property(a => a.Channel).HasMaxLength(16);
+            e.Property(a => a.ClientVersion).HasMaxLength(64);
+        });
+
         modelBuilder.Entity<ApiToken>(e =>
         {
             e.HasIndex(t => t.TokenHash).IsUnique();
@@ -112,6 +122,7 @@ public sealed class SignetMailDbContext(DbContextOptions<SignetMailDbContext> op
         modelBuilder.Entity<AuditEntry>().HasQueryFilter(x => x.TenantId == CurrentTenantId);
         modelBuilder.Entity<LicenseUsageRow>().HasQueryFilter(x => x.TenantId == CurrentTenantId);
         modelBuilder.Entity<ApiToken>().HasQueryFilter(x => x.TenantId == CurrentTenantId);
+        modelBuilder.Entity<ClientActivity>().HasQueryFilter(x => x.TenantId == CurrentTenantId);
     }
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)

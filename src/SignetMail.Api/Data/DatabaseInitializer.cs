@@ -110,6 +110,12 @@ public sealed partial class DatabaseInitializer(
                   "ConsentedUtc" timestamp with time zone NULL)
                 """,
                 """CREATE INDEX IF NOT EXISTS "IX_Tenants_EntraTenantId" ON "Tenants" ("EntraTenantId")""",
+                """
+                CREATE TABLE IF NOT EXISTS "ClientActivity" (
+                  "TenantId" uuid NOT NULL, "Upn" character varying(256) NOT NULL, "Channel" character varying(16) NOT NULL,
+                  "LastSeenUtc" timestamp with time zone NOT NULL, "ClientVersion" character varying(64) NULL,
+                  PRIMARY KEY ("TenantId", "Upn", "Channel"))
+                """,
             ]
             :
             [
@@ -148,6 +154,11 @@ public sealed partial class DatabaseInitializer(
                   "PrimaryDomain" TEXT NULL, "Status" INTEGER NOT NULL, "CreatedUtc" TEXT NOT NULL, "ConsentedUtc" TEXT NULL)
                 """,
                 """CREATE INDEX IF NOT EXISTS "IX_Tenants_EntraTenantId" ON "Tenants" ("EntraTenantId")""",
+                """
+                CREATE TABLE IF NOT EXISTS "ClientActivity" (
+                  "TenantId" TEXT NOT NULL, "Upn" TEXT NOT NULL, "Channel" TEXT NOT NULL, "LastSeenUtc" TEXT NOT NULL,
+                  "ClientVersion" TEXT NULL, CONSTRAINT "PK_ClientActivity" PRIMARY KEY ("TenantId", "Upn", "Channel"))
+                """,
             ];
 
         foreach (var statement in statements)

@@ -39,6 +39,7 @@ In the cloud setup you normally touch only `.env`; `docker-compose.yml` maps it 
 | `CorsOrigins` | `[]` | Origins allowed to call the API from a browser. Empty = CORS off (the hosted add-in and portal are same-origin and need nothing). |
 | `TemplatesPath` | `templates` | Folder with initial templates used to seed an empty database. |
 | `DefaultTemplate` | `default` | Identifier of the fallback signature. |
+| `EmbedImages` | `true` | Images uploaded to SignetMail (logos) are embedded into messages by the add-in and the Windows agent, so recipients see them without clicking *Download pictures*. Images from other addresses and campaign banners stay linked. |
 | `MultiTenant` | `false` | Hosted-service mode: one server serves many customer organizations (tenants), each with fully separated data, directory and licence. Leave `false` for a self-hosted single-organization install; existing data is kept in an automatically created default tenant. |
 
 ### Licence check — `SignetMail:Telemetry`

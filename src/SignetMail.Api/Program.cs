@@ -117,6 +117,8 @@ builder.Services.AddSingleton<CampaignStatsRecorder>();
 builder.Services.AddHostedService<CampaignStatsFlusher>();
 builder.Services.AddSingleton<SignetMail.Api.Licensing.LicenseService>();
 builder.Services.AddSingleton<SignetMail.Api.Licensing.LicenseUsageRecorder>();
+builder.Services.AddSingleton<SignetMail.Api.Activity.ClientActivityRecorder>();
+builder.Services.AddHostedService<SignetMail.Api.Activity.ClientActivityFlusher>();
 builder.Services.AddHostedService<SignetMail.Api.Licensing.LicenseUsageFlusher>();
 builder.Services.AddHttpClient();
 builder.Services.AddHostedService<SignetMail.Api.Telemetry.TelemetryService>();
@@ -284,7 +286,7 @@ app.MapGet("/health", (UserDirectory directory, TenantContext tenants) =>
 var api = app.MapGroup("/api/v1").RequireAuthorization();
 
 // Podpis za prijavljenega uporabnika: GET /api/v1/signature?kind=new|reply
-api.MapGet("/signature", async (string? kind, HttpContext http, UserResolver resolver, SignatureService signatures, IOptions<SignetMailOptions> options) =>
+api.MapGet("/signature", async (string? kind, string? images, HttpContext http, UserResolver resolver, SignatureService signatures, SignetMail.Api.Activity.ClientActivityRecorder activity, IOptions<SignetMailOptions> options, IHostEnvironment environment) =>
 {
     SignatureKind? parsed = kind?.Trim().ToLowerInvariant() switch
     {
@@ -306,9 +308,22 @@ api.MapGet("/signature", async (string? kind, HttpContext http, UserResolver res
     try
     {
         // Edini klic, ki šteje vstavitve: add-in in agent pokličeta ta endpoint, ko podpis res vstavljata.
-        return Results.Ok(await signatures.RenderAsync(
-            user, parsed.Value, publicBaseUrl: AddinEndpoints.PublicBaseUrl(http, options.Value), countInsertion: true,
-            cancellationToken: http.RequestAborted));
+        var publicBaseUrl = AddinEndpoints.PublicBaseUrl(http, options.Value);
+        var rendered = await signatures.RenderAsync(
+            user, parsed.Value, publicBaseUrl: publicBaseUrl, countInsertion: true,
+            cancellationToken: http.RequestAborted);
+
+        // Pregled uvedbe: kdaj je oseba nazadnje dobila podpis po kanalu (add-in, agent).
+        var (channel, clientVersion) = SignetMail.Api.Activity.ClientActivityRecorder.Identify(http.Request);
+        activity.Record(user, channel, clientVersion);
+
+        // images=embed: dodatna različica z vdelanimi logotipi (add-in in agent); html ostane povezana različica kot rezerva.
+        if (options.Value.EmbedImages && string.Equals(images, "embed", StringComparison.OrdinalIgnoreCase))
+        {
+            rendered = ImageEmbedder.Embed(rendered, LogoUploads.Directory(options, environment), publicBaseUrl);
+        }
+
+        return Results.Ok(rendered);
     }
     catch (KeyNotFoundException ex)
     {

@@ -342,3 +342,16 @@ public sealed class ApiToken : ITenantOwned
     /// </summary>
     public bool CanWrite { get; set; }
 }
+
+/// <summary>
+/// Kdaj je oseba nazadnje dobila podpis po posameznem kanalu (add-in, agent): za pregled uvedbe in iskanje ljudi,
+/// pri katerih podpis ne deluje. Samo čas in različica odjemalca, nič o sporočilih.
+/// </summary>
+public sealed class ClientActivity : ITenantOwned
+{
+    public Guid TenantId { get; set; }
+    public string Upn { get; set; } = "";
+    public string Channel { get; set; } = "";
+    public DateTime LastSeenUtc { get; set; }
+    public string? ClientVersion { get; set; }
+}

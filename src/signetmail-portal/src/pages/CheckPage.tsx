@@ -1,6 +1,7 @@
 import { Body1, Button, Caption1, MessageBar, MessageBarBody, Subtitle2 } from "@fluentui/react-components";
 import { SearchRegular } from "@fluentui/react-icons";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { PersonPicker, SignatureFrame } from "../components/common";
 import { useI18n } from "../i18n";
 import { errorText, usePortal } from "../lib/context";
@@ -10,19 +11,26 @@ import type { Resolved } from "../lib/types";
 export function CheckPage() {
   const { t } = useI18n();
   const { api, me } = usePortal();
-  const [upn, setUpn] = useState(me.upn);
+  const [params] = useSearchParams();
+  const [upn, setUpn] = useState(params.get("upn") ?? me.upn);
   const [result, setResult] = useState<Resolved | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const check = async () => {
+  const check = async (who = upn) => {
     try {
-      setResult(await api.resolve(upn));
+      setResult(await api.resolve(who));
       setError(null);
     } catch (e) {
       setResult(null);
       setError(errorText(e));
     }
   };
+
+  // Iz strani Uporabniki: ?upn=… takoj pokaže rezultat za to osebo.
+  useEffect(() => {
+    const fromLink = params.get("upn");
+    if (fromLink) void check(fromLink);
+  }, [params]);
 
   return (
     <div className="page">

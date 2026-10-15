@@ -326,3 +326,32 @@ export interface PlatformTenant {
   lastError: string | null;
   isDefault: boolean;
 }
+
+/** Pregled: števila za nadzorno ploščo. */
+export interface Overview {
+  directoryUsers: number;
+  usersWithSignature: number;
+  publishedSignatures: number;
+  rules: number;
+  activeCampaigns: number;
+  activeAddin: number;
+  activeAgent: number;
+  activeAny: number;
+  lastSyncUtc: string | null;
+  syncError: string | null;
+}
+
+/** Oseba na strani Uporabniki: podpis in zadnja aktivnost po kanalu. */
+export interface UserRow {
+  upn: string;
+  displayName: string;
+  jobTitle: string | null;
+  department: string | null;
+  signature: string | null;
+  lastAddinUtc: string | null;
+  addinVersion: string | null;
+  lastAgentUtc: string | null;
+  agentVersion: string | null;
+}
+
+export type UserFilter = "" | "nosignature" | "inactive";

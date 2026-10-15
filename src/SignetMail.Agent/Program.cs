@@ -26,9 +26,11 @@ var log = new FileAgentLog(Path.Combine(dataDirectory, "agent.log"));
 try
 {
     var options = AgentOptions.FromArgs(args, Path.Combine(AppContext.BaseDirectory, AgentOptions.DefaultConfigFileName));
-    log.Info($"Zagon agenta, API {options.ApiBaseUrl}{(options.Force ? " --force" : "")}{(options.DryRun ? " --dry-run" : "")}");
+    log.Info($"Zagon agenta, API {options.ApiBaseUrl}, prijava {options.Auth}{(options.Force ? " --force" : "")}{(options.DryRun ? " --dry-run" : "")}");
 
-    using var api = new SignatureApiClient(options.GetApiBaseUri(), TimeSpan.FromSeconds(Math.Max(5, options.TimeoutSeconds)));
+    var apiBase = options.GetApiBaseUri();
+    using var api = new SignatureApiClient(apiBase, TimeSpan.FromSeconds(Math.Max(5, options.TimeoutSeconds)), options.Auth,
+        new EntraTokenProvider(apiBase, options.SignIn, log));
     var runner = new SyncRunner(
         api,
         new WindowsOutlookSettings(options.OfficeVersion),

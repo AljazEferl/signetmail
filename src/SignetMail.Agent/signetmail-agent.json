@@ -1,5 +1,6 @@
 {
   "apiBaseUrl": "https://signetmail.example.local/",
+  "auth": "auto",
   "signatureName": "SignetMail",
   "replySignatureName": "SignetMail Reply",
   "setAsDefault": true,

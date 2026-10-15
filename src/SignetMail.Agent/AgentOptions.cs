@@ -12,6 +12,7 @@ internal sealed record AgentOptions
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
+        Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() },
         ReadCommentHandling = JsonCommentHandling.Skip,
         AllowTrailingCommas = true,
     };
@@ -42,6 +43,12 @@ internal sealed record AgentOptions
     /// <summary>Samo preveri in zapiši v dnevnik, ne spreminjaj datotek ali registra.</summary>
     public bool DryRun { get; init; }
 
+    /// <summary>Prijava v API: auto (Entra ID, sicer Kerberos), entra ali kerberos.</summary>
+    public AgentAuthMode Auth { get; init; } = AgentAuthMode.Auto;
+
+    /// <summary>Če tiha prijava z Entra ID ne uspe, odpri prijavno okno (samo ročni zagon z --sign-in).</summary>
+    public bool SignIn { get; init; }
+
     public static AgentOptions Load(string path)
     {
         if (!File.Exists(path))
@@ -54,7 +61,7 @@ internal sealed record AgentOptions
     }
 
     /// <summary>
-    /// Podprti argumenti: <c>--config pot</c>, <c>--api-url url</c>, <c>--force</c>, <c>--dry-run</c>.
+    /// Podprti argumenti: <c>--config pot</c>, <c>--api-url url</c>, <c>--auth auto|entra|kerberos</c>, <c>--sign-in</c>, <c>--force</c>, <c>--dry-run</c>.
     /// </summary>
     public static AgentOptions FromArgs(string[] args, string defaultConfigPath)
     {
@@ -66,8 +73,19 @@ internal sealed record AgentOptions
             options = options with { ApiBaseUrl = apiUrl };
         }
 
+        if (ValueAfter(args, "--auth") is { } auth)
+        {
+            options = options with
+            {
+                Auth = Enum.TryParse<AgentAuthMode>(auth, ignoreCase: true, out var mode)
+                    ? mode
+                    : throw new AgentException($"--auth mora biti auto, entra ali kerberos (ne {auth})."),
+            };
+        }
+
         return options with
         {
+            SignIn = options.SignIn || args.Contains("--sign-in", StringComparer.OrdinalIgnoreCase),
             Force = options.Force || args.Contains("--force", StringComparer.OrdinalIgnoreCase),
             DryRun = options.DryRun || args.Contains("--dry-run", StringComparer.OrdinalIgnoreCase),
         };

@@ -43,12 +43,12 @@ describe("kindFromComposeType", () => {
 
 describe("buildSignatureUrl", () => {
   it("works with and without trailing slash", () => {
-    expect(buildSignatureUrl("https://api.local/", "new")).toBe("https://api.local/api/v1/signature?kind=new");
-    expect(buildSignatureUrl("https://api.local", "reply")).toBe("https://api.local/api/v1/signature?kind=reply");
+    expect(buildSignatureUrl("https://api.local/", "new")).toBe("https://api.local/api/v1/signature?kind=new&images=embed");
+    expect(buildSignatureUrl("https://api.local", "reply")).toBe("https://api.local/api/v1/signature?kind=reply&images=embed");
   });
 
   it("keeps a path prefix", () => {
-    expect(buildSignatureUrl("https://host/signetmail", "new")).toBe("https://host/signetmail/api/v1/signature?kind=new");
+    expect(buildSignatureUrl("https://host/signetmail", "new")).toBe("https://host/signetmail/api/v1/signature?kind=new&images=embed");
   });
 });
 
@@ -60,7 +60,7 @@ describe("fetchSignature", () => {
 
     expect(result.hash).toBe(signature.hash);
     const [url, init] = fetchFn.mock.calls[0];
-    expect(url).toBe("https://localhost:7180/api/v1/signature?kind=new");
+    expect(url).toBe("https://localhost:7180/api/v1/signature?kind=new&images=embed");
     expect(init.headers[DEV_USER_HEADER]).toBe("ana.novak@primer.si");
     expect(init.headers.Authorization).toBeUndefined();
   });
@@ -81,7 +81,7 @@ describe("fetchSignature", () => {
     await fetchSignature(fetchFn, { ...config, devAuth: false }, "ana@primer.si", "new");
 
     const init = fetchFn.mock.calls[0][1];
-    expect(Object.keys(init.headers)).toEqual(["Accept"]);
+    expect(Object.keys(init.headers)).toEqual(["Accept", "X-SignetMail-Client"]);
   });
 
   it("surfaces the problem detail from the API", async () => {
@@ -175,5 +175,16 @@ describe("signature header", () => {
   it("never contains characters that could break a MIME header", () => {
     expect(signatureHeaderValue("new", "ab\r\nBcc: x@y.si")).toBe("new; abBccxysi");
     expect(signatureHeaderValue("new", "")).toBe("new; unknown");
+  });
+});
+
+describe("embedded images", () => {
+  it("passes the embedded version through only for a fresh signature", async () => {
+    const fresh = { ...signature, embeddedHtml: "<img src=\"cid:a.png\">", images: [{ contentId: "a.png", contentType: "image/png", base64: "AAAA" }] };
+    const { signature: resolved, cache } = await resolveSignature(async () => fresh, {}, "new");
+
+    expect(resolved.embeddedHtml).toBe(fresh.embeddedHtml);
+    expect(resolved.images).toHaveLength(1);
+    expect(cache.new).toEqual({ html: signature.html, hash: signature.hash });
   });
 });

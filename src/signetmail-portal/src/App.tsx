@@ -29,6 +29,8 @@ import {
   PersonKeyRegular,
   PersonSearchRegular,
   PeopleTeamRegular,
+  DataPieRegular,
+  PeopleRegular,
 } from "@fluentui/react-icons";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
@@ -37,12 +39,14 @@ import { useI18n } from "./i18n";
 import { ApiError, PortalApi } from "./lib/api";
 import type { AuthClient } from "./lib/auth";
 import { PortalProvider, errorText, usePortal } from "./lib/context";
-import { roleLabelKeys } from "./lib/roles";
+import { atLeast, roleLabelKeys } from "./lib/roles";
 import type { License, Me } from "./lib/types";
 import { AccessPage } from "./pages/AccessPage";
 import { AuditPage } from "./pages/AuditPage";
 import { ConnectionsPage } from "./pages/ConnectionsPage";
 import { CheckPage } from "./pages/CheckPage";
+import { OverviewPage } from "./pages/OverviewPage";
+import { UsersPage } from "./pages/UsersPage";
 import { EditorPage } from "./pages/EditorPage";
 import { OrganizationsPage } from "./pages/OrganizationsPage";
 import { CampaignsPage } from "./pages/CampaignsPage";
@@ -148,6 +152,8 @@ export function App({ auth }: { auth: AuthClient }) {
             <Route path="/rules" element={<RulesPage />} />
             <Route path="/campaigns" element={<CampaignsPage />} />
             <Route path="/check" element={<CheckPage />} />
+            <Route path="/overview" element={<OverviewPage />} />
+            <Route path="/users" element={<UsersPage />} />
             <Route path="/structure" element={<OrganizationsPage />} />
             <Route path="/access" element={<AccessPage />} />
             <Route path="/audit" element={<AuditPage />} />
@@ -271,7 +277,7 @@ function Centered({ children }: { children: ReactNode }) {
 }
 
 function Shell({ children }: { children: ReactNode }) {
-  const { me, auth, api } = usePortal();
+  const { me, auth, api, organizations } = usePortal();
   const { t } = useI18n();
   const { pathname } = useLocation();
   const [googleConfigured, setGoogleConfigured] = useState(false);
@@ -287,6 +293,8 @@ function Shell({ children }: { children: ReactNode }) {
     { to: "/campaigns", label: t("nav.campaigns"), icon: <MegaphoneRegular /> },
   ];
   const adminLinks = [
+    { to: "/overview", label: t("nav.overview"), icon: <DataPieRegular /> },
+    ...(me.isOwner || organizations.some((o) => atLeast(o.role, "Admin")) ? [{ to: "/users", label: t("nav.users"), icon: <PeopleRegular /> }] : []),
     { to: "/check", label: t("nav.check"), icon: <PersonSearchRegular /> },
     { to: "/structure", label: t("nav.organizations"), icon: <BuildingMultipleRegular /> },
     { to: "/access", label: t("nav.access"), icon: <PersonKeyRegular /> },

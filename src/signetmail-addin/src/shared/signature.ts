@@ -11,6 +11,16 @@ export interface RenderedSignature {
   html: string;
   text: string;
   hash: string;
+  /** HTML z vdelanimi slikami (cid:), če jih strežnik ponudi; html ostane rezerva. */
+  embeddedHtml?: string | null;
+  images?: SignatureImage[] | null;
+}
+
+/** Vdelana slika: contentId je ime priloge, na katero kaže cid: v embeddedHtml. */
+export interface SignatureImage {
+  contentId: string;
+  contentType: string;
+  base64: string;
 }
 
 export interface AddinConfig {
@@ -49,7 +59,7 @@ export function kindFromComposeType(composeType: string | undefined): SignatureK
 
 export function buildSignatureUrl(apiBaseUrl: string, kind: SignatureKind): string {
   const base = apiBaseUrl.endsWith("/") ? apiBaseUrl : `${apiBaseUrl}/`;
-  return new URL(`api/v1/signature?kind=${kind}`, base).toString();
+  return new URL(`api/v1/signature?kind=${kind}&images=embed`, base).toString();
 }
 
 export class SignatureApiError extends Error {
@@ -71,7 +81,8 @@ export async function fetchSignature(
   kind: SignatureKind,
   accessToken?: string,
 ): Promise<RenderedSignature> {
-  const headers: Record<string, string> = { Accept: "application/json" };
+  // X-SignetMail-Client: portal tako pokaže, kdo podpis dobiva prek add-ina (pregled uvedbe).
+  const headers: Record<string, string> = { Accept: "application/json", "X-SignetMail-Client": "addin" };
   if (accessToken) {
     headers.Authorization = `Bearer ${accessToken}`;
   } else if (config.devAuth) {
@@ -166,6 +177,9 @@ export interface ResolvedSignature {
   hash: string;
   fromCache: boolean;
   error?: string;
+  /** Samo pri svežem podpisu (predpomnilnik hrani le povezano različico). */
+  embeddedHtml?: string;
+  images?: SignatureImage[];
 }
 
 /**
@@ -180,7 +194,12 @@ export async function resolveSignature(
   try {
     const fresh = await load();
     return {
-      signature: { html: fresh.html, hash: fresh.hash, fromCache: false },
+      signature: {
+        html: fresh.html,
+        hash: fresh.hash,
+        fromCache: false,
+        ...(fresh.embeddedHtml && fresh.images?.length ? { embeddedHtml: fresh.embeddedHtml, images: fresh.images } : {}),
+      },
       cache: withCached(cache, kind, fresh),
     };
   } catch (error) {

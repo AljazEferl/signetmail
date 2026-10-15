@@ -12,7 +12,7 @@ SignetMail writes text into every outgoing e-mail, so a compromise would let an 
 | **Reverse proxy** | Automatic HTTPS (Let's Encrypt), HSTS, request bodies limited to 2 MB, `Server` header hidden, `/dev` paths blocked, optional IP allow-list for the portal (`PORTAL_ALLOWED_IPS`). |
 | **Application** | Content Security Policy for the portal (no inline scripts), `X-Frame-Options: DENY`, `nosniff`, strict referrer policy, `no-store` for API responses, rate limiting (600/min per IP, 120/min on public paths), header and body size limits, `/health` that leaks nothing. |
 | **Templates** | Output is always HTML-encoded; Liquid is sandboxed with step and nesting limits and no ranges; scripts, event handlers and `javascript:` are rejected; images are PNG/JPEG/GIF by content (no SVG); banner and destination addresses must be `https`. |
-| **Data** | Database access only through parameterised queries; campaign destinations are stored server-side (no open redirect); statistics are aggregate only. |
+| **Data** | Database access only through parameterised queries; campaign destinations are stored server-side (no open redirect); campaign statistics are aggregate only; for the rollout overview the server keeps, per person and channel (add-in, agent), only the time and client version of the last delivered signature (deleted after 180 days). |
 | **Identity** | Entra ID sign-in, certificate (not secret) for Graph, role-based access with an approval step for publishing, immutable version history, audit log of every change. |
 | **Backups** | Encrypted (AES-256) before leaving the server, sent to a private repository with a write-only-to-that-repo deploy key. |
 

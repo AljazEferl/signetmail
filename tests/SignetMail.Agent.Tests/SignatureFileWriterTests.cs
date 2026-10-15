@@ -12,6 +12,24 @@ public sealed class SignatureFileWriterTests : IDisposable
         new("default", SignatureKind.New, "<b>Špela</b>", "Špela\nFinance", "abc");
 
     [Fact]
+    public void Embedded_images_go_to_the_files_folder_next_to_the_htm()
+    {
+        var writer = new SignatureFileWriter(_directory);
+        var name = "0123456789abcdef0123456789abcdef.png";
+        var signature = Signature with
+        {
+            Html = "<img src=\"https://x/uploads/" + name + "\">",
+            EmbeddedHtml = "<img src=\"cid:" + name + "\">",
+            Images = [new SignatureImage(name, "image/png", Convert.ToBase64String([1, 2, 3]))],
+        };
+
+        var paths = writer.Write("SignetMail Reply", signature);
+
+        Assert.Contains("src=\"SignetMail%20Reply_files/" + name + "\"", File.ReadAllText(paths[0]));
+        Assert.Equal(new byte[] { 1, 2, 3 }, File.ReadAllBytes(Path.Combine(_directory, "SignetMail Reply_files", name)));
+    }
+
+    [Fact]
     public void Writes_htm_txt_and_rtf_with_correct_encodings()
     {
         var writer = new SignatureFileWriter(_directory);

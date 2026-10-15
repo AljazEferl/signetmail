@@ -35,6 +35,12 @@ public sealed class SignetMailOptions
     /// </summary>
     public bool MultiTenant { get; set; }
 
+    /// <summary>
+    /// Slike s tega strežnika (logotipi) add-in in agent vdelata v sporočilo, da jih prejemnik vidi brez klika
+    /// "prenesi slike". Izklop = vedno povezane slike.
+    /// </summary>
+    public bool EmbedImages { get; set; } = true;
+
     /// <summary>Mapa s predlogami, relativno na content root.</summary>
     public string TemplatesPath { get; set; } = "templates";
 
