@@ -227,7 +227,7 @@ function bodyFor(lang) {
     .replace(/(<a id="lang-sl"[^>]*?)\s*aria-current="true"/, "$1")
     .replace(/<a id="lang-sl"/, `<a id="lang-sl"${lang === "sl" ? ' aria-current="true"' : ""}`)
     .replace(/<a id="lang-en"/, `<a id="lang-en"${lang === "en" ? ' aria-current="true"' : ""}`);
-  body = body.replaceAll("__L__", lang).replace("__BMC_CLASS__", cfg.buyMeACoffee ? "" : "hidden").replace("__BMC__", cfg.buyMeACoffee ? `https://buymeacoffee.com/${cfg.buyMeACoffee}` : "#");
+  body = body.replaceAll("__L__", lang).replace("__BMC_CLASS__", cfg.buyMeACoffee ? "" : "hidden").replaceAll("__CMP__", lang === "sl" ? "/primerjava/" : "/en/compare/").replace("__BMC__", cfg.buyMeACoffee ? `https://buymeacoffee.com/${cfg.buyMeACoffee}` : "#");
   return `${body}\n${copyScript}\n${demoScript}`;
 }
 
@@ -267,6 +267,56 @@ writeFileSync(
     .replace("__SPONSORS__", sponsors),
 );
 
+// Primerjava (/primerjava/ in /en/compare/): SL besedilo v HTML, EN slovar v <script type="application/json" id="en-dict">.
+const cmpSource = readFileSync(resolve(here, "compare.html"), "utf8");
+const cmpEn = JSON.parse(cmpSource.match(/<script type="application\/json" id="en-dict">([\s\S]*?)<\/script>/)[1]);
+const cmpBody = cmpSource.replace(/<script type="application\/json" id="en-dict">[\s\S]*?<\/script>\s*/, "");
+const cmpMeta = {
+  sl: { path: "/primerjava/", home: "/", title: "SignetMail v primerjavi: CodeTwo, Exclaimer, Signature 365", description: "Primerjava cen in funkcij orodij za e-poštne podpise: SignetMail, CodeTwo, Exclaimer in Signature 365. Izračun letnega stroška, podatki z javnih strani ponudnikov, pošteno o tem, kdaj je boljše izbrati drugega.", locale: "sl_SI" },
+  en: { path: "/en/compare/", home: "/en/", title: "SignetMail compared: CodeTwo, Exclaimer, Signature 365", description: "Prices and features of e-mail signature tools compared: SignetMail, CodeTwo, Exclaimer and Signature 365. Yearly cost calculator, data from the vendors' public pages, and plainly when to choose someone else.", locale: "en_US" },
+};
+function cmpPage(lang) {
+  const m = cmpMeta[lang];
+  const url = `${ORIGIN}${m.path}`;
+  const head = `<title>${esc(m.title)}</title>
+<meta name="description" content="${attr(m.description)}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0b1624">
+<link rel="canonical" href="${url}">
+<link rel="alternate" hreflang="sl" href="${ORIGIN}/primerjava/">
+<link rel="alternate" hreflang="en" href="${ORIGIN}/en/compare/">
+<link rel="alternate" hreflang="x-default" href="${ORIGIN}/primerjava/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SignetMail">
+<meta property="og:title" content="${attr(m.title)}">
+<meta property="og:description" content="${attr(m.description)}">
+<meta property="og:url" content="${url}">
+<meta property="og:locale" content="${m.locale}">
+<meta property="og:image" content="${ORIGIN}/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>${faces.join("\n")}</style>`;
+  let html = cmpBody.replace(ELEMENT, (whole, tag, before, key, after, inner) => {
+    if (lang === "sl") return whole;
+    const value = cmpEn[key];
+    return value === undefined ? whole : `<${tag}${before}data-i="${key}"${after}>${value}</${tag}>`;
+  });
+  if (lang === "en") html = html.replace('aria-label="Tabela primerjave"', 'aria-label="Comparison table"');
+  html = html
+    .replace("__HEAD__", head)
+    .replaceAll("__L__", lang)
+    .replaceAll("__HOME__", m.home)
+    .replace(/<a href="\/primerjava\/" id="lang-sl"/, `<a href="/primerjava/" id="lang-sl"${lang === "sl" ? ' aria-current="true"' : ""}`)
+    .replace(/<a href="\/en\/compare\/" id="lang-en"/, `<a href="/en/compare/" id="lang-en"${lang === "en" ? ' aria-current="true"' : ""}`);
+  return html;
+}
+mkdirSync(resolve(outDir, "primerjava"), { recursive: true });
+mkdirSync(resolve(outDir, "en/compare"), { recursive: true });
+writeFileSync(resolve(outDir, "primerjava/index.html"), cmpPage("sl"));
+writeFileSync(resolve(outDir, "en/compare/index.html"), cmpPage("en"));
+
 const staticDir = resolve(here, "static");
 if (existsSync(staticDir)) cpSync(staticDir, outDir, { recursive: true });
 
@@ -279,6 +329,7 @@ writeFileSync(
   `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${["/", "/en/"].map((p) => `  <url>\n    <loc>${ORIGIN}${p}</loc>\n${alternates("    ")}\n  </url>`).join("\n")}
+${[["/primerjava/", "/primerjava/"], ["/en/compare/", "/primerjava/"]].map(([p]) => `  <url>\n    <loc>${ORIGIN}${p}</loc>\n    <xhtml:link rel="alternate" hreflang="sl" href="${ORIGIN}/primerjava/"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${ORIGIN}/en/compare/"/>\n  </url>`).join("\n")}
 </urlset>
 `,
 );

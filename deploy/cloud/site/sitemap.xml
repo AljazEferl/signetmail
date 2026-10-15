@@ -12,4 +12,14 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://signetmail.si/"/>
   </url>
+  <url>
+    <loc>https://signetmail.si/primerjava/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/primerjava/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/compare/"/>
+  </url>
+  <url>
+    <loc>https://signetmail.si/en/compare/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/primerjava/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/compare/"/>
+  </url>
 </urlset>
