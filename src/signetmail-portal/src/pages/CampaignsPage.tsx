@@ -245,7 +245,7 @@ function CampaignDialog({ campaign, onClose, onSaved }: { campaign: Campaign | "
   const upload = async (file: File | undefined) => {
     if (!file || !organizationId) return;
     try {
-      const { url } = await api.uploadLogo(organizationId, file);
+      const { url } = await api.uploadImage(file, "banner");
       set({ bannerUrl: url });
       notify(t("campaigns.uploaded"));
     } catch (error) {

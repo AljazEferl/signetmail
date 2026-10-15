@@ -104,6 +104,7 @@ public static partial class PortalEndpoints
         MapGoogle(portal);
         MapConnections(portal);
         MapOverview(portal);
+        MapImages(portal);
     }
 
     // ---------------------------------------------------------------- pomožno
@@ -367,6 +368,7 @@ public static partial class PortalEndpoints
         }
 
         var name = await LogoUploads.SaveAsync(LogoUploads.Directory(options, environment), data, kind.Extension, ct);
+        await RememberImageAsync(db, name, $"{organization.Name} logo", "logo", data.Length, Actor(access), ct);
         db.AddAudit(Actor(access), "organization.logo", "Organization", id, id, $"Uploaded logo for {organization.Name} ({name})");
         await db.SaveChangesAsync(ct);
 

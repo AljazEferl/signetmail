@@ -355,3 +355,15 @@ export interface UserRow {
 }
 
 export type UserFilter = "" | "nosignature" | "inactive";
+
+/** Slika v knjižnici. */
+export interface LibraryImage {
+  id: string;
+  url: string;
+  fileName: string;
+  originalName: string | null;
+  kind: "image" | "banner" | "logo";
+  size: number;
+  uploadedUtc: string;
+  uploadedBy: string;
+}

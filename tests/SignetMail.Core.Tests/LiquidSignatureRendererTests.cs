@@ -174,4 +174,21 @@ public sealed class LiquidSignatureRendererTests
 
         Assert.Equal("[][][]", result.Html);
     }
+
+    [Fact]
+    public void Disclaimer_keeps_line_breaks_and_vcard_contains_directory_data()
+    {
+        var renderer = new LiquidSignatureRenderer();
+        var compiled = renderer.Compile(new SignatureTemplateSource { Id = "d", NewHtml = "<p>{{ org.disclaimer | escape | newline_to_br }}</p>", NewText = "x" });
+        var user = new UserProfile { Id = "1", UserPrincipalName = "ana@primer.si", DisplayName = "Ana Novak", GivenName = "Ana", Surname = "Novak", City = "Maribor", Mail = "ana@primer.si" };
+        var html = renderer.RenderAsync(compiled, SignatureKind.New, user, new Dictionary<string, string> { ["disclaimer"] = "Prva vrstica\nDruga <vrstica>" }).AsTask().Result.Html;
+
+        Assert.Contains("Prva vrstica<br", html);
+        Assert.Contains("&lt;vrstica&gt;", html);
+
+        var card = SignetMail.Core.Rendering.VcardWriter.Write(user, new Dictionary<string, string> { ["name"] = "Primer, d.o.o." });
+        Assert.Contains("N:Novak;Ana;;;", card);
+        Assert.Contains("ORG:Primer\\, d.o.o.", card);
+        Assert.Contains("ADR;TYPE=WORK:;;;Maribor;;;", card);
+    }
 }

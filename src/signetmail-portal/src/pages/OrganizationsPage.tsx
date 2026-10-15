@@ -12,6 +12,7 @@ import {
   Input,
   Select,
   Subtitle2,
+  Textarea,
 } from "@fluentui/react-components";
 import { AddRegular, ArrowUploadRegular, DeleteRegular, SaveRegular } from "@fluentui/react-icons";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -22,13 +23,20 @@ import { atLeast, buildTree, flattenTree, roleLabelKeys, slugify } from "../lib/
 import type { Organization } from "../lib/types";
 
 /** Znana polja organizacije (org.* v predlogah); dodati je mogoče tudi poljubna. */
-const knownFields: { key: string; label: MessageKey; hint?: MessageKey; rawHint?: string }[] = [
+const knownFields: { key: string; label: MessageKey; hint?: MessageKey; rawHint?: string; multiline?: boolean }[] = [
   { key: "name", label: "organizations.field.name" },
   { key: "address", label: "organizations.field.address" },
   { key: "website", label: "organizations.field.website", hint: "organizations.field.websiteHint" },
   { key: "websiteUrl", label: "organizations.field.websiteUrl", rawHint: "https://www.primer.si" },
   { key: "logoUrl", label: "organizations.field.logoUrl", hint: "organizations.field.logoUrlHint" },
   { key: "accentColor", label: "organizations.field.accentColor", hint: "organizations.field.accentColorHint" },
+  { key: "phone", label: "organizations.field.phone", rawHint: "+386 2 300 50 00" },
+  { key: "linkedinUrl", label: "organizations.field.linkedin", rawHint: "https://www.linkedin.com/company/…" },
+  { key: "facebookUrl", label: "organizations.field.facebook", rawHint: "https://www.facebook.com/…" },
+  { key: "instagramUrl", label: "organizations.field.instagram", rawHint: "https://www.instagram.com/…" },
+  { key: "youtubeUrl", label: "organizations.field.youtube", rawHint: "https://www.youtube.com/@…" },
+  { key: "xUrl", label: "organizations.field.x", rawHint: "https://x.com/…" },
+  { key: "disclaimer", label: "organizations.field.disclaimer", hint: "organizations.field.disclaimerHint", multiline: true },
 ];
 
 export function OrganizationsPage() {
@@ -191,6 +199,7 @@ function OrganizationEditor({ organization, onCreateChild, onDeleted }: { organi
             inherited={inherited[f.key]}
             disabled={!canEdit}
             onChange={(v) => setField(f.key, v)}
+            multiline={f.multiline}
             extra={
               f.key === "logoUrl" && canEdit ? (
                 <>
@@ -271,6 +280,7 @@ function FieldRow({
   onChange,
   onRemove,
   extra,
+  multiline,
 }: {
   label: string;
   code: string;
@@ -281,6 +291,7 @@ function FieldRow({
   onChange: (value: string) => void;
   onRemove?: () => void;
   extra?: ReactNode;
+  multiline?: boolean;
 }) {
   const { t } = useI18n();
   return (
@@ -291,7 +302,11 @@ function FieldRow({
           {`{{ ${code} }}`}
         </Caption1>
       </div>
-      <Input value={value} disabled={disabled} placeholder={inherited || hint || ""} onChange={(_, d) => onChange(d.value)} />
+      {multiline ? (
+        <Textarea value={value} disabled={disabled} placeholder={inherited || hint || ""} resize="vertical" rows={3} onChange={(_, d) => onChange(d.value)} />
+      ) : (
+        <Input value={value} disabled={disabled} placeholder={inherited || hint || ""} onChange={(_, d) => onChange(d.value)} />
+      )}
       {extra ? (
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>{extra}</div>
       ) : onRemove && !disabled ? (

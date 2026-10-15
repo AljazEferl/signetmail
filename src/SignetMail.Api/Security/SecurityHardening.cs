@@ -56,7 +56,7 @@ public static class SecurityHardening
             limiter.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(http =>
             {
                 var ip = http.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-                var anonymous = http.Request.Path.StartsWithSegments("/c") || http.Request.Path.StartsWithSegments("/uploads");
+                var anonymous = http.Request.Path.StartsWithSegments("/c") || http.Request.Path.StartsWithSegments("/uploads") || http.Request.Path.StartsWithSegments("/vcard");
                 return RateLimitPartition.GetFixedWindowLimiter(
                     anonymous ? $"anon:{ip}" : $"all:{ip}",
                     _ => new FixedWindowRateLimiterOptions

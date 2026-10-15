@@ -138,6 +138,7 @@ A safe order that avoids double signatures and gaps:
 ## Good practice
 
 - Keep one design per brand and use **rules** to choose it, rather than copying signatures for each department.
-- Put legal text (disclaimers) in an organization **custom field** so Legal updates it in one place.
+- Put legal text in the organization's **Disclaimer** field so Legal updates it in one place; the editor's *Disclaimer* snippet adds it to a signature.
+- Upload logos and banners in **Images** and copy their address; uploaded images are embedded in messages, so recipients see them immediately.
 - Always publish with a meaningful comment.
 - Test with people who lack a phone number, title or department.

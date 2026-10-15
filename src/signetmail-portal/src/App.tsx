@@ -31,6 +31,7 @@ import {
   PeopleTeamRegular,
   DataPieRegular,
   PeopleRegular,
+  ImageMultipleRegular,
 } from "@fluentui/react-icons";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
@@ -47,6 +48,7 @@ import { ConnectionsPage } from "./pages/ConnectionsPage";
 import { CheckPage } from "./pages/CheckPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { UsersPage } from "./pages/UsersPage";
+import { ImagesPage } from "./pages/ImagesPage";
 import { EditorPage } from "./pages/EditorPage";
 import { OrganizationsPage } from "./pages/OrganizationsPage";
 import { CampaignsPage } from "./pages/CampaignsPage";
@@ -154,6 +156,7 @@ export function App({ auth }: { auth: AuthClient }) {
             <Route path="/check" element={<CheckPage />} />
             <Route path="/overview" element={<OverviewPage />} />
             <Route path="/users" element={<UsersPage />} />
+            <Route path="/images" element={<ImagesPage />} />
             <Route path="/structure" element={<OrganizationsPage />} />
             <Route path="/access" element={<AccessPage />} />
             <Route path="/audit" element={<AuditPage />} />
@@ -291,6 +294,7 @@ function Shell({ children }: { children: ReactNode }) {
     { to: "/", label: t("nav.signatures"), icon: <DocumentSignatureRegular /> },
     { to: "/rules", label: t("nav.rules"), icon: <FlowRegular /> },
     { to: "/campaigns", label: t("nav.campaigns"), icon: <MegaphoneRegular /> },
+    { to: "/images", label: t("nav.images"), icon: <ImageMultipleRegular /> },
   ];
   const adminLinks = [
     { to: "/overview", label: t("nav.overview"), icon: <DataPieRegular /> },

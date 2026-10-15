@@ -26,7 +26,7 @@
 	respond @portalBlocked "Forbidden" 403
 
 	# Portal in API ne sodijo v iskalnike; dokumentacija (/docs/) ostane indeksirana.
-	@private path /portal/* /api/* /c/* /uploads/* /mcp /mcp/*
+	@private path /portal/* /api/* /c/* /uploads/* /vcard/* /mcp /mcp/*
 	header @private X-Robots-Tag "noindex, nofollow"
 
 	# Razvojne poti v produkciji ne obstajajo; za vsak slučaj jih proxy ne spusti.

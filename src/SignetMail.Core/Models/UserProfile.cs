@@ -33,6 +33,9 @@ public sealed record UserProfile
     public string? State { get; init; }
     public string? Country { get; init; }
 
+    /// <summary>Javna povezava na vizitko (.vcf); nastavi jo strežnik ob izrisu podpisa (ne pride iz imenika).</summary>
+    public string? VcardUrl { get; init; }
+
     /// <summary>extensionAttribute1–15 iz AD, ključi "ext1" … "ext15".</summary>
     public IReadOnlyDictionary<string, string> Extensions { get; init; } = new Dictionary<string, string>();
 

@@ -355,3 +355,18 @@ public sealed class ClientActivity : ITenantOwned
     public DateTime LastSeenUtc { get; set; }
     public string? ClientVersion { get; set; }
 }
+
+/// <summary>Slika v knjižnici (logotip, pasica, druga slika za podpise). Datoteka je v mapi uploads pod imenom-hashem.</summary>
+public sealed class UploadedImage : ITenantOwned
+{
+    public Guid TenantId { get; set; }
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    /// <summary>Ime datoteke (vsebinski hash + končnica), del javnega naslova /uploads/&lt;ime&gt;.</summary>
+    public string FileName { get; set; } = "";
+    public string? OriginalName { get; set; }
+    public string Kind { get; set; } = "image";
+    public long Size { get; set; }
+    public DateTime UploadedUtc { get; set; }
+    public string UploadedBy { get; set; } = "";
+}

@@ -37,6 +37,7 @@ Read from Microsoft Entra ID.
 | `user.city` | City | Ljubljana |
 | `user.state` | State or province | |
 | `user.country` | Country | Slovenia |
+| `user.vcardUrl` | Public link to the person's contact card (.vcf), for an "Add to contacts" link | https://…/vcard/… |
 | `user.ext.ext1` … `user.ext.ext15` | Extension attributes 1–15 | any text |
 
 Extension attributes are the place for data that has no standard field — for example a second language title, a licence number or a direct-dial extension. Fill them in Entra ID / Active Directory (`extensionAttribute1…15`) and use `{{ user.ext.ext3 }}`.
@@ -55,6 +56,9 @@ Set in the portal under [Organizations](organizations.md) and inherited down the
 | `org.websiteUrl` | Website (link) |
 | `org.logoUrl` | Logo address (`https://…`) |
 | `org.accentColor` | Accent colour, for example `#0f766e` |
+| `org.phone` | Company phone |
+| `org.linkedinUrl`, `org.facebookUrl`, `org.instagramUrl`, `org.youtubeUrl`, `org.xUrl` | Social profile links |
+| `org.disclaimer` | Disclaimer (legal notice); use `{{ org.disclaimer \| escape \| newline_to_br }}` to keep line breaks |
 | `org.<yourField>` | Any custom field you added |
 
 ## Conditions

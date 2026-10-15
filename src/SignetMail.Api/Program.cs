@@ -122,6 +122,7 @@ builder.Services.AddHostedService<SignetMail.Api.Activity.ClientActivityFlusher>
 builder.Services.AddHostedService<SignetMail.Api.Licensing.LicenseUsageFlusher>();
 builder.Services.AddHttpClient();
 builder.Services.AddHostedService<SignetMail.Api.Telemetry.TelemetryService>();
+builder.Services.AddSingleton<VcardLinks>();
 builder.Services.AddSingleton<SignatureService>();
 builder.Services.AddScoped<SignetMail.Api.Mcp.ApiTokenService>();
 builder.Services.AddScoped<SignetMail.Api.Mcp.McpServer>();
@@ -359,6 +360,7 @@ app.MapGet("/portal/config.json", (IOptions<SignetMailOptions> options) =>
 
 app.MapAddin(devAuthEnabled);
 app.MapUploads();
+VcardLinks.Map(app);
 
 // SPA: vse poti pod /portal/, ki niso datoteke, vrnejo index.html (usmerjanje v brskalniku).
 app.MapFallbackToFile("portal/{*path:nonfile}", "portal/index.html");

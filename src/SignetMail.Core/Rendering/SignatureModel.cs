@@ -43,6 +43,7 @@ internal static class SignatureModel
             ["postalCode"] = Clean(user.PostalCode),
             ["state"] = Clean(user.State),
             ["country"] = Clean(user.Country),
+            ["vcardUrl"] = Clean(user.VcardUrl),
             ["ext"] = ext,
         };
     }

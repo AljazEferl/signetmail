@@ -116,6 +116,13 @@ public sealed partial class DatabaseInitializer(
                   "LastSeenUtc" timestamp with time zone NOT NULL, "ClientVersion" character varying(64) NULL,
                   PRIMARY KEY ("TenantId", "Upn", "Channel"))
                 """,
+                """
+                CREATE TABLE IF NOT EXISTS "Images" (
+                  "Id" uuid NOT NULL PRIMARY KEY, "TenantId" uuid NOT NULL, "FileName" character varying(64) NOT NULL,
+                  "OriginalName" character varying(200) NULL, "Kind" character varying(16) NOT NULL, "Size" bigint NOT NULL,
+                  "UploadedUtc" timestamp with time zone NOT NULL, "UploadedBy" text NOT NULL)
+                """,
+                """CREATE UNIQUE INDEX IF NOT EXISTS "IX_Images_TenantId_FileName" ON "Images" ("TenantId", "FileName")""",
             ]
             :
             [
@@ -159,6 +166,12 @@ public sealed partial class DatabaseInitializer(
                   "TenantId" TEXT NOT NULL, "Upn" TEXT NOT NULL, "Channel" TEXT NOT NULL, "LastSeenUtc" TEXT NOT NULL,
                   "ClientVersion" TEXT NULL, CONSTRAINT "PK_ClientActivity" PRIMARY KEY ("TenantId", "Upn", "Channel"))
                 """,
+                """
+                CREATE TABLE IF NOT EXISTS "Images" (
+                  "Id" TEXT NOT NULL CONSTRAINT "PK_Images" PRIMARY KEY, "TenantId" TEXT NOT NULL, "FileName" TEXT NOT NULL,
+                  "OriginalName" TEXT NULL, "Kind" TEXT NOT NULL, "Size" INTEGER NOT NULL, "UploadedUtc" TEXT NOT NULL, "UploadedBy" TEXT NOT NULL)
+                """,
+                """CREATE UNIQUE INDEX IF NOT EXISTS "IX_Images_TenantId_FileName" ON "Images" ("TenantId", "FileName")""",
             ];
 
         foreach (var statement in statements)

@@ -31,6 +31,7 @@ import type {
   Overview,
   UserRow,
   UserFilter,
+  LibraryImage,
 } from "./types";
 
 export class ApiError extends Error {
@@ -127,6 +128,18 @@ export class PortalApi {
     const response = await this.fetchFn(`/api/portal/organizations/${id}/logo`, { method: "POST", headers, body: file });
     if (!response.ok) throw new ApiError(await errorMessage(response), response.status);
     return (await response.json()) as { url: string };
+  }
+
+  images = () => this.request<LibraryImage[]>("GET", "/images");
+  deleteImage = (id: string) => this.request<void>("DELETE", `/images/${id}`);
+
+  /** Naloži sliko v knjižnico (PNG, JPEG ali GIF, do 1 MB). Telo je sama slika. */
+  async uploadImage(file: File, kind: "image" | "banner" = "image"): Promise<LibraryImage> {
+    const headers: Record<string, string> = { Accept: "application/json", ...(await this.auth.headers()), "Content-Type": file.type };
+    const url = `/api/portal/images?kind=${kind}&name=${encodeURIComponent(file.name)}`;
+    const response = await this.fetchFn(url, { method: "POST", headers, body: file });
+    if (!response.ok) throw new ApiError(await errorMessage(response), response.status);
+    return (await response.json()) as LibraryImage;
   }
 
   templates = (organizationId: string) => this.request<TemplateSummary[]>("GET", `/organizations/${organizationId}/templates`);

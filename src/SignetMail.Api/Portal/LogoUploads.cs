@@ -70,6 +70,29 @@ public static partial class LogoUploads
         return name;
     }
 
+    /// <summary>Prebere sliko iz telesa zahtevka (največ <see cref="MaxBytes"/>) in preveri vrsto po vsebini.</summary>
+    public static async Task<(byte[] Data, string Extension, string? Error, int Status)> ReadImageAsync(HttpRequest request, CancellationToken ct)
+    {
+        if (request.ContentType?.StartsWith("image/", StringComparison.OrdinalIgnoreCase) != true)
+        {
+            return ([], "", "Pošljite sliko (Content-Type image/png, image/jpeg ali image/gif).", 415);
+        }
+
+        if (request.ContentLength > MaxBytes) return ([], "", "Slika je prevelika (največ 1 MB).", 413);
+
+        using var buffer = new MemoryStream();
+        var chunk = new byte[16 * 1024];
+        int read;
+        while ((read = await request.Body.ReadAsync(chunk, ct)) > 0)
+        {
+            buffer.Write(chunk, 0, read);
+            if (buffer.Length > MaxBytes) return ([], "", "Slika je prevelika (največ 1 MB).", 413);
+        }
+
+        var data = buffer.ToArray();
+        return Detect(data) is { } kind ? (data, kind.Extension, null, 200) : ([], "", "Podprti so samo PNG, JPEG in GIF.", 415);
+    }
+
     public static void MapUploads(this WebApplication app)
     {
         // Javno, brez prijave: logotip v podpisu naloži prejemnik pošte. Ime je hash, zato je vsebina nespremenljiva.
