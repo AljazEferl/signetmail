@@ -106,10 +106,34 @@ Switching from Outlook, CodeTwo or Signature 365? Use **Import existing signatur
 1. **Paste** the signature (copy from a sent e-mail with Ctrl+C and paste with Ctrl+V), or paste its HTML, or **Load .htm file**.
 2. Choose the **organization** and **whose signature it is** (the person whose name, phone and e-mail are in it). Empty means you.
 3. **Convert.** SignetMail finds that person's data in the signature and replaces it with variables (`{{ user.displayName }}`, `{{ user.mail }}` …). It shows what was replaced and how many times, and a preview.
-4. Read **Please check**: dangerous content (scripts, event handlers) is removed for safety; elements unsupported in e-mail are dropped; unrecognised placeholders from other products remain as plain text; data that was not found is listed.
+4. Read **Please check**: dangerous content (scripts, event handlers) is removed for safety; elements unsupported in e-mail are dropped; placeholders from other products are converted (see [below](#placeholders-from-other-products)); unknown ones remain as plain text; data that was not found is listed.
 5. Name it and click **Create draft**. The result is only a **draft**; an Admin publishes it after review.
 
 If no personal data is recognised, everyone would get the same text — double-check that you picked the right sample person.
+
+### Placeholders from other products
+
+Placeholders from other signature products are converted to SignetMail variables automatically:
+
+| Product | Example | Becomes |
+|---|---|---|
+| Signature 365 | `{{FirstName}}`, `{{Title}}`, `{{City}}`, `{{CustomAttribute3}}` | `{{ user.givenName }}`, `{{ user.jobTitle }}`, `{{ user.city }}`, `{{ user.ext.ext3 }}` |
+| CodeTwo, Exclaimer | `{First name}`, `{Mobile}`, `{RT}…{/RT}` | `{{ user.givenName }}`, `{{ user.mobilePhone }}`, `{% if … %}…{% endif %}` |
+| Exchange transport rule | `%%DisplayName%%`, `%%WindowsEmailAddress%%`, `%%StateOrProvince%%` | `{{ user.displayName }}`, `{{ user.mail }}`, `{{ user.state }}` |
+| Others | `%Name%`, `##Phone##`, `<<Email>>`, `[[Department]]` | the matching `user.*` variable |
+
+Recognised names include display name, first and last name, title, department, company, office, phone, mobile, fax, e-mail, street, postcode, city, state, country and extension/custom attributes 1–15. Anything else is listed under **Please check** and left as text.
+
+## Moving from another product
+
+A safe order that avoids double signatures and gaps:
+
+1. **Install SignetMail** and connect the directory, but do not deploy the add-in yet.
+2. **Import** each signature design (one per brand or company), check the preview for several people and publish.
+3. **Recreate rules** in [Rules](rules.md) (who gets which signature) and confirm the result in **Who gets which signature**.
+4. **Pilot:** deploy the add-in to a small group and remove that group from the old product's assignment.
+5. **Switch everyone:** deploy the add-in to all users, then turn off the old product: remove its add-in, its Exchange connector or transport rules (server-side products route mail through their own service), and its signature files on PCs.
+6. Keep the old product's export until you have checked a few messages from every company.
 
 ## Good practice
 

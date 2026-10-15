@@ -125,7 +125,7 @@ public sealed class SignatureImporterTests
         Assert.Contains("{% if user.businessPhone %}Phone: {{ user.businessPhone }}{% endif %}", result.Html);
         Assert.Contains("{% if user.mobilePhone %}<b>Mobile:</b> <a href=\"tel:{{ user.mobilePhone | replace: ' ', '' }}\">{{ user.mobilePhone }}</a><br>{% endif %}", result.Html);
         Assert.Contains("<a href=\"mailto:{{ user.mail }}\">{{ user.mail }}</a>", result.Html);
-        Assert.Contains(result.Notes, n => n is { Code: "unrecognized", Detail: "{Fax}" });
+        Assert.Contains("{{ user.fax }}", result.Html);
         Assert.DoesNotContain("{RT}", result.Html);
         Assert.DoesNotContain("{/RT}", result.Html);
     }
@@ -151,5 +151,53 @@ public sealed class SignatureImporterTests
 
         var plain = SignatureImporter.Convert("<td>Jana Horvat, Direktor</td>");
         Assert.Contains(plain.Notes, n => n.Code == "noVariables");
+    }
+
+    [Fact]
+    public void Signature365_double_brace_tokens_become_variables()
+    {
+        var result = SignatureImporter.Convert("<p><b>{{DisplayName}}</b><br>{{Title}}<br>{{StreetAddress}}, {{PostalCode}} {{City}}<br>{{Country}}<br>{{CustomAttribute3}}<br>{{Unknown}}</p>");
+
+        Assert.Contains("{{ user.displayName }}", result.Html);
+        Assert.Contains("{{ user.jobTitle }}", result.Html);
+        Assert.Contains("{{ user.streetAddress }}", result.Html);
+        Assert.Contains("{{ user.postalCode }} {{ user.city }}", result.Html);
+        Assert.Contains("{{ user.country }}", result.Html);
+        Assert.Contains("{{ user.ext.ext3 }}", result.Html);
+        Assert.Contains("{{Unknown}}", result.Html);
+        Assert.Contains(result.Notes, n => n.Code == "unrecognized" && n.Detail == "{{Unknown}}");
+    }
+
+    [Fact]
+    public void Exchange_transport_rule_tokens_become_variables()
+    {
+        var result = SignatureImporter.Convert("<p>%%DisplayName%%<br>%%WindowsEmailAddress%%<br>%%StateOrProvince%%<br>%%Fax%%</p>");
+
+        Assert.Contains("{{ user.displayName }}", result.Html);
+        Assert.Contains("{{ user.mail }}", result.Html);
+        Assert.Contains("{{ user.state }}", result.Html);
+        Assert.Contains("{{ user.fax }}", result.Html);
+        Assert.DoesNotContain("%%", result.Html);
+    }
+
+    [Fact]
+    public void Existing_liquid_variables_are_left_alone()
+    {
+        var result = SignatureImporter.Convert("<p>{{ user.displayName }} {{ org.name }}</p>");
+
+        Assert.Contains("{{ user.displayName }} {{ org.name }}", result.Html);
+        Assert.DoesNotContain(result.Notes, n => n.Code == "unrecognized");
+    }
+
+    [Fact]
+    public void Address_fields_render()
+    {
+        var renderer = new LiquidSignatureRenderer();
+        var user = Ana with { StreetAddress = "Obrežna ulica 170", PostalCode = "2000", City = "Maribor", Country = "Slovenija", Fax = "+386 2 300 50 99" };
+        var compiled = renderer.Compile(new SignatureTemplateSource { Id = "t", NewHtml = "{{ user.streetAddress }}, {{ user.postalCode }} {{ user.city }}, {{ user.country }}", NewText = "F {{ user.fax }}" });
+        var signature = renderer.RenderAsync(compiled, SignatureKind.New, user, null).AsTask().Result;
+
+        Assert.Contains("Obrežna ulica 170, 2000 Maribor, Slovenija", signature.Html);
+        Assert.Contains("F +386 2 300 50 99", signature.Text);
     }
 }

@@ -5,6 +5,17 @@ export const en = {
   "check.submit": "Check",
   "check.resultPrefix": "Signature",
   "check.resultMiddle": "with data of the organization",
+  "check.none": "No rule with a published signature matches, so this person gets no signature.",
+  "check.rule": "Rule",
+  "check.ruleUnnamed": "Rule without description",
+  "check.priority": "priority {n}",
+  "check.signature": "Signature",
+  "check.organization": "Organization data",
+  "check.campaign": "Campaign",
+  "check.noCampaign": "none",
+  "check.new": "New e-mail",
+  "check.reply": "Reply and forward",
+  "check.sameReply": "Replies and forwards get the same signature.",
 };
 
 export const sl: Record<keyof typeof en, string> = {
@@ -13,4 +24,15 @@ export const sl: Record<keyof typeof en, string> = {
   "check.submit": "Preveri",
   "check.resultPrefix": "Podpis",
   "check.resultMiddle": "s podatki organizacije",
+  "check.none": "Nobeno pravilo z objavljenim podpisom se ne ujema, zato ta oseba nima podpisa.",
+  "check.rule": "Pravilo",
+  "check.ruleUnnamed": "Pravilo brez opisa",
+  "check.priority": "prioriteta {n}",
+  "check.signature": "Podpis",
+  "check.organization": "Podatki organizacije",
+  "check.campaign": "Kampanja",
+  "check.noCampaign": "brez",
+  "check.new": "Nov e-mail",
+  "check.reply": "Odgovor in posredovanje",
+  "check.sameReply": "Odgovori in posredovanja dobijo enak podpis.",
 };

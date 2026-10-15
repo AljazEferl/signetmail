@@ -58,19 +58,44 @@ export function CheckPage() {
       {result && (
         <div className="stack" style={{ maxWidth: 800 }}>
           <Subtitle2>{result.displayName}</Subtitle2>
-          {result.message ? (
+          {!result.templateSlug ? (
             <MessageBar intent="warning">
-              <MessageBarBody>{result.message}</MessageBarBody>
+              <MessageBarBody>{t("check.none")}</MessageBarBody>
             </MessageBar>
           ) : (
-            <Body1>
-              {t("check.resultPrefix")} <b>{result.templateName}</b> {t("check.resultMiddle")} <b>{result.organizationName}</b>.
-            </Body1>
+            <dl className="trace">
+              <dt>{t("check.rule")}</dt>
+              <dd>
+                {result.ruleName ?? t("check.ruleUnnamed")}
+                {result.rulePriority != null && <span className="muted"> · {t("check.priority", { n: result.rulePriority })}</span>}
+              </dd>
+              <dt>{t("check.signature")}</dt>
+              <dd>{result.templateName}</dd>
+              <dt>{t("check.organization")}</dt>
+              <dd>{result.organizationName}</dd>
+              <dt>{t("check.campaign")}</dt>
+              <dd>{result.campaignName ?? <span className="muted">{t("check.noCampaign")}</span>}</dd>
+            </dl>
           )}
           {result.html && (
-            <div className="preview-box">
-              <SignatureFrame html={result.html} minHeight={180} />
-            </div>
+            <>
+              <Body1>
+                <b>{t("check.new")}</b>
+              </Body1>
+              <div className="preview-box">
+                <SignatureFrame html={result.html} minHeight={180} />
+              </div>
+              <Body1>
+                <b>{t("check.reply")}</b>
+              </Body1>
+              {result.replyHtml ? (
+                <div className="preview-box">
+                  <SignatureFrame html={result.replyHtml} minHeight={120} />
+                </div>
+              ) : (
+                <Caption1 className="muted">{t("check.sameReply")}</Caption1>
+              )}
+            </>
           )}
         </div>
       )}

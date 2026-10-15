@@ -174,6 +174,11 @@ export interface Resolved {
   organizationName: string | null;
   html: string | null;
   message: string | null;
+  ruleName?: string | null;
+  rulePriority?: number | null;
+  campaignName?: string | null;
+  /** Podpis za odgovor/posredovanje, če se razlikuje od podpisa za nov e-mail. */
+  replyHtml?: string | null;
 }
 
 export interface AuditEntry {

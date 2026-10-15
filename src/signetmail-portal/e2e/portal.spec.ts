@@ -76,7 +76,8 @@ test("upravljanje podpisa od prijave do revizijske sledi", async ({ page }, test
   await page.getByRole("option", { name: /marko\.kranjc@primer\.si/ }).click();
   await page.getByRole("button", { name: "Preveri" }).click();
   await expect(page.getByText(templateName)).toBeVisible();
-  await expect(page.frameLocator("iframe").locator("body")).toContainText("E2E Marko Kranjc");
+  await expect(page.frameLocator("iframe").first().locator("body")).toContainText("E2E Marko Kranjc");
+  await expect(page.getByText("Pravilo", { exact: true })).toBeVisible();
   await snap(page, "05-preverjanje");
 
   // 7. Dostop: Špela postane urednica na ravni sistema.

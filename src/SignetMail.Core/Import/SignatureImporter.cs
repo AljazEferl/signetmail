@@ -29,7 +29,8 @@ public sealed record ImportResult(
 public static partial class SignatureImporter
 {
     private static readonly HashSet<string> OptionalVariables =
-        ["user.jobTitle", "user.department", "user.mobilePhone", "user.businessPhone", "user.officeLocation"];
+        ["user.jobTitle", "user.department", "user.mobilePhone", "user.businessPhone", "user.officeLocation", "user.fax",
+         "user.streetAddress", "user.city", "user.postalCode", "user.state", "user.country"];
 
     private static readonly HashSet<string> Blocks = ["tr", "p", "div", "li"];
     private static readonly HashSet<string> BlockLike = ["table", "thead", "tbody", "tfoot", "tr", "td", "th", "div", "p", "ul", "ol", "li", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "pre", "center"];
@@ -48,13 +49,26 @@ public static partial class SignatureImporter
         ["phone"] = "businessPhone", ["telephone"] = "businessPhone", ["tel"] = "businessPhone", ["businessphone"] = "businessPhone", ["workphone"] = "businessPhone", ["phonenumber"] = "businessPhone",
         ["mobile"] = "mobilePhone", ["mobilephone"] = "mobilePhone", ["cell"] = "mobilePhone", ["cellphone"] = "mobilePhone", ["gsm"] = "mobilePhone",
         ["office"] = "officeLocation", ["officelocation"] = "officeLocation", ["location"] = "officeLocation",
+        ["fax"] = "fax", ["faxnumber"] = "fax", ["facsimile"] = "fax",
+        ["street"] = "streetAddress", ["streetaddress"] = "streetAddress",
+        ["city"] = "city", ["town"] = "city", ["locality"] = "city",
+        ["postalcode"] = "postalCode", ["zip"] = "postalCode", ["zipcode"] = "postalCode", ["postcode"] = "postalCode",
+        ["state"] = "state", ["province"] = "state", ["region"] = "state", ["stateorprovince"] = "state",
+        ["country"] = "country", ["countryorregion"] = "country",
+        // Exchange (pravilo prenosa, %%…%%) in Outlookove oznake
+        ["windowsemailaddress"] = "mail", ["primarysmtpaddress"] = "mail", ["firstandlastname"] = "displayName",
+        ["mobilenumber"] = "mobilePhone", ["mobiletelephone"] = "mobilePhone", ["officephone"] = "businessPhone", ["phonework"] = "businessPhone",
     };
 
+    // {X} CodeTwo/Exclaimer, %X%, ##X##, <<X>>, [[X]]. {{X}} (Signature 365) in %%X%% (Exchange) pretvori Convert najprej v {X}.
     [GeneratedRegex(@"(?<!\{)\{(?<c>[A-Za-z/][^{}<>]{0,40})\}(?!\})|%(?<p>[A-Za-z][A-Za-z0-9 _.\-]{0,30})%|##(?<h>[A-Za-z][^#<>]{0,30})##|<<(?<a>[A-Za-z][^<>]{0,30})>>|\[\[(?<b>[A-Za-z][^\[\]<>]{0,30})\]\]", RegexOptions.None, matchTimeoutMilliseconds: 2000)]
     private static partial Regex TokenPattern();
 
     [GeneratedRegex(@"\{\{[^}]*\}\}|\{%[^%]*%\}|\d+")]
     private static partial Regex LiquidOrPlaceholder();
+
+    [GeneratedRegex(@"\{\{\s*(?<n>[A-Za-z][A-Za-z0-9 _\-]{0,40}?)\s*\}\}|%%(?<n>[A-Za-z][A-Za-z0-9_]{0,40})%%", RegexOptions.None, matchTimeoutMilliseconds: 2000)]
+    private static partial Regex ForeignToken();
 
     [GeneratedRegex(@"\{\{\s*(user\.[A-Za-z0-9_.]+)")]
     private static partial Regex UserVariable();
@@ -85,8 +99,16 @@ public static partial class SignatureImporter
     public static ImportResult Convert(string html, UserProfile? sample = null, IReadOnlyDictionary<string, string>? organization = null)
     {
         ArgumentNullException.ThrowIfNull(html);
-        var document = SignatureHtmlSanitizer.Run(html);
         var context = new Context();
+        // {{X}} bi sanitizer obravnaval kot Liquid, %%X%% pa bi ujel vzorec %X%: oboje najprej pretvorimo v {X}.
+        html = ForeignToken().Replace(html, m =>
+        {
+            var name = m.Groups["n"].Value.Trim();
+            if (Resolve(name, out _, out _) is not null) return "{" + name + "}";
+            context.Unrecognized.Add(m.Value);
+            return m.Value;
+        });
+        var document = SignatureHtmlSanitizer.Run(html);
         foreach (var item in document.Dangerous) context.Notes.Add(new("removed.dangerous", item));
         foreach (var item in document.Warnings) context.Notes.Add(new("removed.unsupported", item));
 
@@ -144,7 +166,7 @@ public static partial class SignatureImporter
         {
             variable = "user." + known;
         }
-        else if (Regex.Match(normalized, "^extensionattribute([1-9]|1[0-5])$") is { Success: true } ext)
+        else if (Regex.Match(normalized, "^(?:extensionattribute|customattribute|extattr|attribute)([1-9]|1[0-5])$") is { Success: true } ext)
         {
             variable = "user.ext.ext" + ext.Groups[1].Value;
         }
@@ -332,6 +354,11 @@ public static partial class SignatureImporter
         yield return ("user.mail", V(user.Mail));
         yield return ("user.mobilePhone", V(user.MobilePhone));
         yield return ("user.businessPhone", V(user.BusinessPhone));
+        yield return ("user.fax", V(user.Fax));
+        yield return ("user.streetAddress", V(user.StreetAddress));
+        yield return ("user.city", V(user.City));
+        yield return ("user.postalCode", V(user.PostalCode));
+        yield return ("user.country", V(user.Country));
     }
 
     private static List<Candidate> BuildCandidates(UserProfile? sample, IReadOnlyDictionary<string, string>? organization)

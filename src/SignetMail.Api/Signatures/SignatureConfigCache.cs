@@ -145,6 +145,7 @@ public sealed partial class SignatureConfigCache(
             .Where(r => liveById.ContainsKey(r.TemplateId) && orgSlugs.ContainsKey(r.OrganizationId))
             .Select(r => new TemplateRule
             {
+                RuleId = r.Id.ToString(),
                 TemplateId = liveById[r.TemplateId],
                 OrganizationId = orgSlugs[r.OrganizationId],
                 Department = r.Department,

@@ -25,7 +25,7 @@ public sealed class PortalTests(ApiFactory factory) : IClassFixture<ApiFactory>
     private sealed record Me(string Upn, bool IsOwner, bool HasAnyAccess);
     private sealed record Preview(string Html, string Text, string Hash, string UserUpn, string OrganizationName);
     private sealed record Signature(string TemplateId, string Html);
-    private sealed record Resolved(string? TemplateSlug, string? OrganizationSlug, string? Message);
+    private sealed record Resolved(string? TemplateSlug, string? OrganizationSlug, string? Message, int? RulePriority = null);
     private sealed record AuditEntry(string Actor, string Action, string Summary);
 
     private static string Unique(string prefix) => $"{prefix}-{Guid.NewGuid():N}"[..20];
@@ -302,6 +302,7 @@ public sealed class PortalTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         Assert.Equal("default", resolved.TemplateSlug);
         Assert.Equal("default", resolved.OrganizationSlug);
+        Assert.NotNull(resolved.RulePriority);
     }
 
     [Fact]

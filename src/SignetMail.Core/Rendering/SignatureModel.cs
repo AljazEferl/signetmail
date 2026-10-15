@@ -37,6 +37,12 @@ internal static class SignatureModel
             ["mail"] = Clean(user.Mail),
             ["mobilePhone"] = Clean(user.MobilePhone),
             ["businessPhone"] = Clean(user.BusinessPhone),
+            ["fax"] = Clean(user.Fax),
+            ["streetAddress"] = Clean(user.StreetAddress),
+            ["city"] = Clean(user.City),
+            ["postalCode"] = Clean(user.PostalCode),
+            ["state"] = Clean(user.State),
+            ["country"] = Clean(user.Country),
             ["ext"] = ext,
         };
     }

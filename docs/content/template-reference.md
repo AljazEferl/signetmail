@@ -31,6 +31,12 @@ Read from Microsoft Entra ID.
 | `user.upn` | User principal name | jane.doe@example.com |
 | `user.mobilePhone` | Mobile phone | +386 41 123 456 |
 | `user.businessPhone` | Business phone | +386 1 234 5678 |
+| `user.fax` | Fax | +386 1 234 5679 |
+| `user.streetAddress` | Street (the person's own office address) | Dunajska cesta 1 |
+| `user.postalCode` | Postcode | 1000 |
+| `user.city` | City | Ljubljana |
+| `user.state` | State or province | |
+| `user.country` | Country | Slovenia |
 | `user.ext.ext1` … `user.ext.ext15` | Extension attributes 1–15 | any text |
 
 Extension attributes are the place for data that has no standard field — for example a second language title, a licence number or a direct-dial extension. Fill them in Entra ID / Active Directory (`extensionAttribute1…15`) and use `{{ user.ext.ext3 }}`.

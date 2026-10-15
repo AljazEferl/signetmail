@@ -24,6 +24,14 @@ public sealed record UserProfile
     public string? Mail { get; init; }
     public string? MobilePhone { get; init; }
     public string? BusinessPhone { get; init; }
+    public string? Fax { get; init; }
+
+    // Naslov osebe (Entra: streetAddress, city, postalCode, state, country) — za podpise po poslovalnicah.
+    public string? StreetAddress { get; init; }
+    public string? City { get; init; }
+    public string? PostalCode { get; init; }
+    public string? State { get; init; }
+    public string? Country { get; init; }
 
     /// <summary>extensionAttribute1–15 iz AD, ključi "ext1" … "ext15".</summary>
     public IReadOnlyDictionary<string, string> Extensions { get; init; } = new Dictionary<string, string>();

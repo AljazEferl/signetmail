@@ -129,6 +129,10 @@ public sealed record ResolveDto(
     string? OrganizationSlug,
     string? OrganizationName,
     string? Html,
-    string? Message);
+    string? Message,
+    string? RuleName = null,
+    int? RulePriority = null,
+    string? CampaignName = null,
+    string? ReplyHtml = null);
 
 public sealed record AuditDto(Guid Id, DateTime TimestampUtc, string Actor, string Action, string EntityType, Guid? EntityId, Guid? OrganizationId, string Summary);

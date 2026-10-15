@@ -9,8 +9,45 @@ on:
 permissions:
   contents: read
 
+# Varčno z minutami (zasebni repozitorij ima omejeno kvoto): nov zagon na isti veji prekliče starega.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Kdaj teče kaj:
+#  - PR: preverijo se samo deli, ki jih sprememba zadeva (koda, dokumentacija, Windows namestitev).
+#  - push na main (po združitvi PR-ja, ki je že prestal preverjanje): samo objava Docker slike.
+#  - oznaka v*: vse, nato izdaja.
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+      docs: ${{ steps.diff.outputs.docs }}
+      windows: ${{ steps.diff.outputs.windows }}
+      scripts: ${{ steps.diff.outputs.scripts }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            for k in code docs windows scripts; do echo "$k=true" >> "$GITHUB_OUTPUT"; done
+            exit 0
+          fi
+          files=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+          echo "$files"
+          has() { echo "$files" | grep -qE "$1" && echo true || echo false; }
+          echo "code=$(has '^(src/|tests/|deploy/(docker|local)/|deploy/cloud/[^/]+$|Directory\.|global\.json|[^/]*\.slnx|\.github/)')" >> "$GITHUB_OUTPUT"
+          echo "docs=$(has '^(docs/|\.github/)')" >> "$GITHUB_OUTPUT"
+          echo "windows=$(has '^deploy/windows/')" >> "$GITHUB_OUTPUT"
+          echo "scripts=$(has '^(deploy/|\.github/scripts/)')" >> "$GITHUB_OUTPUT"
+
   build-test:
+    needs: changes
+    if: needs.changes.outputs.code == 'true' && (github.event_name == 'pull_request' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -54,6 +91,8 @@ jobs:
           path: artifacts/agent
 
   addin:
+    needs: changes
+    if: needs.changes.outputs.code == 'true' && (github.event_name == 'pull_request' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -101,6 +140,8 @@ jobs:
           path: src/signetmail-addin/dist
 
   scripts:
+    needs: changes
+    if: needs.changes.outputs.scripts == 'true' && (github.event_name == 'pull_request' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -110,6 +151,8 @@ jobs:
         run: ./.github/scripts/test-powershell.ps1
 
   docker:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -156,6 +199,8 @@ jobs:
           done
 
   portal:
+    needs: changes
+    if: needs.changes.outputs.code == 'true' && (github.event_name == 'pull_request' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -203,8 +248,7 @@ jobs:
       - name: End-to-end (Playwright)
         run: |
           npx playwright install --with-deps chromium
-          # Trikrat zapored: nestabilen (časovno odvisen) test naj pade takoj, ne občasno.
-          ../../.github/scripts/run.sh "Portal e2e" npx playwright test --repeat-each=3
+          ../../.github/scripts/run.sh "Portal e2e" npx playwright test
 
       # Posnetki zaslona na veji ci-artifacts (za pregled videza brez prenašanja artefaktov).
       - name: Publish screenshots
@@ -225,6 +269,8 @@ jobs:
           git add -A && git commit -qm "Portal screenshots for $target (${GITHUB_SHA::7})" && git push -q origin ci-artifacts
 
   docs:
+    needs: changes
+    if: needs.changes.outputs.docs == 'true' && (github.event_name == 'pull_request' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -299,8 +345,10 @@ jobs:
           if git diff --cached --quiet; then echo "README/LICENSE sta že aktualna."; else git commit -qm "Update README and LICENSE for $GITHUB_REF_NAME" && git push -q origin HEAD:main; fi
 
   # Windows namestitveni program (SignetMail-Setup.exe): samostojen (self-contained) strežnik + Inno Setup.
-  # Gradi se ob vsakem PR-ju (preverjanje), ob oznaki v* pa se priloži izdaji.
+  # Gradi se ob PR-ju, ki spremeni deploy/windows, in ob oznaki v* (priloži se izdaji). Windows minute štejejo dvojno.
   windows-installer:
+    needs: changes
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'pull_request' && needs.changes.outputs.windows == 'true')
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4

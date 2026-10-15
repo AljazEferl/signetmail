@@ -448,3 +448,8 @@ details.more > summary {
   font-weight: 600;
   color: #9aa8b8;
 }
+
+/* Kdo dobi kateri podpis: sled pravila */
+.trace { display: grid; grid-template-columns: max-content 1fr; gap: 8px 24px; margin: 4px 0 8px; padding: 16px 20px; border: 1px solid var(--colorNeutralStroke2, #d5dce5); border-radius: 12px; background: var(--colorNeutralBackground1, #fff); }
+.trace dt { color: var(--colorNeutralForeground3, #53627a); font-size: 0.9rem; }
+.trace dd { margin: 0; font-weight: 600; }

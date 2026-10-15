@@ -65,6 +65,12 @@ public sealed class GoogleUserSource(GoogleApi google) : IUserSource
             Mail = email,
             MobilePhone = Phone(user["phones"], "mobile"),
             BusinessPhone = Phone(user["phones"], "work"),
+            Fax = Phone(user["phones"], "work_fax"),
+            StreetAddress = WorkAddress(user["addresses"])?["streetAddress"]?.ToString(),
+            City = WorkAddress(user["addresses"])?["locality"]?.ToString(),
+            PostalCode = WorkAddress(user["addresses"])?["postalCode"]?.ToString(),
+            State = WorkAddress(user["addresses"])?["region"]?.ToString(),
+            Country = WorkAddress(user["addresses"])?["country"]?.ToString(),
             Extensions = Extensions(user["customSchemas"]),
         };
     }
@@ -72,6 +78,11 @@ public sealed class GoogleUserSource(GoogleApi google) : IUserSource
     private static JsonNode? Primary(JsonNode? items) =>
         items is JsonArray array
             ? array.FirstOrDefault(i => i?["primary"]?.GetValue<bool>() == true) ?? array.FirstOrDefault()
+            : null;
+
+    private static JsonNode? WorkAddress(JsonNode? addresses) =>
+        addresses is JsonArray array
+            ? array.FirstOrDefault(a => string.Equals(a?["type"]?.ToString(), "work", StringComparison.OrdinalIgnoreCase)) ?? Primary(addresses)
             : null;
 
     private static string? Phone(JsonNode? phones, string type) =>

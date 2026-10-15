@@ -15,7 +15,8 @@ public sealed class GraphUserSource : IUserSource
     [
         "id", "userPrincipalName", "onPremisesSamAccountName", "accountEnabled",
         "displayName", "givenName", "surname", "jobTitle", "department", "companyName",
-        "officeLocation", "mail", "mobilePhone", "businessPhones", "onPremisesExtensionAttributes",
+        "officeLocation", "mail", "mobilePhone", "businessPhones", "faxNumber", "onPremisesExtensionAttributes",
+        "streetAddress", "city", "postalCode", "state", "country",
     ];
 
     private readonly GraphClientProvider _graph;
@@ -67,6 +68,12 @@ public sealed class GraphUserSource : IUserSource
         Mail = user.Mail,
         MobilePhone = user.MobilePhone,
         BusinessPhone = user.BusinessPhones?.FirstOrDefault(),
+        Fax = user.FaxNumber,
+        StreetAddress = user.StreetAddress,
+        City = user.City,
+        PostalCode = user.PostalCode,
+        State = user.State,
+        Country = user.Country,
         Extensions = MapExtensions(user.OnPremisesExtensionAttributes),
     };
 

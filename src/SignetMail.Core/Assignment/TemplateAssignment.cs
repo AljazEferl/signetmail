@@ -10,6 +10,9 @@ public sealed record TemplateRule
 {
     public string TemplateId { get; init; } = TemplateAssignment.DefaultTemplateId;
 
+    /// <summary>Id pravila v bazi (samo za prikaz, katero pravilo je izbralo podpis).</summary>
+    public string? RuleId { get; init; }
+
     /// <summary>
     /// Profil organizacije (logo, naslov, barva …) za uporabnike, ki ustrezajo pravilu.
     /// Prazno = privzeti podatki organizacije.
@@ -39,7 +42,7 @@ public sealed record TemplateRule
 }
 
 /// <summary>Izbira za enega uporabnika: predloga in (neobvezno) profil organizacije.</summary>
-public sealed record TemplateSelection(string TemplateId, string? OrganizationId);
+public sealed record TemplateSelection(string TemplateId, string? OrganizationId, string? RuleId = null);
 
 public static class TemplateAssignment
 {
@@ -69,7 +72,7 @@ public static class TemplateAssignment
 
             if (Matches(user, rule))
             {
-                return new TemplateSelection(rule.TemplateId, Clean(rule.OrganizationId));
+                return new TemplateSelection(rule.TemplateId, Clean(rule.OrganizationId), rule.RuleId);
             }
         }
 

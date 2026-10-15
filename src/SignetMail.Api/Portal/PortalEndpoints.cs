@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using SignetMail.Api.Data;
 using SignetMail.Api.Signatures;
 using SignetMail.Api.Users;
+using SignetMail.Core.Campaigns;
 using SignetMail.Core.Html;
 using SignetMail.Core.Import;
 using SignetMail.Core.Models;
@@ -1015,9 +1016,23 @@ public static partial class PortalEndpoints
 
         var rendered = await signatures.RenderAsync(user, SignatureKind.New, publicBaseUrl: Addin.AddinEndpoints.PublicBaseUrl(http, options.Value), cancellationToken: ct);
         var organization = access.Tree.All.FirstOrDefault(o => o.Slug == selection.OrganizationId);
+        var reply = await signatures.RenderAsync(user, SignatureKind.Reply, publicBaseUrl: Addin.AddinEndpoints.PublicBaseUrl(http, options.Value), cancellationToken: ct);
         var templateName = await db.Templates.AsNoTracking().Where(t => t.Slug == selection.TemplateId).Select(t => t.Name).FirstOrDefaultAsync(ct);
+
+        // Sled: katero pravilo je izbralo podpis in katera kampanja doda pasico (kot pri S365 "Rule / Signature / Campaign").
+        string? ruleName = null;
+        int? rulePriority = null;
+        if (Guid.TryParse(selection.RuleId, out var ruleId)
+            && await db.Rules.AsNoTracking().FirstOrDefaultAsync(r => r.Id == ruleId, ct) is { } rule)
+        {
+            ruleName = string.IsNullOrWhiteSpace(rule.Description) ? null : rule.Description;
+            rulePriority = rule.Priority;
+        }
+
+        var campaign = CampaignSelector.Select(user, snapshot.Campaigns, SignatureKind.New, time.GetUtcNow());
         return Results.Ok(new ResolveDto(user.UserPrincipalName, user.DisplayName, selection.TemplateId, templateName ?? selection.TemplateId,
-            selection.OrganizationId, organization?.Name, rendered.Html, null));
+            selection.OrganizationId, organization?.Name, rendered.Html, null, ruleName, rulePriority, campaign?.Name,
+            reply.Html == rendered.Html ? null : reply.Html));
     }
 
     private static async Task<IResult> ListAudit(Guid? organizationId, int? take, HttpContext http, SignetMailDbContext db, CancellationToken ct)
