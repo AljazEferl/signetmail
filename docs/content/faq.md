@@ -63,10 +63,10 @@ The add-in inserts the last cached signature. The agent leaves the existing sign
 In the `data/` folder on your server: SQLite database and uploaded images. Nothing is sent to third parties; the only outbound connections are to Microsoft (sign-in and Graph) and Let's Encrypt, plus the daily licence check the Owner accepts with the licence terms (see [Licensing](licensing.md)).
 
 **Can it run for several customers?**
-One instance serves one Entra tenant. For several companies in **different** tenants, run one instance per tenant. Several companies inside **one** tenant are modelled as organizations in the tree.
+By default one instance serves one Entra tenant; several companies inside **one** tenant are modelled as organizations in the tree. For companies in **different** tenants, either run one instance per tenant or use the hosted-service mode (`MultiTenant`, see [Configuration](configuration.md)), where one server keeps each tenant's data fully separate.
 
 **How do I get the Windows agent?**
-From the CI artifact `signetmail-agent-win-x64` of the repository; see [Windows agent](delivery.md#windows-agent).
+As `SignetMail-Agent-win-x64.zip` in the [latest release](https://github.com/AljazEferl/signetmail-releases/releases/latest); see [Windows agent](delivery.md#windows-agent).
 
 **Is there an API?**
 `/api/v1/signature` serves the signed-in user's own signature to the add-in and agent. The portal API under `/api/portal/` is internal and may change.

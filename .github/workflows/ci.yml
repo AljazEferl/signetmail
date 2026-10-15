@@ -191,6 +191,7 @@ jobs:
         working-directory: .
         run: |
           ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://localhost:5180 SignetMail__Telemetry__Enabled=false \
+            SignetMail__Security__RateLimitPerMinute=100000 \
             dotnet run --project src/SignetMail.Api --no-launch-profile > api.log 2>&1 &
           for i in $(seq 1 90); do
             curl -sf http://localhost:5180/health > /dev/null && exit 0
@@ -253,6 +254,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      # Agent za klasični Outlook in skripta za pravilo prenosa v Exchange morata biti javno dostopna (koda je zasebna).
+      - name: Agent and Exchange script
+        run: |
+          dotnet publish src/SignetMail.Agent/SignetMail.Agent.csproj --configuration Release --runtime win-x64 --output out/agent
+          cp deploy/agent/*.ps1 out/agent/
+          (cd out/agent && zip -qr ../SignetMail-Agent-win-x64.zip .)
+          cp deploy/exchange/Set-SignetMailTransportRule.ps1 out/
+
       - name: Deploy bundle
         run: |
           mkdir -p out/bundle
@@ -268,12 +281,12 @@ jobs:
           if [ -z "$GH_TOKEN" ]; then echo "RELEASES_TOKEN ni nastavljen: preskakujem objavo."; exit 0; fi
           v="${GITHUB_REF_NAME#v}"
           cat > out/notes.md <<NOTES
-          **English:** SignetMail $v. Windows installer (\`SignetMail-Setup.exe\`), server deployment bundle (\`signetmail-deploy.tar.gz\`) and Docker image \`ghcr.io/aljazeferl/signetmail-api:$v\`. Free for up to 50 active users. By using it you accept the licence terms (LICENSE). Guide: https://app.signetmail.si/docs/
+          **English:** SignetMail $v. Windows installer (\`SignetMail-Setup.exe\`), server deployment bundle (\`signetmail-deploy.tar.gz\`), Windows agent for classic Outlook (\`SignetMail-Agent-win-x64.zip\`), Exchange transport rule script (\`Set-SignetMailTransportRule.ps1\`) and Docker image \`ghcr.io/aljazeferl/signetmail-api:$v\`. Free for up to 50 active users. By using it you accept the licence terms (LICENSE). Guide: https://app.signetmail.si/docs/
 
-          **Slovenščina:** SignetMail $v. Namestitev za Windows (\`SignetMail-Setup.exe\`), paket za namestitev na strežnik (\`signetmail-deploy.tar.gz\`) in Docker image \`ghcr.io/aljazeferl/signetmail-api:$v\`. Brezplačno do 50 aktivnih uporabnikov. Z uporabo sprejmete licenčne pogoje (LICENSE). Navodila: https://app.signetmail.si/docs/
+          **Slovenščina:** SignetMail $v. Namestitev za Windows (\`SignetMail-Setup.exe\`), paket za namestitev na strežnik (\`signetmail-deploy.tar.gz\`), agent za klasični Outlook (\`SignetMail-Agent-win-x64.zip\`), skripta za pravilo prenosa v Exchange (\`Set-SignetMailTransportRule.ps1\`) in Docker image \`ghcr.io/aljazeferl/signetmail-api:$v\`. Brezplačno do 50 aktivnih uporabnikov. Z uporabo sprejmete licenčne pogoje (LICENSE). Navodila: https://app.signetmail.si/docs/
           NOTES
           sed -i 's/^          //' out/notes.md
-          gh release create "$GITHUB_REF_NAME" out/signetmail-deploy.tar.gz -R AljazEferl/signetmail-releases \
+          gh release create "$GITHUB_REF_NAME" out/signetmail-deploy.tar.gz out/SignetMail-Agent-win-x64.zip out/Set-SignetMailTransportRule.ps1 -R AljazEferl/signetmail-releases \
             --title "SignetMail $v" --notes-file out/notes.md
 
           # README in LICENSE v javnem repozitoriju za izdaje ostaneta enaka kot v zasebnem (dvojezični opis, pogoji).

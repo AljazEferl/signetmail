@@ -62,9 +62,10 @@ describe("PortalApi", () => {
 });
 
 describe("errorMessage", () => {
-  it("falls back to friendly Slovenian messages", async () => {
-    expect(await errorMessage(new Response("", { status: 401 }))).toMatch(/Prijava je potekla/);
-    expect(await errorMessage(new Response("", { status: 403 }))).toMatch(/nimate dovoljenja/);
+  it("falls back to friendly messages in the chosen language", async () => {
+    expect(await errorMessage(new Response("", { status: 401 }))).toMatch(/sign-in has expired/);
+    expect(await errorMessage(new Response("", { status: 403 }))).toMatch(/do not have permission/);
+    expect(await errorMessage(new Response("", { status: 429 }))).toMatch(/Too many requests/);
   });
 });
 

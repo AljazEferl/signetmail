@@ -1,4 +1,5 @@
 import type { AuthClient } from "./auth";
+import { readStoredLang, translate } from "../i18n";
 import type {
   AccessEntry,
   AuditEntry,
@@ -51,13 +52,16 @@ export async function errorMessage(response: Response): Promise<string> {
     // ni JSON
   }
 
+  const lang = readStoredLang();
   switch (response.status) {
     case 401:
-      return "Prijava je potekla. Prijavite se znova.";
+      return translate(lang, "error.expired");
     case 403:
-      return "Za to dejanje nimate dovoljenja.";
+      return translate(lang, "error.forbidden");
+    case 429:
+      return translate(lang, "error.rateLimited");
     default:
-      return text.slice(0, 300) || `Napaka ${response.status}`;
+      return text.slice(0, 300) || translate(lang, "error.status", { status: response.status });
   }
 }
 

@@ -1,5 +1,9 @@
 /** Skupni nizi: gumbi, vloge, stanja podpisov, izbirnik oseb. */
 export const en = {
+  "error.expired": "Your sign-in has expired. Please sign in again.",
+  "error.forbidden": "You do not have permission for this action.",
+  "error.rateLimited": "Too many requests in a short time. Wait a minute and try again.",
+  "error.status": "Error {status}",
   "common.cancel": "Cancel",
   "common.confirm": "Confirm",
   "role.None": "No role",
@@ -25,6 +29,10 @@ export const en = {
 };
 
 export const sl: Record<keyof typeof en, string> = {
+  "error.expired": "Prijava je potekla. Prijavite se znova.",
+  "error.forbidden": "Za to dejanje nimate dovoljenja.",
+  "error.rateLimited": "Preveč zahtevkov v kratkem času. Počakajte minuto in poskusite znova.",
+  "error.status": "Napaka {status}",
   "common.cancel": "Prekliči",
   "common.confirm": "Potrdi",
   "role.None": "Brez vloge",

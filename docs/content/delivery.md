@@ -63,7 +63,7 @@ Everything is in the user's own profile and `HKCU`, so no admin rights are neede
 
 ### Install
 
-Download the agent package (`SignetMail.Agent.exe`, `install.ps1`, `uninstall.ps1`) from the project's CI artifact `signetmail-agent-win-x64`, then on a PC as administrator:
+Download `SignetMail-Agent-win-x64.zip` (contains `SignetMail.Agent.exe`, `install.ps1`, `uninstall.ps1`) from the [latest release](https://github.com/AljazEferl/signetmail-releases/releases/latest), unpack it, then on a PC as administrator:
 
 ```powershell
 .\install.ps1 -ApiUrl https://<host>/
@@ -102,7 +102,7 @@ Without a correct SPN, Windows falls back to NTLM or sign-in fails.
 Exchange Online can append the signature on the server for messages that no add-in touched.
 
 - The add-in adds an `X-SignetMail` header to every message it signs.
-- The rule from `deploy/exchange/Set-SignetMailTransportRule.ps1` adds the signature only to messages **without** that header, so nothing is signed twice.
+- The rule from `Set-SignetMailTransportRule.ps1` (in the [latest release](https://github.com/AljazEferl/signetmail-releases/releases/latest)) adds the signature only to messages **without** that header, so nothing is signed twice.
 
 ```powershell
 Connect-ExchangeOnline
