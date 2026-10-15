@@ -291,6 +291,15 @@ td:first-child { font-weight: 650; white-space: nowrap; }
 .pilot { position: relative; overflow: hidden; background: var(--night); color: var(--night-ink); border-radius: 24px; padding: clamp(32px, 5vw, 64px); display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 40px; }
 .pilot::before { content: ""; position: absolute; inset: 0; background: repeating-radial-gradient(circle at 100% 0%, transparent 0 14px, rgba(255, 255, 255, 0.04) 14px 15px); pointer-events: none; }
 .pilot > * { position: relative; }
+.about { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(24px, 4vw, 48px); align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: clamp(28px, 5vw, 56px); }
+.about-mark { width: clamp(88px, 12vw, 132px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 30% 30%, #d8434f, #9c2230); color: #fff; font: 400 clamp(2rem, 4vw, 2.8rem) var(--display); box-shadow: inset 0 0 0 6px rgba(255,255,255,.18), 0 12px 30px rgba(176,42,55,.25); }
+.about h2 { margin: 6px 0 12px; }
+.about p { color: var(--muted); max-width: 62ch; margin: 0 0 16px; }
+.about ul { margin: 0 0 20px; padding: 0; list-style: none; display: grid; gap: 8px; }
+.about li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; }
+.about li::before { content: ""; width: 10px; height: 10px; margin-top: 8px; border-radius: 50%; background: var(--accent); }
+.about .fine { margin-top: 10px; }
+@media (max-width: 640px) { .about { grid-template-columns: 1fr; } }
 .pilot .eyebrow { color: var(--night-muted); }
 .pilot h2 { color: inherit; }
 .pilot p { color: var(--night-muted); }
@@ -522,6 +531,8 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
         <div class="feat"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="13" cy="13" r="5"/><circle cx="25" cy="15" r="4"/><path d="M4 30c1-6 5-9 9-9s8 3 9 9M23 22c4 0 7 2 9 7"/></svg><div><h3 data-i="f.10.t">Več urejevalcev, jasne vloge</h3><p data-i="f.10.p">Ogled, urejanje, objava in lastnik. Vloge veljajo za celotno organizacijo ali za posamezen podpis, urejevalci pošljejo osnutek v pregled.</p></div></div>
         <div class="feat"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="12"/><path d="M18 11v7l5 3"/></svg><div><h3 data-i="f.7.t">Revizijska sled</h3><p data-i="f.7.p">Vsaka sprememba je zapisana: kdo, kdaj in kaj. Zapisi ostanejo na voljo za pregled.</p></div></div>
         <div class="feat"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 18h8l3-8 4 16 3-8h8"/></svg><div><h3 data-i="f.8.t">Podpisi delujejo naprej</h3><p data-i="f.8.p">Če licenca poteče, se zaklenejo le spremembe v portalu. Objavljeni podpisi ostanejo v uporabi.</p></div></div>
+        <div class="feat"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M6 12h18l-5-5M30 24H12l5 5"/></svg><div><h3 data-i="f.11.t">Prehod s Signature 365 ali CodeTwo</h3><p data-i="f.11.p">Prilepite obstoječi podpis: oznake drugih orodij ({{City}}, {Title}, %%DisplayName%%) se pretvorijo same, vodnik pa pove vrstni red brez dvojnih podpisov.</p></div></div>
+        <div class="feat"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M6 30V18M14 30V10M22 30V15M30 30V6"/></svg><div><h3 data-i="f.12.t">Pregled uvedbe</h3><p data-i="f.12.p">Koliko ljudi dobi podpis, prek add-ina ali agenta, in kdo ga v zadnjih 30 dneh ni dobil. Logotip je vdelan, zato ga prejemnik vidi takoj, vizitka (vCard) pa je ena povezava.</p></div></div>
       </div>
 
       <div class="split" style="margin-top:56px">
@@ -648,7 +659,8 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
           <h3 data-i="pr.c.t">Namestitev in podpora</h3>
           <div class="price" data-i="pr.c.u">Po dogovoru</div>
           <ul>
-            <li data-i="pr.c.1">Pomoč pri namestitvi, povezavi imenika in prvem podpisu.</li>
+            <li data-i="pr.c.1">Postavitev, povezava imenika in prvi podpis, po ceni, dogovorjeni vnaprej.</li>
+            <li data-i="pr.c.5">Prenos s Signature 365, CodeTwo ali Exclaimer.</li>
             <li data-i="pr.c.2">Prilagoditev predlog in pravil za vaše podjetje.</li>
             <li data-i="pr.c.3">Odzivna podpora po e-pošti.</li>
             <li data-i="pr.c.4">Gostovanje v oblaku na zahtevo.</li>
@@ -658,6 +670,25 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
       </div>
       <p class="price-note"><a href="__CMP__" data-i="pr.cmp">Primerjava s CodeTwo, Exclaimer in Signature 365</a></p>
       <p class="price-note" data-i="pr.note">Licenca: brezplačna uporaba do omejitve, ki je navedena v licenčni pogodbi (EULA), za večje organizacije komercialna licenca. Nič se ne zaklene; če ste večja organizacija, nas prosimo kontaktirajte.</p>
+    </section>
+
+    <section id="avtor">
+      <div class="about">
+        <div class="about-mark" aria-hidden="true">AE</div>
+        <div>
+          <span class="eyebrow" data-i="ab.eyebrow">Kdo stoji za SignetMailom</span>
+          <h2 data-i="ab.title">Za SignetMailom stoji inženir, ne prodajni oddelek</h2>
+          <p data-i="ab.lead">Sem Aljaž Eferl, inženir informacijske infrastrukture iz Maribora. Vsak dan delam z Microsoft 365, Entra ID in Intune. SignetMail sem razvil, ker so licence za podpise za manjša podjetja predrage za tako preprosto stvar. Izdelek je brezplačen; če želite, ga pri vas postavim sam.</p>
+          <ul>
+            <li data-i="ab.1">Postavitev strežnika pri vas ali v oblaku in povezava imenika.</li>
+            <li data-i="ab.2">Prenos podpisov in pravil s Signature 365, CodeTwo ali Exclaimer, brez dvojnih podpisov.</li>
+            <li data-i="ab.3">Uvedba add-ina in agenta prek Intune ali GPO.</li>
+            <li data-i="ab.4">Prvi podpis po vaši celostni podobi.</li>
+          </ul>
+          <a class="btn primary" href="mailto:info@signetmail.si?subject=Postavitev%20SignetMail" data-i="ab.cta">Dogovorite se za postavitev</a>
+          <p class="fine" data-i="ab.note">Postavitev po ceni, dogovorjeni vnaprej. Podpora v slovenščini.</p>
+        </div>
+      </div>
     </section>
 
     <section id="pilot" style="padding-block: 24px clamp(48px, 8vw, 96px)">
@@ -756,6 +787,8 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
       "f.7.t": "Audit trail", "f.7.p": "Every change is recorded: who, when and what. The records stay available for review.",
       "f.9.t": "Signatures with a start and an end", "f.9.p": "A rule can have a start and an end date. At the end it switches itself off, people get the next matching signature, and the audit log keeps a record.",
       "f.10.t": "Several editors, clear roles", "f.10.p": "View, edit, publish and owner. Roles apply to a whole organization or to a single signature, and editors send drafts for review.",
+      "f.11.t": "Move from Signature 365 or CodeTwo", "f.11.p": "Paste your existing signature: other tools' placeholders ({{City}}, {Title}, %%DisplayName%%) are converted, and the guide gives a switch-over order without double signatures.",
+      "f.12.t": "Rollout overview", "f.12.p": "How many people get a signature, through the add-in or the agent, and who has not received it in the last 30 days. The logo is embedded so recipients see it right away, and a vCard is one link away.",
       "f.8.t": "Signatures keep working", "f.8.p": "If the license expires, only changes in the portal are locked. Published signatures stay in use.",
       "code.eyebrow": "For those who want more control", "code.title": "The template is code, if you want it to be",
       "code.lead": "Liquid adds conditions and loops, so the signature adapts to the person: whoever has no phone does not get that line.",
@@ -780,8 +813,15 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
       "pr.eyebrow": "Pricing", "pr.title": "Free for smaller companies", "pr.lead": "Every feature is included everywhere. You pay only as a larger organization or for installation help.",
       "pr.a.t": "Community", "pr.a.u": "for smaller companies", "pr.a.1": "All features, no expiry and no lock.", "pr.a.2": "You run the server yourself: Docker or a Windows installer.", "pr.a.3": "Documentation and installation guide.", "pr.a.cta": "Download",
       "pr.b.t": "For larger organizations and IT partners", "pr.b.u": "On request", "pr.b.1": "For larger organizations.", "pr.b.2": "For IT partners who set SignetMail up for their customers.", "pr.b.3": "The license key is checked offline, without contacting us.", "pr.b.cta": "Ask us",
-      "pr.c.t": "Installation and support", "pr.c.u": "By agreement", "pr.c.1": "Help with installation, directory connection and the first signature.", "pr.c.2": "Template and rule customization for your company.", "pr.c.3": "Responsive e-mail support.", "pr.c.4": "Cloud hosting on request.", "pr.c.cta": "Ask us",
+      "pr.c.t": "Installation and support", "pr.c.u": "By agreement", "pr.c.1": "Setup, directory connection and the first signature, at a price agreed in advance.", "pr.c.5": "Migration from Signature 365, CodeTwo or Exclaimer.", "pr.c.2": "Template and rule customization for your company.", "pr.c.3": "Responsive e-mail support.", "pr.c.4": "Cloud hosting on request.", "pr.c.cta": "Ask us",
       "pr.cmp": "Comparison with CodeTwo, Exclaimer and Signature 365", "foot.cmp": "Comparison", "pr.note": "License: free use up to the limit stated in the license agreement (EULA); larger organizations need a commercial license. Nothing is locked; if you are a larger organization, please contact us.",
+      "ab.eyebrow": "Who is behind SignetMail", "ab.title": "Behind SignetMail is an engineer, not a sales team",
+      "ab.lead": "I am Aljaž Eferl, an IT infrastructure engineer from Maribor, Slovenia. I work with Microsoft 365, Entra ID and Intune every day. I built SignetMail because signature licences are too expensive for smaller companies for something this simple. The product is free; if you like, I set it up for you myself.",
+      "ab.1": "Server setup on your side or in the cloud, and directory connection.",
+      "ab.2": "Migration of signatures and rules from Signature 365, CodeTwo or Exclaimer, without double signatures.",
+      "ab.3": "Rollout of the add-in and the agent through Intune or Group Policy.",
+      "ab.4": "The first signature in your brand.",
+      "ab.cta": "Arrange a setup", "ab.note": "Setup at a price agreed in advance. Support in Slovenian and English.",
       "pil.eyebrow": "Pilot program", "pil.title": "We are looking for the first companies to try SignetMail",
       "pil.lead": "We connect your directory, prepare the first signature together and you try it on a few employees. You tell us what is missing and we add it.",
       "pil.cta": "Send a message", "pil.copy": "Copy address", "pil.copied": "Copied",
