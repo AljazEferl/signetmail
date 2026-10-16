@@ -29,7 +29,7 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useSta
 import { useI18n } from "../i18n";
 import { usePortal } from "../lib/context";
 import type { LibraryImage } from "../lib/types";
-import { fromEditable, toEditable } from "../lib/visual";
+import { applyValues, fromEditable, toEditable } from "../lib/visual";
 
 export interface VisualEditorHandle {
   /** Vstavi HTML (Liquid se zaščiti) na mesto kazalca. */
@@ -40,7 +40,9 @@ const FRAME_STYLE = `
   html{background:#fff}
   body{margin:12px;min-height:220px;font:14px Calibri,Arial,sans-serif;color:#1f2937;outline:none;word-wrap:break-word}
   img{max-width:100%}
-  .sm-field{display:inline-block;background:#dbeafe;color:#1e3a8a;border-radius:4px;padding:0 5px;margin:0 1px;font:12px/18px Consolas,monospace;white-space:nowrap;user-select:all}
+  .sm-field{background:rgba(59,130,246,.10);box-shadow:inset 0 -2px 0 rgba(59,130,246,.45);border-radius:2px;padding:0 1px;white-space:nowrap;user-select:all;cursor:default;transition:background .15s}
+  .sm-field:hover{background:rgba(59,130,246,.22)}
+  .sm-field.sm-empty{font:italic 11px/16px Consolas,monospace;color:#64748b;background:rgba(100,116,139,.10);box-shadow:none;padding:0 4px}
 `;
 
 const FONT_SIZES = [11, 12, 13, 14, 16, 18, 20];
@@ -49,8 +51,11 @@ const FONT_SIZES = [11, 12, 13, 14, 16, 18, 20];
  * Vizualno urejanje podpisa (contentEditable v iframe brez skript). Polja Liquid so čipi, pogoji ostanejo na svojem mestu.
  * Spremembe se v HTML zapišejo SAMO, ko uporabnik kaj uredi — odpiranje ne spremeni kode.
  */
-const VisualEditor = forwardRef<VisualEditorHandle, { body: string; css: string; disabled?: boolean; label: string; onChange: (body: string) => void }>(
-  function VisualEditor({ body, css, disabled = false, label, onChange }, ref) {
+const VisualEditor = forwardRef<
+  VisualEditorHandle,
+  { body: string; css: string; disabled?: boolean; label: string; onChange: (body: string) => void; values?: Record<string, string> }
+>(
+  function VisualEditor({ body, css, disabled = false, label, onChange, values }, ref) {
     const { t } = useI18n();
     const frame = useRef<HTMLIFrameElement>(null);
     const lastEmitted = useRef<string | null>(null);
@@ -77,6 +82,14 @@ const VisualEditor = forwardRef<VisualEditorHandle, { body: string; css: string;
 
     const doc = () => frame.current?.contentDocument ?? null;
 
+    // Prave vrednosti izbranega uporabnika v čipih in atributih (npr. barva iz {{ accent }}).
+    const valuesRef = useRef(values);
+    valuesRef.current = values;
+    useEffect(() => {
+      const d = frame.current?.contentDocument;
+      if (d?.body && values) applyValues(d, values);
+    }, [values]);
+
     const emit = useCallback(() => {
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => {
@@ -94,6 +107,7 @@ const VisualEditor = forwardRef<VisualEditorHandle, { body: string; css: string;
       const d = doc();
       if (!d) return;
       d.body.contentEditable = disabled ? "false" : "true";
+      if (valuesRef.current) applyValues(d, valuesRef.current);
       d.execCommand("styleWithCSS", false, "true");
       d.body.addEventListener("input", emit);
       // Prilepi se samo besedilo: vsebina iz Worda/spleta bi prinesla kup tujega HTML-ja.
@@ -223,6 +237,7 @@ const VisualEditor = forwardRef<VisualEditorHandle, { body: string; css: string;
       const fragment = range.createContextualFragment(fragmentHtml);
       const last = fragment.lastChild;
       range.insertNode(fragment);
+      if (valuesRef.current) applyValues(d, valuesRef.current);
       if (last) {
         range.setStartAfter(last);
         range.collapse(true);

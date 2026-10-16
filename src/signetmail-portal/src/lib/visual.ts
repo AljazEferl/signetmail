@@ -46,22 +46,61 @@ export function canEditVisually(html: string): VisualCheck {
   return { ok: true };
 }
 
+const LIQUID_COMMENT = /\{%-?\s*comment\s*-?%\}[\s\S]*?\{%-?\s*endcomment\s*-?%\}/g;
+const ATTR_PREFIX = "data-lq-attr-";
+
 export function toEditable(html: string): string {
+  // 0. {% comment %} … {% endcomment %} → en sam komentar (vsebina se ne sme prikazati kot besedilo)
+  let result = html.replace(LIQUID_COMMENT, (block) => `<!--lq:${encode(block)}-->`);
   // 1. {% … %} → komentar
-  let result = html.replace(/\{%-?[\s\S]*?-?%\}/g, (tag) => `<!--lq:${encode(tag)}-->`);
+  result = result.replace(/\{%-?[\s\S]*?-?%\}/g, (tag) => `<!--lq:${encode(tag)}-->`);
   // 2. {{ … }} v besedilu (ne v oznakah in komentarjih) → čip
   result = result.replace(/(<!--[\s\S]*?-->|<[^>]*>)|(\{\{[\s\S]*?\}\})/g, (_match, markup: string | undefined, expression: string | undefined) => {
     if (markup !== undefined) return markup;
     const label = expression!.replace(/^\{\{-?\s*|\s*-?\}\}$/g, "");
-    return `<span class="sm-field" contenteditable="false" data-lq="${encode(expression!)}">${escapeText(label)}</span>`;
+    return `<span class="sm-field sm-empty" contenteditable="false" data-lq="${encode(expression!)}" title="${escapeText(label)}">${escapeText(label)}</span>`;
   });
-  // 3. slike z Liquid naslovom → nadomestna slika
-  result = result.replace(/<img\b[^>]*>/gi, (img) =>
-    img.replace(/\ssrc\s*=\s*("([^"]*\{\{[^"]*)"|'([^']*\{\{[^']*)')/i, (_, __, doubleQuoted: string | undefined, singleQuoted: string | undefined) =>
-      ` src="${PLACEHOLDER_IMAGE}" data-lq-src="${encode(doubleQuoted ?? singleQuoted ?? "")}"`,
-    ),
+  // 3. atributi z Liquidom (src, href, style …) → prikazna vrednost, izvirnik v data-lq-attr-*
+  result = result.replace(/<[a-zA-Z][^>]*>/g, (tag) =>
+    tag.replace(/\s([a-zA-Z][\w:-]*)\s*=\s*("([^"]*\{\{[^"]*)"|'([^']*\{\{[^']*)')/g, (_m, name: string, _q, doubleQuoted: string | undefined, singleQuoted: string | undefined) => {
+      const original = doubleQuoted ?? singleQuoted ?? "";
+      const lower = name.toLowerCase();
+      const shown = lower === "src" ? PLACEHOLDER_IMAGE : original.replace(/\{\{[\s\S]*?\}\}/g, "").replace(/"/g, "&quot;");
+      return ` ${name}="${shown}" ${ATTR_PREFIX}${lower}="${encode(original)}"`;
+    }),
   );
   return result;
+}
+
+/**
+ * Čipom in atributom v urejevalniku nastavi prave vrednosti izbranega uporabnika (npr. ime namesto user.displayName,
+ * barvo namesto {{ accent }}). Kode to ne spremeni: ob shranjevanju se vrne izvirni Liquid.
+ */
+export function applyValues(doc: Document, values: Record<string, string>): void {
+  const valueOf = (expression: string) => values[expression.replace(/^\{\{-?\s*|\s*-?\}\}$/g, "")];
+  doc.querySelectorAll<HTMLElement>("span.sm-field[data-lq]").forEach((chip) => {
+    const raw = decode(chip.getAttribute("data-lq") ?? "");
+    const label = raw.replace(/^\{\{-?\s*|\s*-?\}\}$/g, "");
+    const value = valueOf(raw);
+    const filled = value !== undefined && value.trim() !== "";
+    chip.textContent = filled ? value : label;
+    chip.classList.toggle("sm-empty", !filled);
+    chip.title = label;
+  });
+  doc.body.querySelectorAll("*").forEach((el) => {
+    for (const attr of Array.from(el.attributes)) {
+      if (!attr.name.startsWith(ATTR_PREFIX)) continue;
+      const name = attr.name.slice(ATTR_PREFIX.length);
+      const original = decode(attr.value);
+      let missing = false;
+      const resolved = original.replace(/\{\{[\s\S]*?\}\}/g, (tag) => {
+        const value = valueOf(tag);
+        if (value === undefined || value === "") missing = true;
+        return value ?? "";
+      });
+      el.setAttribute(name, name === "src" && (missing || !resolved.trim()) ? PLACEHOLDER_IMAGE : resolved);
+    }
+  });
 }
 
 export function fromEditable(html: string): string {
@@ -69,9 +108,12 @@ export function fromEditable(html: string): string {
   const sentinel = (raw: string) => doc.createTextNode(`${OPEN}${encode(raw)}${CLOSE}`);
 
   doc.body.querySelectorAll("span[data-lq]").forEach((el) => el.replaceWith(sentinel(decode(el.getAttribute("data-lq") ?? ""))));
-  doc.body.querySelectorAll("img[data-lq-src]").forEach((img) => {
-    img.setAttribute("src", decode(img.getAttribute("data-lq-src") ?? ""));
-    img.removeAttribute("data-lq-src");
+  doc.body.querySelectorAll("*").forEach((el) => {
+    for (const attr of Array.from(el.attributes)) {
+      if (!attr.name.startsWith(ATTR_PREFIX)) continue;
+      el.setAttribute(attr.name.slice(ATTR_PREFIX.length), `${OPEN}${encode(decode(attr.value))}${CLOSE}`);
+      el.removeAttribute(attr.name);
+    }
   });
   doc.body.querySelectorAll("[contenteditable]").forEach((el) => el.removeAttribute("contenteditable"));
 

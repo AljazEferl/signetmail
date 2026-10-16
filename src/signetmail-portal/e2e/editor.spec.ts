@@ -47,7 +47,9 @@ test("urejevalnik: vizualno, HTML in CSS delujejo skupaj, predogled prenese CSS 
     // 2. Vizualno: čipi za polja, krepko v izbranem besedilu; HTML ostane veljaven in obdrži Liquid.
     await page.getByRole("tab", { name: "Vizualno", exact: true }).click();
     const visual = page.frameLocator('iframe[title="Nov mail · HTML"]');
-    await expect(visual.locator(".sm-field").first()).toHaveText("user.displayName");
+    // Polja kažejo prave vrednosti osebe iz predogleda, ime polja je v namigu.
+    await expect(visual.locator(".sm-field").first()).toHaveText("Ana Novak");
+    await expect(visual.locator(".sm-field").first()).toHaveAttribute("title", "user.displayName");
     await visual.locator("body").click();
     await page.keyboard.press("Control+End");
     await page.keyboard.type(" PS");
@@ -79,6 +81,41 @@ test("urejevalnik: vizualno, HTML in CSS delujejo skupaj, predogled prenese CSS 
     await page.getByRole("tab", { name: "CSS", exact: true }).click();
     await page.getByRole("textbox", { name: "Nov mail · HTML · CSS" }).fill(".ime { display: flex; }");
     await expect(page.getByText(/CSS pravil \(flex, grid/)).toBeVisible();
+    expect(errors).toEqual([]);
+  } finally {
+    await request.delete(`/api/portal/templates/${id}`, { headers });
+  }
+});
+
+test("oblikovalec: postavitev, barva in podatki s kliki, objava", async ({ page, request }, testInfo) => {
+  const name = `E2E oblikovalec ${Date.now().toString(36)}${testInfo.repeatEachIndex}`;
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await login(page);
+  const id = await openNewTemplate(page, request, name);
+
+  try {
+    await page.getByRole("tab", { name: "Oblikovalec", exact: true }).click();
+    await expect(page.getByText("Za začetek izberi postavitev")).toBeVisible();
+    await page.getByRole("button", { name: "Moderna" }).click();
+    await page.getByRole("button", { name: "Uporabi postavitev" }).click();
+
+    const preview = page.frameLocator('iframe[title="Predogled podpisa"]');
+    await expect(preview.locator("body")).toContainText("Ana Novak");
+    await page.getByRole("button", { name: "#7c3aed" }).click();
+    await page.getByRole("button", { name: "Oddelek" }).click();
+    await expect(preview.locator("body")).toContainText("Ana Novak");
+    await expect.poll(async () => (await preview.locator("body").innerHTML()).includes("#7c3aed")).toBe(true);
+    await page.screenshot({ path: "e2e/screenshots/17-oblikovalec.png", fullPage: true });
+
+    // Objava shrani osnutek in objavi v enem koraku.
+    await page.getByRole("button", { name: "Objavi", exact: true }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Objavi" }).click();
+    await expect(page.getByText(/Objavljeno/)).toBeVisible();
+
+    // Ob ponovnem odprtju je podpis spet v oblikovalcu z isto postavitvijo.
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Moderna" })).toBeVisible();
     expect(errors).toEqual([]);
   } finally {
     await request.delete(`/api/portal/templates/${id}`, { headers });

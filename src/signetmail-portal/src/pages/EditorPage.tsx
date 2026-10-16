@@ -50,6 +50,10 @@ import { snippets } from "../lib/snippets";
 import { joinStyle, splitStyle } from "../lib/templateParts";
 import type { Preview, SignatureKind, Template, TemplateContent, TemplateSummary } from "../lib/types";
 import { canEditVisually } from "../lib/visual";
+import { celebrate } from "../lib/confetti";
+import { defaultDesign, generateDesign, parseDesign, SAMPLE_PATHS, type DesignModel, type Layout } from "../lib/designer";
+import { assignsOf, expressionOf, useExpressionValues } from "../lib/fieldValues";
+import { SignatureDesigner } from "../components/SignatureDesigner";
 import type { CodeEditorHandle } from "../components/CodeEditor";
 import type { VisualEditorHandle } from "../components/VisualEditor";
 
@@ -57,17 +61,17 @@ import type { VisualEditorHandle } from "../components/VisualEditor";
 const CodeEditor = lazy(() => import("../components/CodeEditor"));
 const VisualEditor = lazy(() => import("../components/VisualEditor"));
 
-type Mode = "visual" | "html" | "css";
+type Mode = "designer" | "visual" | "html" | "css";
 const MODE_KEY = "signetmail.editorMode";
 
-function readMode(): Mode {
+function readMode(): Mode | null {
   try {
     const stored = window.localStorage.getItem(MODE_KEY);
-    if (stored === "visual" || stored === "html" || stored === "css") return stored;
+    if (stored === "designer" || stored === "visual" || stored === "html" || stored === "css") return stored;
   } catch {
-    // brskalnik brez shrambe: privzeto vizualno
+    // brskalnik brez shrambe
   }
-  return "visual";
+  return null;
 }
 
 type Part = keyof TemplateContent;
@@ -120,7 +124,7 @@ export function EditorPage() {
   const { templateId } = useParams();
   const { api, fail, notify, organizations, me, reloadOrganizations } = usePortal();
   const navigate = useNavigate();
-  const { t, formatDateTime } = useI18n();
+  const { t, formatDateTime, lang } = useI18n();
 
   const loaded = useLoad(() => api.template(templateId!), [templateId]);
   const versions = useLoad(() => api.versions(templateId!), [templateId]);
@@ -147,7 +151,7 @@ export function EditorPage() {
 
   const codeRef = useRef<CodeEditorHandle>(null);
   const visualRef = useRef<VisualEditorHandle>(null);
-  const [mode, setModeState] = useState<Mode>(readMode);
+  const [mode, setModeState] = useState<Mode>(() => readMode() ?? "designer");
   const setMode = (next: Mode) => {
     setModeState(next);
     try {
@@ -172,6 +176,8 @@ export function EditorPage() {
     setContent(contentOf(tpl));
     setSaved(JSON.stringify({ ...contentOf(tpl), name: tpl.summary.name, description: tpl.summary.description ?? "" }));
     setPreviewOrg(tpl.summary.organizationId);
+    // Podpis iz oblikovalca se odpre v oblikovalcu.
+    if (parseDesign(tpl.newHtml)) setModeState("designer");
   }, [loaded.data]);
 
   const dirty = useMemo(
@@ -186,6 +192,19 @@ export function EditorPage() {
     window.addEventListener("beforeunload", handler);
     return () => window.removeEventListener("beforeunload", handler);
   }, [dirty]);
+
+  // Ctrl+S / Cmd+S shrani osnutek.
+  const saveRef = useRef<() => void>(() => undefined);
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        saveRef.current();
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, []);
 
   // Predogled v živo (z zamikom med tipkanjem).
   useEffect(() => {
@@ -243,10 +262,39 @@ export function EditorPage() {
     }, t("editor.saved"));
   };
 
+  saveRef.current = () => {
+    if (dirty && !busy && canEdit) void save();
+  };
+
   const isHtmlPart = !textMode;
   const split = useMemo(() => splitStyle(content[part] ?? ""), [content, part]);
   const visualOk = useMemo(() => canEditVisually(split.body).ok, [split.body]);
   const activeMode: Mode = !isHtmlPart ? "html" : mode === "visual" && !visualOk ? "html" : mode;
+
+  // Oblikovalec
+  const design = useMemo(() => parseDesign(content.newHtml), [content.newHtml]);
+  const handEdited = useMemo(() => !!design && generateDesign(design).newHtml !== content.newHtml, [design, content.newHtml]);
+  const orgFields = useMemo(
+    () => organizations.find((o) => o.id === (previewOrg || summary?.organizationId))?.effectiveFields ?? {},
+    [organizations, previewOrg, summary?.organizationId],
+  );
+  const [pendingLayout, setPendingLayout] = useState<Layout | null>(null);
+  const applyDesign = (model: DesignModel) => setContent(generateDesign(model));
+  const startDesign = (layout: Layout) => {
+    if (content.newHtml.trim()) setPendingLayout(layout);
+    else applyDesign(defaultDesign(orgFields, lang, layout));
+  };
+  const sampleValues = useExpressionValues(api, summary?.id, SAMPLE_PATHS, { upn: previewUpn, organizationId: previewOrg }, activeMode === "designer");
+
+  // Prave vrednosti polj v vizualnem urejevalniku
+  const visualExpressions = useMemo(() => (split.body.match(/\{\{[\s\S]*?\}\}/g) ?? []).map(expressionOf), [split.body]);
+  const visualValues = useExpressionValues(
+    api,
+    summary?.id,
+    visualExpressions,
+    { upn: previewUpn, organizationId: previewOrg, prelude: assignsOf(content[part] ?? "") },
+    activeMode === "visual",
+  );
 
   const setBody = (body: string) => setContent((c) => ({ ...c, [part]: joinStyle(splitStyle(c[part] ?? "").css, body) }));
   const setCss = (css: string) => setContent((c) => ({ ...c, [part]: joinStyle(css, splitStyle(c[part] ?? "").body) }));
@@ -319,7 +367,7 @@ export function EditorPage() {
               <Button
                 appearance={!dirty && summary.hasUnpublishedChanges ? "primary" : "secondary"}
                 icon={<CheckmarkCircleRegular />}
-                disabled={dirty || busy || !summary.hasUnpublishedChanges}
+                disabled={busy || (!dirty && !summary.hasUnpublishedChanges)}
                 onClick={() => setDialog("publish")}
               >
                 {t("editor.publish")}
@@ -377,7 +425,7 @@ export function EditorPage() {
           </TabList>
 
           <div className="row" style={{ alignItems: "center", justifyContent: "space-between" }}>
-            {canEdit && activeMode !== "css" ? (
+            {canEdit && activeMode !== "css" && activeMode !== "designer" ? (
               <div className="row" style={{ gap: 6 }}>
                 <Menu>
                   <MenuTrigger disableButtonEnhancement>
@@ -419,6 +467,7 @@ export function EditorPage() {
             )}
             {isHtmlPart && (
               <TabList selectedValue={activeMode} onTabSelect={(_, d) => setMode(d.value as Mode)} size="small" aria-label={t("editor.mode.label")}>
+                <Tab value="designer">{t("designer.mode")}</Tab>
                 <Tab value="visual">{t("editor.mode.visual")}</Tab>
                 <Tab value="html">{t("editor.mode.html")}</Tab>
                 <Tab value="css">{t("editor.mode.css")}</Tab>
@@ -433,8 +482,28 @@ export function EditorPage() {
           )}
 
           <Suspense fallback={<Spinner label={t("editor.loading")} />}>
+            {activeMode === "designer" && (
+              <SignatureDesigner
+                model={design}
+                orgFields={orgFields}
+                values={sampleValues}
+                disabled={!canEdit}
+                handEdited={handEdited}
+                onChange={applyDesign}
+                onStart={startDesign}
+              />
+            )}
             {activeMode === "visual" && (
-              <VisualEditor ref={visualRef} key={part} body={split.body} css={split.css} disabled={!canEdit} label={partLabel} onChange={setBody} />
+              <VisualEditor
+                ref={visualRef}
+                key={part}
+                body={split.body}
+                css={split.css}
+                disabled={!canEdit}
+                label={partLabel}
+                onChange={setBody}
+                values={visualValues}
+              />
             )}
             {activeMode === "html" && (
               <CodeEditor
@@ -638,9 +707,29 @@ export function EditorPage() {
         onCancel={() => setDialog(null)}
         onConfirm={(comment) => {
           setDialog(null);
-          void run(() => api.publishTemplate(summary.id, comment), t("editor.published"));
+          void run(async () => {
+            if (dirty) {
+              await api.saveTemplate(summary.id, { ...content, name, description: description || null });
+              setSaved(JSON.stringify({ ...content, name, description }));
+            }
+            const result = await api.publishTemplate(summary.id, comment);
+            celebrate();
+            return result;
+          }, t("editor.published"));
         }}
       />
+      <ConfirmDialog
+        open={pendingLayout !== null}
+        title={t("designer.start.replaceTitle")}
+        confirmLabel={t("designer.start.replace")}
+        onCancel={() => setPendingLayout(null)}
+        onConfirm={() => {
+          if (pendingLayout) applyDesign(defaultDesign(orgFields, lang, pendingLayout));
+          setPendingLayout(null);
+        }}
+      >
+        {t("designer.start.replaceBody")}
+      </ConfirmDialog>
       <ConfirmDialog
         open={dialog === "delete"}
         title={t("editor.deleteTitle")}
