@@ -5,6 +5,12 @@
     <UserSecretsId>signetmail-api</UserSecretsId>
   </PropertyGroup>
 
+  <!-- Izdaje (Release): brez ločenih .pdb datotek, da se z namestitvijo ne razširjajo poti do izvorne kode in imena v njej. -->
+  <PropertyGroup Condition="'$(Configuration)'=='Release'">
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="Azure.Identity" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Negotiate" />

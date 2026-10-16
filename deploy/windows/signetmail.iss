@@ -31,7 +31,8 @@ UninstallDisplayName=SignetMail
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Files]
-Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; Izključi morebitne .pdb (dvojna zaščita, tudi če bi jih gradnja po pomoti ustvarila).
+Source: "{#SourceDir}\*"; Excludes: "*.pdb"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "Configure-SignetMail.ps1"; DestDir: "{app}"; Flags: ignoreversion
 
 [UninstallRun]
