@@ -30,6 +30,8 @@ export interface DesignModel {
   banner: string;
   bannerLink: string;
   disclaimer: boolean;
+  /** Lasten HTML (lahko z Liquidom), dodan pod podpis — za napredne uporabnike. */
+  customHtml: string;
   lang: "en" | "sl";
 }
 
@@ -79,6 +81,7 @@ export function defaultDesign(org: Record<string, string>, lang: "en" | "sl", la
     banner: "",
     bannerLink: "",
     disclaimer: !!org.disclaimer,
+    customHtml: "",
     lang,
   };
 }
@@ -109,6 +112,11 @@ function encode(text: string): string {
 
 function decode(text: string): string {
   return new TextDecoder().decode(Uint8Array.from(atob(text), (c) => c.charCodeAt(0)));
+}
+
+/** Odstrani oznako oblikovalca: podpis postane navadna predloga za prosto urejanje. */
+export function detachDesign(newHtml: string): string {
+  return newHtml.replace(MARKER, "");
 }
 
 /** Prebere model iz predloge; null, če predloge ni ustvaril oblikovalec. */
@@ -244,6 +252,7 @@ function extras(c: Ctx): string {
     const link = safeUrl(c.m.bannerLink);
     rows.push(`<tr><td style="padding-top:12px;">${link ? `<a href="${link}">${img}</a>` : img}</td></tr>`);
   }
+  if (c.m.customHtml.trim()) rows.push(`<tr><td style="padding-top:12px;">${c.m.customHtml.trim()}</td></tr>`);
   if (c.m.disclaimer) {
     rows.push(
       `{%- if org.disclaimer %}\n<tr><td style="padding-top:12px;font-size:10px;line-height:14px;color:#8a94a3;">{{ org.disclaimer | escape | newline_to_br }}</td></tr>{%- endif %}`,

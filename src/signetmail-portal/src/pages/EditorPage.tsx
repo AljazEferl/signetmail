@@ -51,7 +51,7 @@ import { joinStyle, splitStyle } from "../lib/templateParts";
 import type { Preview, SignatureKind, Template, TemplateContent, TemplateSummary } from "../lib/types";
 import { canEditVisually } from "../lib/visual";
 import { celebrate } from "../lib/confetti";
-import { defaultDesign, generateDesign, parseDesign, SAMPLE_PATHS, type DesignModel, type Layout } from "../lib/designer";
+import { defaultDesign, detachDesign, generateDesign, parseDesign, SAMPLE_PATHS, type DesignModel, type Layout } from "../lib/designer";
 import { assignsOf, expressionOf, useExpressionValues } from "../lib/fieldValues";
 import { SignatureDesigner } from "../components/SignatureDesigner";
 import type { CodeEditorHandle } from "../components/CodeEditor";
@@ -491,6 +491,10 @@ export function EditorPage() {
                 handEdited={handEdited}
                 onChange={applyDesign}
                 onStart={startDesign}
+                onDetach={() => {
+                  setContent((c) => ({ ...c, newHtml: detachDesign(c.newHtml) }));
+                  setMode(visualOk ? "visual" : "html");
+                }}
               />
             )}
             {activeMode === "visual" && (

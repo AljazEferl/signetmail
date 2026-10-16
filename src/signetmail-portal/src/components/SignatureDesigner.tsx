@@ -1,5 +1,5 @@
-import { Caption1, Field, Input, MessageBar, MessageBarBody, Select, Slider, Subtitle2, Switch } from "@fluentui/react-components";
-import { CheckmarkFilled } from "@fluentui/react-icons";
+import { Button, Caption1, Field, Input, MessageBar, MessageBarBody, Select, Slider, Subtitle2, Switch, Textarea } from "@fluentui/react-components";
+import { CheckmarkFilled, CodeRegular } from "@fluentui/react-icons";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useI18n, type MessageKey } from "../i18n";
 import { usePortal } from "../lib/context";
@@ -80,6 +80,7 @@ export function SignatureDesigner({
   handEdited,
   onChange,
   onStart,
+  onDetach,
 }: {
   model: DesignModel | null;
   orgFields: Record<string, string>;
@@ -88,6 +89,7 @@ export function SignatureDesigner({
   handEdited: boolean;
   onChange: (model: DesignModel) => void;
   onStart: (layout: Layout) => void;
+  onDetach: () => void;
 }) {
   const { t, lang } = useI18n();
   const { api } = usePortal();
@@ -151,6 +153,25 @@ export function SignatureDesigner({
             ))}
             <label className="designer-swatch custom" title={t("designer.customColor")}>
               <input type="color" value={model.accent} aria-label={t("designer.customColor")} onChange={(e) => set({ accent: e.target.value })} />
+            </label>
+          </div>
+        </Field>
+        <Field label={t("designer.textColor")}>
+          <div className="designer-swatches">
+            {["#1f2937", "#374151", "#111827", "#475569"].map((color) => (
+              <button
+                key={color}
+                type="button"
+                className={`designer-swatch${model.textColor.toLowerCase() === color ? " selected" : ""}`}
+                style={{ background: color }}
+                aria-label={`${t("designer.textColor")} ${color}`}
+                onClick={() => set({ textColor: color })}
+              >
+                {model.textColor.toLowerCase() === color && <CheckmarkFilled />}
+              </button>
+            ))}
+            <label className="designer-swatch custom" title={t("designer.customColor")}>
+              <input type="color" value={model.textColor} aria-label={t("designer.customColor")} onChange={(e) => set({ textColor: e.target.value })} />
             </label>
           </div>
         </Field>
@@ -276,6 +297,27 @@ export function SignatureDesigner({
           </Field>
         )}
         <Switch label={t("designer.disclaimer")} checked={model.disclaimer} onChange={(_, d) => set({ disclaimer: d.checked })} />
+      </Section>
+
+      <Section title={t("designer.section.advanced")}>
+        <Field label={t("designer.customHtml")} hint={t("designer.customHtml.hint")}>
+          <Textarea
+            value={model.customHtml}
+            resize="vertical"
+            rows={3}
+            style={{ fontFamily: "Consolas, monospace" }}
+            placeholder={'<a href="https://…" style="color:#0f6cbd">{{ user.my.linkedin }}</a>'}
+            onChange={(_, d) => set({ customHtml: d.value })}
+          />
+        </Field>
+        <div>
+          <Button icon={<CodeRegular />} onClick={onDetach} disabled={disabled}>
+            {t("designer.detach")}
+          </Button>
+          <Caption1 className="muted" style={{ display: "block", marginTop: 6 }}>
+            {t("designer.detach.hint")}
+          </Caption1>
+        </div>
       </Section>
 
       <Caption1 className="muted">{t("designer.reply")}</Caption1>
