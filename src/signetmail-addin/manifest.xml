@@ -47,9 +47,11 @@
     <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides/1.1" xsi:type="VersionOverridesV1_1">
       <Description resid="AppDescription"/>
 
-      <!-- 1.10: setSignatureAsync, disableClientSignatureAsync, getComposeTypeAsync in samodejni zagon -->
+      <!-- 1.5 in ne 1.10: Outlook za iOS/Android podpira največ Mailbox 1.5 in bi z višjo zahtevo prezrl ves ta del
+           (zato na telefonu ni bilo podpisa). Novejše funkcije (setSignatureAsync …) so na mobilnih omogočene posebej
+           za samodejni zagon; na namizju jih preverimo ob klicu. -->
       <Requirements>
-        <bt:Sets DefaultMinVersion="1.10">
+        <bt:Sets DefaultMinVersion="1.5">
           <bt:Set Name="Mailbox"/>
         </bt:Sets>
       </Requirements>
@@ -97,6 +99,29 @@
 
           <!-- Outlook za iOS in Android: ob novem sporočilu se podpis vstavi samodejno (setSignatureAsync). Gumba in podokna na telefonu ni. -->
           <MobileFormFactor>
+            <!-- Outlook na telefonu zahteva tudi točko za branje sporočila, sicer add-ina ne naloži. -->
+            <ExtensionPoint xsi:type="MobileMessageReadCommandSurface">
+              <Group id="SignetMailMobileGroup">
+                <Label resid="Group.Label"/>
+                <Control xsi:type="MobileButton" id="SignetMailMobileButton">
+                  <Label resid="TaskpaneButton.Label"/>
+                  <Icon xsi:type="bt:MobileIconList">
+                    <bt:Image size="25" scale="1" resid="Icon.32"/>
+                    <bt:Image size="25" scale="2" resid="Icon.80"/>
+                    <bt:Image size="25" scale="3" resid="Icon.80"/>
+                    <bt:Image size="32" scale="1" resid="Icon.32"/>
+                    <bt:Image size="32" scale="2" resid="Icon.80"/>
+                    <bt:Image size="32" scale="3" resid="Icon.80"/>
+                    <bt:Image size="48" scale="1" resid="Icon.80"/>
+                    <bt:Image size="48" scale="2" resid="Icon.80"/>
+                    <bt:Image size="48" scale="3" resid="Icon.80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <SourceLocation resid="Taskpane.Url"/>
+                  </Action>
+                </Control>
+              </Group>
+            </ExtensionPoint>
             <ExtensionPoint xsi:type="LaunchEvent">
               <LaunchEvents>
                 <LaunchEvent Type="OnNewMessageCompose" FunctionName="onNewMessageComposeHandler"/>
