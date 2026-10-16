@@ -27,6 +27,8 @@ import {
 } from "@fluentui/react-icons";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { useI18n } from "../i18n";
+import { usePortal } from "../lib/context";
+import type { LibraryImage } from "../lib/types";
 import { fromEditable, toEditable } from "../lib/visual";
 
 export interface VisualEditorHandle {
@@ -118,11 +120,76 @@ const VisualEditor = forwardRef<VisualEditorHandle, { body: string; css: string;
       }
     };
 
+    /** Polja ({{ … }}) so nespremenljiva (contenteditable=false), zato jih execCommand ne oblikuje: oblikujemo jih sami z ovojnico. */
+    const selectedChips = (): HTMLElement[] => {
+      const d = doc();
+      const selection = d?.getSelection();
+      if (!d || !selection || selection.rangeCount === 0) return [];
+      const range = selection.getRangeAt(0);
+      return Array.from(d.querySelectorAll<HTMLElement>(".sm-field")).filter((el) => range.intersectsNode(el));
+    };
+
+    const INLINE_TAGS: Record<string, string> = { bold: "b", italic: "i", underline: "u" };
+
+    const isFormatted = (el: HTMLElement, name: string): boolean => {
+      const view = el.ownerDocument.defaultView;
+      if (!view) return false;
+      if (name === "bold") {
+        const weight = view.getComputedStyle(el).fontWeight;
+        return weight === "bold" || Number.parseInt(weight, 10) >= 600;
+      }
+      if (name === "italic") return view.getComputedStyle(el).fontStyle === "italic";
+      for (let node: HTMLElement | null = el; node; node = node.parentElement) {
+        if (view.getComputedStyle(node).textDecorationLine.includes("underline")) return true;
+      }
+      return false;
+    };
+
+    const unwrapIfOnly = (chip: HTMLElement, match: (el: HTMLElement) => boolean): boolean => {
+      const parent = chip.parentElement;
+      if (!parent || parent === chip.ownerDocument.body || !match(parent) || parent.childNodes.length !== 1) return false;
+      parent.replaceWith(chip);
+      return true;
+    };
+
+    const formatChip = (chip: HTMLElement, name: string, wanted: boolean, value?: string) => {
+      const d = chip.ownerDocument;
+      const wrap = (tag: string, style?: Partial<CSSStyleDeclaration>) => {
+        const wrapper = d.createElement(tag);
+        if (style) Object.assign(wrapper.style, style);
+        chip.replaceWith(wrapper);
+        wrapper.appendChild(chip);
+      };
+      const tag = INLINE_TAGS[name];
+      if (tag) {
+        if (isFormatted(chip, name) === wanted) return;
+        if (wanted) wrap(tag);
+        else if (!unwrapIfOnly(chip, (el) => ["B", "STRONG", "I", "EM", "U"].includes(el.tagName) || el.tagName === "SPAN")) {
+          if (name === "bold") wrap("span", { fontWeight: "normal" });
+          if (name === "italic") wrap("span", { fontStyle: "normal" });
+        }
+        return;
+      }
+      if (name === "foreColor" && value) {
+        unwrapIfOnly(chip, (el) => el.tagName === "SPAN" && !!el.style.color);
+        wrap("span", { color: value });
+      }
+      if (name === "fontSizePx" && value) {
+        unwrapIfOnly(chip, (el) => el.tagName === "SPAN" && !!el.style.fontSize);
+        wrap("span", { fontSize: `${value}px` });
+      }
+      if (name === "removeFormat") unwrapIfOnly(chip, (el) => ["B", "STRONG", "I", "EM", "U", "SPAN"].includes(el.tagName));
+    };
+
     const command = (name: string, value?: string) => {
       const d = doc();
       if (!d || disabled) return;
       restoreSelection();
+      const chips = ["bold", "italic", "underline", "foreColor", "removeFormat"].includes(name) ? selectedChips() : [];
+      // Želeno stanje preklopa določimo pred ukazom: če so vsa polja že oblikovana, jih odstranimo.
+      const wanted = chips.length > 0 && INLINE_TAGS[name] ? !chips.every((chip) => isFormatted(chip, name)) : true;
       d.execCommand(name, false, value);
+      chips.forEach((chip) => formatChip(chip, name, wanted, value));
       emit();
     };
 
@@ -130,11 +197,13 @@ const VisualEditor = forwardRef<VisualEditorHandle, { body: string; css: string;
       const d = doc();
       if (!d || disabled) return;
       restoreSelection();
+      const chips = selectedChips();
       d.execCommand("fontSize", false, "7");
       d.querySelectorAll<HTMLElement>('font[size="7"], span[style*="xxx-large"]').forEach((el) => {
         el.removeAttribute("size");
         el.style.fontSize = `${px}px`;
       });
+      chips.forEach((chip) => formatChip(chip, "fontSizePx", true, String(px)));
       emit();
     };
 
@@ -166,6 +235,8 @@ const VisualEditor = forwardRef<VisualEditorHandle, { body: string; css: string;
 
     useImperativeHandle(ref, () => ({ insertHtml }));
 
+    const { api } = usePortal();
+    const [library, setLibrary] = useState<LibraryImage[]>([]);
     const [dialog, setDialog] = useState<"link" | "image" | null>(null);
     const [url, setUrl] = useState("https://");
     const [width, setWidth] = useState("96");
@@ -175,6 +246,7 @@ const VisualEditor = forwardRef<VisualEditorHandle, { body: string; css: string;
       setUrl("https://");
       setAlt("");
       setDialog(kind);
+      if (kind === "image") void api.images().then((list) => setLibrary(list.filter((i) => i.kind !== "banner"))).catch(() => setLibrary([]));
     };
 
     const confirmDialog = () => {
@@ -251,6 +323,26 @@ const VisualEditor = forwardRef<VisualEditorHandle, { body: string; css: string;
             <DialogBody>
               <DialogTitle>{dialog === "image" ? t("visual.imageTitle") : t("visual.linkTitle")}</DialogTitle>
               <DialogContent className="stack">
+                {dialog === "image" && library.length > 0 && (
+                  <Field label={t("visual.imageLibrary")}>
+                    <div className="image-picker">
+                      {library.map((image) => (
+                        <button
+                          type="button"
+                          key={image.id}
+                          className={image.url === url ? "selected" : undefined}
+                          title={image.originalName ?? image.fileName}
+                          onClick={() => {
+                            setUrl(new URL(image.url, window.location.origin).toString());
+                            setAlt(image.originalName?.replace(/\.[^.]+$/, "") ?? "");
+                          }}
+                        >
+                          <img src={image.url} alt={image.originalName ?? ""} loading="lazy" />
+                        </button>
+                      ))}
+                    </div>
+                  </Field>
+                )}
                 <Field label={dialog === "image" ? t("visual.imageUrl") : t("visual.linkUrl")} hint={dialog === "image" ? t("visual.imageHint") : undefined}>
                   <Input value={url} onChange={(_, d) => setUrl(d.value)} />
                 </Field>

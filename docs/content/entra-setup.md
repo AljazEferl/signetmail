@@ -23,6 +23,7 @@ You need an account that can register applications and grant admin consent.
 |---|---|
 | `https://<host>/portal/` | The web portal (the trailing slash matters). |
 | `brk-multihub://<host>` | The Outlook add-in (Nested App Auth). Required for the add-in to sign in silently. |
+| `brk-9199bf20-a13f-4107-85dc-02114787ef48://<host>` | The Outlook add-in, Outlook desktop broker. Without it the task pane shows `AADSTS700046`. |
 
 Click **Configure**. Do not tick any *Implicit grant* boxes. Remove any other redirect URIs (for example leftovers from testing) that you do not need.
 
@@ -106,6 +107,6 @@ How a customer joins: they open the portal and sign in with their Microsoft 365 
 | Groups list shows **Insufficient privileges** | `Group.Read.All` / `GroupMember.Read.All` missing as *Application* permissions or admin consent not granted. Fix it, then restart `signetmail-api`. |
 | "No access" after signing in | Your UPN is not `PORTAL_OWNER` and no role has been granted to you. Ask an Owner to add you under *Access*. |
 | Sign-in loop or `AADSTS700016` | `ENTRA_CLIENT_ID` or `ENTRA_TENANT_ID` in `.env` is wrong. |
-| Add-in cannot sign in | `brk-multihub://<host>` redirect URI missing. |
+| Add-in cannot sign in | `brk-multihub://<host>` or `brk-9199bf20-a13f-4107-85dc-02114787ef48://<host>` redirect URI missing (error `AADSTS700046`). |
 
 More in [Troubleshooting](troubleshooting.md).

@@ -18,7 +18,7 @@ import {
   SpinButton,
   Switch,
 } from "@fluentui/react-components";
-import { AddRegular, DeleteRegular, EditRegular } from "@fluentui/react-icons";
+import { AddRegular, DeleteRegular, EditRegular, ReOrderDotsVerticalRegular } from "@fluentui/react-icons";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AudienceFields, audienceSummary } from "../components/AudienceFields";
@@ -55,6 +55,22 @@ function windowText(rule: Rule, t: I18n["t"], formatDateTime: I18n["formatDateTi
   return "";
 }
 
+function toInput(rule: Rule, priority: number): RuleInput {
+  return {
+    templateId: rule.templateId,
+    priority,
+    enabled: rule.enabled,
+    description: rule.description,
+    department: rule.department,
+    companyName: rule.companyName,
+    upnSuffix: rule.upnSuffix,
+    people: rule.people,
+    groups: rule.groups,
+    startsUtc: rule.startsUtc,
+    endsUtc: rule.endsUtc,
+  };
+}
+
 export function RulesPage() {
   const { t, formatDateTime } = useI18n();
   const { api, organizations, notify, fail } = usePortal();
@@ -71,6 +87,26 @@ export function RulesPage() {
     setEditing("new");
     setParams({}, { replace: true });
   }, [params, setParams]);
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [overId, setOverId] = useState<string | null>(null);
+  // Povleci in spusti: pravila dobijo prioritete 10, 20, 30 … po novem vrstnem redu.
+  const reorder = async (fromId: string, toId: string) => {
+    const list = rules.data ?? [];
+    const from = list.findIndex((r) => r.id === fromId);
+    const to = list.findIndex((r) => r.id === toId);
+    if (from < 0 || to < 0 || from === to) return;
+    const next = [...list];
+    next.splice(to, 0, next.splice(from, 1)[0]);
+    try {
+      await Promise.all(
+        next.map((rule, index) => ((index + 1) * 10 !== rule.priority && rule.canEdit ? api.updateRule(rule.id, toInput(rule, (index + 1) * 10)) : null)),
+      );
+      notify(t("rules.reordered"));
+    } catch (error) {
+      fail(error);
+    }
+    rules.reload();
+  };
   const canCreate = organizations.some((o) => atLeast(o.role, "Admin"));
 
   return (
@@ -102,7 +138,7 @@ export function RulesPage() {
           <table className="simple">
             <thead>
               <tr>
-                <th style={{ width: 90 }}>{t("rules.col.priority")}</th>
+                <th style={{ width: 110 }}>{t("rules.col.priority")}</th>
                 <th>{t("rules.col.who")}</th>
                 <th>{t("rules.col.signature")}</th>
                 <th>{t("rules.col.organization")}</th>
@@ -112,8 +148,31 @@ export function RulesPage() {
             </thead>
             <tbody>
               {rules.data.map((rule) => (
-                <tr key={rule.id}>
-                  <td>{rule.priority}</td>
+                <tr
+                  key={rule.id}
+                  draggable={rule.canEdit}
+                  onDragStart={() => setDragId(rule.id)}
+                  onDragOver={(e) => {
+                    if (dragId) {
+                      e.preventDefault();
+                      setOverId(rule.id);
+                    }
+                  }}
+                  onDragEnd={() => {
+                    setDragId(null);
+                    setOverId(null);
+                  }}
+                  onDrop={() => {
+                    if (dragId) void reorder(dragId, rule.id);
+                    setDragId(null);
+                    setOverId(null);
+                  }}
+                  style={{ opacity: dragId === rule.id ? 0.5 : 1, boxShadow: overId === rule.id && dragId !== rule.id ? "inset 0 2px 0 var(--colorBrandStroke1, #b0263a)" : undefined }}
+                >
+                  <td style={{ whiteSpace: "nowrap" }}>
+                    {rule.canEdit && <ReOrderDotsVerticalRegular style={{ cursor: "grab", verticalAlign: "middle", marginRight: 4 }} aria-label={t("rules.drag")} />}
+                    {rule.priority}
+                  </td>
                   <td>
                     {criteria(rule, t)}
                     {rule.description && (

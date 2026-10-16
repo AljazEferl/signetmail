@@ -472,3 +472,8 @@ details.more > summary {
 .image-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 
 .nav-badge { margin-left: auto; min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--colorBrandBackground, #b02a37); color: #fff; font: 700 0.75rem/20px "Hanken Grotesk", system-ui, sans-serif; text-align: center; }
+
+.image-picker{display:flex;flex-wrap:wrap;gap:8px;max-height:160px;overflow:auto}
+.image-picker button{border:1px solid var(--colorNeutralStroke2,#d1d5db);background:var(--colorNeutralBackground1,#fff);border-radius:6px;padding:4px;cursor:pointer;width:84px;height:64px;display:flex;align-items:center;justify-content:center}
+.image-picker button.selected{outline:2px solid var(--colorBrandStroke1,#b0263a)}
+.image-picker img{max-width:100%;max-height:100%;object-fit:contain}
