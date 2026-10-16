@@ -93,6 +93,9 @@ export function loadSignature(context: SignatureContext, kind: SignatureKind) {
 async function withInlineImages(item: Office.MessageCompose, signature: ResolvedSignature): Promise<string> {
   if (!signature.embeddedHtml || !signature.images?.length) return signature.html;
   if (!Office.context.requirements?.isSetSupported("Mailbox", "1.8")) return signature.html;
+  // Na telefonu (iOS/Android) vdelanih prilog ne podpiramo zanesljivo: podpis ostane s povezanimi slikami.
+  const platform = Office.context.platform;
+  if (platform === Office.PlatformType.iOS || platform === Office.PlatformType.Android) return signature.html;
   try {
     const existing = await asPromise<Office.AttachmentDetailsCompose[]>((cb) => item.getAttachmentsAsync(cb));
     const names = new Set(existing.map((a) => a.name));
