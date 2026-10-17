@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Outlook mobile signature (iOS and Android) — how to make it consistent</title>
+<meta name="description" content="Why Outlook on phones does not use the same signature as the desktop and how to give every employee a consistent signature: an Outlook add-in, an Exchange Online transport rule, or manual setup.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0b1624">
+<link rel="canonical" href="https://signetmail.si/en/guides/outlook-mobile-signature/">
+<link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/podpis-outlook-telefon/">
+<link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/outlook-mobile-signature/">
+<link rel="alternate" hreflang="x-default" href="https://signetmail.si/en/guides/outlook-mobile-signature/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SignetMail">
+<meta property="og:title" content="Outlook mobile signature (iOS and Android) — how to make it consistent">
+<meta property="og:description" content="Why Outlook on phones does not use the same signature as the desktop and how to give every employee a consistent signature: an Outlook add-in, an Exchange Online transport rule, or manual setup.">
+<meta property="og:url" content="https://signetmail.si/en/guides/outlook-mobile-signature/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://signetmail.si/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/hanken-grotesk-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/hanken-grotesk-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/hanken-grotesk-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/hanken-grotesk-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/hanken-grotesk-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/hanken-grotesk-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:700;src:url(/fonts/hanken-grotesk-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:700;src:url(/fonts/hanken-grotesk-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Young Serif";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/young-serif-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Young Serif";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/young-serif-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/jetbrains-mono-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/jetbrains-mono-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Outlook mobile signature (iOS and Android) — how to make it consistent","description":"Why Outlook on phones does not use the same signature as the desktop and how to give every employee a consistent signature: an Outlook add-in, an Exchange Online transport rule, or manual setup.","inLanguage":"en","dateModified":"2026-10-17","datePublished":"2026-10-17","mainEntityOfPage":"https://signetmail.si/en/guides/outlook-mobile-signature/","author":{"@type":"Organization","name":"SignetMail"},"publisher":{"@type":"Organization","name":"SignetMail","logo":{"@type":"ImageObject","url":"https://signetmail.si/apple-touch-icon.png"}},"image":"https://signetmail.si/og.png"}</script>
+<style>
+:root{--bg:#f3f5f8;--surface:#fff;--ink:#0f1b2b;--muted:#53627a;--line:#d5dce5;--accent:#b02a37;--accent-soft:#f7e5e7;--night:#0b1624;--night-ink:#f2f5f9;--night-muted:#a9b6c7;--seal:#c8323f;--ok:#17633a;--ok-soft:#e3f3ea;
+--display:"Young Serif",Georgia,serif;--sans:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0a121c;--surface:#111b27;--ink:#e8edf3;--muted:#9aa8b8;--line:#243244;--accent:#e5636f;--accent-soft:#3a1d22;--night:#050c14;--ok:#6ad39a;--ok-soft:#10261b}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.7 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--seal);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1080px;margin-inline:auto;padding-inline:20px}
+.top{position:relative;isolation:isolate;color:var(--night-ink);padding-bottom:64px;background:repeating-radial-gradient(circle at 88% 30%,transparent 0 13px,rgba(255,255,255,.04) 13px 14px),radial-gradient(900px 420px at 10% -10%,#17324f 0,transparent 70%),var(--night)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:18px}
+.brand{display:flex;align-items:center;gap:10px;font:400 1.35rem var(--display);text-decoration:none;color:inherit}
+.brand svg{width:32px;height:32px}
+.bar-r{display:flex;align-items:center;gap:14px}
+.bar-r a.home{color:var(--night-muted);text-decoration:none;font:600 .9rem var(--sans)}
+.langs{display:inline-flex;border:1.5px solid rgba(255,255,255,.14);border-radius:8px;overflow:hidden}
+.langs a{color:var(--night-muted);text-decoration:none;padding:6px 10px;font:600 .82rem var(--sans)}
+.langs a[aria-current]{background:var(--night-ink);color:var(--night)}
+.eyebrow{display:inline-block;margin-top:clamp(24px,5vw,48px);font:500 .8rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#f08a94}
+h1{font:400 clamp(2rem,5.5vw,3.2rem)/1.1 var(--display);letter-spacing:-.012em;margin:12px 0 16px;text-wrap:balance;max-width:22ch}
+.lead{color:var(--night-muted);font-size:1.12rem;max-width:62ch;margin:0}
+.meta{color:var(--night-muted);font-size:.85rem;margin-top:18px}
+main{padding-block:clamp(32px,6vw,56px)}
+article{max-width:720px}
+article h2{font:400 clamp(1.45rem,3.2vw,1.9rem)/1.2 var(--display);margin:2.2em 0 .5em;text-wrap:balance}
+article h2:first-child{margin-top:0}
+article h3{font:650 1.08rem/1.35 var(--sans);margin:1.6em 0 .3em}
+article p,article li{color:color-mix(in srgb,var(--ink) 88%,var(--muted))}
+article ul,article ol{padding-left:1.2em}
+article li{margin:.35em 0}
+article code{font:500 .88em var(--mono);background:color-mix(in srgb,var(--surface) 70%,var(--line));padding:.1em .35em;border-radius:5px}
+.tldr{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--seal);border-radius:14px;padding:18px 22px;margin:0 0 2em}
+.tldr b{display:block;font:500 .75rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.tldr p{margin:0}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface);margin:1.2em 0}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.93rem;line-height:1.5}
+th,td{text-align:left;padding:12px 14px;vertical-align:top;border-bottom:1px solid var(--line)}
+tbody tr:last-child td{border-bottom:0}
+thead th{font:600 .85rem var(--sans);color:var(--muted)}
+.callout{background:var(--ok-soft);border-radius:14px;padding:16px 20px;margin:1.4em 0}
+.callout p{margin:0}
+.cta{background:var(--night);color:var(--night-ink);border-radius:22px;padding:clamp(24px,5vw,40px);display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;margin-top:3em}
+.cta h2{color:var(--night-ink);margin:0;max-width:24ch;font:400 clamp(1.4rem,3vw,1.8rem)/1.2 var(--display)}
+.cta p{color:var(--night-muted);margin:6px 0 0;max-width:46ch}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 22px;border-radius:10px;font:650 .98rem var(--sans);text-decoration:none;border:1.5px solid rgba(255,255,255,.4);color:var(--night-ink);transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.primary{background:var(--seal);border-color:var(--seal);color:#fff}
+.more{margin-top:2.5em;padding-top:1.5em;border-top:1px solid var(--line)}
+.more h2{font:600 1rem var(--sans);margin:0 0 .6em;color:var(--muted)}
+.more ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.guides{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;max-width:none}
+.guides a{display:block;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;text-decoration:none;color:var(--ink);transition:transform .15s,border-color .15s}
+.guides a:hover{transform:translateY(-2px);border-color:var(--accent)}
+.guides h2{font:400 1.25rem/1.25 var(--display);margin:0 0 8px}
+.guides p{margin:0;color:var(--muted);font-size:.95rem}
+footer{padding-block:8px 48px;color:var(--muted);font-size:.9rem}
+@media (max-width:520px){.bar-r a.home{display:none}}
+@media (prefers-reduced-motion:reduce){.btn,.guides a{transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <div class="bar">
+    <a class="brand" href="/en/"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#c8323f"/><circle cx="32" cy="32" r="25" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="2.4 2.6" opacity="0.85"/><path d="M40.5 23.5c-1.6-2.6-4.6-4-8.4-4-5 0-8.2 2.5-8.2 6.2 0 3.5 2.6 5.1 7.4 6.4 3.9 1.1 5.4 1.8 5.4 3.4 0 1.7-1.9 2.8-4.6 2.8-3 0-5.3-1.2-6.8-3.4" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>SignetMail</a>
+    <div class="bar-r">
+      <a class="home" href="/en/">Back to home</a>
+      <nav class="langs" aria-label="Jezik / Language"><a href="/vodici/podpis-outlook-telefon/" hreflang="sl">SL</a><a href="/en/guides/outlook-mobile-signature/" hreflang="en" aria-current="true">EN</a></nav>
+    </div>
+  </div>
+  <span class="eyebrow">Guide · Outlook mobile</span>
+  <h1>Signatures in Outlook on the phone</h1>
+  <p class="lead">Why messages sent from phones often leave without the proper signature, and how to fix it for every employee at once.</p>
+  <p class="meta">Updated: 17 October 2026</p>
+</div></div>
+
+<main class="wrap">
+<article>
+<div class="tldr"><b>In short</b><p>Outlook for iOS and Android keeps its own signature in the app settings, separate from Outlook on the computer. For a consistent signature you have three options: an Outlook add-in that inserts it automatically, an Exchange Online rule that adds it on the server, or setting it by hand on every phone.</p></div>
+
+<h2>Why phones do not have the right signature</h2>
+<p>Outlook on the desktop and on the web keeps signatures in the mailbox, while the phone app has its own setting (<i>Settings → Signature</i>). By default it says something like "Get Outlook for iOS", and employees rarely change it. The result: messages from phones leave without logo, title and phone — or with a signature someone typed by hand years ago.</p>
+
+<h2>Three options</h2>
+<h3>1. Set it by hand on every phone</h3>
+<p>Each employee types their signature in the app. It works, but depends on each person, images and formatting are limited, and every phone must be updated when a title or number changes.</p>
+
+<h3>2. An Outlook add-in (automatic insertion)</h3>
+<p>Recent versions of Outlook for iOS and Android can run an add-in when a new message, reply or forward is started, and the add-in inserts the signature. The user sees it while writing and can check it before sending. Requirements:</p>
+<ul>
+<li>the administrator deploys the add-in centrally (Microsoft 365 → Integrated apps),</li>
+<li>users run an up-to-date Outlook app,</li>
+<li>Microsoft rolls changes out to phones with a delay (up to a few hours).</li>
+</ul>
+
+<h3>3. An Exchange Online rule (server-side)</h3>
+<p>A transport rule adds the signature to every outgoing message on the server, whatever the device or app — including the built-in Mail app on iPhone. Drawbacks: the sender does not see the signature while writing, in replies it is added at the end (below the quote), and Exchange supports a limited set of directory fields.</p>
+
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>By hand</th><th>Outlook add-in</th><th>Exchange rule</th></tr></thead>
+<tbody>
+<tr><td>Sender sees the signature</td><td>yes</td><td>yes</td><td>no</td></tr>
+<tr><td>Works in every app</td><td>no</td><td>Outlook only</td><td>yes</td></tr>
+<tr><td>Directory data</td><td>no</td><td>yes, all</td><td>partly</td></tr>
+<tr><td>Short reply signature</td><td>no</td><td>yes</td><td>no</td></tr>
+<tr><td>Admin effort</td><td>high</td><td>one-time deployment</td><td>one-time setup</td></tr>
+</tbody></table></div>
+
+<h2>How SignetMail handles it</h2>
+<p>SignetMail supports both automatic methods, and you can combine them:</p>
+<ul>
+<li>The <b>Outlook add-in</b> inserts the signature on every new message in new Outlook, on the web, on Mac and on phones. On the phone it uses the signature the add-in last received on the computer or in the browser.</li>
+<li>The <b>Exchange Online rule</b> is created by a script you run once. Messages that already got a signature from the add-in on the computer or in the browser are marked, so the rule does not add it twice.</li>
+</ul>
+<div class="callout"><p><b>Recommendation:</b> the add-in for everyone, and the Exchange rule as a safety net for apps that do not run add-ins (such as the built-in Mail app).</p></div>
+
+<h2>Frequently asked questions</h2>
+<h3>Doesn't the desktop signature sync to the phone?</h3>
+<p>Outlook on the desktop and on the web sync signatures with each other, but the phone app has its own setting. That is why you need one of the methods above.</p>
+<h3>Does the logo work on phones?</h3>
+<p>Yes, if the image is on a public HTTPS address. With the Exchange rule the logo is linked rather than embedded, so some recipients only see it after allowing images.</p>
+<h3>How much does it cost?</h3>
+<p>SignetMail is free with all features for up to 50 active users, including the add-in and the Exchange rule.</p>
+<div class="cta"><div><h2>Try SignetMail for free</h2><p>Up to 50 users with every feature, no card. Run the server yourself or let us host it.</p></div><div class="btns"><a class="btn primary" href="/hvala/?d=exe">Download SignetMail</a><a class="btn" href="/en/">How it works</a></div></div>
+<nav class="more" aria-label="More guides"><h2>More guides</h2><ul><li><a href="/en/guides/google-workspace-email-signatures/">Standardize e-mail signatures in Google Workspace</a></li></ul></nav>
+</article>
+</main>
+
+<footer><div class="wrap">© SignetMail · <a href="/en/">Back to home</a> · <a href="/en/guides/">Guides</a> · <a href="/en/compare/">Comparison</a></div></footer>
+</body>
+</html>

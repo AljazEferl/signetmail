@@ -6,7 +6,7 @@
 // Vsaka ima svoj <title>, opis, canonical, hreflang, Open Graph in strukturirane podatke (JSON-LD).
 // Prevod se vstavi ob gradnji, ne v brskalniku, da iskalniki in družabna omrežja vidijo pravo besedilo.
 // Poleg tega se kopira site/static/ (pisave, favicon, og.png, robots.txt) in nastane sitemap.xml.
-import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -233,7 +233,7 @@ function bodyFor(lang) {
     const path = resolve(here, "static", "shots", lang, file);
     return existsSync(path) ? `/shots/${lang}/${file}?v=${createHash("sha256").update(readFileSync(path)).digest("hex").slice(0, 8)}` : whole;
   });
-  body = body.replaceAll("__L__", lang).replace("__BMC_CLASS__", cfg.buyMeACoffee ? "" : "hidden").replaceAll("__CMP__", lang === "sl" ? "/primerjava/" : "/en/compare/").replace("__BMC__", cfg.buyMeACoffee ? `https://buymeacoffee.com/${cfg.buyMeACoffee}` : "#");
+  body = body.replaceAll("__L__", lang).replace("__BMC_CLASS__", cfg.buyMeACoffee ? "" : "hidden").replaceAll("__CMP__", lang === "sl" ? "/primerjava/" : "/en/compare/").replaceAll("__GUIDES__", lang === "sl" ? "/vodici/" : "/en/guides/").replace("__BMC__", cfg.buyMeACoffee ? `https://buymeacoffee.com/${cfg.buyMeACoffee}` : "#");
   return `${body}\n${copyScript}\n${demoScript}`;
 }
 
@@ -323,6 +323,105 @@ mkdirSync(resolve(outDir, "en/compare"), { recursive: true });
 writeFileSync(resolve(outDir, "primerjava/index.html"), cmpPage("sl"));
 writeFileSync(resolve(outDir, "en/compare/index.html"), cmpPage("en"));
 
+// ---------- vodiči (/vodici/…, /en/guides/…) ----------
+// Vsak vodič je site/guides/<id>.html: JSON z meta podatki in <article lang="sl"> ter <article lang="en">.
+const guideShell = readFileSync(resolve(here, "guide.html"), "utf8");
+const guideDir = resolve(here, "guides");
+const guideUi = {
+  sl: { home: "/", homeLabel: "Na glavno stran", guides: "/vodici/", guidesLabel: "Vodiči", cmp: "/primerjava/", cmpLabel: "Primerjava", updated: "Posodobljeno", more: "Več vodičev",
+    ctaT: "Preizkusite SignetMail brezplačno", ctaP: "Do 50 uporabnikov z vsemi funkcijami, brez kartice. Strežnik pri vas ali pri nas.", ctaDl: "Prenesite SignetMail", ctaHome: "Kako deluje",
+    indexTitle: "Vodiči za e-poštne podpise", indexDesc: "Praktični vodiči za enotne e-poštne podpise v Microsoft 365, Outlooku in Google Workspace.", indexEyebrow: "Vodiči", indexLead: "Kako poenotiti podpise v Outlooku, na telefonu in v Gmailu — kaj zmore sistem sam in kje pomaga orodje.", locale: "sl_SI" },
+  en: { home: "/en/", homeLabel: "Back to home", guides: "/en/guides/", guidesLabel: "Guides", cmp: "/en/compare/", cmpLabel: "Comparison", updated: "Updated", more: "More guides",
+    ctaT: "Try SignetMail for free", ctaP: "Up to 50 users with every feature, no card. Run the server yourself or let us host it.", ctaDl: "Download SignetMail", ctaHome: "How it works",
+    indexTitle: "E-mail signature guides", indexDesc: "Practical guides to consistent e-mail signatures in Microsoft 365, Outlook and Google Workspace.", indexEyebrow: "Guides", indexLead: "How to standardize signatures in Outlook, on phones and in Gmail — what the platform does on its own and where a tool helps.", locale: "en_US" },
+};
+const guides = (existsSync(guideDir) ? readdirSync(guideDir).filter((f) => f.endsWith(".html")).sort() : []).map((file) => {
+  const raw = readFileSync(resolve(guideDir, file), "utf8");
+  const info = JSON.parse(raw.match(/<script type="application\/json" id="meta">([\s\S]*?)<\/script>/)[1]);
+  const body = {};
+  for (const lang of ["sl", "en"]) body[lang] = raw.match(new RegExp(`<article lang="${lang}">([\\s\\S]*?)<\\/article>`))[1].trim();
+  return { id: file.replace(/\.html$/, ""), info, body };
+});
+const fmtDate = (iso, lang) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang === "sl" ? "sl-SI" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
+function guideHead(lang, { title, description, url, slPath, enPath, type, published }) {
+  const ld = type === "article"
+    ? { "@context": "https://schema.org", "@type": "Article", headline: title, description, inLanguage: lang, dateModified: published, datePublished: published, mainEntityOfPage: url, author: { "@type": "Organization", name: "SignetMail" }, publisher: { "@type": "Organization", name: "SignetMail", logo: { "@type": "ImageObject", url: `${ORIGIN}/apple-touch-icon.png` } }, image: `${ORIGIN}/og.png` }
+    : { "@context": "https://schema.org", "@type": "CollectionPage", name: title, description, inLanguage: lang, url };
+  return `<title>${esc(title)}</title>
+<meta name="description" content="${attr(description)}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0b1624">
+<link rel="canonical" href="${url}">
+<link rel="alternate" hreflang="sl" href="${ORIGIN}${slPath}">
+<link rel="alternate" hreflang="en" href="${ORIGIN}${enPath}">
+<link rel="alternate" hreflang="x-default" href="${ORIGIN}${enPath}">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="${type === "article" ? "article" : "website"}">
+<meta property="og:site_name" content="SignetMail">
+<meta property="og:title" content="${attr(title)}">
+<meta property="og:description" content="${attr(description)}">
+<meta property="og:url" content="${url}">
+<meta property="og:locale" content="${guideUi[lang].locale}">
+<meta property="og:image" content="${ORIGIN}/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>${faces.join("\n")}</style>
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`;
+}
+function guideShellFill(lang, { head, eyebrow, h1, lead, meta, body, slPath, enPath }) {
+  const ui = guideUi[lang];
+  return guideShell
+    .replace("__HEAD__", head)
+    .replaceAll("__L__", lang)
+    .replaceAll("__HOME__", ui.home)
+    .replaceAll("__HOME_LABEL__", ui.homeLabel)
+    .replace("__GUIDES__", ui.guides)
+    .replace("__GUIDES_LABEL__", ui.guidesLabel)
+    .replace("__CMP__", ui.cmp)
+    .replace("__CMP_LABEL__", ui.cmpLabel)
+    .replace("__SL_PATH__", slPath)
+    .replace("__EN_PATH__", enPath)
+    .replace("__SL_CUR__", lang === "sl" ? ' aria-current="true"' : "")
+    .replace("__EN_CUR__", lang === "en" ? ' aria-current="true"' : "")
+    .replace("__EYEBROW__", esc(eyebrow))
+    .replace("__H1__", esc(h1))
+    .replace("__LEAD__", esc(lead))
+    .replace("__META__", meta)
+    .replace("__BODY__", body);
+}
+function writePage(path, html) {
+  mkdirSync(resolve(outDir, `.${path}`), { recursive: true });
+  writeFileSync(resolve(outDir, `.${path}index.html`), html);
+}
+for (const g of guides) {
+  for (const lang of ["sl", "en"]) {
+    const m = g.info[lang];
+    const ui = guideUi[lang];
+    const others = guides.filter((o) => o !== g).map((o) => `<li><a href="${o.info[lang].path}">${esc(o.info[lang].h1)}</a></li>`).join("");
+    const body = `<article>
+${g.body[lang]}
+<div class="cta"><div><h2>${esc(ui.ctaT)}</h2><p>${esc(ui.ctaP)}</p></div><div class="btns"><a class="btn primary" href="/hvala/?d=exe">${esc(ui.ctaDl)}</a><a class="btn" href="${ui.home}">${esc(ui.ctaHome)}</a></div></div>
+${others ? `<nav class="more" aria-label="${attr(ui.more)}"><h2>${esc(ui.more)}</h2><ul>${others}</ul></nav>` : ""}
+</article>`;
+    writePage(m.path, guideShellFill(lang, {
+      head: guideHead(lang, { title: m.title, description: m.description, url: `${ORIGIN}${m.path}`, slPath: g.info.sl.path, enPath: g.info.en.path, type: "article", published: g.info.updated }),
+      eyebrow: m.eyebrow, h1: m.h1, lead: m.lead,
+      meta: `<p class="meta">${esc(ui.updated)}: ${esc(fmtDate(g.info.updated, lang))}</p>`,
+      body, slPath: g.info.sl.path, enPath: g.info.en.path,
+    }));
+  }
+}
+for (const lang of ["sl", "en"]) {
+  const ui = guideUi[lang];
+  const cards = guides.map((g) => `<a href="${g.info[lang].path}"><h2>${esc(g.info[lang].h1)}</h2><p>${esc(g.info[lang].description)}</p></a>`).join("\n");
+  writePage(ui.guides, guideShellFill(lang, {
+    head: guideHead(lang, { title: `${ui.indexTitle} — SignetMail`, description: ui.indexDesc, url: `${ORIGIN}${ui.guides}`, slPath: guideUi.sl.guides, enPath: guideUi.en.guides, type: "index" }),
+    eyebrow: ui.indexEyebrow, h1: ui.indexTitle, lead: ui.indexLead, meta: "",
+    body: `<div class="guides">\n${cards}\n</div>`, slPath: guideUi.sl.guides, enPath: guideUi.en.guides,
+  }));
+}
+
 const staticDir = resolve(here, "static");
 if (existsSync(staticDir)) cpSync(staticDir, outDir, { recursive: true });
 
@@ -335,6 +434,7 @@ writeFileSync(
   `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${["/", "/en/"].map((p) => `  <url>\n    <loc>${ORIGIN}${p}</loc>\n${alternates("    ")}\n  </url>`).join("\n")}
+${[[guideUi.sl.guides, guideUi.en.guides], ...guides.map((g) => [g.info.sl.path, g.info.en.path])].flatMap(([sl, en]) => [sl, en].map((p) => `  <url>\n    <loc>${ORIGIN}${p}</loc>\n    <xhtml:link rel="alternate" hreflang="sl" href="${ORIGIN}${sl}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${ORIGIN}${en}"/>\n  </url>`)).join("\n")}
 ${[["/primerjava/", "/primerjava/"], ["/en/compare/", "/primerjava/"]].map(([p]) => `  <url>\n    <loc>${ORIGIN}${p}</loc>\n    <xhtml:link rel="alternate" hreflang="sl" href="${ORIGIN}/primerjava/"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${ORIGIN}/en/compare/"/>\n  </url>`).join("\n")}
 </urlset>
 `,

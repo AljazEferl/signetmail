@@ -1,0 +1,117 @@
+<script type="application/json" id="meta">
+{
+  "updated": "2026-10-17",
+  "sl": {
+    "path": "/vodici/podpis-outlook-telefon/",
+    "title": "Podpis v Outlooku na telefonu (iOS in Android) — kako ga poenotiti",
+    "description": "Zakaj Outlook na telefonu nima istega podpisa kot na računalniku in kako zagotovite enoten podpis za vse zaposlene: dodatek za Outlook, pravilo v Exchange Online ali ročna nastavitev.",
+    "eyebrow": "Vodič · Outlook na telefonu",
+    "h1": "Podpis v Outlooku na telefonu",
+    "lead": "Zakaj sporočila s telefona pogosto odidejo brez pravega podpisa in kako to rešite za vse zaposlene hkrati."
+  },
+  "en": {
+    "path": "/en/guides/outlook-mobile-signature/",
+    "title": "Outlook mobile signature (iOS and Android) — how to make it consistent",
+    "description": "Why Outlook on phones does not use the same signature as the desktop and how to give every employee a consistent signature: an Outlook add-in, an Exchange Online transport rule, or manual setup.",
+    "eyebrow": "Guide · Outlook mobile",
+    "h1": "Signatures in Outlook on the phone",
+    "lead": "Why messages sent from phones often leave without the proper signature, and how to fix it for every employee at once."
+  }
+}
+</script>
+
+<article lang="sl">
+<div class="tldr"><b>Na kratko</b><p>Outlook za iOS in Android ima svoj podpis v nastavitvah aplikacije, ločeno od Outlooka na računalniku. Za enoten podpis imate tri možnosti: dodatek za Outlook, ki podpis vstavi samodejno, pravilo v Exchange Online, ki ga doda na strežniku, ali ročno nastavitev na vsakem telefonu.</p></div>
+
+<h2>Zakaj na telefonu ni pravega podpisa</h2>
+<p>Outlook na računalniku in v brskalniku podpise shranjuje v nabiralniku, aplikacija na telefonu pa ima svojo nastavitev (<i>Nastavitve → Podpis</i>). Privzeto tam piše nekaj v smislu »Get Outlook for iOS«, zaposleni pa jo redko spremenijo. Rezultat: sporočila s telefona odidejo brez logotipa, naziva in telefona — ali s podpisom, ki ga je nekdo ročno vtipkal pred leti.</p>
+
+<h2>Tri možnosti</h2>
+<h3>1. Ročna nastavitev na vsakem telefonu</h3>
+<p>Vsak zaposleni v aplikaciji vpiše svoj podpis. Deluje, a je odvisno od posameznika, slike in oblikovanje so omejeni, ob spremembi naziva ali telefona pa je treba popraviti vsak telefon posebej.</p>
+
+<h3>2. Dodatek za Outlook (samodejno vstavljanje)</h3>
+<p>Novejše različice Outlooka za iOS in Android lahko ob novem sporočilu, odgovoru ali posredovanju zaženejo dodatek, ki vstavi podpis. Uporabnik podpis vidi med pisanjem in ga lahko pred pošiljanjem preveri. Pogoji:</p>
+<ul>
+<li>dodatek mora skrbnik namestiti centralno (Microsoft 365 → Integrated apps),</li>
+<li>uporabniki morajo imeti posodobljeno aplikacijo Outlook,</li>
+<li>Microsoft spremembe na telefone prenese z zamikom (do nekaj ur).</li>
+</ul>
+
+<h3>3. Pravilo v Exchange Online (na strežniku)</h3>
+<p>Transportno pravilo doda podpis vsakemu odhodnemu sporočilu na strežniku, ne glede na napravo ali aplikacijo — tudi pri vgrajeni aplikaciji Pošta na iPhonu. Slabosti: pošiljatelj podpisa med pisanjem ne vidi, v odgovorih se doda na konec (pod citat), Exchange pa podpira omejen nabor podatkov iz imenika.</p>
+
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>Ročno</th><th>Dodatek za Outlook</th><th>Pravilo v Exchange</th></tr></thead>
+<tbody>
+<tr><td>Pošiljatelj vidi podpis</td><td>da</td><td>da</td><td>ne</td></tr>
+<tr><td>Deluje v vseh aplikacijah</td><td>ne</td><td>samo Outlook</td><td>da</td></tr>
+<tr><td>Podatki iz imenika</td><td>ne</td><td>da, vsi</td><td>delno</td></tr>
+<tr><td>Kratek podpis za odgovore</td><td>ne</td><td>da</td><td>ne</td></tr>
+<tr><td>Dela za skrbnika</td><td>veliko</td><td>enkratna namestitev</td><td>enkratna nastavitev</td></tr>
+</tbody></table></div>
+
+<h2>Kako to rešuje SignetMail</h2>
+<p>SignetMail podpira oba samodejna načina in ju lahko kombinirate:</p>
+<ul>
+<li><b>Dodatek za Outlook</b> vstavi podpis ob vsakem novem sporočilu v novem Outlooku, na spletu, na Macu in na telefonu. Na telefonu uporabi podpis, ki ga je dodatek nazadnje prejel na računalniku ali v brskalniku.</li>
+<li><b>Pravilo v Exchange Online</b> pripravi skripta, ki jo poženete enkrat. Sporočila, ki jim je dodatek že vstavil podpis na računalniku ali v brskalniku, so označena, zato jim pravilo podpisa ne doda še enkrat.</li>
+</ul>
+<div class="callout"><p><b>Priporočilo:</b> dodatek za vse uporabnike in pravilo v Exchange kot varovalka za aplikacije, ki dodatkov ne poganjajo (npr. vgrajena Pošta na telefonu).</p></div>
+
+<h2>Pogosta vprašanja</h2>
+<h3>Ali se podpis s računalnika ne sinhronizira na telefon?</h3>
+<p>Outlook na računalniku in v brskalniku podpise sinhronizira med seboj, aplikacija na telefonu pa ima svojo nastavitev. Zato potrebujete enega od zgornjih načinov.</p>
+<h3>Ali na telefonu deluje tudi logotip?</h3>
+<p>Da, če je slika na javnem naslovu HTTPS. Pri pravilu v Exchange je logotip povezan, ne vdelan, zato ga nekateri prejemniki vidijo šele, ko dovolijo prikaz slik.</p>
+<h3>Koliko stane?</h3>
+<p>Do 50 aktivnih uporabnikov je SignetMail brezplačen z vsemi funkcijami, vključno z dodatkom in pravilom v Exchange.</p>
+</article>
+
+<article lang="en">
+<div class="tldr"><b>In short</b><p>Outlook for iOS and Android keeps its own signature in the app settings, separate from Outlook on the computer. For a consistent signature you have three options: an Outlook add-in that inserts it automatically, an Exchange Online rule that adds it on the server, or setting it by hand on every phone.</p></div>
+
+<h2>Why phones do not have the right signature</h2>
+<p>Outlook on the desktop and on the web keeps signatures in the mailbox, while the phone app has its own setting (<i>Settings → Signature</i>). By default it says something like "Get Outlook for iOS", and employees rarely change it. The result: messages from phones leave without logo, title and phone — or with a signature someone typed by hand years ago.</p>
+
+<h2>Three options</h2>
+<h3>1. Set it by hand on every phone</h3>
+<p>Each employee types their signature in the app. It works, but depends on each person, images and formatting are limited, and every phone must be updated when a title or number changes.</p>
+
+<h3>2. An Outlook add-in (automatic insertion)</h3>
+<p>Recent versions of Outlook for iOS and Android can run an add-in when a new message, reply or forward is started, and the add-in inserts the signature. The user sees it while writing and can check it before sending. Requirements:</p>
+<ul>
+<li>the administrator deploys the add-in centrally (Microsoft 365 → Integrated apps),</li>
+<li>users run an up-to-date Outlook app,</li>
+<li>Microsoft rolls changes out to phones with a delay (up to a few hours).</li>
+</ul>
+
+<h3>3. An Exchange Online rule (server-side)</h3>
+<p>A transport rule adds the signature to every outgoing message on the server, whatever the device or app — including the built-in Mail app on iPhone. Drawbacks: the sender does not see the signature while writing, in replies it is added at the end (below the quote), and Exchange supports a limited set of directory fields.</p>
+
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>By hand</th><th>Outlook add-in</th><th>Exchange rule</th></tr></thead>
+<tbody>
+<tr><td>Sender sees the signature</td><td>yes</td><td>yes</td><td>no</td></tr>
+<tr><td>Works in every app</td><td>no</td><td>Outlook only</td><td>yes</td></tr>
+<tr><td>Directory data</td><td>no</td><td>yes, all</td><td>partly</td></tr>
+<tr><td>Short reply signature</td><td>no</td><td>yes</td><td>no</td></tr>
+<tr><td>Admin effort</td><td>high</td><td>one-time deployment</td><td>one-time setup</td></tr>
+</tbody></table></div>
+
+<h2>How SignetMail handles it</h2>
+<p>SignetMail supports both automatic methods, and you can combine them:</p>
+<ul>
+<li>The <b>Outlook add-in</b> inserts the signature on every new message in new Outlook, on the web, on Mac and on phones. On the phone it uses the signature the add-in last received on the computer or in the browser.</li>
+<li>The <b>Exchange Online rule</b> is created by a script you run once. Messages that already got a signature from the add-in on the computer or in the browser are marked, so the rule does not add it twice.</li>
+</ul>
+<div class="callout"><p><b>Recommendation:</b> the add-in for everyone, and the Exchange rule as a safety net for apps that do not run add-ins (such as the built-in Mail app).</p></div>
+
+<h2>Frequently asked questions</h2>
+<h3>Doesn't the desktop signature sync to the phone?</h3>
+<p>Outlook on the desktop and on the web sync signatures with each other, but the phone app has its own setting. That is why you need one of the methods above.</p>
+<h3>Does the logo work on phones?</h3>
+<p>Yes, if the image is on a public HTTPS address. With the Exchange rule the logo is linked rather than embedded, so some recipients only see it after allowing images.</p>
+<h3>How much does it cost?</h3>
+<p>SignetMail is free with all features for up to 50 active users, including the add-in and the Exchange rule.</p>
+</article>

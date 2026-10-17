@@ -13,6 +13,36 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://signetmail.si/"/>
   </url>
   <url>
+    <loc>https://signetmail.si/vodici/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/"/>
+  </url>
+  <url>
+    <loc>https://signetmail.si/en/guides/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/"/>
+  </url>
+  <url>
+    <loc>https://signetmail.si/vodici/podpisi-google-workspace/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/podpisi-google-workspace/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/google-workspace-email-signatures/"/>
+  </url>
+  <url>
+    <loc>https://signetmail.si/en/guides/google-workspace-email-signatures/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/podpisi-google-workspace/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/google-workspace-email-signatures/"/>
+  </url>
+  <url>
+    <loc>https://signetmail.si/vodici/podpis-outlook-telefon/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/podpis-outlook-telefon/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/outlook-mobile-signature/"/>
+  </url>
+  <url>
+    <loc>https://signetmail.si/en/guides/outlook-mobile-signature/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/podpis-outlook-telefon/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/outlook-mobile-signature/"/>
+  </url>
+  <url>
     <loc>https://signetmail.si/primerjava/</loc>
     <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/primerjava/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/compare/"/>
