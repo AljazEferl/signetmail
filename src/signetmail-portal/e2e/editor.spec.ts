@@ -111,7 +111,7 @@ test("oblikovalec: postavitev, barva in podatki s kliki, objava", async ({ page,
     // Objava shrani osnutek in objavi v enem koraku.
     await page.getByRole("button", { name: "Objavi", exact: true }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Objavi" }).click();
-    await expect(page.getByText(/Objavljeno/)).toBeVisible();
+    await expect(page.getByText(/Objavljeno — uporabniki/).first()).toBeVisible();
 
     // Ob ponovnem odprtju je podpis spet v oblikovalcu z isto postavitvijo.
     await page.reload();
