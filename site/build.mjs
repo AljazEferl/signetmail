@@ -7,6 +7,7 @@
 // Prevod se vstavi ob gradnji, ne v brskalniku, da iskalniki in družabna omrežja vidijo pravo besedilo.
 // Poleg tega se kopira site/static/ (pisave, favicon, og.png, robots.txt) in nastane sitemap.xml.
 import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -227,6 +228,11 @@ function bodyFor(lang) {
     .replace(/(<a id="lang-sl"[^>]*?)\s*aria-current="true"/, "$1")
     .replace(/<a id="lang-sl"/, `<a id="lang-sl"${lang === "sl" ? ' aria-current="true"' : ""}`)
     .replace(/<a id="lang-en"/, `<a id="lang-en"${lang === "en" ? ' aria-current="true"' : ""}`);
+  // Posnetki imajo vedno isto ime: ?v=<odtis> poskrbi, da brskalnik ob zamenjavi ne kaže stare slike iz predpomnilnika.
+  body = body.replace(/\/shots\/__L__\/([\w-]+\.webp)/g, (whole, file) => {
+    const path = resolve(here, "static", "shots", lang, file);
+    return existsSync(path) ? `/shots/${lang}/${file}?v=${createHash("sha256").update(readFileSync(path)).digest("hex").slice(0, 8)}` : whole;
+  });
   body = body.replaceAll("__L__", lang).replace("__BMC_CLASS__", cfg.buyMeACoffee ? "" : "hidden").replaceAll("__CMP__", lang === "sl" ? "/primerjava/" : "/en/compare/").replace("__BMC__", cfg.buyMeACoffee ? `https://buymeacoffee.com/${cfg.buyMeACoffee}` : "#");
   return `${body}\n${copyScript}\n${demoScript}`;
 }
