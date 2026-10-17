@@ -310,6 +310,13 @@ td:first-child { font-weight: 650; white-space: nowrap; }
 .sec-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 32px; }
 .sec-grid .panel p { color: var(--muted); margin-top: 8px; font-size: 0.96rem; }
 .sec-grid .panel { border-top: 3px solid var(--ink); padding-top: 16px; }
+.comm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.comm-card { display: flex; flex-direction: column; gap: 8px; padding: 26px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); text-decoration: none; color: var(--ink); transition: transform .15s, border-color .15s; }
+.comm-card:hover { transform: translateY(-2px); border-color: var(--seal); }
+.comm-card h3 { margin: 0; }
+.comm-card p { margin: 0; color: var(--muted); font-size: 0.96rem; }
+.comm-card span { margin-top: auto; padding-top: 8px; font-weight: 650; color: var(--seal); }
+@media (prefers-reduced-motion: reduce) { .comm-card { transition: none; } }
 
 /* Cenik */
 .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
@@ -758,6 +765,21 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
       </div>
     </section>
 
+    <section id="skupnost">
+      <div class="sec-head">
+        <span class="eyebrow" data-i="cm.eyebrow">Community</span>
+        <h2 data-i="cm.title">Ideas, questions and bugs — in the open</h2>
+        <p data-i="cm.lead">SignetMail is shaped by what its users need. Suggest an improvement, vote on other people's ideas or report a bug. Everything is public, so you can see what has been suggested and what is in progress.</p>
+      </div>
+      <div class="comm-grid">
+        <a class="comm-card" href="https://github.com/AljazEferl/signetmail-releases/discussions/categories/ideas" rel="noopener"><h3 data-i="cm.1.t">Ideas and voting</h3><p data-i="cm.1.p">Missing something? Suggest a feature or vote for existing ideas. The most supported ones come first.</p><span data-i="cm.1.a">Suggest →</span></a>
+        <a class="comm-card" href="https://github.com/AljazEferl/signetmail-releases/discussions/categories/q-a" rel="noopener"><h3 data-i="cm.2.t">Questions</h3><p data-i="cm.2.p">Installation, Entra, Exchange, Google Workspace. The answer helps you and everyone with the same question.</p><span data-i="cm.2.a">Ask →</span></a>
+        <a class="comm-card" href="https://github.com/AljazEferl/signetmail-releases/issues/new/choose" rel="noopener"><h3 data-i="cm.3.t">Report a bug</h3><p data-i="cm.3.p">Something not working? Describe the steps and version. Bugs are fixed in the next release.</p><span data-i="cm.3.a">Report a bug →</span></a>
+        <a class="comm-card" href="https://github.com/AljazEferl/signetmail-releases/releases" rel="noopener"><h3 data-i="cm.4.t">What's new</h3><p data-i="cm.4.p">The changes in every release. Watch the repository on GitHub to be notified of new releases.</p><span data-i="cm.4.a">See releases →</span></a>
+      </div>
+      <p class="fine" style="margin-top:20px" data-i="cm.note">You need a GitHub account to take part. Do not post confidential data; for security issues and confidential matters, e-mail info@signetmail.si.</p>
+    </section>
+
     <section id="faq" style="padding-top:0">
       <div class="sec-head"><span class="eyebrow">FAQ</span><h2 data-i="faq.title">Frequently asked questions</h2></div>
       <details><summary data-i="q1">Does it work with Microsoft 365 and Google Workspace at the same time?</summary><p data-i="a1">One installation uses one directory: Entra ID or Google Workspace. A company that uses both needs two installations.</p></details>
@@ -781,6 +803,7 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
       <a href="https://app.signetmail.si/docs/licensing.html#privacy-of-the-count" data-i="foot.privacy">Privacy</a>
       <a href="/en/compare/" data-i="foot.cmp">Comparison</a>
       <a href="/en/guides/" data-i="foot.guides">Guides</a>
+      <a href="#skupnost" data-i="foot.comm">Ideas and bugs</a>
       <a href="#top" data-i="foot.top">Back to top</a>
     </nav>
   </footer>

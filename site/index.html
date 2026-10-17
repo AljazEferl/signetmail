@@ -268,6 +268,13 @@ td:first-child { font-weight: 650; white-space: nowrap; }
 .sec-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 32px; }
 .sec-grid .panel p { color: var(--muted); margin-top: 8px; font-size: 0.96rem; }
 .sec-grid .panel { border-top: 3px solid var(--ink); padding-top: 16px; }
+.comm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.comm-card { display: flex; flex-direction: column; gap: 8px; padding: 26px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); text-decoration: none; color: var(--ink); transition: transform .15s, border-color .15s; }
+.comm-card:hover { transform: translateY(-2px); border-color: var(--seal); }
+.comm-card h3 { margin: 0; }
+.comm-card p { margin: 0; color: var(--muted); font-size: 0.96rem; }
+.comm-card span { margin-top: auto; padding-top: 8px; font-weight: 650; color: var(--seal); }
+@media (prefers-reduced-motion: reduce) { .comm-card { transition: none; } }
 
 /* Cenik */
 .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
@@ -714,6 +721,21 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
       </div>
     </section>
 
+    <section id="skupnost">
+      <div class="sec-head">
+        <span class="eyebrow" data-i="cm.eyebrow">Skupnost</span>
+        <h2 data-i="cm.title">Predlogi, vprašanja in napake — javno</h2>
+        <p data-i="cm.lead">SignetMail se razvija po potrebah uporabnikov. Predlagajte izboljšavo, glasujte za predloge drugih ali prijavite napako. Vse je javno, zato vidite, kaj je že predlagano in kaj je v delu.</p>
+      </div>
+      <div class="comm-grid">
+        <a class="comm-card" href="https://github.com/AljazEferl/signetmail-releases/discussions/categories/ideas" rel="noopener"><h3 data-i="cm.1.t">Predlogi in glasovanje</h3><p data-i="cm.1.p">Kaj vam manjka? Predlagajte funkcijo ali glasujte za obstoječe predloge. Najbolj podprti pridejo prvi na vrsto.</p><span data-i="cm.1.a">Predlagaj →</span></a>
+        <a class="comm-card" href="https://github.com/AljazEferl/signetmail-releases/discussions/categories/q-a" rel="noopener"><h3 data-i="cm.2.t">Vprašanja</h3><p data-i="cm.2.p">Namestitev, Entra, Exchange, Google Workspace. Odgovor dobite vi in vsi, ki bodo imeli enako vprašanje.</p><span data-i="cm.2.a">Vprašaj →</span></a>
+        <a class="comm-card" href="https://github.com/AljazEferl/signetmail-releases/issues/new/choose" rel="noopener"><h3 data-i="cm.3.t">Prijava napake</h3><p data-i="cm.3.p">Nekaj ne deluje? Opišite korake in različico. Napake popravimo v naslednji izdaji.</p><span data-i="cm.3.a">Prijavi napako →</span></a>
+        <a class="comm-card" href="https://github.com/AljazEferl/signetmail-releases/releases" rel="noopener"><h3 data-i="cm.4.t">Novosti</h3><p data-i="cm.4.p">Seznam sprememb v vsaki izdaji. Na GitHubu lahko spremljate repozitorij in dobite obvestilo ob novi izdaji.</p><span data-i="cm.4.a">Poglej izdaje →</span></a>
+      </div>
+      <p class="fine" style="margin-top:20px" data-i="cm.note">Za sodelovanje potrebujete GitHub račun. Ne objavljajte zaupnih podatkov; za varnostne težave in zaupne zadeve pišite na info@signetmail.si.</p>
+    </section>
+
     <section id="faq" style="padding-top:0">
       <div class="sec-head"><span class="eyebrow">FAQ</span><h2 data-i="faq.title">Pogosta vprašanja</h2></div>
       <details><summary data-i="q1">Ali deluje z Microsoft 365 in Google Workspace hkrati?</summary><p data-i="a1">Ena namestitev uporablja en imenik: Entra ID ali Google Workspace. Podjetje, ki uporablja oba, potrebuje dve namestitvi.</p></details>
@@ -737,6 +759,7 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
       <a href="https://app.signetmail.si/docs/licensing.html#privacy-of-the-count" data-i="foot.privacy">Zasebnost</a>
       <a href="__CMP__" data-i="foot.cmp">Primerjava</a>
       <a href="__GUIDES__" data-i="foot.guides">Vodiči</a>
+      <a href="#skupnost" data-i="foot.comm">Predlogi in napake</a>
       <a href="#top" data-i="foot.top">Na vrh</a>
     </nav>
   </footer>
@@ -816,7 +839,14 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
       "pr.a.t": "Community", "pr.a.u": "for smaller companies", "pr.a.1": "All features, no expiry and no lock.", "pr.a.2": "You run the server yourself: Docker or a Windows installer.", "pr.a.3": "Documentation and installation guide.", "pr.a.cta": "Download",
       "pr.b.t": "For larger organizations and IT partners", "pr.b.u": "On request", "pr.b.1": "For larger organizations.", "pr.b.2": "For IT partners who set SignetMail up for their customers.", "pr.b.3": "The license key is checked offline, without contacting us.", "pr.b.4": "Updates and e-mail support on working days 8:00–16:00 (CET).", "pr.b.cta": "Ask us",
       "pr.c.t": "Installation and support", "pr.c.u": "By agreement", "pr.c.1": "Setup, directory connection and the first signature, at a price agreed in advance.", "pr.c.5": "Migration from Signature 365, CodeTwo or Exclaimer.", "pr.c.2": "Template and rule customization for your company.", "pr.c.3": "Responsive e-mail support.", "pr.c.4": "Cloud hosting on request.", "pr.c.cta": "Ask us",
-      "pr.cmp": "Comparison with CodeTwo, Exclaimer and Signature 365", "foot.cmp": "Comparison", "foot.guides": "Guides", "pr.note": "License: free use up to the limit stated in the license agreement (EULA); larger organizations need a commercial license. Signatures always work; above the limit without a license only the Pro features (campaigns, AI connections, rollout overview) are locked.",
+      "pr.cmp": "Comparison with CodeTwo, Exclaimer and Signature 365", "foot.cmp": "Comparison", "foot.guides": "Guides", "foot.comm": "Ideas and bugs",
+      "cm.eyebrow": "Community", "cm.title": "Ideas, questions and bugs — in the open",
+      "cm.lead": "SignetMail is shaped by what its users need. Suggest an improvement, vote on other people's ideas or report a bug. Everything is public, so you can see what has been suggested and what is in progress.",
+      "cm.1.t": "Ideas and voting", "cm.1.p": "Missing something? Suggest a feature or vote for existing ideas. The most supported ones come first.", "cm.1.a": "Suggest →",
+      "cm.2.t": "Questions", "cm.2.p": "Installation, Entra, Exchange, Google Workspace. The answer helps you and everyone with the same question.", "cm.2.a": "Ask →",
+      "cm.3.t": "Report a bug", "cm.3.p": "Something not working? Describe the steps and version. Bugs are fixed in the next release.", "cm.3.a": "Report a bug →",
+      "cm.4.t": "What's new", "cm.4.p": "The changes in every release. Watch the repository on GitHub to be notified of new releases.", "cm.4.a": "See releases →",
+      "cm.note": "You need a GitHub account to take part. Do not post confidential data; for security issues and confidential matters, e-mail info@signetmail.si.", "pr.note": "License: free use up to the limit stated in the license agreement (EULA); larger organizations need a commercial license. Signatures always work; above the limit without a license only the Pro features (campaigns, AI connections, rollout overview) are locked.",
       "ab.eyebrow": "Who is behind SignetMail", "ab.title": "Behind SignetMail is an engineer, not a sales team",
       "ab.lead": "I am Aljaž Eferl, an IT infrastructure engineer from Maribor, Slovenia. I work with Microsoft 365, Entra ID and Intune every day. I built SignetMail because signature licences are too expensive for smaller companies for something this simple. The product is free; if you like, I set it up for you myself.",
       "ab.1": "Server setup on your side or in the cloud, and directory connection.",

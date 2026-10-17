@@ -339,10 +339,12 @@ jobs:
           git clone -q "https://x-access-token:${GH_TOKEN}@github.com/AljazEferl/signetmail-releases.git" out/rel
           cp deploy/releases/README.md out/rel/README.md
           cp LICENSE out/rel/LICENSE
+          # Predloge za prijavo napak (Issues) in povezave na Discussions.
+          mkdir -p out/rel/.github && cp -r deploy/releases/.github/. out/rel/.github/
           cd out/rel
           git config user.name "github-actions" && git config user.email "actions@github.com"
           git add -A
-          if git diff --cached --quiet; then echo "README/LICENSE sta že aktualna."; else git commit -qm "Update README and LICENSE for $GITHUB_REF_NAME" && git push -q origin HEAD:main; fi
+          if git diff --cached --quiet; then echo "README/LICENSE sta že aktualna."; else git commit -qm "Update README, LICENSE and issue templates for $GITHUB_REF_NAME" && git push -q origin HEAD:main; fi
 
   # Windows namestitveni program (SignetMail-Setup.exe): samostojen (self-contained) strežnik + Inno Setup.
   # Gradi se ob PR-ju, ki spremeni deploy/windows, in ob oznaki v* (priloži se izdaji). Windows minute štejejo dvojno.

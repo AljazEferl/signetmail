@@ -310,6 +310,13 @@ td:first-child { font-weight: 650; white-space: nowrap; }
 .sec-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 32px; }
 .sec-grid .panel p { color: var(--muted); margin-top: 8px; font-size: 0.96rem; }
 .sec-grid .panel { border-top: 3px solid var(--ink); padding-top: 16px; }
+.comm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.comm-card { display: flex; flex-direction: column; gap: 8px; padding: 26px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); text-decoration: none; color: var(--ink); transition: transform .15s, border-color .15s; }
+.comm-card:hover { transform: translateY(-2px); border-color: var(--seal); }
+.comm-card h3 { margin: 0; }
+.comm-card p { margin: 0; color: var(--muted); font-size: 0.96rem; }
+.comm-card span { margin-top: auto; padding-top: 8px; font-weight: 650; color: var(--seal); }
+@media (prefers-reduced-motion: reduce) { .comm-card { transition: none; } }
 
 /* Cenik */
 .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
@@ -758,6 +765,21 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
       </div>
     </section>
 
+    <section id="skupnost">
+      <div class="sec-head">
+        <span class="eyebrow" data-i="cm.eyebrow">Skupnost</span>
+        <h2 data-i="cm.title">Predlogi, vprašanja in napake — javno</h2>
+        <p data-i="cm.lead">SignetMail se razvija po potrebah uporabnikov. Predlagajte izboljšavo, glasujte za predloge drugih ali prijavite napako. Vse je javno, zato vidite, kaj je že predlagano in kaj je v delu.</p>
+      </div>
+      <div class="comm-grid">
+        <a class="comm-card" href="https://github.com/AljazEferl/signetmail-releases/discussions/categories/ideas" rel="noopener"><h3 data-i="cm.1.t">Predlogi in glasovanje</h3><p data-i="cm.1.p">Kaj vam manjka? Predlagajte funkcijo ali glasujte za obstoječe predloge. Najbolj podprti pridejo prvi na vrsto.</p><span data-i="cm.1.a">Predlagaj →</span></a>
+        <a class="comm-card" href="https://github.com/AljazEferl/signetmail-releases/discussions/categories/q-a" rel="noopener"><h3 data-i="cm.2.t">Vprašanja</h3><p data-i="cm.2.p">Namestitev, Entra, Exchange, Google Workspace. Odgovor dobite vi in vsi, ki bodo imeli enako vprašanje.</p><span data-i="cm.2.a">Vprašaj →</span></a>
+        <a class="comm-card" href="https://github.com/AljazEferl/signetmail-releases/issues/new/choose" rel="noopener"><h3 data-i="cm.3.t">Prijava napake</h3><p data-i="cm.3.p">Nekaj ne deluje? Opišite korake in različico. Napake popravimo v naslednji izdaji.</p><span data-i="cm.3.a">Prijavi napako →</span></a>
+        <a class="comm-card" href="https://github.com/AljazEferl/signetmail-releases/releases" rel="noopener"><h3 data-i="cm.4.t">Novosti</h3><p data-i="cm.4.p">Seznam sprememb v vsaki izdaji. Na GitHubu lahko spremljate repozitorij in dobite obvestilo ob novi izdaji.</p><span data-i="cm.4.a">Poglej izdaje →</span></a>
+      </div>
+      <p class="fine" style="margin-top:20px" data-i="cm.note">Za sodelovanje potrebujete GitHub račun. Ne objavljajte zaupnih podatkov; za varnostne težave in zaupne zadeve pišite na info@signetmail.si.</p>
+    </section>
+
     <section id="faq" style="padding-top:0">
       <div class="sec-head"><span class="eyebrow">FAQ</span><h2 data-i="faq.title">Pogosta vprašanja</h2></div>
       <details><summary data-i="q1">Ali deluje z Microsoft 365 in Google Workspace hkrati?</summary><p data-i="a1">Ena namestitev uporablja en imenik: Entra ID ali Google Workspace. Podjetje, ki uporablja oba, potrebuje dve namestitvi.</p></details>
@@ -781,6 +803,7 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
       <a href="https://app.signetmail.si/docs/licensing.html#privacy-of-the-count" data-i="foot.privacy">Zasebnost</a>
       <a href="/primerjava/" data-i="foot.cmp">Primerjava</a>
       <a href="/vodici/" data-i="foot.guides">Vodiči</a>
+      <a href="#skupnost" data-i="foot.comm">Predlogi in napake</a>
       <a href="#top" data-i="foot.top">Na vrh</a>
     </nav>
   </footer>

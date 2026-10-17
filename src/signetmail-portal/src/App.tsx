@@ -18,6 +18,7 @@ import {
 } from "@fluentui/react-components";
 import {
   ArrowExitRegular,
+  ChatMultipleRegular,
   BuildingMultipleRegular,
   CloudSyncRegular,
   DocumentSignatureRegular,
@@ -349,6 +350,10 @@ function Shell({ children }: { children: ReactNode }) {
           </Link>
         ))}
         <div className="nav-spacer" />
+        <a className="nav-link" href="https://github.com/AljazEferl/signetmail-releases/discussions" target="_blank" rel="noopener noreferrer">
+          <ChatMultipleRegular />
+          {t("app.feedback")}
+        </a>
         <div className="nav-user">
           <Caption1>{me.displayName}</Caption1>
           <Caption1 className="muted">
