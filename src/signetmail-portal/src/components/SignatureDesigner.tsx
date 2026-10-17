@@ -1,5 +1,5 @@
 import { Button, Caption1, Field, Input, MessageBar, MessageBarBody, Select, Slider, Subtitle2, Switch, Textarea } from "@fluentui/react-components";
-import { CheckmarkFilled, CodeRegular } from "@fluentui/react-icons";
+import { AddRegular, CheckmarkFilled, CodeRegular } from "@fluentui/react-icons";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useI18n, type MessageKey } from "../i18n";
 import { usePortal } from "../lib/context";
@@ -43,11 +43,14 @@ export function LayoutGallery({
   values,
   selected,
   onPick,
+  onBlank,
 }: {
   base: DesignModel;
   values: Record<string, string>;
   selected?: Layout;
   onPick: (layout: Layout) => void;
+  /** Prazen podpis: začne od začetka v prostem urejevalniku. */
+  onBlank?: () => void;
 }) {
   const { t } = useI18n();
   const samples = useMemo(
@@ -64,6 +67,15 @@ export function LayoutGallery({
           </span>
         </button>
       ))}
+      {onBlank && (
+        <button type="button" className="designer-layout blank" onClick={onBlank}>
+          <span className="designer-thumb designer-blank" aria-hidden>
+            <AddRegular />
+            <span>{t("designer.blank.hint")}</span>
+          </span>
+          <span className="designer-layout-name">{t("designer.layout.blank")}</span>
+        </button>
+      )}
     </div>
   );
 }
@@ -81,6 +93,7 @@ export function SignatureDesigner({
   onChange,
   onStart,
   onDetach,
+  onBlank,
 }: {
   model: DesignModel | null;
   orgFields: Record<string, string>;
@@ -90,6 +103,7 @@ export function SignatureDesigner({
   onChange: (model: DesignModel) => void;
   onStart: (layout: Layout) => void;
   onDetach: () => void;
+  onBlank: () => void;
 }) {
   const { t, lang } = useI18n();
   const { api } = usePortal();
@@ -112,7 +126,7 @@ export function SignatureDesigner({
             {t("designer.start.intro")}
           </Caption1>
         </div>
-        <LayoutGallery base={starter} values={values} onPick={disabled ? () => undefined : onStart} />
+        <LayoutGallery base={starter} values={values} onPick={disabled ? () => undefined : onStart} onBlank={disabled ? undefined : onBlank} />
       </div>
     );
   }
@@ -132,7 +146,7 @@ export function SignatureDesigner({
       )}
 
       <Section title={t("designer.section.layout")}>
-        <LayoutGallery base={model} values={values} selected={model.layout} onPick={(layout) => set({ layout })} />
+        <LayoutGallery base={model} values={values} selected={model.layout} onPick={(layout) => set({ layout })} onBlank={disabled ? undefined : onBlank} />
       </Section>
 
       <Section title={t("designer.section.style")}>

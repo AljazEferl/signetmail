@@ -40,6 +40,7 @@ const FRAME_STYLE = `
   html{background:#fff}
   body{margin:12px;min-height:220px;font:14px Calibri,Arial,sans-serif;color:#1f2937;outline:none;word-wrap:break-word}
   img{max-width:100%}
+  body:empty::before{content:attr(data-placeholder);color:#9ca3af;pointer-events:none}
   .sm-field{background:rgba(59,130,246,.10);box-shadow:inset 0 -2px 0 rgba(59,130,246,.45);border-radius:2px;padding:0 1px;white-space:nowrap;user-select:all;cursor:default;transition:background .15s}
   .sm-field:hover{background:rgba(59,130,246,.22)}
   .sm-field.sm-empty{font:italic 11px/16px Consolas,monospace;color:#64748b;background:rgba(100,116,139,.10);box-shadow:none;padding:0 4px}
@@ -107,6 +108,7 @@ const VisualEditor = forwardRef<
       const d = doc();
       if (!d) return;
       d.body.contentEditable = disabled ? "false" : "true";
+      d.body.dataset.placeholder = t("visual.empty");
       if (valuesRef.current) applyValues(d, valuesRef.current);
       d.execCommand("styleWithCSS", false, "true");
       d.body.addEventListener("input", emit);

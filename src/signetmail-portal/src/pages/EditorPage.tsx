@@ -278,11 +278,17 @@ export function EditorPage() {
     () => organizations.find((o) => o.id === (previewOrg || summary?.organizationId))?.effectiveFields ?? {},
     [organizations, previewOrg, summary?.organizationId],
   );
-  const [pendingLayout, setPendingLayout] = useState<Layout | null>(null);
+  const [pendingLayout, setPendingLayout] = useState<Layout | "blank" | null>(null);
   const applyDesign = (model: DesignModel) => setContent(generateDesign(model));
-  const startDesign = (layout: Layout) => {
+  const applyLayout = (layout: Layout | "blank") => {
+    if (layout !== "blank") return applyDesign(defaultDesign(orgFields, lang, layout));
+    // Prazen podpis: brez omejitev oblikovalca, naprej v vizualnem urejevalniku.
+    setContent({ newHtml: "", newText: "{{ user.displayName }}", replyHtml: null, replyText: null });
+    setMode("visual");
+  };
+  const startDesign = (layout: Layout | "blank") => {
     if (content.newHtml.trim()) setPendingLayout(layout);
-    else applyDesign(defaultDesign(orgFields, lang, layout));
+    else applyLayout(layout);
   };
   const sampleValues = useExpressionValues(api, summary?.id, SAMPLE_PATHS, { upn: previewUpn, organizationId: previewOrg }, activeMode === "designer");
 
@@ -491,6 +497,7 @@ export function EditorPage() {
                 handEdited={handEdited}
                 onChange={applyDesign}
                 onStart={startDesign}
+                onBlank={() => startDesign("blank")}
                 onDetach={() => {
                   setContent((c) => ({ ...c, newHtml: detachDesign(c.newHtml) }));
                   setMode(visualOk ? "visual" : "html");
@@ -728,7 +735,7 @@ export function EditorPage() {
         confirmLabel={t("designer.start.replace")}
         onCancel={() => setPendingLayout(null)}
         onConfirm={() => {
-          if (pendingLayout) applyDesign(defaultDesign(orgFields, lang, pendingLayout));
+          if (pendingLayout) applyLayout(pendingLayout);
           setPendingLayout(null);
         }}
       >
