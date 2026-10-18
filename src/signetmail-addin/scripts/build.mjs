@@ -59,7 +59,13 @@ async function copyStatic() {
     await cp(path.join(root, file), path.join(dist, path.basename(file)));
   }
 
-  const manifest = await readFile(path.join(root, "manifest.xml"), "utf8");
+  // Microsoft 365 posodobitev manifesta sprejme le z višjo različico. Ta se določi ob buildu iz časa (UTC):
+  // 1.<dni od 1. 1. 2026>.<minuta dneva>.0 — vedno narašča, vsak del je pod 65535.
+  const now = new Date();
+  const days = Math.floor((now.getTime() - Date.UTC(2026, 0, 1)) / 86_400_000);
+  const minutes = now.getUTCHours() * 60 + now.getUTCMinutes();
+  const version = `1.${days}.${minutes}.0`;
+  const manifest = (await readFile(path.join(root, "manifest.xml"), "utf8")).replace(/<Version>[^<]*<\/Version>/, `<Version>${version}</Version>`);
   if (hosted) {
     await writeFile(path.join(dist, "manifest.template.xml"), manifest);
     return;
