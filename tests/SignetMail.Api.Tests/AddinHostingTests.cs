@@ -59,6 +59,21 @@ public sealed class AddinHostingTests : IDisposable
     }
 
     [Fact]
+    public async Task Classic_script_gets_the_public_url_and_diag_is_accepted()
+    {
+        var addin = Directory.CreateDirectory(Path.Combine(_webRoot, "addin")).FullName;
+        await File.WriteAllTextAsync(Path.Combine(addin, "commands-classic.template.js"), """var api="__SIGNETMAIL_PUBLIC_URL__/";""");
+        using var factory = Factory(("SignetMail:PublicUrl", "https://app.signetmail.si/"));
+        var client = factory.CreateClient();
+
+        var script = await client.GetStringAsync("/addin/commands-classic.js");
+        Assert.Equal("""var api="https://app.signetmail.si/";""", script);
+
+        var diag = await client.GetAsync("/addin/diag?e=js%3Astart&p=Android&v=4.2&h=Outlook");
+        Assert.Equal(HttpStatusCode.NoContent, diag.StatusCode);
+    }
+
+    [Fact]
     public async Task Manifest_is_404_until_the_addin_is_built()
     {
         using var factory = Factory();

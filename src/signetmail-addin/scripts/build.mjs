@@ -35,8 +35,9 @@ const options = {
   entryPoints: {
     taskpane: "src/taskpane/taskpane.ts",
     commands: "src/commands/commands.ts",
-    // Klasični Outlook (JS-only runtime): brez MSAL-a in brez relativnih URL-jev.
-    "commands-classic": "src/commands/commands-classic.ts",
+    // Klasični Outlook in telefon (JS-only runtime): brez MSAL-a in brez relativnih URL-jev.
+    // Gostovano: predloga, v katero API ob zahtevi vstavi svoj javni naslov (glej AddinEndpoints).
+    [hosted ? "commands-classic.template" : "commands-classic"]: "src/commands/commands-classic.ts",
   },
   outdir: dist,
   bundle: true,
@@ -47,7 +48,7 @@ const options = {
   minify: !watch,
   logLevel: "info",
   define: {
-    __SIGNETMAIL_API_URL__: JSON.stringify(apiUrl),
+    __SIGNETMAIL_API_URL__: JSON.stringify(hosted ? "__SIGNETMAIL_PUBLIC_URL__/" : apiUrl),
     __SIGNETMAIL_DEV_AUTH__: JSON.stringify(devAuth),
   },
 };

@@ -5,13 +5,17 @@
  */
 
 import { config } from "../config";
+import { describeError, diag } from "../shared/diag";
 import { insertSignature } from "../shared/office";
 
 async function onNewMessageComposeHandler(event: Office.AddinCommands.Event): Promise<void> {
+  await diag(config.apiBaseUrl, "js:start");
   try {
-    await insertSignature({ config });
+    const result = await insertSignature({ config });
+    await diag(config.apiBaseUrl, `js:ok:${result.fromCache ? "cache" : "api"}`);
   } catch (error) {
     console.error("SignetMail: podpisa ni bilo mogoče vstaviti", error);
+    await diag(config.apiBaseUrl, `js:error:${describeError(error)}`);
   } finally {
     event.completed();
   }

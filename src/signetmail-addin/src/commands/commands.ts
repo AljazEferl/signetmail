@@ -7,14 +7,23 @@
  */
 
 import { getSignatureContext } from "../shared/context";
+import { describeError, diag } from "../shared/diag";
 import { insertSignature } from "../shared/office";
 
 async function onNewMessageComposeHandler(event: Office.AddinCommands.Event): Promise<void> {
+  let apiBaseUrl = "";
   try {
-    await insertSignature(await getSignatureContext(false));
+    const context = await getSignatureContext(false);
+    apiBaseUrl = context.config.apiBaseUrl;
+    // Diagnostika samo na telefonu: tam ni konzole, namizje pa bi po nepotrebnem obremenjevalo strežnik.
+    const mobile = Office.context.platform === Office.PlatformType.iOS || Office.context.platform === Office.PlatformType.Android;
+    if (mobile) await diag(apiBaseUrl, "html:start");
+    const result = await insertSignature(context);
+    if (mobile) await diag(apiBaseUrl, `html:ok:${result.fromCache ? "cache" : "api"}`);
   } catch (error) {
     // Brez API-ja in brez predpomnilnika uporabnika ne motimo — sporočilo ostane brez podpisa.
     console.error("SignetMail: podpisa ni bilo mogoče vstaviti", error);
+    await diag(apiBaseUrl, `html:error:${describeError(error)}`);
   } finally {
     // Outlooku vedno sporočimo, da smo končali, sicer handler visi do časovne omejitve.
     event.completed();
