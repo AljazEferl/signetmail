@@ -107,15 +107,15 @@
                 <Control xsi:type="MobileButton" id="SignetMailMobileButton">
                   <Label resid="TaskpaneButton.Label"/>
                   <Icon xsi:type="bt:MobileIconList">
-                    <bt:Image size="25" scale="1" resid="Icon.32"/>
-                    <bt:Image size="25" scale="2" resid="Icon.80"/>
-                    <bt:Image size="25" scale="3" resid="Icon.80"/>
+                    <bt:Image size="25" scale="1" resid="Icon.25"/>
+                    <bt:Image size="25" scale="2" resid="Icon.50"/>
+                    <bt:Image size="25" scale="3" resid="Icon.75"/>
                     <bt:Image size="32" scale="1" resid="Icon.32"/>
-                    <bt:Image size="32" scale="2" resid="Icon.80"/>
-                    <bt:Image size="32" scale="3" resid="Icon.80"/>
-                    <bt:Image size="48" scale="1" resid="Icon.80"/>
-                    <bt:Image size="48" scale="2" resid="Icon.80"/>
-                    <bt:Image size="48" scale="3" resid="Icon.80"/>
+                    <bt:Image size="32" scale="2" resid="Icon.64"/>
+                    <bt:Image size="32" scale="3" resid="Icon.96"/>
+                    <bt:Image size="48" scale="1" resid="Icon.48"/>
+                    <bt:Image size="48" scale="2" resid="Icon.96"/>
+                    <bt:Image size="48" scale="3" resid="Icon.144"/>
                   </Icon>
                   <Action xsi:type="ShowTaskpane">
                     <SourceLocation resid="Taskpane.Url"/>
@@ -138,6 +138,13 @@
           <bt:Image id="Icon.16" DefaultValue="{{ADDIN_URL}}/assets/icon-16.png"/>
           <bt:Image id="Icon.32" DefaultValue="{{ADDIN_URL}}/assets/icon-32.png"/>
           <bt:Image id="Icon.80" DefaultValue="{{ADDIN_URL}}/assets/icon-80.png"/>
+          <bt:Image id="Icon.25" DefaultValue="{{ADDIN_URL}}/assets/icon-25.png"/>
+          <bt:Image id="Icon.48" DefaultValue="{{ADDIN_URL}}/assets/icon-48.png"/>
+          <bt:Image id="Icon.50" DefaultValue="{{ADDIN_URL}}/assets/icon-50.png"/>
+          <bt:Image id="Icon.64" DefaultValue="{{ADDIN_URL}}/assets/icon-64.png"/>
+          <bt:Image id="Icon.75" DefaultValue="{{ADDIN_URL}}/assets/icon-75.png"/>
+          <bt:Image id="Icon.96" DefaultValue="{{ADDIN_URL}}/assets/icon-96.png"/>
+          <bt:Image id="Icon.144" DefaultValue="{{ADDIN_URL}}/assets/icon-144.png"/>
         </bt:Images>
         <bt:Urls>
           <bt:Url id="Taskpane.Url" DefaultValue="{{ADDIN_URL}}/taskpane.html"/>
