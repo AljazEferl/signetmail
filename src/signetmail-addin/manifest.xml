@@ -41,6 +41,8 @@
   <Permissions>ReadWriteItem</Permissions>
   <Rule xsi:type="RuleCollection" Mode="Or">
     <Rule xsi:type="ItemIs" ItemType="Message" FormType="Edit"/>
+    <!-- Branje: Outlook na telefonu pokaže dodatek le, če je aktiven tudi pri branju (MobileMessageReadCommandSurface). -->
+    <Rule xsi:type="ItemIs" ItemType="Message" FormType="Read"/>
   </Rule>
   <DisableEntityHighlighting>true</DisableEntityHighlighting>
 
