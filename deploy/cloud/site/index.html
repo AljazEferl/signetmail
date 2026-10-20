@@ -99,6 +99,9 @@ section { padding-block: clamp(48px, 7vw, 88px); }
 .sec-head { display: flex; flex-direction: column; gap: 14px; margin-bottom: 44px; max-width: 62ch; }
 .sec-head .eyebrow { display: none; }
 .eyebrow { font: 600 0.9rem/1.2 var(--sans); color: var(--accent); }
+.beta-badge { display: inline-flex; align-self: flex-start; width: fit-content; align-items: center; gap: 6px; padding: 4px 10px; margin-bottom: 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); font: 600 0.78rem/1.2 var(--sans); letter-spacing: .04em; text-transform: uppercase; }
+.beta-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.hero .beta-badge { color: #ff9aa4; border-color: rgba(255, 154, 164, .45); background: rgba(255, 154, 164, .1); }
 
 /* Gumbi */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 22px; border-radius: 10px; font: 650 0.98rem var(--sans); text-decoration: none; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; transition: transform .15s, box-shadow .15s, background-color .15s; }
@@ -390,7 +393,7 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
   .tools { margin-left: auto; }
 }
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://signetmail.si/#organization","name":"SignetMail","url":"https://signetmail.si/","logo":"https://signetmail.si/favicon.svg","email":"info@signetmail.si"},{"@type":"WebSite","@id":"https://signetmail.si/#website","url":"https://signetmail.si/","name":"SignetMail","publisher":{"@id":"https://signetmail.si/#organization"},"inLanguage":["sl","en"]},{"@type":"SoftwareApplication","@id":"https://signetmail.si/#software","name":"SignetMail","url":"https://signetmail.si/","description":"Centralno upravljanje e-poštnih podpisov za Outlook in Gmail. Podatki iz imenika, pravila, kampanje s pasico, možna lastna namestitev. Brezplačno za manjša podjetja, lastna namestitev.","applicationCategory":"BusinessApplication","operatingSystem":"Web, Windows","inLanguage":"sl","publisher":{"@id":"https://signetmail.si/#organization"},"offers":[{"@type":"Offer","name":"Community","price":"0","priceCurrency":"EUR","description":"Brezplačno za manjša podjetja"}]},{"@type":"FAQPage","@id":"https://signetmail.si/#faq","inLanguage":"sl","mainEntity":[{"@type":"Question","name":"Ali deluje z Microsoft 365 in Google Workspace hkrati?","acceptedAnswer":{"@type":"Answer","text":"Ena namestitev uporablja en imenik: Entra ID ali Google Workspace. Podjetje, ki uporablja oba, potrebuje dve namestitvi."}},{"@type":"Question","name":"Kaj se zgodi, če licenca poteče?","acceptedAnswer":{"@type":"Answer","text":"Objavljeni podpisi delujejo naprej. Zaklenejo se le spremembe v portalu, dokler ne vnesete novega ključa."}},{"@type":"Question","name":"Ali morajo zaposleni karkoli namestiti?","acceptedAnswer":{"@type":"Answer","text":"Pri Outlooku z dodatkom skrbnik dodatek razporedi centralno prek Microsoft 365. Pri Gmailu ni nameščanja. Pri klasičnem Outlooku za Windows se namesti agent."}},{"@type":"Question","name":"Kje so podatki?","acceptedAnswer":{"@type":"Answer","text":"V vaši lastni namestitvi, ki jo gostimo mi ali jo zaženete pri sebi. Podatki o uporabnikih se berejo iz imenika in se predpomnijo na strežniku. Vsebine pošte strežnik ne vidi."}},{"@type":"Question","name":"Ali je dokumentacija na voljo?","acceptedAnswer":{"@type":"Answer","text":"Da. Podrobna angleška dokumentacija z navodili za namestitev in nastavitev je na naslovu app.signetmail.si/docs/."}},{"@type":"Question","name":"Kako nastavim enoten e-poštni podpis za vse zaposlene v Microsoft 365?","acceptedAnswer":{"@type":"Answer","text":"Povežete imenik (Entra ID), v portalu oblikujete predlogo in pravila, dodatek pa skrbnik razporedi centralno prek Microsoft 365. Podpis se nato sam vstavi v nova sporočila in odgovore, podatki pa se berejo iz imenika."}},{"@type":"Question","name":"Je SignetMail alternativa za Exclaimer, CodeTwo ali Signature 365?","acceptedAnswer":{"@type":"Answer","text":"Rešuje isto nalogo: enotni podpisi iz imenika za celo podjetje. Pri SignetMail se podpis vstavi v odjemalcu ali v nastavitvah poštnega predala in strežnik ni v poti pošte. Možna je lastna namestitev, objavljeni podpisi pa delujejo naprej tudi po izteku licence."}},{"@type":"Question","name":"Kako nastavim enoten e-poštni podpis za vse uporabnike v Google Workspace?","acceptedAnswer":{"@type":"Answer","text":"Povežete Google Workspace (storitveni račun z delegiranim dostopom), v portalu oblikujete predlogo in pravila, strežnik pa podpis zapiše v Gmail vsakega uporabnika. Uporabniki ne namestijo ničesar, podatki se berejo iz imenika, spremembe pa se pokažejo v nekaj minutah."}},{"@type":"Question","name":"Ali lahko SignetMail bere Gmail pošto?","acceptedAnswer":{"@type":"Answer","text":"Ne. Za Gmail strežnik potrebuje le pravico za spreminjanje nastavitev (gmail.settings.basic) in branje imenika. Vsebine sporočil ne vidi."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://signetmail.si/#organization","name":"SignetMail","url":"https://signetmail.si/","logo":"https://signetmail.si/favicon.svg","email":"info@signetmail.si"},{"@type":"WebSite","@id":"https://signetmail.si/#website","url":"https://signetmail.si/","name":"SignetMail","publisher":{"@id":"https://signetmail.si/#organization"},"inLanguage":["sl","en"]},{"@type":"SoftwareApplication","@id":"https://signetmail.si/#software","name":"SignetMail","url":"https://signetmail.si/","description":"Centralno upravljanje e-poštnih podpisov za Outlook in Gmail. Podatki iz imenika, pravila, kampanje s pasico, možna lastna namestitev. Brezplačno za manjša podjetja, lastna namestitev.","applicationCategory":"BusinessApplication","operatingSystem":"Web, Windows","inLanguage":"sl","publisher":{"@id":"https://signetmail.si/#organization"},"offers":[{"@type":"Offer","name":"Beta","price":"0","priceCurrency":"EUR","description":"Javna beta: brezplačno z vsemi funkcijami"}]},{"@type":"FAQPage","@id":"https://signetmail.si/#faq","inLanguage":"sl","mainEntity":[{"@type":"Question","name":"Ali deluje z Microsoft 365 in Google Workspace hkrati?","acceptedAnswer":{"@type":"Answer","text":"Ena namestitev uporablja en imenik: Entra ID ali Google Workspace. Podjetje, ki uporablja oba, potrebuje dve namestitvi."}},{"@type":"Question","name":"Kaj se zgodi, če licenca poteče?","acceptedAnswer":{"@type":"Answer","text":"Objavljeni podpisi delujejo naprej. Zaklenejo se le spremembe v portalu, dokler ne vnesete novega ključa."}},{"@type":"Question","name":"Ali morajo zaposleni karkoli namestiti?","acceptedAnswer":{"@type":"Answer","text":"Pri Outlooku z dodatkom skrbnik dodatek razporedi centralno prek Microsoft 365. Pri Gmailu ni nameščanja. Pri klasičnem Outlooku za Windows se namesti agent."}},{"@type":"Question","name":"Kje so podatki?","acceptedAnswer":{"@type":"Answer","text":"V vaši lastni namestitvi, ki jo gostimo mi ali jo zaženete pri sebi. Podatki o uporabnikih se berejo iz imenika in se predpomnijo na strežniku. Vsebine pošte strežnik ne vidi."}},{"@type":"Question","name":"Ali je dokumentacija na voljo?","acceptedAnswer":{"@type":"Answer","text":"Da. Podrobna angleška dokumentacija z navodili za namestitev in nastavitev je na naslovu app.signetmail.si/docs/."}},{"@type":"Question","name":"Kako nastavim enoten e-poštni podpis za vse zaposlene v Microsoft 365?","acceptedAnswer":{"@type":"Answer","text":"Povežete imenik (Entra ID), v portalu oblikujete predlogo in pravila, dodatek pa skrbnik razporedi centralno prek Microsoft 365. Podpis se nato sam vstavi v nova sporočila in odgovore, podatki pa se berejo iz imenika."}},{"@type":"Question","name":"Je SignetMail alternativa za Exclaimer, CodeTwo ali Signature 365?","acceptedAnswer":{"@type":"Answer","text":"Rešuje isto nalogo: enotni podpisi iz imenika za celo podjetje. Pri SignetMail se podpis vstavi v odjemalcu ali v nastavitvah poštnega predala in strežnik ni v poti pošte. Možna je lastna namestitev, objavljeni podpisi pa delujejo naprej tudi po izteku licence."}},{"@type":"Question","name":"Kako nastavim enoten e-poštni podpis za vse uporabnike v Google Workspace?","acceptedAnswer":{"@type":"Answer","text":"Povežete Google Workspace (storitveni račun z delegiranim dostopom), v portalu oblikujete predlogo in pravila, strežnik pa podpis zapiše v Gmail vsakega uporabnika. Uporabniki ne namestijo ničesar, podatki se berejo iz imenika, spremembe pa se pokažejo v nekaj minutah."}},{"@type":"Question","name":"Ali lahko SignetMail bere Gmail pošto?","acceptedAnswer":{"@type":"Answer","text":"Ne. Za Gmail strežnik potrebuje le pravico za spreminjanje nastavitev (gmail.settings.basic) in branje imenika. Vsebine sporočil ne vidi."}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -431,14 +434,15 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
 
     <div class="hero">
       <div class="hero-copy">
+        <span class="beta-badge" data-i="hero.beta">Javna beta</span>
         <span class="eyebrow" data-i="hero.eyebrow">E-poštni podpisi za Microsoft 365 in Google Workspace</span>
         <h1 data-i="hero.title">E-poštni podpisi, ki so pri vseh enaki in vedno pravilni.</h1>
         <p class="lead" data-i="hero.lead">SignetMail vzame podatke iz vašega imenika, jih vstavi v predlogo, ki jo oblikujete enkrat, in podpis samodejno pripne vsakemu sporočilu v Outlooku in Gmailu. Zamenjan naziv ali telefon v imeniku se pokaže v podpisu brez dela za zaposlene.</p>
         <div class="cta-row">
           <a class="btn primary" href="/hvala/?d=exe" data-i="hero.cta1">Prenesite brezplačno</a>
-          <a class="btn" href="#cenik" data-i="hero.cta2">Poglejte cenik</a>
+          <a class="btn" href="#pilot" data-i="hero.cta2">Postanite pilotno podjetje</a>
         </div>
-        <p class="fine" data-i="hero.fine">Brezplačno za manjša podjetja, vse funkcije, brez poteka. Slovenski izdelek, razvit v EU, podpora v slovenščini.</p>
+        <p class="fine" data-i="hero.fine">Javna beta: med beto je vse brezplačno. Iščemo prva podjetja za pilot — postavitev naredimo skupaj z vami. Slovenski izdelek, razvit v EU.</p>
       </div>
 
       <div class="stage" id="demo" role="group" aria-label="Prikaz: sprememba naziva v imeniku posodobi podpis">
@@ -613,7 +617,7 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
           <tbody>
             <tr><td>Outlook dodatek</td><td data-i="del.r1.a">Novi Outlook, Outlook v spletu, Mac</td><td data-i="del.r1.b">Podpis se vstavi ob pisanju sporočila.</td></tr>
             <tr><td data-i="del.r2.n">Windows agent</td><td data-i="del.r2.a">Klasični Outlook za Windows</td><td data-i="del.r2.b">Posodobi podpise v domeni, prijava prek Kerberosa.</td></tr>
-            <tr><td data-i="del.r3.n">Pravilo v Exchangeu</td><td data-i="del.r3.a">Mobilne naprave</td><td data-i="del.r3.b">Neobvezno. Podpis doda Exchange, ko pošta odhaja.</td></tr>
+            <tr><td data-i="del.r3.n">Pravilo v Exchangeu</td><td data-i="del.r3.a">Mobilne naprave</td><td data-i="del.r3.b">Za telefone. Podpis doda Exchange, ko pošta odhaja. Samodejni podpis z dodatkom v Outlooku na telefonu je v pripravi.</td></tr>
             <tr><td>Gmail</td><td>Google Workspace</td><td data-i="del.r4.b">Podpis se nastavi neposredno v nastavitvah vsakega uporabnika.</td></tr>
           </tbody>
         </table>
@@ -682,46 +686,46 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
     <section id="cenik">
       <div class="sec-head">
         <span class="eyebrow" data-i="pr.eyebrow">Cenik</span>
-        <h2 data-i="pr.title">Brezplačno za manjša podjetja</h2>
-        <p data-i="pr.lead">Vse funkcije so vključene povsod. Plačate šele kot večja organizacija ali za pomoč pri namestitvi.</p>
+        <h2 data-i="pr.title">Med beto brezplačno</h2>
+        <p data-i="pr.lead">SignetMail je v javni beti. Zdaj ga uporabljate brezplačno z vsemi funkcijami. Cene za čas po beti objavimo vnaprej, pilotna podjetja pa dobijo ugodnejše pogoje.</p>
       </div>
       <div class="plans">
         <div class="plan featured">
-          <h3 data-i="pr.a.t">Community</h3>
-          <div class="price">0 € <small data-i="pr.a.u">za manjša podjetja</small></div>
+          <h3 data-i="pr.a.t">Beta</h3>
+          <div class="price">0 € <small data-i="pr.a.u">zdaj</small></div>
           <ul>
-            <li data-i="pr.a.1">Vse funkcije, brez poteka in brez zaklepa.</li>
+            <li data-i="pr.a.1">Vse funkcije, brez omejitve časa.</li>
             <li data-i="pr.a.2">Strežnik zaženete sami: Docker ali namestitev za Windows.</li>
-            <li data-i="pr.a.3">Dokumentacija in navodila za namestitev.</li>
+            <li data-i="pr.a.3">Dokumentacija, navodila in pomoč na forumu.</li>
           </ul>
           <a class="btn primary" href="/hvala/?d=exe" data-i="pr.a.cta">Prenesite</a>
         </div>
         <div class="plan">
-          <h3 data-i="pr.b.t">Za večje organizacije in IT-partnerje</h3>
-          <div class="price" data-i="pr.b.u">Po povpraševanju</div>
+          <h3 data-i="pr.b.t">Po beti</h3>
+          <div class="price" data-i="pr.b.u">Načrtovano</div>
           <ul>
-            <li data-i="pr.b.1">Za večje organizacije.</li>
-            <li data-i="pr.b.2">Za IT-partnerje, ki SignetMail postavljajo svojim strankam.</li>
-            <li data-i="pr.b.3">Licenčni ključ se preveri brez povezave z nami.</li>
-            <li data-i="pr.b.4">Posodobitve in podpora po e-pošti ob delavnikih 8.00–16.00.</li>
+            <li data-i="pr.b.1">Na svojem strežniku: brezplačno za manjša podjetja.</li>
+            <li data-i="pr.b.2">Večja podjetja in IT-partnerji: letna licenca.</li>
+            <li data-i="pr.b.3">V oblaku (gostimo mi, strežnik v EU): mesečna naročnina.</li>
+            <li data-i="pr.b.4">Cene objavimo vnaprej; nihče ne bo presenečen.</li>
           </ul>
-          <a class="btn" href="mailto:info@signetmail.si?subject=Komercialna%20licenca%20SignetMail" data-i="pr.b.cta">Povprašajte</a>
+          <a class="btn" href="mailto:info@signetmail.si?subject=Obvestilo%20o%20cenah%20SignetMail" data-i="pr.b.cta">Obvestite me</a>
         </div>
         <div class="plan">
-          <h3 data-i="pr.c.t">Namestitev in podpora</h3>
-          <div class="price" data-i="pr.c.u">Po dogovoru</div>
+          <h3 data-i="pr.c.t">Pilotni program</h3>
+          <div class="price" data-i="pr.c.u">Brezplačno</div>
           <ul>
-            <li data-i="pr.c.1">Postavitev, povezava imenika in prvi podpis, po ceni, dogovorjeni vnaprej.</li>
-            <li data-i="pr.c.5">Prenos s Signature 365, CodeTwo ali Exclaimer.</li>
+            <li data-i="pr.c.1">Postavitev, povezavo imenika in prvi podpis naredimo skupaj.</li>
+            <li data-i="pr.c.5">Pomoč pri prehodu s Signature 365, CodeTwo ali Exclaimer.</li>
             <li data-i="pr.c.2">Prilagoditev predlog in pravil za vaše podjetje.</li>
-            <li data-i="pr.c.3">Odzivna podpora po e-pošti.</li>
-            <li data-i="pr.c.4">Gostovanje v oblaku na zahtevo.</li>
+            <li data-i="pr.c.3">Neposreden stik z razvijalcem; napake popravimo hitro.</li>
+            <li data-i="pr.c.4">V zameno: vaše povratne informacije.</li>
           </ul>
-          <a class="btn" href="mailto:info@signetmail.si?subject=Namestitev%20SignetMail" data-i="pr.c.cta">Povprašajte</a>
+          <a class="btn" href="#pilot" data-i="pr.c.cta">Prijavite se</a>
         </div>
       </div>
       <p class="price-note"><a href="/primerjava/" data-i="pr.cmp">Primerjava s CodeTwo, Exclaimer in Signature 365</a></p>
-      <p class="price-note" data-i="pr.note">Licenca: brezplačna uporaba do omejitve, ki je navedena v licenčni pogodbi (EULA), za večje organizacije komercialna licenca. Podpisi delujejo vedno; nad mejo brez licence se zaklenejo le funkcije Pro (kampanje, povezave z UI, pregled uvedbe).</p>
+      <p class="price-note" data-i="pr.note">Med beto velja licenčna pogodba (EULA): brez licenčnega ključa do 50 aktivnih uporabnikov; pilotna podjetja z več uporabniki dobijo brezplačen ključ za čas bete. Podpisi delujejo vedno.</p>
     </section>
 
     <section id="avtor">
@@ -756,7 +760,7 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
           </div>
         </div>
         <ul>
-          <li data-i="pil.l1">Brezplačno za manjša podjetja, vse funkcije.</li>
+          <li data-i="pil.l1">Med beto brezplačno, vse funkcije.</li>
           <li data-i="pil.l2">Namestitev in nastavitev opravimo skupaj z vami.</li>
           <li data-i="pil.l3">Aktivni uporabnik je oseba, ki je v zadnjih 30 dneh dobila podpis.</li>
           <li data-i="pil.l4">Povratne informacije pilotnih podjetij usmerjajo razvoj.</li>
@@ -782,6 +786,7 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
 
     <section id="faq" style="padding-top:0">
       <div class="sec-head"><span class="eyebrow">FAQ</span><h2 data-i="faq.title">Pogosta vprašanja</h2></div>
+      <details><summary data-i="q0">Je SignetMail že pripravljen za uporabo?</summary><p data-i="a0">SignetMail je v javni beti. Portal, oblikovalec podpisov, pravila, kampanje, dodatek za Outlook na računalniku in v brskalniku, agent za klasični Outlook in Gmail delujejo. Samodejni podpis v Outlooku na telefonu je še v pripravi; do takrat za telefone uporabite pravilo v Exchangeu. Pilotnim podjetjem pomagamo pri postavitvi in napake odpravljamo sproti.</p></details>
       <details><summary data-i="q1">Ali deluje z Microsoft 365 in Google Workspace hkrati?</summary><p data-i="a1">Ena namestitev uporablja en imenik: Entra ID ali Google Workspace. Podjetje, ki uporablja oba, potrebuje dve namestitvi.</p></details>
       <details><summary data-i="q2">Kaj se zgodi, če licenca poteče?</summary><p data-i="a2">Objavljeni podpisi delujejo naprej. Zaklenejo se le spremembe v portalu, dokler ne vnesete novega ključa.</p></details>
       <details><summary data-i="q3">Ali morajo zaposleni karkoli namestiti?</summary><p data-i="a3">Pri Outlooku z dodatkom skrbnik dodatek razporedi centralno prek Microsoft 365. Pri Gmailu ni nameščanja. Pri klasičnem Outlooku za Windows se namesti agent.</p></details>

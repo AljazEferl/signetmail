@@ -115,7 +115,7 @@ function structuredData(lang) {
         inLanguage: m.lang,
         publisher: { "@id": `${ORIGIN}/#organization` },
         offers: [
-          { "@type": "Offer", name: "Community", price: "0", priceCurrency: "EUR", description: m.lang === "sl" ? "Brezplačno za manjša podjetja" : "Free for smaller companies" },
+          { "@type": "Offer", name: "Beta", price: "0", priceCurrency: "EUR", description: m.lang === "sl" ? "Javna beta: brezplačno z vsemi funkcijami" : "Public beta: free with every feature" },
         ],
       },
       {

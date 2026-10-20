@@ -57,6 +57,9 @@ section { padding-block: clamp(48px, 7vw, 88px); }
 .sec-head { display: flex; flex-direction: column; gap: 14px; margin-bottom: 44px; max-width: 62ch; }
 .sec-head .eyebrow { display: none; }
 .eyebrow { font: 600 0.9rem/1.2 var(--sans); color: var(--accent); }
+.beta-badge { display: inline-flex; align-self: flex-start; width: fit-content; align-items: center; gap: 6px; padding: 4px 10px; margin-bottom: 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); font: 600 0.78rem/1.2 var(--sans); letter-spacing: .04em; text-transform: uppercase; }
+.beta-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.hero .beta-badge { color: #ff9aa4; border-color: rgba(255, 154, 164, .45); background: rgba(255, 154, 164, .1); }
 
 /* Gumbi */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 22px; border-radius: 10px; font: 650 0.98rem var(--sans); text-decoration: none; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; transition: transform .15s, box-shadow .15s, background-color .15s; }
@@ -387,14 +390,15 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
 
     <div class="hero">
       <div class="hero-copy">
+        <span class="beta-badge" data-i="hero.beta">Javna beta</span>
         <span class="eyebrow" data-i="hero.eyebrow">E-poštni podpisi za Microsoft 365 in Google Workspace</span>
         <h1 data-i="hero.title">E-poštni podpisi, ki so pri vseh enaki in vedno pravilni.</h1>
         <p class="lead" data-i="hero.lead">SignetMail vzame podatke iz vašega imenika, jih vstavi v predlogo, ki jo oblikujete enkrat, in podpis samodejno pripne vsakemu sporočilu v Outlooku in Gmailu. Zamenjan naziv ali telefon v imeniku se pokaže v podpisu brez dela za zaposlene.</p>
         <div class="cta-row">
           <a class="btn primary" href="/hvala/?d=exe" data-i="hero.cta1">Prenesite brezplačno</a>
-          <a class="btn" href="#cenik" data-i="hero.cta2">Poglejte cenik</a>
+          <a class="btn" href="#pilot" data-i="hero.cta2">Postanite pilotno podjetje</a>
         </div>
-        <p class="fine" data-i="hero.fine">Brezplačno za manjša podjetja, vse funkcije, brez poteka. Slovenski izdelek, razvit v EU, podpora v slovenščini.</p>
+        <p class="fine" data-i="hero.fine">Javna beta: med beto je vse brezplačno. Iščemo prva podjetja za pilot — postavitev naredimo skupaj z vami. Slovenski izdelek, razvit v EU.</p>
       </div>
 
       <div class="stage" id="demo" role="group" aria-label="Prikaz: sprememba naziva v imeniku posodobi podpis">
@@ -569,7 +573,7 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
           <tbody>
             <tr><td>Outlook dodatek</td><td data-i="del.r1.a">Novi Outlook, Outlook v spletu, Mac</td><td data-i="del.r1.b">Podpis se vstavi ob pisanju sporočila.</td></tr>
             <tr><td data-i="del.r2.n">Windows agent</td><td data-i="del.r2.a">Klasični Outlook za Windows</td><td data-i="del.r2.b">Posodobi podpise v domeni, prijava prek Kerberosa.</td></tr>
-            <tr><td data-i="del.r3.n">Pravilo v Exchangeu</td><td data-i="del.r3.a">Mobilne naprave</td><td data-i="del.r3.b">Neobvezno. Podpis doda Exchange, ko pošta odhaja.</td></tr>
+            <tr><td data-i="del.r3.n">Pravilo v Exchangeu</td><td data-i="del.r3.a">Mobilne naprave</td><td data-i="del.r3.b">Za telefone. Podpis doda Exchange, ko pošta odhaja. Samodejni podpis z dodatkom v Outlooku na telefonu je v pripravi.</td></tr>
             <tr><td>Gmail</td><td>Google Workspace</td><td data-i="del.r4.b">Podpis se nastavi neposredno v nastavitvah vsakega uporabnika.</td></tr>
           </tbody>
         </table>
@@ -638,46 +642,46 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
     <section id="cenik">
       <div class="sec-head">
         <span class="eyebrow" data-i="pr.eyebrow">Cenik</span>
-        <h2 data-i="pr.title">Brezplačno za manjša podjetja</h2>
-        <p data-i="pr.lead">Vse funkcije so vključene povsod. Plačate šele kot večja organizacija ali za pomoč pri namestitvi.</p>
+        <h2 data-i="pr.title">Med beto brezplačno</h2>
+        <p data-i="pr.lead">SignetMail je v javni beti. Zdaj ga uporabljate brezplačno z vsemi funkcijami. Cene za čas po beti objavimo vnaprej, pilotna podjetja pa dobijo ugodnejše pogoje.</p>
       </div>
       <div class="plans">
         <div class="plan featured">
-          <h3 data-i="pr.a.t">Community</h3>
-          <div class="price">0 € <small data-i="pr.a.u">za manjša podjetja</small></div>
+          <h3 data-i="pr.a.t">Beta</h3>
+          <div class="price">0 € <small data-i="pr.a.u">zdaj</small></div>
           <ul>
-            <li data-i="pr.a.1">Vse funkcije, brez poteka in brez zaklepa.</li>
+            <li data-i="pr.a.1">Vse funkcije, brez omejitve časa.</li>
             <li data-i="pr.a.2">Strežnik zaženete sami: Docker ali namestitev za Windows.</li>
-            <li data-i="pr.a.3">Dokumentacija in navodila za namestitev.</li>
+            <li data-i="pr.a.3">Dokumentacija, navodila in pomoč na forumu.</li>
           </ul>
           <a class="btn primary" href="/hvala/?d=exe" data-i="pr.a.cta">Prenesite</a>
         </div>
         <div class="plan">
-          <h3 data-i="pr.b.t">Za večje organizacije in IT-partnerje</h3>
-          <div class="price" data-i="pr.b.u">Po povpraševanju</div>
+          <h3 data-i="pr.b.t">Po beti</h3>
+          <div class="price" data-i="pr.b.u">Načrtovano</div>
           <ul>
-            <li data-i="pr.b.1">Za večje organizacije.</li>
-            <li data-i="pr.b.2">Za IT-partnerje, ki SignetMail postavljajo svojim strankam.</li>
-            <li data-i="pr.b.3">Licenčni ključ se preveri brez povezave z nami.</li>
-            <li data-i="pr.b.4">Posodobitve in podpora po e-pošti ob delavnikih 8.00–16.00.</li>
+            <li data-i="pr.b.1">Na svojem strežniku: brezplačno za manjša podjetja.</li>
+            <li data-i="pr.b.2">Večja podjetja in IT-partnerji: letna licenca.</li>
+            <li data-i="pr.b.3">V oblaku (gostimo mi, strežnik v EU): mesečna naročnina.</li>
+            <li data-i="pr.b.4">Cene objavimo vnaprej; nihče ne bo presenečen.</li>
           </ul>
-          <a class="btn" href="mailto:info@signetmail.si?subject=Komercialna%20licenca%20SignetMail" data-i="pr.b.cta">Povprašajte</a>
+          <a class="btn" href="mailto:info@signetmail.si?subject=Obvestilo%20o%20cenah%20SignetMail" data-i="pr.b.cta">Obvestite me</a>
         </div>
         <div class="plan">
-          <h3 data-i="pr.c.t">Namestitev in podpora</h3>
-          <div class="price" data-i="pr.c.u">Po dogovoru</div>
+          <h3 data-i="pr.c.t">Pilotni program</h3>
+          <div class="price" data-i="pr.c.u">Brezplačno</div>
           <ul>
-            <li data-i="pr.c.1">Postavitev, povezava imenika in prvi podpis, po ceni, dogovorjeni vnaprej.</li>
-            <li data-i="pr.c.5">Prenos s Signature 365, CodeTwo ali Exclaimer.</li>
+            <li data-i="pr.c.1">Postavitev, povezavo imenika in prvi podpis naredimo skupaj.</li>
+            <li data-i="pr.c.5">Pomoč pri prehodu s Signature 365, CodeTwo ali Exclaimer.</li>
             <li data-i="pr.c.2">Prilagoditev predlog in pravil za vaše podjetje.</li>
-            <li data-i="pr.c.3">Odzivna podpora po e-pošti.</li>
-            <li data-i="pr.c.4">Gostovanje v oblaku na zahtevo.</li>
+            <li data-i="pr.c.3">Neposreden stik z razvijalcem; napake popravimo hitro.</li>
+            <li data-i="pr.c.4">V zameno: vaše povratne informacije.</li>
           </ul>
-          <a class="btn" href="mailto:info@signetmail.si?subject=Namestitev%20SignetMail" data-i="pr.c.cta">Povprašajte</a>
+          <a class="btn" href="#pilot" data-i="pr.c.cta">Prijavite se</a>
         </div>
       </div>
       <p class="price-note"><a href="__CMP__" data-i="pr.cmp">Primerjava s CodeTwo, Exclaimer in Signature 365</a></p>
-      <p class="price-note" data-i="pr.note">Licenca: brezplačna uporaba do omejitve, ki je navedena v licenčni pogodbi (EULA), za večje organizacije komercialna licenca. Podpisi delujejo vedno; nad mejo brez licence se zaklenejo le funkcije Pro (kampanje, povezave z UI, pregled uvedbe).</p>
+      <p class="price-note" data-i="pr.note">Med beto velja licenčna pogodba (EULA): brez licenčnega ključa do 50 aktivnih uporabnikov; pilotna podjetja z več uporabniki dobijo brezplačen ključ za čas bete. Podpisi delujejo vedno.</p>
     </section>
 
     <section id="avtor">
@@ -712,7 +716,7 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
           </div>
         </div>
         <ul>
-          <li data-i="pil.l1">Brezplačno za manjša podjetja, vse funkcije.</li>
+          <li data-i="pil.l1">Med beto brezplačno, vse funkcije.</li>
           <li data-i="pil.l2">Namestitev in nastavitev opravimo skupaj z vami.</li>
           <li data-i="pil.l3">Aktivni uporabnik je oseba, ki je v zadnjih 30 dneh dobila podpis.</li>
           <li data-i="pil.l4">Povratne informacije pilotnih podjetij usmerjajo razvoj.</li>
@@ -738,6 +742,7 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
 
     <section id="faq" style="padding-top:0">
       <div class="sec-head"><span class="eyebrow">FAQ</span><h2 data-i="faq.title">Pogosta vprašanja</h2></div>
+      <details><summary data-i="q0">Je SignetMail že pripravljen za uporabo?</summary><p data-i="a0">SignetMail je v javni beti. Portal, oblikovalec podpisov, pravila, kampanje, dodatek za Outlook na računalniku in v brskalniku, agent za klasični Outlook in Gmail delujejo. Samodejni podpis v Outlooku na telefonu je še v pripravi; do takrat za telefone uporabite pravilo v Exchangeu. Pilotnim podjetjem pomagamo pri postavitvi in napake odpravljamo sproti.</p></details>
       <details><summary data-i="q1">Ali deluje z Microsoft 365 in Google Workspace hkrati?</summary><p data-i="a1">Ena namestitev uporablja en imenik: Entra ID ali Google Workspace. Podjetje, ki uporablja oba, potrebuje dve namestitvi.</p></details>
       <details><summary data-i="q2">Kaj se zgodi, če licenca poteče?</summary><p data-i="a2">Objavljeni podpisi delujejo naprej. Zaklenejo se le spremembe v portalu, dokler ne vnesete novega ključa.</p></details>
       <details><summary data-i="q3">Ali morajo zaposleni karkoli namestiti?</summary><p data-i="a3">Pri Outlooku z dodatkom skrbnik dodatek razporedi centralno prek Microsoft 365. Pri Gmailu ni nameščanja. Pri klasičnem Outlooku za Windows se namesti agent.</p></details>
@@ -788,8 +793,8 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
       "q8": "How do I set up one consistent e-mail signature for all users in Google Workspace?", "a8": "You connect Google Workspace (a service account with delegated access), design the template and rules in the portal, and the server writes the signature into each user's Gmail. Users install nothing, data is read from the directory, and changes show up within minutes.",
       "q9": "Can SignetMail read Gmail messages?", "a9": "No. For Gmail the server needs only the permission to change settings (gmail.settings.basic) and to read the directory. It does not see message content.",
       "demo.dir": "Directory · Entra ID", "demo.name": "Name", "demo.title": "Title", "demo.hint": "Change the title in the directory:", "demo.compose": "New message", "demo.to": "To", "demo.subj": "Subject", "demo.subjv": "Offer for the new system", "demo.synced": "Signature updated",
-      "hero.cta1": "Download for free", "hero.cta2": "See pricing",
-      "hero.fine": "Free for smaller companies, all features, no expiry. Made in Slovenia (EU), support in Slovenian.",
+      "hero.cta1": "Download for free", "hero.cta2": "Join the pilot",
+      "hero.fine": "Public beta: everything is free during the beta. We are looking for the first companies for a pilot — we set it up together with you. Made in Slovenia (EU).",
       "cmp.before": "Today", "cmp.after": "With SignetMail", "cmp.banner": "Visit us at the trade fair, 12–14 November", "cmp.bannerLink": "More →", "cmp.m1": "sent from my phone", "cmp.m2": "Sales Lead", "cmp.m3": "old number", "cmp.m4": "new logo missing", "cmp.m5": "Regards,", "cmp.m6": "(no signature)", "cmp.role": "Head of Sales", "cmp.company": "Example Ltd.",
       "cmp.note": "Example with fictional data.",
       "prob.1.t": "Signatures decay slowly", "prob.1.p": "People copy a colleague's signature, everyone changes it a little, and a year later no two match.",
@@ -822,7 +827,7 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
       "del.th1": "Channel", "del.th2": "Where it works", "del.th3": "Note",
       "del.r1.a": "New Outlook, Outlook on the web, Mac", "del.r1.b": "The signature is inserted when the message is composed.",
       "del.r2.n": "Windows agent", "del.r2.a": "Classic Outlook for Windows", "del.r2.b": "Updates signatures in the domain, signs in with Kerberos.",
-      "del.r3.n": "Exchange rule", "del.r3.a": "Mobile devices", "del.r3.b": "Optional. Exchange adds the signature as the mail leaves.",
+      "del.r3.n": "Exchange rule", "del.r3.a": "Mobile devices", "del.r3.b": "For phones. Exchange adds the signature as the mail leaves. Automatic signatures by the add-in in Outlook on phones are in progress.",
       "del.r4.b": "The signature is set directly in each user's settings.",
       "host.eyebrow": "Hosting", "host.title": "We host it, or you run it yourselves", "host.lead": "Each company has its own installation. You choose where it runs.",
       "host.a.t": "We host it (on request)", "host.a.cta": "Ask about hosting", "host.a.p": "We handle installation, updates and backups. Your administrator only connects the directory and designs the signature. The server is in Germany (EU). Cloud hosting is not automatic: write to us and we set up your account and connect you.",
@@ -835,18 +840,18 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
       "s.4.t": "Roles and audit", "s.4.p": "Access is divided by role and by part of the organization. Every change is recorded.",
       "s.5.t": "Encrypted backups", "s.5.p": "Database copies are encrypted before they leave the server. Traffic uses HTTPS.",
       "s.6.t": "No tracking of recipients", "s.6.p": "Campaign statistics count banner insertions and clicks and collect no data about recipients.",
-      "pr.eyebrow": "Pricing", "pr.title": "Free for smaller companies", "pr.lead": "Every feature is included everywhere. You pay only as a larger organization or for installation help.",
-      "pr.a.t": "Community", "pr.a.u": "for smaller companies", "pr.a.1": "All features, no expiry and no lock.", "pr.a.2": "You run the server yourself: Docker or a Windows installer.", "pr.a.3": "Documentation and installation guide.", "pr.a.cta": "Download",
-      "pr.b.t": "For larger organizations and IT partners", "pr.b.u": "On request", "pr.b.1": "For larger organizations.", "pr.b.2": "For IT partners who set SignetMail up for their customers.", "pr.b.3": "The license key is checked offline, without contacting us.", "pr.b.4": "Updates and e-mail support on working days 8:00–16:00 (CET).", "pr.b.cta": "Ask us",
-      "pr.c.t": "Installation and support", "pr.c.u": "By agreement", "pr.c.1": "Setup, directory connection and the first signature, at a price agreed in advance.", "pr.c.5": "Migration from Signature 365, CodeTwo or Exclaimer.", "pr.c.2": "Template and rule customization for your company.", "pr.c.3": "Responsive e-mail support.", "pr.c.4": "Cloud hosting on request.", "pr.c.cta": "Ask us",
-      "pr.cmp": "Comparison with CodeTwo, Exclaimer and Signature 365", "foot.cmp": "Comparison", "foot.guides": "Guides", "foot.comm": "Ideas and bugs",
+      "pr.eyebrow": "Pricing", "pr.title": "Free during the beta", "pr.lead": "SignetMail is in public beta. You use it for free with every feature now. Prices for after the beta will be announced in advance, and pilot companies get better terms.",
+      "pr.a.t": "Beta", "pr.a.u": "now", "pr.a.1": "Every feature, no time limit.", "pr.a.2": "You run the server yourself: Docker or a Windows installer.", "pr.a.3": "Documentation, guides and help on the forum.", "pr.a.cta": "Download",
+      "pr.b.t": "After the beta", "pr.b.u": "Planned", "pr.b.1": "On your own server: free for smaller companies.", "pr.b.2": "Larger companies and IT partners: an annual license.", "pr.b.3": "In the cloud (we host it, server in the EU): a monthly subscription.", "pr.b.4": "Prices are announced in advance; no surprises.", "pr.b.cta": "Notify me",
+      "pr.c.t": "Pilot program", "pr.c.u": "Free", "pr.c.1": "We set it up, connect your directory and create the first signature together.", "pr.c.5": "Help moving from Signature 365, CodeTwo or Exclaimer.", "pr.c.2": "Templates and rules tailored to your company.", "pr.c.3": "Direct contact with the developer; bugs are fixed quickly.", "pr.c.4": "In return: your feedback.", "pr.c.cta": "Apply",
+      "pr.cmp": "Comparison with CodeTwo, Exclaimer and Signature 365", "foot.cmp": "Comparison", "foot.guides": "Guides", "a0": "SignetMail is in public beta. The portal, signature designer, rules, campaigns, the Outlook add-in on the computer and in the browser, the agent for classic Outlook and Gmail all work. Automatic signatures in Outlook on phones are still in progress; until then use the Exchange rule for phones. We help pilot companies with the setup and fix bugs as we go.", "q0": "Is SignetMail ready to use?", "hero.beta": "Public beta", "foot.comm": "Ideas and bugs",
       "cm.eyebrow": "Community", "cm.title": "Ideas, questions and bugs — in the open",
       "cm.lead": "SignetMail is shaped by what its users need. Suggest an improvement, vote on other people's ideas or report a bug. Everything is public, so you can see what has been suggested and what is in progress.",
       "cm.1.t": "Ideas and voting", "cm.1.p": "Missing something? Suggest a feature or vote for existing ideas. The most supported ones come first.", "cm.1.a": "Suggest →",
       "cm.2.t": "Questions", "cm.2.p": "Installation, Entra, Exchange, Google Workspace. The answer helps you and everyone with the same question.", "cm.2.a": "Ask →",
       "cm.3.t": "Report a bug", "cm.3.p": "Something not working? Describe the steps and version. Bugs are fixed in the next release.", "cm.3.a": "Report a bug →",
       "cm.4.t": "What's new", "cm.4.p": "The changes in every release. Watch the repository on GitHub to be notified of new releases.", "cm.4.a": "See releases →",
-      "cm.note": "You need a GitHub account to take part. Do not post confidential data; for security issues and confidential matters, e-mail info@signetmail.si.", "pr.note": "License: free use up to the limit stated in the license agreement (EULA); larger organizations need a commercial license. Signatures always work; above the limit without a license only the Pro features (campaigns, AI connections, rollout overview) are locked.",
+      "cm.note": "You need a GitHub account to take part. Do not post confidential data; for security issues and confidential matters, e-mail info@signetmail.si.", "pr.note": "During the beta the license agreement (EULA) applies: up to 50 active users without a license key; pilot companies with more users get a free key for the beta. Signatures always work.",
       "ab.eyebrow": "Who is behind SignetMail", "ab.title": "Behind SignetMail is an engineer, not a sales team",
       "ab.lead": "I am Aljaž Eferl, an IT infrastructure engineer from Maribor, Slovenia. I work with Microsoft 365, Entra ID and Intune every day. I built SignetMail because signature licences are too expensive for smaller companies for something this simple. The product is free; if you like, I set it up for you myself.",
       "ab.1": "Server setup on your side or in the cloud, and directory connection.",
@@ -857,7 +862,7 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
       "pil.eyebrow": "Pilot program", "pil.title": "We are looking for the first companies to try SignetMail",
       "pil.lead": "We connect your directory, prepare the first signature together and you try it on a few employees. You tell us what is missing and we add it.",
       "pil.cta": "Send a message", "pil.copy": "Copy address", "pil.copied": "Copied",
-      "pil.l1": "Free for smaller companies, all features.", "pil.l2": "We do the installation and setup together with you.", "pil.l3": "An active user is a person who received a signature in the last 30 days.", "pil.l4": "Feedback from pilot companies steers development.", "pil.l5": "You run the server yourselves; we help with installation.",
+      "pil.l1": "Free during the beta, every feature.", "pil.l2": "We do the installation and setup together with you.", "pil.l3": "An active user is a person who received a signature in the last 30 days.", "pil.l4": "Feedback from pilot companies steers development.", "pil.l5": "You run the server yourselves; we help with installation.",
       "faq.title": "Frequently asked questions",
       "q1": "Does it work with Microsoft 365 and Google Workspace at the same time?", "a1": "One installation uses one directory: Entra ID or Google Workspace. A company that uses both needs two installations.",
       "q2": "What happens when the license expires?", "a2": "Published signatures keep working. Only changes in the portal are locked until you enter a new key.",
