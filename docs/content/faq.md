@@ -54,7 +54,7 @@ SignetMail filters link scanners and bots from counts. Your web analytics may co
 ## Technical
 
 **Which Outlook versions are supported?**
-New Outlook for Windows, Outlook on the web and Outlook for Mac through the add-in; classic Outlook for Windows through the add-in (where supported) or the agent. Mobile apps through the optional transport rule.
+New Outlook for Windows, Outlook on the web and Outlook for Mac through the add-in; classic Outlook for Windows through the add-in (where supported) or the agent. Mobile apps through the optional transport rule (automatic insertion by the add-in in Outlook for iOS/Android is in progress).
 
 **What if the SignetMail server is down?**
 The add-in inserts the last cached signature. The agent leaves the existing signature files in place. No e-mail is blocked, because SignetMail is not in the mail path (except the optional transport rule, which is Exchange-side).

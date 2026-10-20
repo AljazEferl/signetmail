@@ -332,7 +332,7 @@ function Shell({ children }: { children: ReactNode }) {
         <div className="brand">
           <img src="/portal/favicon.svg" alt="" />
           <span>
-            <b>SignetMail</b>
+            <b>SignetMail</b> <span className="beta-chip">{t("app.beta")}</span>
           </span>
         </div>
         {links.map((link) => (

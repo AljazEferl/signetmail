@@ -8,7 +8,7 @@ A published signature reaches users through up to three channels. Most organizat
 | [Windows agent](#windows-agent) | Classic Outlook for Windows | Written into Outlook's signature folder; user sees it | Install on PCs; Entra sign-in (Entra-joined or hybrid PCs) or Kerberos (domain) |
 | [Transport rule](#transport-rule-for-mobile-devices) | Any client, including mobile apps | Appended by Exchange on the server; sender does not see it | Exchange Online admin |
 
-Outlook for iOS/Android and the built-in mail apps do not run add-ins; the transport rule covers those messages.
+Automatic insertion by the add-in in Outlook for iOS/Android is in progress (public beta), and the built-in mail apps never run add-ins. Until then the transport rule covers messages sent from phones.
 
 ## Outlook add-in
 

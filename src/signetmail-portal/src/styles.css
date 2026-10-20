@@ -511,3 +511,5 @@ details.more > summary {
 .designer-layout.blank{border-style:dashed}
 .designer-blank{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#6b7280;font-size:13px;background:repeating-linear-gradient(45deg,#fafafa,#fafafa 8px,#f4f4f5 8px,#f4f4f5 16px)}
 .designer-blank svg{width:28px;height:28px}
+
+.beta-chip{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font:600 10px/16px var(--fontFamilyBase,sans-serif);letter-spacing:.06em;text-transform:uppercase;color:#ff9aa4;border:1px solid rgba(255,154,164,.45);background:rgba(255,154,164,.1);vertical-align:middle}

@@ -2,6 +2,8 @@
 
 SignetMail manages **e-mail signatures centrally** for Microsoft 365, on-premises Exchange and Google Workspace (Gmail). Employee data comes from Microsoft Entra ID (or Active Directory), the signature is rendered from a template you design in a web portal, and it is delivered into Outlook automatically — so every employee's signature is correct, consistent and always up to date, without anyone copy-pasting HTML.
 
+> **Public beta.** SignetMail is in public beta: it is free with every feature during the beta, and we are looking for pilot companies (we help with the setup — write to info@signetmail.si). Automatic signatures by the add-in in Outlook for iOS/Android are still in progress; until then use the [transport rule](delivery.md#transport-rule-for-mobile-devices) for phones. Ideas and bug reports: [GitHub Discussions](https://github.com/AljazEferl/signetmail-releases/discussions).
+
 This documentation explains **how everything works and how to configure it**, step by step. It is written for three kinds of readers:
 
 | You are… | Start here |

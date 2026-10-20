@@ -16,7 +16,7 @@ test("licenca: načrt Community je viden na strani Licenca in v opozorilnem trak
   await expect(page.getByRole("heading", { name: "Licenca" })).toBeVisible();
   await expect(page.getByText("Aktivna", { exact: true })).toBeVisible();
   await expect(page.getByText(/Community \(brezplačno\)/)).toBeVisible();
-  await expect(page.getByText(/Brezplačno do 50 aktivnih/)).toBeVisible();
+  await expect(page.getByText(/brezplačno do 50 aktivnih/)).toBeVisible();
   await expect(page.getByText(/od 50/)).toBeVisible();
   // Lastnik sme vnesti ključ.
   await expect(page.getByLabel("Licenčni ključ")).toBeEnabled();
