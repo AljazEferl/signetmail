@@ -58,6 +58,11 @@ LABEL org.opencontainers.image.title="SignetMail" \
 WORKDIR /app
 COPY --from=build /app .
 
+# Predstavitvena stran (signetmail.si) in skripta za posodobitev: na strežniku ponudnika ju update.sh prekopira iz slike,
+# zato za posodobitev strani ni treba ničesar prenašati z drugega računalnika (glej SIGNETMAIL_LANDING v update.sh).
+COPY deploy/cloud/site /opt/signetmail/landing
+COPY deploy/cloud/update.sh /opt/signetmail/deploy/update.sh
+
 # SQLite baza portala (privzeto data/signetmail.db): mapa mora biti zapisljiva za uporabnika "app".
 # V produkciji jo priklopi kot volume ali uporabi PostgreSQL (SignetMail__Database__Provider=Postgres).
 RUN mkdir -p /app/data && chown "$APP_UID" /app/data

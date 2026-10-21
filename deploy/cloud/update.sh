@@ -38,6 +38,16 @@ done
 
 if [ "$ok" = 1 ]; then
   echo "Posodobitev uspela."
+  # Samo strežnik ponudnika (SIGNETMAIL_LANDING=true v .env): predstavitvena stran in ta skripta iz nove slike.
+  if [ "${SIGNETMAIL_LANDING:-false}" = "true" ]; then
+    echo "== Predstavitvena stran =="
+    cid=$("${docker[@]}" create "$image")
+    mkdir -p site
+    "${docker[@]}" cp "$cid:/opt/signetmail/landing/." site/
+    "${docker[@]}" cp "$cid:/opt/signetmail/deploy/update.sh" update.sh.new && chmod +x update.sh.new && mv update.sh.new update.sh
+    "${docker[@]}" rm "$cid" >/dev/null
+    echo "Stran posodobljena."
+  fi
   "${docker[@]}" image prune -f >/dev/null
 else
   echo "NAPAKA: /health ne odgovarja. Vračam prejšnjo različico."
