@@ -36,7 +36,7 @@ public sealed class DefaultTemplateTests
         DisplayName = "Marko Kranjc",
         JobTitle = "Inženir",
         Mail = "marko.kranjc@primer.si",
-        BusinessPhone = "+386 2 300 50 10",
+        BusinessPhone = "+386 1 555 01 10",
     };
 
     [Fact]
@@ -47,7 +47,7 @@ public sealed class DefaultTemplateTests
 
         Assert.StartsWith("<table", result.Html);
         Assert.Contains("Marko Kranjc", result.Html);
-        Assert.Contains("tel:+386230050", result.Html.Replace("&#x2B;", "+"));
+        Assert.Contains("tel:+386155501", result.Html.Replace("&#x2B;", "+"));
         Assert.Contains("Primer d.o.o.", result.Html);
         Assert.DoesNotContain(">M</span>", result.Html);
     }
@@ -59,7 +59,7 @@ public sealed class DefaultTemplateTests
         var result = await renderer.RenderAsync(Load(renderer), SignatureKind.New, Marko, Org);
 
         Assert.Equal(
-            "Marko Kranjc\nInženir\nT +386 2 300 50 10\nE marko.kranjc@primer.si\n\nPrimer d.o.o.\nwww.primer.si",
+            "Marko Kranjc\nInženir\nT +386 1 555 01 10\nE marko.kranjc@primer.si\n\nPrimer d.o.o.\nwww.primer.si",
             result.Text.Replace("\r\n", "\n"));
     }
 
@@ -69,7 +69,7 @@ public sealed class DefaultTemplateTests
         var renderer = new LiquidSignatureRenderer();
         var result = await renderer.RenderAsync(Load(renderer), SignatureKind.Reply, Marko, Org);
 
-        Assert.Equal("Marko Kranjc | Inženir | Primer d.o.o. | +386 2 300 50 10", result.Text);
+        Assert.Equal("Marko Kranjc | Inženir | Primer d.o.o. | +386 1 555 01 10", result.Text);
     }
 
     [Fact]
@@ -107,7 +107,7 @@ public sealed class DefaultTemplateTests
         var result = await renderer.RenderAsync(Load(renderer, CompactDir), SignatureKind.New, Marko, Org);
 
         Assert.Equal(
-            "Marko Kranjc · Inženir\n+386 2 300 50 10 | marko.kranjc@primer.si\nPrimer d.o.o. · www.primer.si",
+            "Marko Kranjc · Inženir\n+386 1 555 01 10 | marko.kranjc@primer.si\nPrimer d.o.o. · www.primer.si",
             result.Text.Replace("\r\n", "\n"));
     }
 }

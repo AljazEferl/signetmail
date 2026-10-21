@@ -43,14 +43,14 @@
     if (!root) return;
     var T = en ? {
       m0: "Today: by hand", m1: "With SignetMail", c: ["The office moved", "Trade-fair banner, sales only", "New brand colour"], reset: "Reset",
-      addr: ["Obrežna ulica 170, Maribor", "Tržaška cesta 20, Ljubljana"], ban: "Trade fair, 12–14 Nov", stale: "outdated", co: "Example Ltd.",
+      addr: ["Vzorčna ulica 12, Maribor", "Primerna cesta 20, Ljubljana"], ban: "Trade fair, 12–14 Nov", stale: "outdated", co: "Example Ltd.",
       idle: "Pick a change above.", modes: "Mode", changes: "Change",
       si: "Updated in {t} s: {n} {pod}. Nobody had to do anything.",
       hand: "{k} of {n} fixed so far. {m} stay out of date until people fix them by hand.",
       people: [["Ana Novak", "Head of Sales", 1], ["Marko Kranjc", "Account Manager", 1], ["Tina Horvat", "Accountant", 0], ["Luka Zupan", "Developer", 0], ["Maja Potočnik", "HR Lead", 0], ["Jure Kovač", "Sales Advisor", 1], ["Eva Bizjak", "Marketing Manager", 0], ["Nejc Vidmar", "Systems Engineer", 0], ["Sara Krajnc", "Legal Counsel", 0], ["Žiga Mlakar", "Logistics Lead", 0], ["Katja Oblak", "Sales Advisor", 1], ["Peter Golob", "Managing Director", 0]]
     } : {
       m0: "Danes: ročno", m1: "S SignetMail", c: ["Pisarna se je preselila", "Pasica za sejem, samo prodaja", "Nova barva znamke"], reset: "Ponastavi",
-      addr: ["Obrežna ulica 170, Maribor", "Tržaška cesta 20, Ljubljana"], ban: "Sejem, 12.–14. nov", stale: "zastarelo", co: "Primer d.o.o.",
+      addr: ["Vzorčna ulica 12, Maribor", "Primerna cesta 20, Ljubljana"], ban: "Sejem, 12.–14. nov", stale: "zastarelo", co: "Primer d.o.o.",
       idle: "Izberite spremembo zgoraj.", modes: "Način", changes: "Sprememba",
       si: "Posodobljeno v {t} s: {n} {pod}. Zaposleni niso naredili ničesar.",
       hand: "Do zdaj je popravljenih {k} od {n}. {m} jih ostaja zastarelih, dokler jih zaposleni ne popravijo sami.",

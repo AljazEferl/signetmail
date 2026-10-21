@@ -18,13 +18,13 @@ public sealed class SignatureImporterTests
         CompanyName = "Primer d.o.o.",
         Mail = "ana.novak@primer.si",
         MobilePhone = "+386 41 123 456",
-        BusinessPhone = "+386 2 300 50 00",
+        BusinessPhone = "+386 1 555 01 00",
     };
 
     private static readonly Dictionary<string, string> Org = new()
     {
         ["name"] = "Primer d.o.o.",
-        ["address"] = "Obrežna ulica 170, 2000 Maribor",
+        ["address"] = "Vzorčna ulica 12, 2000 Maribor",
         ["web"] = "www.primer.si",
     };
 
@@ -32,9 +32,9 @@ public sealed class SignatureImporterTests
         <html><head><style>.x{color:red}</style></head><body>
         <table cellpadding=0 cellspacing=0 style="font-family:Arial;mso-line-height-rule:exactly"><tr><td><img src="https://primer.si/logo.png" width=80></td>
         <td><p class=MsoNormal><b>Ana Novak</b><o:p></o:p></p><p>Vodja informatike</p>
-        <p>T: <a href="tel:+38623005000">+386 2 300 50 00</a></p><p>M: +386 41 123 456</p>
+        <p>T: <a href="tel:+38615550100">+386 1 555 01 00</a></p><p>M: +386 41 123 456</p>
         <p><a href="mailto:ana.novak@primer.si">ana.novak@primer.si</a></p>
-        <p>Primer d.o.o.<br>Obrežna ulica 170, 2000 Maribor<br>www.primer.si</p></td></tr></table></body></html>
+        <p>Primer d.o.o.<br>Vzorčna ulica 12, 2000 Maribor<br>www.primer.si</p></td></tr></table></body></html>
         """;
 
     [Fact]
@@ -83,12 +83,12 @@ public sealed class SignatureImporterTests
         var sparse = renderer.RenderAsync(compiled, SignatureKind.New, spela, org).AsTask().Result;
 
         Assert.Contains("Ana Novak", full.Html);
-        Assert.Contains("T: <a href=\"tel:&#x2B;38623005000\">&#x2B;386 2 300 50 00</a>", full.Html); // Fluid kodira + kot HTML entiteto
+        Assert.Contains("T: <a href=\"tel:&#x2B;38615550100\">&#x2B;386 1 555 01 00</a>", full.Html); // Fluid kodira + kot HTML entiteto
         Assert.Contains("Špela Žužek", sparse.Html);
         Assert.Contains("Drugo d.o.o.", sparse.Html);
         Assert.DoesNotContain("T: ", sparse.Html);
         Assert.DoesNotContain("M: ", sparse.Html);
-        Assert.Contains("T: +386 2 300 50 00", full.Text);
+        Assert.Contains("T: +386 1 555 01 00", full.Text);
         Assert.DoesNotContain("T:", sparse.Text);
         Assert.DoesNotContain("{%", sparse.Text);
         Assert.DoesNotContain("\n\n\n", sparse.Text);
@@ -193,11 +193,11 @@ public sealed class SignatureImporterTests
     public void Address_fields_render()
     {
         var renderer = new LiquidSignatureRenderer();
-        var user = Ana with { StreetAddress = "Obrežna ulica 170", PostalCode = "2000", City = "Maribor", Country = "Slovenija", Fax = "+386 2 300 50 99" };
+        var user = Ana with { StreetAddress = "Vzorčna ulica 12", PostalCode = "2000", City = "Maribor", Country = "Slovenija", Fax = "+386 1 555 01 99" };
         var compiled = renderer.Compile(new SignatureTemplateSource { Id = "t", NewHtml = "{{ user.streetAddress }}, {{ user.postalCode }} {{ user.city }}, {{ user.country }}", NewText = "F {{ user.fax }}" });
         var signature = renderer.RenderAsync(compiled, SignatureKind.New, user, null).AsTask().Result;
 
-        Assert.Contains("Obrežna ulica 170, 2000 Maribor, Slovenija", signature.Html);
-        Assert.Contains("F +386 2 300 50 99", signature.Text);
+        Assert.Contains("Vzorčna ulica 12, 2000 Maribor, Slovenija", signature.Html);
+        Assert.Contains("F +386 1 555 01 99", signature.Text);
     }
 }

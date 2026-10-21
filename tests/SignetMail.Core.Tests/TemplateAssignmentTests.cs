@@ -73,7 +73,7 @@ public sealed class TemplateAssignmentTests
     [Fact]
     public void All_criteria_in_a_rule_must_match()
     {
-        TemplateRule[] rules = [new() { TemplateId = "x", Department = "Finance", UpnSuffix = "@primer.si" }];
+        TemplateRule[] rules = [new() { TemplateId = "x", Department = "Finance", UpnSuffix = "@skupina-primer.si" }];
 
         Assert.Equal("default", TemplateAssignment.Resolve(Finance, rules));
     }
@@ -130,8 +130,8 @@ public sealed class TemplateSelectionTests
     private static readonly UserProfile Energy = new()
     {
         Id = "4",
-        UserPrincipalName = "tina@primer-energija.si",
-        CompanyName = "Primer Energija d.o.o.",
+        UserPrincipalName = "tina@primer-trgovina.si",
+        CompanyName = "Primer Trgovina d.o.o.",
     };
 
     [Fact]
@@ -139,11 +139,11 @@ public sealed class TemplateSelectionTests
     {
         TemplateRule[] rules =
         [
-            new() { TemplateId = "compact", OrganizationId = "  primer-energija ", CompanyName = "Primer Energija d.o.o." },
+            new() { TemplateId = "compact", OrganizationId = "  primer-trgovina ", CompanyName = "Primer Trgovina d.o.o." },
             new() { TemplateId = "default" },
         ];
 
-        Assert.Equal(new TemplateSelection("compact", "primer-energija"), TemplateAssignment.Select(Energy, rules));
+        Assert.Equal(new TemplateSelection("compact", "primer-trgovina"), TemplateAssignment.Select(Energy, rules));
     }
 
     [Fact]
@@ -161,13 +161,13 @@ public sealed class OrganizationProfilesTests
     private static readonly Dictionary<string, string> Defaults = new()
     {
         ["name"] = "Primer d.o.o.",
-        ["address"] = "Obrežna ulica 170, 2000 Maribor",
+        ["address"] = "Vzorčna ulica 12, 2000 Maribor",
         ["accentColor"] = "#0f766e",
     };
 
     private static readonly Dictionary<string, IReadOnlyDictionary<string, string>> Profiles = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["primer-energija"] = new Dictionary<string, string> { ["name"] = "Primer Energija d.o.o.", ["logoUrl"] = "https://x/e.png" },
+        ["primer-trgovina"] = new Dictionary<string, string> { ["name"] = "Primer Trgovina d.o.o.", ["logoUrl"] = "https://x/e.png" },
     };
 
     [Fact]
@@ -182,11 +182,11 @@ public sealed class OrganizationProfilesTests
     [Fact]
     public void Profile_overrides_and_extends_defaults()
     {
-        var result = OrganizationProfiles.Resolve(Defaults, Profiles, "PRIMER-ENERGIJA");
+        var result = OrganizationProfiles.Resolve(Defaults, Profiles, "PRIMER-TRGOVINA");
 
-        Assert.Equal("Primer Energija d.o.o.", result["name"]);
+        Assert.Equal("Primer Trgovina d.o.o.", result["name"]);
         Assert.Equal("https://x/e.png", result["logoUrl"]);
-        Assert.Equal("Obrežna ulica 170, 2000 Maribor", result["address"]);
+        Assert.Equal("Vzorčna ulica 12, 2000 Maribor", result["address"]);
     }
 
     [Fact]

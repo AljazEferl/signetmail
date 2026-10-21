@@ -109,7 +109,7 @@ public sealed class ApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         var client = factory.CreateClient();
 
-        using var response = await client.GetAsync("/assets/logo-primer-energija.png");
+        using var response = await client.GetAsync("/assets/logo-primer-trgovina.png");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("image/png", response.Content.Headers.ContentType?.MediaType);
@@ -120,11 +120,11 @@ public sealed class ApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         var client = await factory.CreateReadyClientAsync();
 
-        var html = await client.GetStringAsync("/dev/preview?upn=marko.kranjc@primer.si&template=compact&org=primer-energija");
+        var html = await client.GetStringAsync("/dev/preview?upn=marko.kranjc@primer.si&template=compact&org=primer-trgovina");
 
         Assert.Contains("Predloga: compact", html);
-        Assert.Contains("Primer Energija d.o.o.", html);
-        Assert.Contains("logo-primer-energija.png", html);
+        Assert.Contains("Primer Trgovina d.o.o.", html);
+        Assert.Contains("logo-primer-trgovina.png", html);
     }
 
     [Fact]

@@ -10,13 +10,13 @@
     "department": "Informatika",
     "companyName": "Primer d.o.o.",
     "officeLocation": "Maribor",
-    "streetAddress": "Obrežna ulica 170",
+    "streetAddress": "Vzorčna ulica 12",
     "postalCode": "2000",
     "city": "Maribor",
     "country": "Slovenija",
     "mail": "ana.novak@primer.si",
     "mobilePhone": "+386 41 123 456",
-    "businessPhone": "+386 2 300 50 00",
+    "businessPhone": "+386 1 555 01 00",
     "extensions": { "ext1": "Head of IT" }
   },
   {
@@ -24,10 +24,10 @@
     "userPrincipalName": "marko.kranjc@primer.si",
     "samAccountName": "marko.kranjc",
     "displayName": "Marko Kranjc",
-    "jobTitle": "Inženir informacijske infrastrukture",
+    "jobTitle": "Sistemski inženir",
     "department": "Informatika",
     "mail": "marko.kranjc@primer.si",
-    "businessPhone": "+386 2 300 50 10"
+    "businessPhone": "+386 1 555 01 10"
   },
   {
     "id": "00000000-0000-0000-0000-000000000003",

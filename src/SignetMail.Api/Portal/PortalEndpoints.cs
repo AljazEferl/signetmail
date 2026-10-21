@@ -271,7 +271,7 @@ public static partial class PortalEndpoints
         var slug = input.Slug?.Trim().ToLowerInvariant();
         if (!IsValidSlug(slug))
         {
-            return Problem(400, "Slug: 2–63 znakov, male črke, številke in vezaji (npr. \"dem\").");
+            return Problem(400, "Slug: 2–63 znakov, male črke, številke in vezaji (npr. \"primer\").");
         }
 
         if (string.IsNullOrWhiteSpace(input.Name))

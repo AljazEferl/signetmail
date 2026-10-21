@@ -12,8 +12,8 @@ public sealed class ConfigurationValidatorTests
     {
         var options = new SignetMailOptions
         {
-            Rules = [new TemplateRule { TemplateId = "compact", OrganizationId = "Energija" }, new TemplateRule()],
-            Organizations = new() { ["energija"] = new() { ["name"] = "E" } },
+            Rules = [new TemplateRule { TemplateId = "compact", OrganizationId = "Trgovina" }, new TemplateRule()],
+            Organizations = new() { ["trgovina"] = new() { ["name"] = "E" } },
         };
 
         Assert.Empty(ConfigurationValidator.Validate(options, Templates));

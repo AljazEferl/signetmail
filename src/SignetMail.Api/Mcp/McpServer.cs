@@ -140,7 +140,7 @@ public sealed class McpServer(
             Schema()),
         new("list_signatures", "List signatures",
             "Signature templates with status (Draft, Live, Disabled), published version and whether there are unpublished changes. Optionally for one organization.",
-            Schema(new JsonObject { ["organization"] = Str("Organization slug, e.g. 'dem'. Omit for all.") })),
+            Schema(new JsonObject { ["organization"] = Str("Organization slug, e.g. 'primer'. Omit for all.") })),
         new("get_signature", "Get signature source",
             "Liquid/HTML source of a signature: the current draft and the published version (new message and reply, HTML and text).",
             Schema(new JsonObject { ["slug"] = Str("Signature slug, e.g. 'default'.") }, "slug")),

@@ -380,7 +380,7 @@ if (app.Environment.IsDevelopment())
     }));
 
     // Predogled podpisa v brskalniku brez prijave:
-    //   /dev/preview?upn=ana.novak@primer.si&kind=new|reply&template=compact&org=primer-energija
+    //   /dev/preview?upn=ana.novak@primer.si&kind=new|reply&template=compact&org=primer-trgovina
     // template in org sta neobvezna in povozita pravila (za preizkus predlog).
     app.MapGet("/dev/preview", async (string upn, string? kind, string? template, string? org,
         UserDirectory directory, SignatureService signatures) =>

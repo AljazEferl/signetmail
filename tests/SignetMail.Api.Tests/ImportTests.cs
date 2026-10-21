@@ -22,9 +22,9 @@ public sealed class ImportTests(ApiFactory factory) : IClassFixture<ApiFactory>
     private const string Existing = """
         <table cellpadding="0" cellspacing="0"><tr><td>
         <p><b>Ana Novak</b></p><p>Vodja informatike</p>
-        <p>T: <a href="tel:+38623005000">+386 2 300 50 00</a></p>
+        <p>T: <a href="tel:+38615550100">+386 1 555 01 00</a></p>
         <p><a href="mailto:ana.novak@primer.si">ana.novak@primer.si</a></p>
-        <p>Primer d.o.o.<br>Obrežna ulica 170, 2000 Maribor</p></td></tr></table>
+        <p>Primer d.o.o.<br>Vzorčna ulica 12, 2000 Maribor</p></td></tr></table>
         """;
 
     private static async Task<T> Read<T>(HttpResponseMessage response)

@@ -245,7 +245,7 @@ Katero predlogo dobi kdo, določajo `SignetMail:Rules` (prvo ujemanje zmaga):
 ```json
 "Rules": [
   { "TemplateId": "finance", "Department": "Finance" },
-  { "TemplateId": "group", "UpnSuffix": "@primer.si" },
+  { "TemplateId": "group", "UpnSuffix": "@skupina-primer.si" },
   { "TemplateId": "default" }
 ]
 ```

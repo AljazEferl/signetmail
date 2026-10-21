@@ -15,12 +15,12 @@ public sealed class AccessContextTests
     private static readonly Guid TesTemplate = Guid.NewGuid();
     private static readonly Dictionary<Guid, Guid> TemplateOrganization = new() { [AcmeTemplate] = Acme.Id, [TesTemplate] = Tes.Id };
 
-    private static readonly PortalUser Ana = new("ana@primer.si", null, "Ana");
+    private static readonly PortalUser Ana = new("ana@skupina-primer.si", null, "Ana");
 
     private static AccessContext For(params RoleAssignment[] assignments) =>
         AccessContext.Create(Ana, assignments, Organizations, TemplateOrganization);
 
-    private static RoleAssignment Role(PortalRole role, ScopeType scope, Guid? id = null, string principal = "ana@primer.si") =>
+    private static RoleAssignment Role(PortalRole role, ScopeType scope, Guid? id = null, string principal = "ana@skupina-primer.si") =>
         new() { Principal = principal, Role = role, ScopeType = scope, ScopeId = id };
 
     [Fact]
@@ -72,10 +72,10 @@ public sealed class AccessContextTests
     [Fact]
     public void Assignments_of_other_people_are_ignored_and_object_id_matches()
     {
-        var byObjectId = new PortalUser("ana@primer.si", "11111111-2222-3333-4444-555555555555", "Ana");
+        var byObjectId = new PortalUser("ana@skupina-primer.si", "11111111-2222-3333-4444-555555555555", "Ana");
         var access = AccessContext.Create(byObjectId,
             [
-                Role(PortalRole.Owner, ScopeType.Global, principal: "marko@primer.si"),
+                Role(PortalRole.Owner, ScopeType.Global, principal: "marko@skupina-primer.si"),
                 Role(PortalRole.Editor, ScopeType.Organization, Tes.Id, principal: "11111111-2222-3333-4444-555555555555"),
             ],
             Organizations, TemplateOrganization);

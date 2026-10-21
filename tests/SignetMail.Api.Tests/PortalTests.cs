@@ -69,9 +69,9 @@ public sealed class PortalTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         Assert.True(me.IsOwner);
         Assert.Contains(organizations, o => o.Slug == "default" && o.ParentId is null);
-        var energy = organizations.Single(o => o.Slug == "primer-energija");
-        Assert.Equal("Primer Energija d.o.o.", energy.EffectiveFields["name"]);
-        Assert.Equal("Tržaška cesta 1, 1000 Ljubljana", energy.EffectiveFields["address"]);
+        var energy = organizations.Single(o => o.Slug == "primer-trgovina");
+        Assert.Equal("Primer Trgovina d.o.o.", energy.EffectiveFields["name"]);
+        Assert.Equal("Primerna cesta 5, 1000 Ljubljana", energy.EffectiveFields["address"]);
     }
 
     [Fact]
@@ -251,7 +251,7 @@ public sealed class PortalTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         var preview = await Read<Preview>(await Post(owner, $"/api/portal/templates/{templateId}/preview", new { upn = Marko, kind = "new", source = "draft" }));
 
-        Assert.Contains("<b>Marko Kranjc</b> Predogled d.o.o. Obrežna ulica 170, 2000 Maribor", preview.Html);
+        Assert.Contains("<b>Marko Kranjc</b> Predogled d.o.o. Vzorčna ulica 12, 2000 Maribor", preview.Html);
         Assert.Equal(Marko, preview.UserUpn);
         Assert.Equal(HttpStatusCode.NotFound,
             (await Post(owner, $"/api/portal/templates/{templateId}/preview", new { source = "live" })).StatusCode);
@@ -270,7 +270,7 @@ public sealed class PortalTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var minimal = await Read<Preview>(await Post(owner, $"/api/portal/templates/{templateId}/preview",
             new { upn = Marko, hideOptional = true, content = new { newHtml = html, newText = "x" } }));
 
-        Assert.Contains("<i>Inženir informacijske infrastrukture</i>", full.Html);
+        Assert.Contains("<i>Sistemski inženir</i>", full.Html);
         Assert.DoesNotContain("<i>", minimal.Html);
         Assert.Contains("<b class=\"t\" style=\"color: #c00;\">Marko Kranjc</b>", minimal.Html);
     }
@@ -288,7 +288,7 @@ public sealed class PortalTests(ApiFactory factory) : IClassFixture<ApiFactory>
             new { content = new { newHtml = "{% if %}", newText = "x" } });
         var stored = await Read<Template>(await owner.GetAsync($"/api/portal/templates/{templateId}"));
 
-        Assert.Equal("<i>Inženir informacijske infrastrukture</i>", preview.Html);
+        Assert.Equal("<i>Sistemski inženir</i>", preview.Html);
         Assert.Equal(HttpStatusCode.BadRequest, broken.StatusCode);
         Assert.DoesNotContain("<i>", stored.NewHtml);
     }
