@@ -38,8 +38,8 @@ done
 
 if [ "$ok" = 1 ]; then
   echo "Posodobitev uspela."
-  # Samo strežnik ponudnika (SIGNETMAIL_LANDING=true v .env): predstavitvena stran in ta skripta iz nove slike.
-  if [ "${SIGNETMAIL_LANDING:-false}" = "true" ]; then
+  # Samo strežnik ponudnika (SIGNETMAIL_LANDING=true v .env ali datoteka landing.enabled): predstavitvena stran in ta skripta iz nove slike.
+  if [ "${SIGNETMAIL_LANDING:-false}" = "true" ] || [ -f landing.enabled ]; then
     echo "== Predstavitvena stran =="
     cid=$("${docker[@]}" create "$image")
     mkdir -p site
