@@ -3,7 +3,7 @@
   "updated": "2026-10-17",
   "sl": {
     "path": "/vodici/podpisi-google-workspace/",
-    "title": "Enotni e-poštni podpisi v Google Workspace (Gmail) — vodič",
+    "title": "Upravljanje e-poštnih podpisov v Google Workspace (Gmail) — enoten podpis za vse",
     "description": "Kako v Google Workspace poenotiti in centralno upravljati Gmail podpise vseh zaposlenih: kaj zmore Google sam, kje so omejitve in kako to avtomatizirate s podatki iz imenika.",
     "eyebrow": "Vodič · Google Workspace",
     "h1": "Enotni e-poštni podpisi v Google Workspace",
@@ -11,10 +11,10 @@
   },
   "en": {
     "path": "/en/guides/google-workspace-email-signatures/",
-    "title": "Standardize and control Gmail signatures in Google Workspace — guide",
-    "description": "How to standardize and centrally manage the Gmail signatures of every employee in Google Workspace: what Google offers on its own, its limits, and how to automate it from directory data.",
+    "title": "Google Workspace (G Suite) email signature management — company-wide Gmail signatures",
+    "description": "Email signature management for Google Workspace (G Suite): how to set a company-wide Gmail signature for every user, what the Google Admin console can do (footer), its limits, and how to automate signatures from directory data.",
     "eyebrow": "Guide · Google Workspace",
-    "h1": "Standardize e-mail signatures in Google Workspace",
+    "h1": "Email signature management for Google Workspace (Gmail)",
     "lead": "How to give every employee the same, correct Gmail signature built from directory data — and how much of that Google can do on its own."
   }
 }
@@ -71,6 +71,10 @@
 <p>Lahko, a ob naslednji spremembi predloge ali ob ročni ponovni objavi ga SignetMail znova nastavi. Tako ostane enoten brez blokiranja nastavitev.</p>
 <h3>Kaj pa podjetja, ki imajo Microsoft 365 in Google Workspace?</h3>
 <p>Portal in predloge so enaki. Ena namestitev uporablja en imenik, zato za oba sistema potrebujete dve namestitvi.</p>
+<h3>Ali lahko podpis za vse uporabnike nastavim v skrbniški konzoli Google?</h3>
+<p>Osebnega ne. Skrbniška konzola zna vsem sporočilom dodati le enako nogo (<i>Aplikacije → Google Workspace → Gmail → Skladnost → Dodaj nogo</i>). Enoten podpis z imenom, nazivom in telefonom vsakega posameznika zahteva orodje za upravljanje podpisov, ki uporablja Gmail API.</p>
+<h3>Ali to deluje tudi za G Suite?</h3>
+<p>Da. G Suite je prejšnje ime za Google Workspace; skrbniška konzola in Gmail API sta enaka.</p>
 <h3>Koliko stane?</h3>
 <p>Do 50 aktivnih uporabnikov je SignetMail brezplačen z vsemi funkcijami. Strežnik lahko zaženete pri sebi (Docker ali Windows) ali ga gostimo mi.</p>
 </article>
@@ -126,6 +130,10 @@
 <p>They can, but SignetMail sets it again on the next template change or when you re-publish. It stays consistent without locking settings.</p>
 <h3>What about companies with both Microsoft 365 and Google Workspace?</h3>
 <p>The portal and templates are the same. One installation uses one directory, so you need two installations for both.</p>
+<h3>Can I apply an email signature for all users from the Google Admin console?</h3>
+<p>Not a personal one. The Admin console can only append the same footer to every outgoing message (<i>Apps → Google Workspace → Gmail → Compliance → Append footer</i>). A company-wide signature with each person's name, title and phone needs a signature management tool that uses the Gmail API — this is also what people mean by <i>G Suite email signature management</i>.</p>
+<h3>Does this work for G Suite?</h3>
+<p>Yes. G Suite is the former name of Google Workspace; the Admin console and the Gmail API are the same.</p>
 <h3>How much does it cost?</h3>
 <p>SignetMail is free with all features for up to 50 active users. You can run the server yourself (Docker or Windows) or we can host it.</p>
 </article>
