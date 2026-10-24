@@ -8,7 +8,7 @@ report=""
 check() { # opis, ukaz
   if eval "$2" >/dev/null 2>&1; then echo "OK   $1"; else echo "NAPAKA $1"; report+="- $1"$'\n'; fail=1; fi
 }
-get() { curl -fsS --max-time 20 "$1"; }
+get() { curl -fsSL --compressed --max-time 20 "$1"; }
 
 check "API /health"                         "get $APP/health"
 check "Portal /portal/"                     "get $APP/portal/ | grep -qi '<html'"
