@@ -21,7 +21,17 @@ docker=(docker); [ "$(id -u)" = 0 ] || docker=(sudo docker)
 
 health() { curl -fsS --max-time 5 "https://${SIGNETMAIL_HOST}/health" >/dev/null 2>&1; }
 
-if [ -x ./backup.sh ]; then echo "== Kopija =="; ./backup.sh || echo "Opozorilo: kopija ni uspela."; fi
+# Kopija teče kot pravi uporabnik (kot dnevni cron), ne kot root: tako najde svoj ključ za GitHub
+# in datoteke v backups/ ostanejo njegove.
+if [ -x ./backup.sh ]; then
+  echo "== Kopija =="
+  if [ "$(id -u)" = 0 ] && [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
+    chown -R "$SUDO_USER": backups 2>/dev/null || true
+    sudo -u "$SUDO_USER" ./backup.sh || echo "Opozorilo: kopija ni uspela."
+  else
+    ./backup.sh || echo "Opozorilo: kopija ni uspela."
+  fi
+fi
 
 previous=$("${docker[@]}" image inspect --format '{{.Id}}' "$image" 2>/dev/null || true)
 
@@ -45,6 +55,10 @@ if [ "$ok" = 1 ]; then
     mkdir -p site
     "${docker[@]}" cp "$cid:/opt/signetmail/landing/." site/
     "${docker[@]}" cp "$cid:/opt/signetmail/deploy/update.sh" update.sh.new && chmod +x update.sh.new && mv update.sh.new update.sh
+    if "${docker[@]}" cp "$cid:/opt/signetmail/deploy/backup.sh" backup.sh.new 2>/dev/null; then
+      chmod +x backup.sh.new && mv backup.sh.new backup.sh
+      [ -n "${SUDO_USER:-}" ] && chown "$SUDO_USER": backup.sh update.sh 2>/dev/null || true
+    fi
     "${docker[@]}" rm "$cid" >/dev/null
     echo "Stran posodobljena."
   fi

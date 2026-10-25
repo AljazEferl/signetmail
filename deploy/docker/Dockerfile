@@ -62,6 +62,7 @@ COPY --from=build /app .
 # zato za posodobitev strani ni treba ničesar prenašati z drugega računalnika (glej SIGNETMAIL_LANDING v update.sh).
 COPY deploy/cloud/site /opt/signetmail/landing
 COPY deploy/cloud/update.sh /opt/signetmail/deploy/update.sh
+COPY deploy/cloud/backup.sh /opt/signetmail/deploy/backup.sh
 
 # SQLite baza portala (privzeto data/signetmail.db): mapa mora biti zapisljiva za uporabnika "app".
 # V produkciji jo priklopi kot volume ali uporabi PostgreSQL (SignetMail__Database__Provider=Postgres).
