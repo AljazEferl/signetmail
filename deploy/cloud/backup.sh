@@ -39,7 +39,13 @@ echo "Kopija: $archive"
 if [ -n "${BACKUP_GIT_REMOTE:-}" ]; then
   pass_file=${BACKUP_PASSPHRASE_FILE:-./.backup-passphrase}
   [ -s "$pass_file" ] || { echo "Manjka geslo za šifriranje ($pass_file)." >&2; exit 1; }
-  key=${BACKUP_SSH_KEY:-$HOME/.ssh/backup_deploy}
+  # Ob zagonu prek sudo (npr. iz update.sh) je $HOME /root — ključ je v domači mapi pravega uporabnika.
+  owner_home=$(getent passwd "${SUDO_USER:-$(id -un)}" | cut -d: -f6)
+  key=${BACKUP_SSH_KEY:-${owner_home:-$HOME}/.ssh/backup_deploy}
+  key=${key/#\~/${owner_home:-$HOME}}
+  [ -r "$key" ] || { echo "Ključ za GitHub ($key) ne obstaja ali ni berljiv." >&2; exit 1; }
+  # root na repozitoriju drugega uporabnika: git bi sicer zavrnil »dubious ownership«
+  export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0='*'
   export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
 
   repo=backups/git
@@ -61,3 +67,6 @@ if [ -n "${BACKUP_GIT_REMOTE:-}" ]; then
   git -C "$repo" push -q origin main
   echo "Šifrirana kopija poslana v $BACKUP_GIT_REMOTE"
 fi
+
+# Prek sudo ustvarjene datoteke vrni lastniku, da jih dnevni cron (brez sudo) lahko ureja.
+if [ -n "${SUDO_USER:-}" ] && [ "$(id -u)" = 0 ]; then chown -R "$SUDO_USER": backups; fi
