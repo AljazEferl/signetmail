@@ -21,6 +21,17 @@ async function onNewMessageComposeHandler(event: Office.AddinCommands.Event): Pr
   }
 }
 
-Office.onReady(() => {
-  Office.actions?.associate("onNewMessageComposeHandler", onNewMessageComposeHandler);
-});
+// Outlook na telefonu (in starejši odjemalci) handler poišče kot globalno funkcijo po imenu iz manifesta,
+// novejši prek Office.actions.associate. Registriramo oboje in takoj, ne šele v Office.onReady:
+// dogodek lahko pride, preden je onReady razrešen.
+(globalThis as Record<string, unknown>).onNewMessageComposeHandler = onNewMessageComposeHandler;
+function register(): void {
+  try {
+    Office.actions?.associate("onNewMessageComposeHandler", onNewMessageComposeHandler);
+  } catch {
+    // Office.actions še ni na voljo — poskusimo znova v onReady.
+  }
+}
+register();
+Office.onReady(register);
+void diag(config.apiBaseUrl, "js:loaded");

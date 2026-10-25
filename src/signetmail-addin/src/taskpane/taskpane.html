@@ -4,7 +4,18 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>SignetMail</title>
-    <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+    <script>
+      // Zgodnja diagnostika (pred office.js in paketom): na telefonu ni konzole, zato napake javimo strežniku.
+      window.__smDiag = function (e) {
+        try { new Image().src = "diag?e=" + encodeURIComponent(("tp:" + e).slice(0, 280)) + "&t=" + Date.now(); } catch (x) {}
+      };
+      window.__smDiag("html");
+      window.addEventListener("error", function (e) {
+        window.__smDiag("early-error:" + (e.message || (e.target && (e.target.src || e.target.href)) || "?") + "@" + (e.filename || "") + ":" + (e.lineno || ""));
+      }, true);
+    </script>
+    <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js" onerror="window.__smDiag('officejs-failed')"></script>
+    <script>window.__smDiag(typeof Office === "undefined" ? "office-missing" : "office-loaded");</script>
     <link rel="stylesheet" href="taskpane.css" />
   </head>
   <body>
@@ -39,6 +50,6 @@
       API: <span id="api"></span>
     </footer>
 
-    <script src="taskpane.js"></script>
+    <script src="taskpane.js" onload="window.__smDiag('js-loaded')" onerror="window.__smDiag('js-failed')"></script>
   </body>
 </html>

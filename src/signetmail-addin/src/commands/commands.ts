@@ -30,7 +30,15 @@ async function onNewMessageComposeHandler(event: Office.AddinCommands.Event): Pr
   }
 }
 
-Office.onReady(() => {
-  // Office.actions obstaja samo v novejših odjemalcih; starejši ga ignorirajo.
-  Office.actions?.associate("onNewMessageComposeHandler", onNewMessageComposeHandler);
-});
+// Globalno ime za odjemalce, ki handler iščejo po imenu; associate takoj in še enkrat v onReady.
+(globalThis as Record<string, unknown>).onNewMessageComposeHandler = onNewMessageComposeHandler;
+function register(): void {
+  try {
+    // Office.actions obstaja samo v novejših odjemalcih; starejši ga ignorirajo.
+    Office.actions?.associate("onNewMessageComposeHandler", onNewMessageComposeHandler);
+  } catch {
+    // še ni na voljo
+  }
+}
+register();
+Office.onReady(register);

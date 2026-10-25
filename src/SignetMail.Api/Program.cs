@@ -251,7 +251,18 @@ app.Use(async (context, next) =>
 
 // wwwroot/: logotipi in slike za podpise (npr. /assets/logo.png). Prejemniki jih naložijo neposredno,
 // zato morajo biti na javno dosegljivem naslovu.
-app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    // Dodatek za Outlook: brez tega Outlook (posebej na telefonu) staro različico hrani ure dolgo.
+    // no-cache = vsakič preveri ETag, zato je ponovni prenos le, ko se datoteka res spremeni.
+    OnPrepareResponse = ctx =>
+    {
+        if (ctx.Context.Request.Path.StartsWithSegments("/addin"))
+        {
+            ctx.Context.Response.Headers.CacheControl = "no-cache";
+        }
+    },
+});
 
 // CORS pred avtentikacijo: preflight (OPTIONS) nima žetona in mora uspeti brez prijave.
 app.UseCors(CorsPolicy);
