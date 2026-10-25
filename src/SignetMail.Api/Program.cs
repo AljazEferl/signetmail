@@ -249,6 +249,22 @@ app.Use(async (context, next) =>
     await next();
 });
 
+// Diagnostika dodatka: kdo nalaga datoteke dodatka (pot in odjemalec, brez poizvedbe in osebnih podatkov).
+// Pomaga ugotoviti, ali Outlook (npr. na telefonu) dodatek res nalaga s tega strežnika.
+app.Use(async (context, next) =>
+{
+    var path = context.Request.Path;
+    if (path.StartsWithSegments("/addin") && !path.StartsWithSegments("/addin/diag")
+        && !path.StartsWithSegments("/addin/assets"))
+    {
+        var agent = context.Request.Headers.UserAgent.ToString();
+        context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("SignetMail.AddinDiag")
+            .LogInformation("AddinDiag request={Path} ua={Agent}", path.Value, agent.Length > 200 ? agent[..200] : agent);
+    }
+
+    await next();
+});
+
 // wwwroot/: logotipi in slike za podpise (npr. /assets/logo.png). Prejemniki jih naložijo neposredno,
 // zato morajo biti na javno dosegljivem naslovu.
 app.UseStaticFiles(new StaticFileOptions
