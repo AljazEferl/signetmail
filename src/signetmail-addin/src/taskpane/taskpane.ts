@@ -5,6 +5,7 @@
 
 import { getSignatureContext } from "../shared/context";
 import { getComposeKind, getUserEmail, insertSignature, loadSignature } from "../shared/office";
+import { describeError, diag } from "../shared/diag";
 import { describe, fetchMyFields, saveMyFields, type MyField, type SignatureKind } from "../shared/signature";
 
 function element<T extends HTMLElement>(id: string): T {
@@ -58,6 +59,17 @@ async function loadPreview(): Promise<void> {
     setStatus(`Trenutni ${kind === "reply" ? "kratek " : ""}podpis · hash ${signature.hash}`);
   } catch (error) {
     setStatus(describe(error), "error");
+    report(`preview:${describeError(error)}`);
+  }
+}
+
+/** Na prejetem sporočilu: samo predogled novega podpisa. */
+async function loadPreviewOnly(): Promise<void> {
+  try {
+    const signature = await loadSignature(await getSignatureContext(false), "new");
+    showPreview(signature.html);
+  } catch (error) {
+    report(`preview:${describeError(error)}`);
   }
 }
 
@@ -109,12 +121,52 @@ async function onSaveMine(): Promise<void> {
   }
 }
 
+/** Naslov API-ja za diagnostiko (podokno teče na istem strežniku kot API). */
+function apiForDiag(): string {
+  return new URL("..", location.href).href;
+}
+
+function report(event: string): void {
+  void diag(apiForDiag(), `tp:${event}`);
+}
+
+window.addEventListener("error", (e) => {
+  setStatus(`Napaka v dodatku: ${e.message}`, "error");
+  report(`error:${e.message}`);
+});
+window.addEventListener("unhandledrejection", (e) => {
+  setStatus(`Napaka v dodatku: ${describeError(e.reason)}`, "error");
+  report(`rejection:${describeError(e.reason)}`);
+});
+
+/** Podokno odprto na prejetem sporočilu (telefon): podpisa ni kam vstaviti. */
+function isReadMode(): boolean {
+  const item = Office.context.mailbox?.item as unknown as { subject?: unknown } | undefined;
+  return !!item && typeof item.subject === "string";
+}
+
+setStatus("Nalagam …");
+
 Office.onReady(() => {
   element("user").textContent = Office.context.mailbox?.userProfile?.emailAddress || "neznan uporabnik";
-  void getSignatureContext(true).then(({ config }) => {
-    const mode = config.auth ? " (prijava Entra ID)" : config.devAuth ? " (razvojna prijava)" : " (brez prijave)";
-    element("api").textContent = config.apiBaseUrl + mode;
-  });
+  void getSignatureContext(true)
+    .then(({ config }) => {
+      const mode = config.auth ? " (prijava Entra ID)" : config.devAuth ? " (razvojna prijava)" : " (brez prijave)";
+      element("api").textContent = config.apiBaseUrl + mode;
+    })
+    .catch((error) => report(`config:${describeError(error)}`));
+
+  if (isReadMode()) {
+    report("read");
+    element("actions").style.display = "none";
+    setStatus(
+      "Podpis se vstavi samodejno, ko začnete novo sporočilo, odgovor ali posredovanje. Ročno vstavljanje deluje le med pisanjem sporočila.",
+    );
+    void loadPreviewOnly();
+    return;
+  }
+
+  report("compose");
 
   const insertNew = element<HTMLButtonElement>("insert-new");
   const insertReply = element<HTMLButtonElement>("insert-reply");
