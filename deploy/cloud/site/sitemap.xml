@@ -23,6 +23,26 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/"/>
   </url>
   <url>
+    <loc>https://signetmail.si/vodici/enoten-podpis-gmail-vsi-uporabniki/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/enoten-podpis-gmail-vsi-uporabniki/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/company-wide-gmail-signature/"/>
+  </url>
+  <url>
+    <loc>https://signetmail.si/en/guides/company-wide-gmail-signature/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/enoten-podpis-gmail-vsi-uporabniki/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/company-wide-gmail-signature/"/>
+  </url>
+  <url>
+    <loc>https://signetmail.si/vodici/noga-sporocila-google-workspace/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/noga-sporocila-google-workspace/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/google-workspace-email-footer/"/>
+  </url>
+  <url>
+    <loc>https://signetmail.si/en/guides/google-workspace-email-footer/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/noga-sporocila-google-workspace/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/google-workspace-email-footer/"/>
+  </url>
+  <url>
     <loc>https://signetmail.si/vodici/podpisi-google-workspace/</loc>
     <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/podpisi-google-workspace/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/google-workspace-email-signatures/"/>

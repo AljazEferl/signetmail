@@ -1,6 +1,6 @@
 <script type="application/json" id="meta">
 {
-  "updated": "2026-10-17",
+  "updated": "2026-10-26",
   "sl": {
     "path": "/vodici/podpisi-google-workspace/",
     "title": "Upravljanje e-poštnih podpisov v Google Workspace (Gmail) — enoten podpis za vse",
@@ -11,7 +11,7 @@
   },
   "en": {
     "path": "/en/guides/google-workspace-email-signatures/",
-    "title": "Google Workspace (G Suite) email signature management — company-wide Gmail signatures",
+    "title": "Google Workspace email signature management (G Suite) — central Gmail signatures for every user",
     "description": "Email signature management for Google Workspace (G Suite): how to set a company-wide Gmail signature for every user, what the Google Admin console can do (footer), its limits, and how to automate signatures from directory data.",
     "eyebrow": "Guide · Google Workspace",
     "h1": "Email signature management for Google Workspace (Gmail)",
@@ -38,6 +38,7 @@
 <h3>2. Noga za vsa odhodna sporočila</h3>
 <p>V skrbniški konzoli (<i>Aplikacije → Google Workspace → Gmail → Skladnost → Dodaj nogo</i>) lahko skrbnik doda besedilo, ki se pripne na dno odhodnih sporočil. To je primerno za pravno obvestilo, ni pa podpis: besedilo je za vse enako, ne more vsebovati imena ali telefona posameznika in se doda pod citirano besedilo v odgovorih.</p>
 <h3>3. Gmail API</h3>
+<p>Nogo v Admin konzoli in njene omejitve opisuje vodič <a href="/vodici/noga-sporocila-google-workspace/">Noga sporočila v Google Workspace</a>, vse tri načine za enoten podpis pa primerja <a href="/vodici/enoten-podpis-gmail-vsi-uporabniki/">Enoten podpis v Gmailu za vse zaposlene</a>.</p>
 <p>Google omogoča, da aplikacija s pooblastilom skrbnika (storitveni račun z <i>domain-wide delegation</i>) zapiše podpis v nastavitve vsakega uporabnika. To je edini način za pravi, osebni podpis za vse — in tako delujejo vsa orodja za upravljanje podpisov v Google Workspace.</p>
 
 <div class="tablewrap"><table>
@@ -76,7 +77,7 @@
 <h3>Ali to deluje tudi za G Suite?</h3>
 <p>Da. G Suite je prejšnje ime za Google Workspace; skrbniška konzola in Gmail API sta enaka.</p>
 <h3>Koliko stane?</h3>
-<p>Do 50 aktivnih uporabnikov je SignetMail brezplačen z vsemi funkcijami. Strežnik lahko zaženete pri sebi (Docker ali Windows) ali ga gostimo mi.</p>
+<p>SignetMail je v javni beti in je do konca bete brezplačen z vsemi funkcijami. Strežnik zaženete pri sebi (Docker ali Windows); pilotnim podjetjem pomagamo pri postavitvi.</p>
 </article>
 
 <article lang="en">
@@ -97,6 +98,7 @@
 <h3>2. A footer for all outgoing mail</h3>
 <p>In the Admin console (<i>Apps → Google Workspace → Gmail → Compliance → Append footer</i>) an administrator can add text appended to outgoing messages. That suits a legal notice, but it is not a signature: the text is the same for everyone, cannot contain a person's name or phone, and is added below the quoted text in replies.</p>
 <h3>3. The Gmail API</h3>
+<p>The admin footer and its limits are covered in <a href="/en/guides/google-workspace-email-footer/">Google Workspace email footer vs. signature</a>; the three ways to set one signature for everyone are compared in <a href="/en/guides/company-wide-gmail-signature/">Company-wide Gmail signature for all users</a>.</p>
 <p>Google lets an application with administrator authorization (a service account with <i>domain-wide delegation</i>) write the signature into every user's settings. It is the only way to give everyone a real, personal signature — and it is how every signature management tool for Google Workspace works.</p>
 
 <div class="tablewrap"><table>
@@ -135,5 +137,5 @@
 <h3>Does this work for G Suite?</h3>
 <p>Yes. G Suite is the former name of Google Workspace; the Admin console and the Gmail API are the same.</p>
 <h3>How much does it cost?</h3>
-<p>SignetMail is free with all features for up to 50 active users. You can run the server yourself (Docker or Windows) or we can host it.</p>
+<p>SignetMail is in public beta and free with every feature until the beta ends. You run the server yourself (Docker or Windows); we help pilot companies with the setup.</p>
 </article>

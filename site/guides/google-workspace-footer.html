@@ -1,0 +1,117 @@
+<script type="application/json" id="meta">
+{
+  "updated": "2026-10-26",
+  "sl": {
+    "path": "/vodici/noga-sporocila-google-workspace/",
+    "title": "Noga sporočila v Google Workspace (G Suite) — nastavitev in razlika od podpisa",
+    "description": "Kako v Admin konzoli Google Workspace nastavite nogo (Append footer) za vsa odhodna sporočila, kaj noga zmore, njene omejitve in kdaj potrebujete pravi podpis.",
+    "eyebrow": "Vodič · Google Workspace",
+    "h1": "Noga sporočila v Google Workspace",
+    "lead": "Kaj je noga v Admin konzoli, kako jo nastavite in zakaj ne nadomesti osebnega podpisa."
+  },
+  "en": {
+    "path": "/en/guides/google-workspace-email-footer/",
+    "title": "Google Workspace (G Suite) email footer — how to set it up and how it differs from a signature",
+    "description": "How to add an email footer to all outgoing mail in the Google Workspace (G Suite) Admin console with Append footer, what it can do, its limits, and when you need a real per-user signature instead.",
+    "eyebrow": "Guide · Google Workspace",
+    "h1": "Google Workspace email footer vs. signature",
+    "lead": "What the Admin console footer is, how to set it up, and why it does not replace a personal signature."
+  }
+}
+</script>
+
+<article lang="sl">
+<div class="tldr"><b>Na kratko</b><p>Noga (Append footer) je besedilo, ki ga Google Workspace na strežniku doda odhodnim sporočilom izbrane organizacijske enote. Primerna je za pravno obvestilo ali kratko sporočilo za vse, ne pa za podpis z imenom, nazivom in telefonom posameznika. Za to potrebujete podpis, nastavljen prek Gmail API.</p></div>
+
+<h2>Kako nastavite nogo</h2>
+<ol>
+<li>Prijavite se v <i>admin.google.com</i> kot skrbnik.</li>
+<li>Odprite <i>Aplikacije → Google Workspace → Gmail → Skladnost</i>.</li>
+<li>Na levi izberite organizacijsko enoto (privzeto velja za celotno organizacijo, podrejene enote nastavitev podedujejo).</li>
+<li>Pri <i>Dodaj nogo</i> (Append footer) kliknite <i>Konfiguriraj</i>, vnesite opis in besedilo noge.</li>
+<li>Po želji označite, naj se noga doda tudi notranjim sporočilom, in shranite.</li>
+</ol>
+<p>Sprememba lahko začne veljati z nekaj zamika.</p>
+
+<h2>Kaj noga zmore</h2>
+<ul>
+<li>Doda se vsem odhodnim sporočilom, ne glede na napravo: spletni Gmail, aplikacija na telefonu ali drug odjemalec.</li>
+<li>Za vsako organizacijsko enoto ima lahko svoje besedilo, na primer drugačno obvestilo za hčerinsko podjetje.</li>
+<li>Urejevalnik podpira osnovno oblikovanje in sliko z javnega naslova.</li>
+</ul>
+
+<h2>Omejitve</h2>
+<ul>
+<li><b>Enaka za vse v enoti.</b> V nogi ni mogoče uporabiti podatkov posameznika, zato ime, naziv in telefon ostanejo zunaj.</li>
+<li><b>Brez lastnega HTML.</b> Urejevalnik ne sprejme poljubne kode HTML, zato oblikovanje ostane preprosto.</li>
+<li><b>Pošiljatelj je ne vidi.</b> Doda se šele na strežniku, po pošiljanju.</li>
+<li><b>V odgovorih je na dnu.</b> Doda se pod citirano besedilo, ne pod vaše sporočilo.</li>
+<li><b>Največ 10.000 znakov.</b></li>
+</ul>
+
+<h2>Noga ali podpis?</h2>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>Noga (Admin konzola)</th><th>Podpis prek Gmail API</th></tr></thead>
+<tbody>
+<tr><td>Ime, naziv, telefon posameznika</td><td>ne</td><td>da</td></tr>
+<tr><td>Lasten HTML in postavitev</td><td>ne</td><td>da</td></tr>
+<tr><td>Pošiljatelj vidi med pisanjem</td><td>ne</td><td>da</td></tr>
+<tr><td>Deluje tudi s telefona</td><td>da</td><td>samo spletni Gmail</td></tr>
+<tr><td>Primerno za</td><td>pravno obvestilo</td><td>podpis</td></tr>
+</tbody></table></div>
+<p>Pogosto je najboljša kombinacija: osebni podpis prek Gmail API in kratka noga s pravnim obvestilom kot varovalka za sporočila s telefona. Kako nastavite podpis za vse, je opisano v vodiču <a href="/vodici/enoten-podpis-gmail-vsi-uporabniki/">Enoten podpis v Gmailu za vse zaposlene</a>.</p>
+
+<h2>Pogosta vprašanja</h2>
+<h3>Ali je »G Suite email footer« isto?</h3>
+<p>Da. G Suite je prejšnje ime za Google Workspace, nastavitev noge je ostala ista.</p>
+<h3>Ali se noga doda dvakrat v dolgi izmenjavi sporočil?</h3>
+<p>Google nogo doda vsakemu odhodnemu sporočilu, zato se v daljših nitih lahko ponovi pod citati.</p>
+</article>
+
+<article lang="en">
+<div class="tldr"><b>In short</b><p>The footer (Append footer) is text that Google Workspace adds on the server to outgoing messages of a selected organizational unit. It suits a legal notice or a short message for everyone, but not a signature with each person's name, title and phone. For that you need a signature set through the Gmail API.</p></div>
+
+<h2>How to set up the footer</h2>
+<ol>
+<li>Sign in to <i>admin.google.com</i> as an administrator.</li>
+<li>Open <i>Apps → Google Workspace → Gmail → Compliance</i>.</li>
+<li>Select the organizational unit on the left (by default it applies to the whole organization; child units inherit the setting).</li>
+<li>Under <i>Append footer</i>, click <i>Configure</i>, enter a description and the footer text.</li>
+<li>Optionally choose to append it to internal messages too, then save.</li>
+</ol>
+<p>Changes can take a while to apply.</p>
+
+<h2>What the footer can do</h2>
+<ul>
+<li>It is added to every outgoing message regardless of device: Gmail on the web, the phone app or another client.</li>
+<li>Each organizational unit can have its own text, for example a different notice for a subsidiary.</li>
+<li>The editor supports basic formatting and an image from a public address.</li>
+</ul>
+
+<h2>Limits</h2>
+<ul>
+<li><b>Same for everyone in the unit.</b> It cannot use per-person details, so name, title and phone are out.</li>
+<li><b>No custom HTML.</b> The editor does not accept arbitrary HTML, so formatting stays simple.</li>
+<li><b>The sender does not see it.</b> It is added on the server after sending.</li>
+<li><b>At the bottom of replies.</b> It goes below the quoted text, not below your message.</li>
+<li><b>At most 10,000 characters.</b></li>
+</ul>
+
+<h2>Footer or signature?</h2>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>Footer (Admin console)</th><th>Signature via Gmail API</th></tr></thead>
+<tbody>
+<tr><td>Each person's name, title, phone</td><td>no</td><td>yes</td></tr>
+<tr><td>Custom HTML and layout</td><td>no</td><td>yes</td></tr>
+<tr><td>Sender sees it while writing</td><td>no</td><td>yes</td></tr>
+<tr><td>Works from phones too</td><td>yes</td><td>Gmail on the web only</td></tr>
+<tr><td>Good for</td><td>legal notice</td><td>signature</td></tr>
+</tbody></table></div>
+<p>The best setup is often both: a personal signature through the Gmail API, plus a short footer with the legal notice as a safety net for mail from phones. Setting a signature for everyone is covered in <a href="/en/guides/company-wide-gmail-signature/">Company-wide Gmail signature for all users</a>.</p>
+
+<h2>Frequently asked questions</h2>
+<h3>Is a "G Suite email footer" the same thing?</h3>
+<p>Yes. G Suite is the former name of Google Workspace; the footer setting stayed the same.</p>
+<h3>Is the footer added again in a long thread?</h3>
+<p>Google adds it to every outgoing message, so in longer threads it can repeat below the quotes.</p>
+</article>

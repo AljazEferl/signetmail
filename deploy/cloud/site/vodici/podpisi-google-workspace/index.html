@@ -36,7 +36,7 @@
 @font-face{font-family:"JetBrains Mono";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"JetBrains Mono";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/jetbrains-mono-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"JetBrains Mono";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Upravljanje e-poštnih podpisov v Google Workspace (Gmail) — enoten podpis za vse","description":"Kako v Google Workspace poenotiti in centralno upravljati Gmail podpise vseh zaposlenih: kaj zmore Google sam, kje so omejitve in kako to avtomatizirate s podatki iz imenika.","inLanguage":"sl","dateModified":"2026-10-17","datePublished":"2026-10-17","mainEntityOfPage":"https://signetmail.si/vodici/podpisi-google-workspace/","author":{"@type":"Organization","name":"SignetMail"},"publisher":{"@type":"Organization","name":"SignetMail","logo":{"@type":"ImageObject","url":"https://signetmail.si/apple-touch-icon.png"}},"image":"https://signetmail.si/og.png"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Upravljanje e-poštnih podpisov v Google Workspace (Gmail) — enoten podpis za vse","description":"Kako v Google Workspace poenotiti in centralno upravljati Gmail podpise vseh zaposlenih: kaj zmore Google sam, kje so omejitve in kako to avtomatizirate s podatki iz imenika.","inLanguage":"sl","dateModified":"2026-10-26","datePublished":"2026-10-26","mainEntityOfPage":"https://signetmail.si/vodici/podpisi-google-workspace/","author":{"@type":"Organization","name":"SignetMail"},"publisher":{"@type":"Organization","name":"SignetMail","logo":{"@type":"ImageObject","url":"https://signetmail.si/apple-touch-icon.png"}},"image":"https://signetmail.si/og.png"}</script>
 <style>
 :root{--bg:#f3f5f8;--surface:#fff;--ink:#0f1b2b;--muted:#53627a;--line:#d5dce5;--accent:#b02a37;--accent-soft:#f7e5e7;--night:#0b1624;--night-ink:#f2f5f9;--night-muted:#a9b6c7;--seal:#c8323f;--ok:#17633a;--ok-soft:#e3f3ea;
 --display:"Young Serif",Georgia,serif;--sans:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
@@ -111,7 +111,7 @@ footer{padding-block:8px 48px;color:var(--muted);font-size:.9rem}
   <span class="eyebrow">Vodič · Google Workspace</span>
   <h1>Enotni e-poštni podpisi v Google Workspace</h1>
   <p class="lead">Kako doseči, da imajo vsi zaposleni v Gmailu enak, pravilen podpis s podatki iz imenika — in kaj od tega zmore Google sam.</p>
-  <p class="meta">Posodobljeno: 17. oktober 2026</p>
+  <p class="meta">Posodobljeno: 26. oktober 2026</p>
 </div></div>
 
 <main class="wrap">
@@ -133,6 +133,7 @@ footer{padding-block:8px 48px;color:var(--muted);font-size:.9rem}
 <h3>2. Noga za vsa odhodna sporočila</h3>
 <p>V skrbniški konzoli (<i>Aplikacije → Google Workspace → Gmail → Skladnost → Dodaj nogo</i>) lahko skrbnik doda besedilo, ki se pripne na dno odhodnih sporočil. To je primerno za pravno obvestilo, ni pa podpis: besedilo je za vse enako, ne more vsebovati imena ali telefona posameznika in se doda pod citirano besedilo v odgovorih.</p>
 <h3>3. Gmail API</h3>
+<p>Nogo v Admin konzoli in njene omejitve opisuje vodič <a href="/vodici/noga-sporocila-google-workspace/">Noga sporočila v Google Workspace</a>, vse tri načine za enoten podpis pa primerja <a href="/vodici/enoten-podpis-gmail-vsi-uporabniki/">Enoten podpis v Gmailu za vse zaposlene</a>.</p>
 <p>Google omogoča, da aplikacija s pooblastilom skrbnika (storitveni račun z <i>domain-wide delegation</i>) zapiše podpis v nastavitve vsakega uporabnika. To je edini način za pravi, osebni podpis za vse — in tako delujejo vsa orodja za upravljanje podpisov v Google Workspace.</p>
 
 <div class="tablewrap"><table>
@@ -171,9 +172,9 @@ footer{padding-block:8px 48px;color:var(--muted);font-size:.9rem}
 <h3>Ali to deluje tudi za G Suite?</h3>
 <p>Da. G Suite je prejšnje ime za Google Workspace; skrbniška konzola in Gmail API sta enaka.</p>
 <h3>Koliko stane?</h3>
-<p>Do 50 aktivnih uporabnikov je SignetMail brezplačen z vsemi funkcijami. Strežnik lahko zaženete pri sebi (Docker ali Windows) ali ga gostimo mi.</p>
-<div class="cta"><div><h2>Preizkusite SignetMail brezplačno</h2><p>Do 50 uporabnikov z vsemi funkcijami, brez kartice. Strežnik pri vas ali pri nas.</p></div><div class="btns"><a class="btn primary" href="/hvala/?d=exe">Prenesite SignetMail</a><a class="btn" href="/">Kako deluje</a></div></div>
-<nav class="more" aria-label="Več vodičev"><h2>Več vodičev</h2><ul><li><a href="/vodici/podpis-outlook-telefon/">Podpis v Outlooku na telefonu</a></li></ul></nav>
+<p>SignetMail je v javni beti in je do konca bete brezplačen z vsemi funkcijami. Strežnik zaženete pri sebi (Docker ali Windows); pilotnim podjetjem pomagamo pri postavitvi.</p>
+<div class="cta"><div><h2>Preizkusite SignetMail brezplačno</h2><p>Med javno beto brezplačno, z vsemi funkcijami in brez kartice. Pilotnim podjetjem pomagamo pri postavitvi.</p></div><div class="btns"><a class="btn primary" href="/hvala/?d=exe">Prenesite SignetMail</a><a class="btn" href="/">Kako deluje</a></div></div>
+<nav class="more" aria-label="Več vodičev"><h2>Več vodičev</h2><ul><li><a href="/vodici/enoten-podpis-gmail-vsi-uporabniki/">Enoten podpis v Gmailu za vse zaposlene</a></li><li><a href="/vodici/noga-sporocila-google-workspace/">Noga sporočila v Google Workspace</a></li><li><a href="/vodici/podpis-outlook-telefon/">Podpis v Outlooku na telefonu</a></li></ul></nav>
 </article>
 </main>
 
