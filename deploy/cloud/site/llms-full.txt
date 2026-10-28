@@ -1,0 +1,369 @@
+# SignetMail — guides (full text)
+
+> Central email signature management for Microsoft 365 (Outlook) and Google Workspace (Gmail). Source: https://signetmail.si/en/guides/
+
+# Gmail signatures through the Gmail API: setup step by step
+
+URL: https://signetmail.si/en/guides/gmail-signature-api-domain-wide-delegation/
+Updated: 2026-10-28
+
+Service account, domain-wide delegation and an OAuth client — everything a tool or script needs to set each user's signature, including the errors you are most likely to hit.
+
+In short: Only an application with a service account that an administrator granted domain-wide delegation in the Admin console can set other users' Gmail signatures. You need a Google Cloud project with the Gmail API and Admin SDK API enabled, a service account key and four scopes. New organizations block key creation by default — below is how to unlock it safely for a single project.
+
+## What you need
+- A Google Workspace super admin account.
+- Access to the Google Cloud console with the same account (free; no card required).
+- About 30 minutes.
+
+This is how every signature management tool for Google Workspace works, SignetMail included. You need the same steps if you write your own script.
+
+## 1. Project and APIs
+- Sign in to console.cloud.google.com as a super admin and create a new project. Make sure it sits under your organization (not "No organization").
+- APIs & Services → Library: enable the Gmail API and the Admin SDK API.
+
+Common trap: with several Google accounts signed in to the browser, the console is often open with the wrong one. Check the account at the top right or use a private window.
+
+## 2. Service account and key
+- IAM & Admin → Service accounts → Create service account. It needs no project role.
+- On the Keys tab: Add key → Create new key → JSON. Keep the file safe — whoever has it can act as the service account.
+- On the Details tab note the Unique ID (a number); you need it in step 3.
+
+### Error: "Service account key creation is disabled"
+
+For organizations created in recent years Google enforces the policy iam.managed.disableServiceAccountKeyCreation by default (secure by default). Unlock keys for this project only:
+- IAM & Admin → Manage resources: select the organization and, in the Permissions panel, give yourself the role Organization Policy Administrator. A Workspace super admin does not have it automatically.
+- Select the project and open IAM & Admin → Organization policies.
+- Open Disable service account key creation → Manage policy → Override parent's policy → Add rule → Enforcement: Off → Set policy.
+- Wait a minute and create the key again.
+
+The policy stays in force for every other project in the organization.
+
+## 3. Domain-wide delegation
+
+In admin.google.com → Security → Access and data control → API controls → Manage domain-wide delegation → Add new, enter the Unique ID from step 2 and the scopes:
+
+https://www.googleapis.com/auth/gmail.settings.basic
+https://www.googleapis.com/auth/admin.directory.user.readonly
+https://www.googleapis.com/auth/admin.directory.group.readonly
+https://www.googleapis.com/auth/admin.directory.group.member.readonly
+
+The first scope allows changing Gmail settings (including the signature), not reading mail. The other three only read the directory — that is where name, title, department and phone come from. The change usually applies within minutes, but can take up to 24 hours.
+
+## 4. Setting the signature
+
+With the key, the application gets a token on behalf of the user (subject = their e-mail) and calls:
+
+PATCH https://gmail.googleapis.com/gmail/v1/users/{email}/settings/sendAs/{email}
+{ "signature": "<table>…</table>" }
+
+Repeat for every user. Gmail accepts up to 10,000 characters of HTML, strips <style> blocks and shows the signature within a few minutes.
+
+## 5. Admin sign-in (optional)
+
+If the tool has a web portal with Google sign-in, it also needs an OAuth client: APIs & Services → OAuth consent screen (type Internal), then Credentials → Create OAuth client ID → Web application with the portal address under Authorized JavaScript origins.
+
+## Common errors
+
+Message | Cause | 
+
+unauthorized_client | Delegation is missing or has the wrong Unique ID or scopes. | 
+
+invalid_grant | The user the application signs in as does not exist, or the server clock is wrong. | 
+
+403 … API has not been used | The Gmail API or Admin SDK API is not enabled in the same project. | 
+
+404 on sendAs | The user has no license that includes Gmail. | 
+
+The Google sign-in window stays white | The portal sends Cross-Origin-Opener-Policy: same-origin; popup sign-in needs same-origin-allow-popups. | 
+
+## Frequently asked questions
+
+### Can I also put the signature above the quote and remove the "--"?
+
+Not centrally. It is a personal Gmail setting (Settings → General → Signature defaults) that the Gmail API does not expose. Send users a short how-to.
+
+### Do I need a script?
+
+For a one-off setup a script is enough. If details change (new hires, titles, campaigns), a tool that keeps signatures up to date is less work. SignetMail uses exactly these steps; see the documentation.
+
+### How is this different from the Admin console footer?
+
+See Google Workspace email footer vs. signature.
+
+---
+
+# Company-wide Gmail signature for all users
+
+URL: https://signetmail.si/en/guides/company-wide-gmail-signature/
+Updated: 2026-10-26
+
+Three ways to give everyone in your company the same Gmail signature — and which one actually fills in each person's own name, title and phone.
+
+In short: Google Workspace has no "set signature for everyone" button. There are three ways: each employee sets it by hand from your instructions, an administrator appends the same footer to all mail in the Admin console, or a tool writes the signature into every user's settings through the Gmail API. Only the last one gives everyone their own name, title and phone with no work for employees.
+
+## Method 1: everyone sets it themselves
+
+You prepare a template (in Google Docs or as HTML) and employees paste it into Gmail: Settings → See all settings → General → Signature.
+- Pro: free and needs no admin rights.
+- Con: the result depends on each person. After a few months you have different fonts, old logos and wrong numbers, and every change means asking everyone again.
+
+## Method 2: a footer in the Admin console
+
+In the Admin console → Apps → Google Workspace → Gmail → Compliance → Append footer, an administrator enters text that is added to every outgoing message of the selected organizational unit.
+- Pro: works immediately and for everyone, including mail sent from phones.
+- Con: the text is the same for everyone in the unit, so it cannot contain a person's name, title or phone. The sender does not see it while writing, and in replies it is added below the quoted text.
+
+A footer is good for a legal notice, not for a signature. The difference is explained in Google Workspace email footer vs. signature.
+
+## Method 3: signatures through the Gmail API
+
+The Gmail API lets an application with administrator authorization (a service account with domain-wide delegation) write a signature into every user's settings. It is a real Gmail signature: the employee sees it while writing, in replies it sits above the quote, and the details come from the directory.
+
+You can do this with your own script (Apps Script or Python) or with a signature management tool. Step-by-step setup: Gmail signatures through the Gmail API. A script works for a one-off setup; for ongoing upkeep — new hires, title changes, campaigns — a tool is less work.
+
+| By hand | Admin console footer | Gmail API | 
+
+Personal details (name, title, phone) | by hand | no | yes, from the directory | 
+
+Consistent look | no | yes | yes | 
+
+Sender sees the signature | yes | no | yes | 
+
+Above the quote in replies | optional | no | optional | 
+
+Work for employees | a lot | none | none | 
+
+## Steps with a signature tool
+- Authorization. Create a service account in Google Cloud and grant it domain-wide delegation in the Admin console for gmail.settings.basic (settings) and read-only directory access.
+- Template. Design the signature with placeholders such as name, title, department and phone.
+- Rules. Decide who gets which signature: everyone, departments, groups or individuals.
+- Publish. The tool writes the signature for each user and updates it when the directory changes.
+
+Security: the gmail.settings.basic scope allows changing settings, not reading mail.
+
+## Common mistakes
+- Images as attachments or base64. Host the logo on a public HTTPS address with a set width.
+- <style> blocks. Gmail strips them, so styles must be inline.
+- Too long. Gmail accepts at most 10,000 characters of HTML.
+- Forgotten aliases. If people send from extra addresses (Send mail as), decide whether those need a signature too.
+
+## Frequently asked questions
+
+### Can employees still change their signature?
+
+Yes. The tool sets it again on the next publish or template change, so it stays consistent without locking settings.
+
+### Does it work on phones?
+
+A signature set through the Gmail API applies in Gmail on the web. The Gmail app for iOS and Android has its own, simpler signature; for mail from phones you can use the Admin console footer as a safety net.
+
+### Does this apply to G Suite?
+
+Yes. G Suite is the former name of Google Workspace; the Admin console and the Gmail API are the same.
+
+---
+
+# Google Workspace email footer vs. signature
+
+URL: https://signetmail.si/en/guides/google-workspace-email-footer/
+Updated: 2026-10-26
+
+What the Admin console footer is, how to set it up, and why it does not replace a personal signature.
+
+In short: The footer (Append footer) is text that Google Workspace adds on the server to outgoing messages of a selected organizational unit. It suits a legal notice or a short message for everyone, but not a signature with each person's name, title and phone. For that you need a signature set through the Gmail API.
+
+## How to set up the footer
+- Sign in to admin.google.com as an administrator.
+- Open Apps → Google Workspace → Gmail → Compliance.
+- Select the organizational unit on the left (by default it applies to the whole organization; child units inherit the setting).
+- Under Append footer, click Configure, enter a description and the footer text.
+- Optionally choose to append it to internal messages too, then save.
+
+Changes can take a while to apply.
+
+## What the footer can do
+- It is added to every outgoing message regardless of device: Gmail on the web, the phone app or another client.
+- Each organizational unit can have its own text, for example a different notice for a subsidiary.
+- The editor supports basic formatting and an image from a public address.
+
+## Limits
+- Same for everyone in the unit. It cannot use per-person details, so name, title and phone are out.
+- No custom HTML. The editor does not accept arbitrary HTML, so formatting stays simple.
+- The sender does not see it. It is added on the server after sending.
+- At the bottom of replies. It goes below the quoted text, not below your message.
+- At most 10,000 characters.
+
+## Footer or signature?
+
+| Footer (Admin console) | Signature via Gmail API | 
+
+Each person's name, title, phone | no | yes | 
+
+Custom HTML and layout | no | yes | 
+
+Sender sees it while writing | no | yes | 
+
+Works from phones too | yes | Gmail on the web only | 
+
+Good for | legal notice | signature | 
+
+The best setup is often both: a personal signature through the Gmail API, plus a short footer with the legal notice as a safety net for mail from phones. Setting a signature for everyone is covered in Company-wide Gmail signature for all users.
+
+## Frequently asked questions
+
+### Is a "G Suite email footer" the same thing?
+
+Yes. G Suite is the former name of Google Workspace; the footer setting stayed the same.
+
+### Is the footer added again in a long thread?
+
+Google adds it to every outgoing message, so in longer threads it can repeat below the quotes.
+
+---
+
+# Email signature management for Google Workspace (Gmail)
+
+URL: https://signetmail.si/en/guides/google-workspace-email-signatures/
+Updated: 2026-10-28
+
+How to give every employee the same, correct Gmail signature built from directory data — and how much of that Google can do on its own.
+
+In short: Google Workspace has no built-in per-user signature templates. An administrator can only append the same text to all messages, and each employee edits their own signature. For a consistent signature with each person's name, title and phone, you need a tool that writes the signature into every user's settings through the Gmail API.
+
+## Why a consistent signature matters
+
+A signature is part of every message that leaves the company. When everyone designs their own, you quickly end up with ten versions: an old logo, a wrong phone number, a job title that no longer applies, or no signature at all. A consistent signature means:
+- Correct details — title, department and phone come from the directory, not from memory.
+- One brand — the same logo, colours and font for everyone.
+- Legal notice — where you need one, it is everywhere and in the same form.
+- Less work — no need to ask anyone to fix their signature after a new hire or a promotion.
+
+## What Google Workspace can do on its own
+
+### 1. A signature each user edits
+
+In Gmail (Settings → General → Signature) every user sets their own signature. The administrator has no control over it, so the result depends on each person.
+
+### 2. A footer for all outgoing mail
+
+In the Admin console (Apps → Google Workspace → Gmail → Compliance → Append footer) an administrator can add text appended to outgoing messages. That suits a legal notice, but it is not a signature: the text is the same for everyone, cannot contain a person's name or phone, and is added below the quoted text in replies.
+
+### 3. The Gmail API
+
+The admin footer and its limits are covered in Google Workspace email footer vs. signature; the three ways to set one signature for everyone are compared in Company-wide Gmail signature for all users.
+
+Google lets an application with administrator authorization (a service account with domain-wide delegation) write the signature into every user's settings. It is the only way to give everyone a real, personal signature — and it is how every signature management tool for Google Workspace works.
+
+Option | Personal details | Consistent look | No work for employees | 
+
+Everyone edits their own | yes, by hand | no | no | 
+
+Footer in the Admin console | no | yes | yes | 
+
+Tool using the Gmail API | yes, from the directory | yes | yes | 
+
+## How it works with SignetMail
+
+We tested the Google Workspace integration on a real tenant: Google sign-in to the portal, reading the directory, pushing signatures to Gmail and updating them when details change. The service account setup is described step by step in Gmail signatures through the Gmail API.
+- Connect the directory. The server reads users, groups and departments from the Google Admin SDK (read-only).
+- Design the signature. In the portal you pick a layout, logo and colours, or write your own HTML. The preview shows the signature for anyone in the directory.
+- Rules. Decide who gets which signature: everyone, groups, departments or individuals, optionally with start and end dates (for example for a campaign banner).
+- Publish. The server writes the signature into each user's Gmail settings. Changes show up within minutes; nothing is installed on employees' computers.
+
+Security: the gmail.settings.basic scope only allows changing settings, not reading mail. The directory is read-only.
+
+## What to watch for with Gmail signatures
+- Length: Gmail accepts signatures up to 10,000 characters of HTML.
+- Styles: Gmail removes <style> blocks, so styles must be inline. SignetMail templates are built that way.
+- Images: host the logo on a public HTTPS address with a set width. Do not embed images as base64.
+- Replies: Gmail has no separate short signature for replies; users can choose to place the signature above the quoted text.
+- Aliases: decide whether you also need signatures for extra addresses (Send mail as). SignetMail sets the primary address.
+
+## Frequently asked questions
+
+### Can employees still change their signature?
+
+They can, but SignetMail sets it again on the next template change or when you re-publish. It stays consistent without locking settings.
+
+### What about companies with both Microsoft 365 and Google Workspace?
+
+The portal and templates are the same. One installation uses one directory, so you need two installations for both.
+
+### Can I apply an email signature for all users from the Google Admin console?
+
+Not a personal one. The Admin console can only append the same footer to every outgoing message (Apps → Google Workspace → Gmail → Compliance → Append footer). A company-wide signature with each person's name, title and phone needs a signature management tool that uses the Gmail API — this is also what people mean by G Suite email signature management.
+
+### Does this work for G Suite?
+
+Yes. G Suite is the former name of Google Workspace; the Admin console and the Gmail API are the same.
+
+### How much does it cost?
+
+SignetMail is in public beta and free with every feature until the beta ends. You run the server yourself (Docker or Windows); we help pilot companies with the setup.
+
+---
+
+# Signatures in Outlook on the phone
+
+URL: https://signetmail.si/en/guides/outlook-mobile-signature/
+Updated: 2026-10-17
+
+Why messages sent from phones often leave without the proper signature, and how to fix it for every employee at once.
+
+In short: Outlook for iOS and Android keeps its own signature in the app settings, separate from Outlook on the computer. For a consistent signature you have three options: an Outlook add-in that inserts it automatically, an Exchange Online rule that adds it on the server, or setting it by hand on every phone.
+
+## Why phones do not have the right signature
+
+Outlook on the desktop and on the web keeps signatures in the mailbox, while the phone app has its own setting (Settings → Signature). By default it says something like "Get Outlook for iOS", and employees rarely change it. The result: messages from phones leave without logo, title and phone — or with a signature someone typed by hand years ago.
+
+## Three options
+
+### 1. Set it by hand on every phone
+
+Each employee types their signature in the app. It works, but depends on each person, images and formatting are limited, and every phone must be updated when a title or number changes.
+
+### 2. An Outlook add-in (automatic insertion)
+
+Recent versions of Outlook for iOS and Android can run an add-in when a new message, reply or forward is started, and the add-in inserts the signature. The user sees it while writing and can check it before sending. Requirements:
+- the administrator deploys the add-in centrally (Microsoft 365 → Integrated apps),
+- users run an up-to-date Outlook app,
+- Microsoft rolls changes out to phones with a delay (up to a few hours).
+
+### 3. An Exchange Online rule (server-side)
+
+A transport rule adds the signature to every outgoing message on the server, whatever the device or app — including the built-in Mail app on iPhone. Drawbacks: the sender does not see the signature while writing, in replies it is added at the end (below the quote), and Exchange supports a limited set of directory fields.
+
+| By hand | Outlook add-in | Exchange rule | 
+
+Sender sees the signature | yes | yes | no | 
+
+Works in every app | no | Outlook only | yes | 
+
+Directory data | no | yes, all | partly | 
+
+Short reply signature | no | yes | no | 
+
+Admin effort | high | one-time deployment | one-time setup | 
+
+## How SignetMail handles it
+
+SignetMail supports both automatic methods, and you can combine them:
+- The Outlook add-in inserts the signature on every new message in new Outlook, on the web and on Mac. Support for Outlook on phones is in progress (SignetMail is in public beta).
+- The Exchange Online rule is created by a script you run once. Messages that already got a signature from the add-in on the computer or in the browser are marked, so the rule does not add it twice.
+
+Recommendation today: the add-in for computers and the browser, the Exchange rule for phones. Once the add-in works on phones too, the rule stays only as a safety net for apps that do not run add-ins (such as the built-in Mail app).
+
+## Frequently asked questions
+
+### Doesn't the desktop signature sync to the phone?
+
+Outlook on the desktop and on the web sync signatures with each other, but the phone app has its own setting. That is why you need one of the methods above.
+
+### Does the logo work on phones?
+
+Yes, if the image is on a public HTTPS address. With the Exchange rule the logo is linked rather than embedded, so some recipients only see it after allowing images.
+
+### How much does it cost?
+
+SignetMail is in public beta and free with every feature until the beta ends, including the add-in and the Exchange rule.

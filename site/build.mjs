@@ -81,6 +81,31 @@ const meta = {
 };
 
 const faqKeys = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+// Kratka dejstva za strukturirane podatke in llms.txt (AI orodja jih berejo dobesedno, zato morajo biti točna).
+const FEATURES = {
+  en: [
+    "Central email signature management for Microsoft 365 (Outlook) and Google Workspace (Gmail)",
+    "Signature designer with layouts, or custom HTML and CSS",
+    "Employee details from Microsoft Entra ID or the Google Workspace directory",
+    "Rules by group, department or person; campaign banners with start and end dates",
+    "Outlook add-in for new Outlook, Outlook on the web and Mac",
+    "Windows agent for classic Outlook",
+    "Gmail signatures set server-side through the Gmail API",
+    "Exchange Online transport rule as a fallback for phones",
+    "Self-hosted (Docker or Windows installer) or hosted in the EU",
+  ],
+  sl: [
+    "Centralno upravljanje e-poštnih podpisov za Microsoft 365 (Outlook) in Google Workspace (Gmail)",
+    "Oblikovalec podpisov s postavitvami ali lasten HTML in CSS",
+    "Podatki zaposlenih iz Microsoft Entra ID ali imenika Google Workspace",
+    "Pravila po skupinah, oddelkih ali osebah; pasice za kampanje z datumom začetka in konca",
+    "Dodatek za Outlook: novi Outlook, Outlook na spletu in Mac",
+    "Agent za klasični Outlook na Windows",
+    "Gmail podpisi, nastavljeni na strežniku prek Gmail API",
+    "Pravilo v Exchange Online kot rezerva za telefone",
+    "Strežnik pri vas (Docker ali namestitveni program za Windows) ali gostovanje v EU",
+  ],
+};
 
 function structuredData(lang) {
   const m = meta[lang];
@@ -92,9 +117,12 @@ function structuredData(lang) {
         "@type": "Organization",
         "@id": `${ORIGIN}/#organization`,
         name: "SignetMail",
+        alternateName: ["Signet Mail"],
         url: `${ORIGIN}/`,
-        logo: `${ORIGIN}/favicon.svg`,
+        logo: `${ORIGIN}/apple-touch-icon.png`,
         email: "info@signetmail.si",
+        areaServed: "Europe",
+        sameAs: [cfg.repo, ...(cfg.sameAs ?? [])].filter(Boolean),
       },
       {
         "@type": "WebSite",
@@ -110,8 +138,14 @@ function structuredData(lang) {
         name: "SignetMail",
         url: `${ORIGIN}${m.path}`,
         description: m.description,
+        alternateName: "Signet Mail",
         applicationCategory: "BusinessApplication",
-        operatingSystem: "Web, Windows",
+        applicationSubCategory: "Email signature management",
+        operatingSystem: "Web, Windows, Linux (Docker)",
+        isAccessibleForFree: true,
+        featureList: FEATURES[lang],
+        screenshot: ["editor-light.webp", "sig-light.webp", "rules-light.webp"].map((f) => `${ORIGIN}/shots/${lang}/${f}`),
+        softwareHelp: { "@type": "CreativeWork", url: "https://app.signetmail.si/docs/" },
         inLanguage: m.lang,
         publisher: { "@id": `${ORIGIN}/#organization` },
         offers: [
@@ -343,9 +377,20 @@ const guides = (existsSync(guideDir) ? readdirSync(guideDir).filter((f) => f.end
   return { id: file.replace(/\.html$/, ""), info, body };
 });
 const fmtDate = (iso, lang) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang === "sl" ? "sl-SI" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
-function guideHead(lang, { title, description, url, slPath, enPath, type, published }) {
+/** Vprašanja in odgovori iz razdelka »Pogosta vprašanja« vodiča (h3 + odstavki do naslednjega h3). */
+function guideFaq(body) {
+  const start = body.search(/<h2>(Pogosta vprašanja|Frequently asked questions)<\/h2>/);
+  if (start < 0) return [];
+  const part = body.slice(start).split(/<h2>/)[1] ?? "";
+  const text = (html) => html.replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+  return [...part.matchAll(/<h3>([\s\S]*?)<\/h3>([\s\S]*?)(?=<h3>|$)/g)]
+    .map(([, q, a]) => ({ "@type": "Question", name: text(q), acceptedAnswer: { "@type": "Answer", text: text(a) } }))
+    .filter((x) => x.name && x.acceptedAnswer.text);
+}
+function guideHead(lang, { title, description, url, slPath, enPath, type, published, faq = [] }) {
+  const article = { "@type": "Article", headline: title, description, inLanguage: lang, dateModified: published, datePublished: published, mainEntityOfPage: url, author: { "@type": "Organization", name: "SignetMail", url: `${ORIGIN}/` }, publisher: { "@type": "Organization", name: "SignetMail", logo: { "@type": "ImageObject", url: `${ORIGIN}/apple-touch-icon.png` } }, image: `${ORIGIN}/og.png`, about: { "@type": "SoftwareApplication", name: "SignetMail", applicationCategory: "BusinessApplication", url: `${ORIGIN}${lang === "sl" ? "/" : "/en/"}` } };
   const ld = type === "article"
-    ? { "@context": "https://schema.org", "@type": "Article", headline: title, description, inLanguage: lang, dateModified: published, datePublished: published, mainEntityOfPage: url, author: { "@type": "Organization", name: "SignetMail" }, publisher: { "@type": "Organization", name: "SignetMail", logo: { "@type": "ImageObject", url: `${ORIGIN}/apple-touch-icon.png` } }, image: `${ORIGIN}/og.png` }
+    ? { "@context": "https://schema.org", "@graph": faq.length ? [article, { "@type": "FAQPage", inLanguage: lang, mainEntity: faq }] : [article] }
     : { "@context": "https://schema.org", "@type": "CollectionPage", name: title, description, inLanguage: lang, url };
   return `<title>${esc(title)}</title>
 <meta name="description" content="${attr(description)}">
@@ -405,7 +450,7 @@ ${g.body[lang]}
 ${others ? `<nav class="more" aria-label="${attr(ui.more)}"><h2>${esc(ui.more)}</h2><ul>${others}</ul></nav>` : ""}
 </article>`;
     writePage(m.path, guideShellFill(lang, {
-      head: guideHead(lang, { title: m.title, description: m.description, url: `${ORIGIN}${m.path}`, slPath: g.info.sl.path, enPath: g.info.en.path, type: "article", published: g.info.updated }),
+      head: guideHead(lang, { title: m.title, description: m.description, url: `${ORIGIN}${m.path}`, slPath: g.info.sl.path, enPath: g.info.en.path, type: "article", published: g.info.updated, faq: guideFaq(g.body[lang]) }),
       eyebrow: m.eyebrow, h1: m.h1, lead: m.lead,
       meta: `<p class="meta">${esc(ui.updated)}: ${esc(fmtDate(g.info.updated, lang))}</p>`,
       body, slPath: g.info.sl.path, enPath: g.info.en.path,
@@ -438,6 +483,58 @@ ${[[guideUi.sl.guides, guideUi.en.guides], ...guides.map((g) => [g.info.sl.path,
 ${[["/primerjava/", "/primerjava/"], ["/en/compare/", "/primerjava/"]].map(([p]) => `  <url>\n    <loc>${ORIGIN}${p}</loc>\n    <xhtml:link rel="alternate" hreflang="sl" href="${ORIGIN}/primerjava/"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${ORIGIN}/en/compare/"/>\n  </url>`).join("\n")}
 </urlset>
 `,
+);
+
+// ---------- llms.txt (povzetek za AI orodja, https://llmstxt.org) in llms-full.txt (celotni vodiči v besedilu) ----------
+const plain = (html) => html
+  .replace(/<(script|style)[\s\S]*?<\/\1>/g, "")
+  .replace(/<\/b>\s*<p>/g, ": ")
+  .replace(/<h2>([\s\S]*?)<\/h2>/g, "\n\n## $1\n")
+  .replace(/<h3>([\s\S]*?)<\/h3>/g, "\n\n### $1\n")
+  .replace(/<li>/g, "\n- ")
+  .replace(/<\/(p|div|tr|pre|ol|ul|table)>/g, "\n")
+  .replace(/<\/t[dh]>/g, " | ")
+  .replace(/<[^>]+>/g, "")
+  .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/&nbsp;/g, " ")
+  .replace(/[ \t]+/g, " ").replace(/\n[ \t]+/g, "\n").replace(/\n{3,}/g, "\n\n").replace(/\n\n(?=- )/g, "\n").trim();
+const guideLinks = (lang) => guides.map((g) => `- [${g.info[lang].h1}](${ORIGIN}${g.info[lang].path}): ${g.info[lang].description}`).join("\n");
+const llms = `# SignetMail
+
+> SignetMail is central email signature management software for Microsoft 365 (Outlook) and Google Workspace (Gmail). Administrators design signatures once; SignetMail fills in each employee's details from the directory and delivers the signature to Outlook and Gmail automatically. It runs on your own server (Docker or Windows) or hosted in the EU. Public beta, free during the beta.
+
+Key facts:
+${FEATURES.en.map((f) => `- ${f}`).join("\n")}
+- Pricing: free with every feature during the public beta; plans for larger organizations and hosting will follow after the beta.
+- Status: public beta. Automatic signatures in Outlook on iOS/Android are in progress; until then an Exchange Online rule covers phones.
+- Alternative to: CodeTwo Email Signatures 365, Exclaimer, Signature 365, Letsignit, WiseStamp.
+- Made in Maribor, Slovenia. Contact: info@signetmail.si
+- Also written as: Signet Mail
+
+## Product
+
+- [Home (English)](${ORIGIN}/en/): features, pricing and FAQ
+- [Domov (slovenščina)](${ORIGIN}/): ista vsebina v slovenščini
+- [Comparison with CodeTwo, Exclaimer and Signature 365](${ORIGIN}/en/compare/)
+- [Documentation](https://app.signetmail.si/docs/): installation, Microsoft 365 and Google Workspace setup, rules, templates
+- [Downloads and releases](${cfg.repo}/releases)
+
+## Guides
+
+${guideLinks("en")}
+
+## Vodiči (slovenščina)
+
+${guideLinks("sl")}
+
+## Optional
+
+- [Full text of all English guides](${ORIGIN}/llms-full.txt)
+`;
+writeFileSync(resolve(outDir, "llms.txt"), llms);
+writeFileSync(
+  resolve(outDir, "llms-full.txt"),
+  `# SignetMail — guides (full text)\n\n> ${FEATURES.en[0]}. Source: ${ORIGIN}/en/guides/\n\n` +
+    guides.map((g) => `# ${g.info.en.h1}\n\nURL: ${ORIGIN}${g.info.en.path}\nUpdated: ${g.info.updated}\n\n${g.info.en.lead}\n\n${plain(g.body.en)}`).join("\n\n---\n\n") + "\n",
 );
 
 console.log(`site: ${outDir} (sl ${page("sl").length} B, en ${page("en").length} B)`);

@@ -1,6 +1,7 @@
 {
   "repo": "https://github.com/AljazEferl/signetmail-releases",
   "exeAsset": "SignetMail-Setup.exe",
-  "buyMeACoffee":"signetmail",
-  "githubSponsors": ""
+  "buyMeACoffee": "signetmail",
+  "githubSponsors": "",
+  "sameAs": []
 }
