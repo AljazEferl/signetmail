@@ -60,10 +60,11 @@ test("posnetki zaslona za imenike", async ({ page, request }) => {
   await page.getByRole("button", { name: "Publish", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Publish" }).click();
   await expect(page.getByText(/Published — users/).first()).toBeVisible();
-  await page.waitForTimeout(2500); // konfeti izgine
+  await expect(page.getByText(/Published — users/)).toHaveCount(0, { timeout: 15_000 }); // obvestilo izgine
 
   // Pravilo: novi podpis za vse.
-  await request.post("/api/portal/rules", { headers, data: { templateId: id, priority: 5, description: "Everyone" } });
+  const rule = await request.post(`/api/portal/organizations/${root}/rules`, { headers, data: { templateId: id, priority: 5, description: "Everyone" } });
+  expect(rule.ok()).toBe(true);
 
   // 2. Seznam podpisov.
   await page.getByRole("link", { name: "Signatures" }).click();
@@ -91,8 +92,4 @@ test("posnetki zaslona za imenike", async ({ page, request }) => {
   });
   await expect(page.getByRole("heading", { name: "Google Workspace" })).toBeVisible();
   await shot(page, "05-google-workspace");
-
-  // 6. Pregled.
-  await page.getByRole("link", { name: "Overview" }).click();
-  await shot(page, "06-overview");
 });

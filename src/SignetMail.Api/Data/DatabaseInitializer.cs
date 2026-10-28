@@ -347,7 +347,7 @@ public sealed partial class DatabaseInitializer(
                 OrganizationId = root.Id,
                 Slug = source.Id.ToLowerInvariant(),
                 Name = source.Id,
-                Description = "Uvoženo iz mape s predlogami ob prvem zagonu.",
+                Description = "Imported from the templates folder on first start.",
                 Status = TemplateStatus.Live,
                 NewHtml = source.NewHtml,
                 NewText = source.NewText,
@@ -389,7 +389,7 @@ public sealed partial class DatabaseInitializer(
                 UpnSuffix = rule.UpnSuffix,
                 StartsUtc = rule.StartsUtc?.UtcDateTime,
                 EndsUtc = rule.EndsUtc?.UtcDateTime,
-                Description = "Uvoženo iz konfiguracije",
+                Description = "Imported from configuration",
             });
         }
 
