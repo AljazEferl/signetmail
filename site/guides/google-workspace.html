@@ -1,6 +1,6 @@
 <script type="application/json" id="meta">
 {
-  "updated": "2026-10-26",
+  "updated": "2026-10-28",
   "sl": {
     "path": "/vodici/podpisi-google-workspace/",
     "title": "Upravljanje e-poštnih podpisov v Google Workspace (Gmail) — enoten podpis za vse",
@@ -50,6 +50,7 @@
 </tbody></table></div>
 
 <h2>Kako to deluje s SignetMailom</h2>
+<p>Povezavo z Google Workspace smo preizkusili na resničnem okolju: prijava v portal z Googlom, branje imenika, pošiljanje podpisov v Gmail in posodobitev ob spremembi podatkov. Nastavitev servisnega računa po korakih je v vodiču <a href="/vodici/gmail-podpisi-servisni-racun/">Gmail podpisi prek Gmail API</a>.</p>
 <ol>
 <li><b>Povezava z imenikom.</b> Strežnik prebere uporabnike, skupine in oddelke iz Google Admin SDK (samo branje).</li>
 <li><b>Oblikovanje podpisa.</b> V portalu izberete postavitev, logotip in barve ali napišete svoj HTML. Predogled pokaže podpis za katerokoli osebo iz imenika.</li>
@@ -110,6 +111,7 @@
 </tbody></table></div>
 
 <h2>How it works with SignetMail</h2>
+<p>We tested the Google Workspace integration on a real tenant: Google sign-in to the portal, reading the directory, pushing signatures to Gmail and updating them when details change. The service account setup is described step by step in <a href="/en/guides/gmail-signature-api-domain-wide-delegation/">Gmail signatures through the Gmail API</a>.</p>
 <ol>
 <li><b>Connect the directory.</b> The server reads users, groups and departments from the Google Admin SDK (read-only).</li>
 <li><b>Design the signature.</b> In the portal you pick a layout, logo and colours, or write your own HTML. The preview shows the signature for anyone in the directory.</li>

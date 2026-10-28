@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Set Gmail signatures for all users with the Gmail API — service account and domain-wide delegation, step by step</title>
+<meta name="description" content="Step-by-step setup of a Google Workspace service account with domain-wide delegation so a tool or script can set every user's Gmail signature, including the fix for 'Service account key creation is disabled'.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0b1624">
+<link rel="canonical" href="https://signetmail.si/en/guides/gmail-signature-api-domain-wide-delegation/">
+<link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/gmail-podpisi-servisni-racun/">
+<link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/gmail-signature-api-domain-wide-delegation/">
+<link rel="alternate" hreflang="x-default" href="https://signetmail.si/en/guides/gmail-signature-api-domain-wide-delegation/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SignetMail">
+<meta property="og:title" content="Set Gmail signatures for all users with the Gmail API — service account and domain-wide delegation, step by step">
+<meta property="og:description" content="Step-by-step setup of a Google Workspace service account with domain-wide delegation so a tool or script can set every user's Gmail signature, including the fix for 'Service account key creation is disabled'.">
+<meta property="og:url" content="https://signetmail.si/en/guides/gmail-signature-api-domain-wide-delegation/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://signetmail.si/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/hanken-grotesk-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/hanken-grotesk-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/hanken-grotesk-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/hanken-grotesk-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/hanken-grotesk-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/hanken-grotesk-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:700;src:url(/fonts/hanken-grotesk-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:700;src:url(/fonts/hanken-grotesk-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Young Serif";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/young-serif-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Young Serif";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/young-serif-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/jetbrains-mono-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/jetbrains-mono-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Set Gmail signatures for all users with the Gmail API — service account and domain-wide delegation, step by step","description":"Step-by-step setup of a Google Workspace service account with domain-wide delegation so a tool or script can set every user's Gmail signature, including the fix for 'Service account key creation is disabled'.","inLanguage":"en","dateModified":"2026-10-28","datePublished":"2026-10-28","mainEntityOfPage":"https://signetmail.si/en/guides/gmail-signature-api-domain-wide-delegation/","author":{"@type":"Organization","name":"SignetMail"},"publisher":{"@type":"Organization","name":"SignetMail","logo":{"@type":"ImageObject","url":"https://signetmail.si/apple-touch-icon.png"}},"image":"https://signetmail.si/og.png"}</script>
+<style>
+:root{--bg:#f3f5f8;--surface:#fff;--ink:#0f1b2b;--muted:#53627a;--line:#d5dce5;--accent:#b02a37;--accent-soft:#f7e5e7;--night:#0b1624;--night-ink:#f2f5f9;--night-muted:#a9b6c7;--seal:#c8323f;--ok:#17633a;--ok-soft:#e3f3ea;
+--display:"Young Serif",Georgia,serif;--sans:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0a121c;--surface:#111b27;--ink:#e8edf3;--muted:#9aa8b8;--line:#243244;--accent:#e5636f;--accent-soft:#3a1d22;--night:#050c14;--ok:#6ad39a;--ok-soft:#10261b}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.7 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--seal);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1080px;margin-inline:auto;padding-inline:20px}
+.top{position:relative;isolation:isolate;color:var(--night-ink);padding-bottom:64px;background:repeating-radial-gradient(circle at 88% 30%,transparent 0 13px,rgba(255,255,255,.04) 13px 14px),radial-gradient(900px 420px at 10% -10%,#17324f 0,transparent 70%),var(--night)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:18px}
+.brand{display:flex;align-items:center;gap:10px;font:400 1.35rem var(--display);text-decoration:none;color:inherit}
+.brand svg{width:32px;height:32px}
+.bar-r{display:flex;align-items:center;gap:14px}
+.bar-r a.home{color:var(--night-muted);text-decoration:none;font:600 .9rem var(--sans)}
+.langs{display:inline-flex;border:1.5px solid rgba(255,255,255,.14);border-radius:8px;overflow:hidden}
+.langs a{color:var(--night-muted);text-decoration:none;padding:6px 10px;font:600 .82rem var(--sans)}
+.langs a[aria-current]{background:var(--night-ink);color:var(--night)}
+.eyebrow{display:inline-block;margin-top:clamp(24px,5vw,48px);font:500 .8rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#f08a94}
+h1{font:400 clamp(2rem,5.5vw,3.2rem)/1.1 var(--display);letter-spacing:-.012em;margin:12px 0 16px;text-wrap:balance;max-width:22ch}
+.lead{color:var(--night-muted);font-size:1.12rem;max-width:62ch;margin:0}
+.meta{color:var(--night-muted);font-size:.85rem;margin-top:18px}
+main{padding-block:clamp(32px,6vw,56px)}
+article{max-width:720px}
+article h2{font:400 clamp(1.45rem,3.2vw,1.9rem)/1.2 var(--display);margin:2.2em 0 .5em;text-wrap:balance}
+article h2:first-child{margin-top:0}
+article h3{font:650 1.08rem/1.35 var(--sans);margin:1.6em 0 .3em}
+article p,article li{color:color-mix(in srgb,var(--ink) 88%,var(--muted))}
+article ul,article ol{padding-left:1.2em}
+article li{margin:.35em 0}
+article code{overflow-wrap:anywhere;font:500 .88em var(--mono);background:color-mix(in srgb,var(--surface) 70%,var(--line));padding:.1em .35em;border-radius:5px}
+article pre{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font:500 .82rem/1.6 var(--mono)}
+article pre code{background:none;padding:0;font:inherit}
+.tldr{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--seal);border-radius:14px;padding:18px 22px;margin:0 0 2em}
+.tldr b{display:block;font:500 .75rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.tldr p{margin:0}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface);margin:1.2em 0}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.93rem;line-height:1.5}
+th,td{text-align:left;padding:12px 14px;vertical-align:top;border-bottom:1px solid var(--line)}
+tbody tr:last-child td{border-bottom:0}
+thead th{font:600 .85rem var(--sans);color:var(--muted)}
+.callout{background:var(--ok-soft);border-radius:14px;padding:16px 20px;margin:1.4em 0}
+.callout p{margin:0}
+.cta{background:var(--night);color:var(--night-ink);border-radius:22px;padding:clamp(24px,5vw,40px);display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;margin-top:3em}
+.cta h2{color:var(--night-ink);margin:0;max-width:24ch;font:400 clamp(1.4rem,3vw,1.8rem)/1.2 var(--display)}
+.cta p{color:var(--night-muted);margin:6px 0 0;max-width:46ch}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 22px;border-radius:10px;font:650 .98rem var(--sans);text-decoration:none;border:1.5px solid rgba(255,255,255,.4);color:var(--night-ink);transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.primary{background:var(--seal);border-color:var(--seal);color:#fff}
+.more{margin-top:2.5em;padding-top:1.5em;border-top:1px solid var(--line)}
+.more h2{font:600 1rem var(--sans);margin:0 0 .6em;color:var(--muted)}
+.more ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.guides{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;max-width:none}
+.guides a{display:block;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;text-decoration:none;color:var(--ink);transition:transform .15s,border-color .15s}
+.guides a:hover{transform:translateY(-2px);border-color:var(--accent)}
+.guides h2{font:400 1.25rem/1.25 var(--display);margin:0 0 8px}
+.guides p{margin:0;color:var(--muted);font-size:.95rem}
+footer{padding-block:8px 48px;color:var(--muted);font-size:.9rem}
+@media (max-width:520px){.bar-r a.home{display:none}}
+@media (prefers-reduced-motion:reduce){.btn,.guides a{transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <div class="bar">
+    <a class="brand" href="/en/"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#c8323f"/><circle cx="32" cy="32" r="25" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="2.4 2.6" opacity="0.85"/><path d="M40.5 23.5c-1.6-2.6-4.6-4-8.4-4-5 0-8.2 2.5-8.2 6.2 0 3.5 2.6 5.1 7.4 6.4 3.9 1.1 5.4 1.8 5.4 3.4 0 1.7-1.9 2.8-4.6 2.8-3 0-5.3-1.2-6.8-3.4" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>SignetMail</a>
+    <div class="bar-r">
+      <a class="home" href="/en/">Back to home</a>
+      <nav class="langs" aria-label="Jezik / Language"><a href="/vodici/gmail-podpisi-servisni-racun/" hreflang="sl">SL</a><a href="/en/guides/gmail-signature-api-domain-wide-delegation/" hreflang="en" aria-current="true">EN</a></nav>
+    </div>
+  </div>
+  <span class="eyebrow">Guide · Google Workspace</span>
+  <h1>Gmail signatures through the Gmail API: setup step by step</h1>
+  <p class="lead">Service account, domain-wide delegation and an OAuth client — everything a tool or script needs to set each user's signature, including the errors you are most likely to hit.</p>
+  <p class="meta">Updated: 28 October 2026</p>
+</div></div>
+
+<main class="wrap">
+<article>
+<div class="tldr"><b>In short</b><p>Only an application with a service account that an administrator granted <i>domain-wide delegation</i> in the Admin console can set other users' Gmail signatures. You need a Google Cloud project with the Gmail API and Admin SDK API enabled, a service account key and four scopes. New organizations block key creation by default — below is how to unlock it safely for a single project.</p></div>
+
+<h2>What you need</h2>
+<ul>
+<li>A Google Workspace <b>super admin</b> account.</li>
+<li>Access to the <b>Google Cloud console</b> with the same account (free; no card required).</li>
+<li>About 30 minutes.</li>
+</ul>
+<p>This is how every signature management tool for Google Workspace works, SignetMail included. You need the same steps if you write your own script.</p>
+
+<h2>1. Project and APIs</h2>
+<ol>
+<li>Sign in to <i>console.cloud.google.com</i> as a super admin and create a new project. Make sure it sits under your <b>organization</b> (not "No organization").</li>
+<li><i>APIs &amp; Services → Library</i>: enable the <b>Gmail API</b> and the <b>Admin SDK API</b>.</li>
+</ol>
+<div class="callout"><p><b>Common trap:</b> with several Google accounts signed in to the browser, the console is often open with the wrong one. Check the account at the top right or use a private window.</p></div>
+
+<h2>2. Service account and key</h2>
+<ol>
+<li><i>IAM &amp; Admin → Service accounts → Create service account</i>. It needs no project role.</li>
+<li>On the <i>Keys</i> tab: <i>Add key → Create new key → JSON</i>. Keep the file safe — whoever has it can act as the service account.</li>
+<li>On the <i>Details</i> tab note the <b>Unique ID</b> (a number); you need it in step 3.</li>
+</ol>
+
+<h3>Error: "Service account key creation is disabled"</h3>
+<p>For organizations created in recent years Google enforces the policy <code>iam.managed.disableServiceAccountKeyCreation</code> by default (<i>secure by default</i>). Unlock keys for this project only:</p>
+<ol>
+<li><i>IAM &amp; Admin → Manage resources</i>: select the <b>organization</b> and, in the <i>Permissions</i> panel, give yourself the role <b>Organization Policy Administrator</b>. A Workspace super admin does not have it automatically.</li>
+<li>Select the project and open <i>IAM &amp; Admin → Organization policies</i>.</li>
+<li>Open <b>Disable service account key creation</b> → <i>Manage policy → Override parent's policy → Add rule → Enforcement: Off → Set policy</i>.</li>
+<li>Wait a minute and create the key again.</li>
+</ol>
+<p>The policy stays in force for every other project in the organization.</p>
+
+<h2>3. Domain-wide delegation</h2>
+<p>In <i>admin.google.com → Security → Access and data control → API controls → Manage domain-wide delegation → Add new</i>, enter the Unique ID from step 2 and the scopes:</p>
+<pre><code>https://www.googleapis.com/auth/gmail.settings.basic
+https://www.googleapis.com/auth/admin.directory.user.readonly
+https://www.googleapis.com/auth/admin.directory.group.readonly
+https://www.googleapis.com/auth/admin.directory.group.member.readonly</code></pre>
+<p>The first scope allows changing Gmail settings (including the signature), <b>not reading mail</b>. The other three only read the directory — that is where name, title, department and phone come from. The change usually applies within minutes, but can take up to 24 hours.</p>
+
+<h2>4. Setting the signature</h2>
+<p>With the key, the application gets a token on behalf of the user (<i>subject</i> = their e-mail) and calls:</p>
+<pre><code>PATCH https://gmail.googleapis.com/gmail/v1/users/{email}/settings/sendAs/{email}
+{ "signature": "&lt;table&gt;…&lt;/table&gt;" }</code></pre>
+<p>Repeat for every user. Gmail accepts up to 10,000 characters of HTML, strips <code>&lt;style&gt;</code> blocks and shows the signature within a few minutes.</p>
+
+<h2>5. Admin sign-in (optional)</h2>
+<p>If the tool has a web portal with Google sign-in, it also needs an OAuth client: <i>APIs &amp; Services → OAuth consent screen</i> (type <b>Internal</b>), then <i>Credentials → Create OAuth client ID → Web application</i> with the portal address under <i>Authorized JavaScript origins</i>.</p>
+
+<h2>Common errors</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Message</th><th>Cause</th></tr></thead>
+<tbody>
+<tr><td><code>unauthorized_client</code></td><td>Delegation is missing or has the wrong Unique ID or scopes.</td></tr>
+<tr><td><code>invalid_grant</code></td><td>The user the application signs in as does not exist, or the server clock is wrong.</td></tr>
+<tr><td><code>403 … API has not been used</code></td><td>The Gmail API or Admin SDK API is not enabled in the same project.</td></tr>
+<tr><td><code>404</code> on <code>sendAs</code></td><td>The user has no license that includes Gmail.</td></tr>
+<tr><td>The Google sign-in window stays white</td><td>The portal sends <code>Cross-Origin-Opener-Policy: same-origin</code>; popup sign-in needs <code>same-origin-allow-popups</code>.</td></tr>
+</tbody></table></div>
+
+<h2>Frequently asked questions</h2>
+<h3>Can I also put the signature above the quote and remove the "--"?</h3>
+<p>Not centrally. It is a personal Gmail setting (<i>Settings → General → Signature defaults</i>) that the Gmail API does not expose. Send users a short how-to.</p>
+<h3>Do I need a script?</h3>
+<p>For a one-off setup a script is enough. If details change (new hires, titles, campaigns), a tool that keeps signatures up to date is less work. SignetMail uses exactly these steps; see the <a href="https://app.signetmail.si/docs/google-workspace.html">documentation</a>.</p>
+<h3>How is this different from the Admin console footer?</h3>
+<p>See <a href="/en/guides/google-workspace-email-footer/">Google Workspace email footer vs. signature</a>.</p>
+<div class="cta"><div><h2>Try SignetMail for free</h2><p>Free during the public beta, with every feature and no card. We help pilot companies with the setup.</p></div><div class="btns"><a class="btn primary" href="/hvala/?d=exe">Download SignetMail</a><a class="btn" href="/en/">How it works</a></div></div>
+<nav class="more" aria-label="More guides"><h2>More guides</h2><ul><li><a href="/en/guides/company-wide-gmail-signature/">Company-wide Gmail signature for all users</a></li><li><a href="/en/guides/google-workspace-email-footer/">Google Workspace email footer vs. signature</a></li><li><a href="/en/guides/google-workspace-email-signatures/">Email signature management for Google Workspace (Gmail)</a></li><li><a href="/en/guides/outlook-mobile-signature/">Signatures in Outlook on the phone</a></li></ul></nav>
+</article>
+</main>
+
+<footer><div class="wrap">© SignetMail · <a href="/en/">Back to home</a> · <a href="/en/guides/">Guides</a> · <a href="/en/compare/">Comparison</a></div></footer>
+</body>
+</html>

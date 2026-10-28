@@ -68,7 +68,9 @@ article h3{font:650 1.08rem/1.35 var(--sans);margin:1.6em 0 .3em}
 article p,article li{color:color-mix(in srgb,var(--ink) 88%,var(--muted))}
 article ul,article ol{padding-left:1.2em}
 article li{margin:.35em 0}
-article code{font:500 .88em var(--mono);background:color-mix(in srgb,var(--surface) 70%,var(--line));padding:.1em .35em;border-radius:5px}
+article code{overflow-wrap:anywhere;font:500 .88em var(--mono);background:color-mix(in srgb,var(--surface) 70%,var(--line));padding:.1em .35em;border-radius:5px}
+article pre{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font:500 .82rem/1.6 var(--mono)}
+article pre code{background:none;padding:0;font:inherit}
 .tldr{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--seal);border-radius:14px;padding:18px 22px;margin:0 0 2em}
 .tldr b{display:block;font:500 .75rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
 .tldr p{margin:0}
@@ -135,7 +137,7 @@ footer{padding-block:8px 48px;color:var(--muted);font-size:.9rem}
 
 <h2>Method 3: signatures through the Gmail API</h2>
 <p>The Gmail API lets an application with administrator authorization (a service account with <i>domain-wide delegation</i>) write a signature into every user's settings. It is a real Gmail signature: the employee sees it while writing, in replies it sits above the quote, and the details come from the directory.</p>
-<p>You can do this with your own script (Apps Script or Python) or with a signature management tool. A script works for a one-off setup; for ongoing upkeep — new hires, title changes, campaigns — a tool is less work.</p>
+<p>You can do this with your own script (Apps Script or Python) or with a signature management tool. Step-by-step setup: <a href="/en/guides/gmail-signature-api-domain-wide-delegation/">Gmail signatures through the Gmail API</a>. A script works for a one-off setup; for ongoing upkeep — new hires, title changes, campaigns — a tool is less work.</p>
 
 <div class="tablewrap"><table>
 <thead><tr><th></th><th>By hand</th><th>Admin console footer</th><th>Gmail API</th></tr></thead>
@@ -172,7 +174,7 @@ footer{padding-block:8px 48px;color:var(--muted);font-size:.9rem}
 <h3>Does this apply to G Suite?</h3>
 <p>Yes. G Suite is the former name of Google Workspace; the Admin console and the Gmail API are the same.</p>
 <div class="cta"><div><h2>Try SignetMail for free</h2><p>Free during the public beta, with every feature and no card. We help pilot companies with the setup.</p></div><div class="btns"><a class="btn primary" href="/hvala/?d=exe">Download SignetMail</a><a class="btn" href="/en/">How it works</a></div></div>
-<nav class="more" aria-label="More guides"><h2>More guides</h2><ul><li><a href="/en/guides/google-workspace-email-footer/">Google Workspace email footer vs. signature</a></li><li><a href="/en/guides/google-workspace-email-signatures/">Email signature management for Google Workspace (Gmail)</a></li><li><a href="/en/guides/outlook-mobile-signature/">Signatures in Outlook on the phone</a></li></ul></nav>
+<nav class="more" aria-label="More guides"><h2>More guides</h2><ul><li><a href="/en/guides/gmail-signature-api-domain-wide-delegation/">Gmail signatures through the Gmail API: setup step by step</a></li><li><a href="/en/guides/google-workspace-email-footer/">Google Workspace email footer vs. signature</a></li><li><a href="/en/guides/google-workspace-email-signatures/">Email signature management for Google Workspace (Gmail)</a></li><li><a href="/en/guides/outlook-mobile-signature/">Signatures in Outlook on the phone</a></li></ul></nav>
 </article>
 </main>
 

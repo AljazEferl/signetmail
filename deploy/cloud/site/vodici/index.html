@@ -68,7 +68,9 @@ article h3{font:650 1.08rem/1.35 var(--sans);margin:1.6em 0 .3em}
 article p,article li{color:color-mix(in srgb,var(--ink) 88%,var(--muted))}
 article ul,article ol{padding-left:1.2em}
 article li{margin:.35em 0}
-article code{font:500 .88em var(--mono);background:color-mix(in srgb,var(--surface) 70%,var(--line));padding:.1em .35em;border-radius:5px}
+article code{overflow-wrap:anywhere;font:500 .88em var(--mono);background:color-mix(in srgb,var(--surface) 70%,var(--line));padding:.1em .35em;border-radius:5px}
+article pre{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font:500 .82rem/1.6 var(--mono)}
+article pre code{background:none;padding:0;font:inherit}
 .tldr{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--seal);border-radius:14px;padding:18px 22px;margin:0 0 2em}
 .tldr b{display:block;font:500 .75rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
 .tldr p{margin:0}
@@ -116,6 +118,7 @@ footer{padding-block:8px 48px;color:var(--muted);font-size:.9rem}
 
 <main class="wrap">
 <div class="guides">
+<a href="/vodici/gmail-podpisi-servisni-racun/"><h2>Gmail podpisi prek Gmail API: nastavitev po korakih</h2><p>Kako v Google Workspace nastaviti servisni račun z domain-wide delegation, da lahko orodje ali skripta nastavi Gmail podpis vsem uporabnikom. Z rešitvijo za napako »Service account key creation is disabled«.</p></a>
 <a href="/vodici/enoten-podpis-gmail-vsi-uporabniki/"><h2>Enoten podpis v Gmailu za vse zaposlene</h2><p>Kako nastaviti enak e-poštni podpis v Gmailu za vse uporabnike podjetja: trije načini (ročno, noga v Admin konzoli, Gmail API), koraki in pogoste napake.</p></a>
 <a href="/vodici/noga-sporocila-google-workspace/"><h2>Noga sporočila v Google Workspace</h2><p>Kako v Admin konzoli Google Workspace nastavite nogo (Append footer) za vsa odhodna sporočila, kaj noga zmore, njene omejitve in kdaj potrebujete pravi podpis.</p></a>
 <a href="/vodici/podpisi-google-workspace/"><h2>Enotni e-poštni podpisi v Google Workspace</h2><p>Kako v Google Workspace poenotiti in centralno upravljati Gmail podpise vseh zaposlenih: kaj zmore Google sam, kje so omejitve in kako to avtomatizirate s podatki iz imenika.</p></a>

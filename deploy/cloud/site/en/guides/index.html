@@ -68,7 +68,9 @@ article h3{font:650 1.08rem/1.35 var(--sans);margin:1.6em 0 .3em}
 article p,article li{color:color-mix(in srgb,var(--ink) 88%,var(--muted))}
 article ul,article ol{padding-left:1.2em}
 article li{margin:.35em 0}
-article code{font:500 .88em var(--mono);background:color-mix(in srgb,var(--surface) 70%,var(--line));padding:.1em .35em;border-radius:5px}
+article code{overflow-wrap:anywhere;font:500 .88em var(--mono);background:color-mix(in srgb,var(--surface) 70%,var(--line));padding:.1em .35em;border-radius:5px}
+article pre{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font:500 .82rem/1.6 var(--mono)}
+article pre code{background:none;padding:0;font:inherit}
 .tldr{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--seal);border-radius:14px;padding:18px 22px;margin:0 0 2em}
 .tldr b{display:block;font:500 .75rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
 .tldr p{margin:0}
@@ -116,6 +118,7 @@ footer{padding-block:8px 48px;color:var(--muted);font-size:.9rem}
 
 <main class="wrap">
 <div class="guides">
+<a href="/en/guides/gmail-signature-api-domain-wide-delegation/"><h2>Gmail signatures through the Gmail API: setup step by step</h2><p>Step-by-step setup of a Google Workspace service account with domain-wide delegation so a tool or script can set every user's Gmail signature, including the fix for 'Service account key creation is disabled'.</p></a>
 <a href="/en/guides/company-wide-gmail-signature/"><h2>Company-wide Gmail signature for all users</h2><p>How to set a company-wide Gmail signature for every user in Google Workspace (G Suite): three methods — manual, Admin console footer, Gmail API — step by step, with limits and common mistakes.</p></a>
 <a href="/en/guides/google-workspace-email-footer/"><h2>Google Workspace email footer vs. signature</h2><p>How to add an email footer to all outgoing mail in the Google Workspace (G Suite) Admin console with Append footer, what it can do, its limits, and when you need a real per-user signature instead.</p></a>
 <a href="/en/guides/google-workspace-email-signatures/"><h2>Email signature management for Google Workspace (Gmail)</h2><p>Email signature management for Google Workspace (G Suite): how to set a company-wide Gmail signature for every user, what the Google Admin console can do (footer), its limits, and how to automate signatures from directory data.</p></a>
