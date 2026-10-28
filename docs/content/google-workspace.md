@@ -19,7 +19,7 @@ The server authenticates with a **service account** that has *domain-wide delega
 ## What to know first
 
 - Gmail applies the signature itself when the user composes; SignetMail only keeps the Gmail setting up to date. Updates appear within minutes.
-- Gmail has **no separate signature for replies**. SignetMail sets the full signature (the *new message* variant). Users can choose in Gmail whether the signature appears above or below quoted text.
+- Gmail has **no separate signature for replies**. SignetMail sets the full signature (the *new message* variant). Gmail itself decides where the signature goes: by default it adds a `--` line above it and puts it below the quoted text in replies. Each user can change this in Gmail (*Settings → General → Signature defaults → "Insert signature before quoted text in replies and remove the '--' line"*); Google does not offer this option through the API, so SignetMail cannot set it centrally.
 - Only the **primary address** of each user is updated (not aliases or delegated mailboxes).
 - Gmail accepts signatures up to **10,000 characters** of HTML and cleans the HTML it receives (for example it removes `<style>` blocks). Use inline styles, as the built-in templates do.
 - A user can still edit their signature in Gmail. SignetMail overwrites it only when the signature changes, after a server restart, or when you press **Overwrite all signatures** on the Google Workspace page.
@@ -99,7 +99,7 @@ Use the same two `-f` options for every later `docker compose` command (or set `
 
 ## Automatic push
 
-When `GOOGLE_PUSH_SIGNATURES` is `true` (the default in the override file), the server checks all users about once an hour, after the directory sync (`SignetMail:Google:PushIntervalMinutes`, minimum 5), and sends only signatures that changed. Changes to a user's job title, to a template, or to rules therefore reach Gmail within the hour. Press **Push signatures now** to apply a change immediately.
+When `GOOGLE_PUSH_SIGNATURES` is `true` (the default in the override file), the server checks all users about once an hour, after the directory sync (`SignetMail:Google:PushIntervalMinutes`, minimum 5), and sends only signatures that changed. Changes to a user's job title, to a template, or to rules therefore reach Gmail within the hour. Press **Push signatures now** to apply a change immediately: it first re-reads the Google directory, so a change you just made in the Admin console (for example a new phone number) is included, and then sends the changed signatures. Gmail usually shows the new signature within a few minutes; reload Gmail if it is already open.
 
 Each user who receives a signature counts as an *active user* for the [license](licensing.md).
 

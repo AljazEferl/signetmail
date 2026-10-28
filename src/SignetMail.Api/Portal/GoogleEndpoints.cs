@@ -41,6 +41,15 @@ public static partial class PortalEndpoints
                 return Problem(400, "Google Workspace ni nastavljen (SignetMail:Directory:Source = Google).");
             }
 
+            // Ročno potiskanje najprej prebere imenik: skrbnik, ki je ravnokar popravil telefon ali naziv v Googlu,
+            // pričakuje novo vrednost takoj, ne šele po naslednji periodični sinhronizaciji (privzeto 60 min).
+            // Ob napaki ostanejo zadnji podatki (SyncTenantAsync napako zabeleži), potiskanje vseeno teče.
+            if (services.GetService<DirectorySyncService>() is { } sync
+                && services.GetService<SignetMail.Api.Tenancy.TenantContext>() is { } tenants)
+            {
+                await sync.SyncTenantAsync(tenants.DefaultId, ct);
+            }
+
             var result = await publisher.PushAllAsync(ct, force);
             db.AddAudit(Actor(Access(http)), "google.push", "Google", null, null,
                 $"Gmail signatures pushed manually{(force ? " (overwrite all)" : "")}: updated {result.Pushed}, unchanged {result.Unchanged}, no signature {result.Skipped}, failed {result.Failed}.");
