@@ -1,0 +1,66 @@
+# Posnetki zaslona portala za stran in imenike (ročni zagon). Rezultat: veja ci-artifacts, mapa marketing/.
+name: shots
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/signetmail-portal
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/signetmail-portal/package-lock.json
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Build portal
+        run: npm ci && npm run build
+
+      - name: Start API (Development, izmišljeni podatki)
+        working-directory: .
+        run: |
+          ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://localhost:5180 SignetMail__Telemetry__Enabled=false \
+            SignetMail__Security__RateLimitPerMinute=100000 \
+            SignetMail__Organization__logoUrl=http://localhost:5180/assets/logo-primer.png \
+            SignetMail__Organization__accentColor="#b02a37" \
+            SignetMail__Organization__linkedinUrl=https://www.linkedin.com/ \
+            SignetMail__Organization__facebookUrl=https://www.facebook.com/ \
+            dotnet run --project src/SignetMail.Api --no-launch-profile > api.log 2>&1 &
+          for i in $(seq 1 90); do
+            curl -sf http://localhost:5180/health > /dev/null && exit 0
+            sleep 2
+          done
+          tail -n 40 api.log
+          exit 1
+
+      - name: Screenshots
+        run: |
+          npx playwright install --with-deps chromium
+          MARKETING=1 npx playwright test e2e/marketing.spec.ts
+
+      - name: Publish to ci-artifacts/marketing
+        if: always()
+        run: |
+          mkdir -p /tmp/shots
+          [ -d e2e/marketing ] && cp e2e/marketing/*.png /tmp/shots/ || true
+          [ -d test-results ] && find test-results -name '*.png' -exec cp --backup=numbered {} /tmp/shots/ \; || true
+          cd "$RUNNER_TEMP"
+          git init -q artifacts && cd artifacts
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth 1 origin ci-artifacts && git checkout -q ci-artifacts || git checkout -q --orphan ci-artifacts
+          rm -rf marketing && mkdir -p marketing && cp /tmp/shots/* marketing/ 2>/dev/null || true
+          git add -A && git commit -qm "Marketing screenshots (${GITHUB_SHA::7})" && git push -q origin ci-artifacts
