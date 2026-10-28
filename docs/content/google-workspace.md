@@ -32,6 +32,7 @@ You need a Google Cloud project (any project works; it does not need billing) an
 1. Open **Google Cloud console → IAM & Admin → Service accounts → Create service account**. Name it `signetmail`. Skip the optional role and access steps.
 2. In **APIs & Services → Library**, enable **Admin SDK API** and **Gmail API** for the same project.
 3. Open the service account → **Keys → Add key → Create new key → JSON**. Save the file as `service-account.json`.
+   If Google answers **Service account key creation is disabled** (`iam.managed.disableServiceAccountKeyCreation`), your organization enforces Google's secure-by-default policy, which is on for every new Google Cloud organization. As a super admin: in **Manage resources** select the **organization**, **Add principal** = your admin e-mail with the role **Organization Policy Administrator**; then select the project, open **IAM & Admin → Organization policies**, open **Disable service account key creation** → **Manage policy** → **Override parent's policy** → rule **Enforcement: Off** → **Set policy**. Wait a minute and create the key again. The policy then stays in force for all other projects.
 4. Open the service account **Details** and copy the numeric **Unique ID** (also called *Client ID*). You need it in the next step.
 
 > **Warning.** The JSON key can impersonate users in your domain. Store it only on the SignetMail server, never commit or e-mail it, and delete it from your computer afterwards. If the organization policy *Disable service account key creation* is active, a Google Cloud organization administrator must allow it for this project.
@@ -134,6 +135,7 @@ Portal [access roles](access.md) are assigned to individual users (by Google e-m
 | One user fails with `Gmail mailbox does not exist` / *Mail service not enabled* | The user has no Gmail license. Assign a Workspace edition with Gmail or ignore the user. |
 | `signature is longer than 10000 characters` | Simplify the template (fewer images or inline styles). |
 | Sign-in: *Google account is not allowed* | The account is not verified, is a personal Gmail account, or its domain is not `GOOGLE_DOMAIN`. |
+| Sign-in window stays white after choosing the account | A proxy or browser extension sets `Cross-Origin-Opener-Policy: same-origin` on the portal. The portal sends `same-origin-allow-popups`; make sure your reverse proxy does not override it. |
 | Sign-in button does not appear | The origin in the OAuth client does not exactly match `https://<your-host>`, or a browser extension blocks `accounts.google.com`. |
 | Portal shows *no access* after sign-in | The e-mail is not an Owner or has no role. Check `PORTAL_OWNER` and [Access](access.md). |
 | Signature in Gmail shows without styling | Gmail removed unsupported HTML. Use inline `style` attributes and simple tables. |

@@ -94,7 +94,11 @@ public static class SecurityHardening
                 }
 
                 headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=(), usb=()";
-                headers["Cross-Origin-Opener-Policy"] = "same-origin";
+                // Portal: prijava z Googlom odpre okno accounts.google.com, ki mora rezultat vrniti portalu;
+                // "same-origin" to povezavo prekine (belo okno). Google priporoča same-origin-allow-popups.
+                headers["Cross-Origin-Opener-Policy"] = context.Request.Path.StartsWithSegments("/portal")
+                    ? "same-origin-allow-popups"
+                    : "same-origin";
 
                 // Samo portal: Outlook add-in (/addin) mora biti vgradljiv v Outlook in nalaga Office.js.
                 if (context.Request.Path.StartsWithSegments("/portal"))
