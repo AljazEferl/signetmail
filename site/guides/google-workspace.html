@@ -1,6 +1,6 @@
 <script type="application/json" id="meta">
 {
-  "updated": "2026-10-28",
+  "updated": "2026-10-30",
   "sl": {
     "path": "/vodici/podpisi-google-workspace/",
     "title": "Upravljanje e-poštnih podpisov v Google Workspace (Gmail) — enoten podpis za vse",
@@ -23,7 +23,7 @@
 <article lang="sl">
 <div class="tldr"><b>Na kratko</b><p>Google Workspace nima vgrajenih predlog za podpise po uporabnikih. Skrbnik lahko doda le enako besedilo na dno vseh sporočil, vsak zaposleni pa si podpis uredi sam. Za enoten podpis z imenom, nazivom in telefonom vsakega posameznika potrebujete orodje, ki prek Gmail API zapiše podpis v nastavitve vsakega uporabnika.</p></div>
 
-<h2>Zakaj je enoten podpis pomemben</h2>
+<h2>Zakaj je enoten e-poštni podpis pomemben?</h2>
 <p>Podpis je del vsakega sporočila, ki zapusti podjetje. Če ga vsak oblikuje sam, se hitro nabere deset različic: stari logotip, napačna telefonska številka, naziv, ki ne velja več, ali pa podpisa sploh ni. Enoten podpis pomeni:</p>
 <ul>
 <li><b>Pravilne podatke</b> — naziv, oddelek in telefon pridejo iz imenika, ne iz spomina zaposlenega.</li>
@@ -32,7 +32,8 @@
 <li><b>Manj dela</b> — ob novem zaposlenem ali spremembi naziva ni treba nikogar prositi, da si popravi podpis.</li>
 </ul>
 
-<h2>Kaj zmore Google Workspace sam</h2>
+<h2>Ali lahko Google Workspace sam nastavi podpis vsem uporabnikom?</h2>
+<p>Ne v celoti. Admin konzola lahko vsem sporočilom doda enako nogo, osebnega podpisa z imenom, nazivom in telefonom vsakega zaposlenega pa ne nastavi. Za to potrebujete orodje ali skripto, ki uporablja Gmail API. Možnosti so tri:</p>
 <h3>1. Podpis, ki ga uredi vsak uporabnik</h3>
 <p>V Gmailu (<i>Nastavitve → Splošno → Podpis</i>) si vsak uporabnik nastavi svoj podpis. Skrbnik nanj nima vpliva, zato je rezultat odvisen od posameznika.</p>
 <h3>2. Noga za vsa odhodna sporočila</h3>
@@ -50,7 +51,7 @@
 </tbody></table></div>
 
 <h2>Kako to deluje s SignetMailom</h2>
-<p>Povezavo z Google Workspace smo preizkusili na resničnem okolju: prijava v portal z Googlom, branje imenika, pošiljanje podpisov v Gmail in posodobitev ob spremembi podatkov. Nastavitev servisnega računa po korakih je v vodiču <a href="/vodici/gmail-podpisi-servisni-racun/">Gmail podpisi prek Gmail API</a>.</p>
+<p>Povezavo z Google Workspace smo preizkusili na resničnem okolju: prijava v portal z Googlom, branje imenika, pošiljanje podpisov v Gmail in posodobitev ob spremembi podatkov. Nastavitev servisnega računa po korakih je v vodiču <a href="/vodici/gmail-podpisi-servisni-racun/">Gmail podpisi prek Gmail API</a>, primerjava z drugimi orodji pa v vodiču <a href="/vodici/orodja-za-podpise-google-workspace/">Orodja za e-poštne podpise v Google Workspace</a>.</p>
 <ol>
 <li><b>Povezava z imenikom.</b> Strežnik prebere uporabnike, skupine in oddelke iz Google Admin SDK (samo branje).</li>
 <li><b>Oblikovanje podpisa.</b> V portalu izberete postavitev, logotip in barve ali napišete svoj HTML. Predogled pokaže podpis za katerokoli osebo iz imenika.</li>
@@ -59,7 +60,7 @@
 </ol>
 <div class="callout"><p><b>Varnost:</b> pravica <code>gmail.settings.basic</code> dovoljuje le spreminjanje nastavitev, ne pa branja pošte. Imenik se samo bere.</p></div>
 
-<h2>Na kaj pazite pri Gmail podpisih</h2>
+<h2>Na kaj morate paziti pri Gmail podpisih?</h2>
 <ul>
 <li><b>Dolžina:</b> Gmail sprejme podpis do 10.000 znakov HTML.</li>
 <li><b>Slogi:</b> Gmail odstrani bloke <code>&lt;style&gt;</code>, zato mora biti slog v atributih (inline). Predloge v SignetMailu so pripravljene tako.</li>
@@ -84,7 +85,7 @@
 <article lang="en">
 <div class="tldr"><b>In short</b><p>Google Workspace has no built-in per-user signature templates. An administrator can only append the same text to all messages, and each employee edits their own signature. For a consistent signature with each person's name, title and phone, you need a tool that writes the signature into every user's settings through the Gmail API.</p></div>
 
-<h2>Why a consistent signature matters</h2>
+<h2>Why does a consistent email signature matter?</h2>
 <p>A signature is part of every message that leaves the company. When everyone designs their own, you quickly end up with ten versions: an old logo, a wrong phone number, a job title that no longer applies, or no signature at all. A consistent signature means:</p>
 <ul>
 <li><b>Correct details</b> — title, department and phone come from the directory, not from memory.</li>
@@ -93,7 +94,8 @@
 <li><b>Less work</b> — no need to ask anyone to fix their signature after a new hire or a promotion.</li>
 </ul>
 
-<h2>What Google Workspace can do on its own</h2>
+<h2>Can Google Workspace set a signature for all users on its own?</h2>
+<p>Not fully. The Admin console can append the same footer to every message, but it cannot set a personal signature with each employee's name, title and phone. That needs a tool or script that uses the Gmail API. There are three options:</p>
 <h3>1. A signature each user edits</h3>
 <p>In Gmail (<i>Settings → General → Signature</i>) every user sets their own signature. The administrator has no control over it, so the result depends on each person.</p>
 <h3>2. A footer for all outgoing mail</h3>
@@ -111,7 +113,7 @@
 </tbody></table></div>
 
 <h2>How it works with SignetMail</h2>
-<p>We tested the Google Workspace integration on a real tenant: Google sign-in to the portal, reading the directory, pushing signatures to Gmail and updating them when details change. The service account setup is described step by step in <a href="/en/guides/gmail-signature-api-domain-wide-delegation/">Gmail signatures through the Gmail API</a>.</p>
+<p>We tested the Google Workspace integration on a real tenant: Google sign-in to the portal, reading the directory, pushing signatures to Gmail and updating them when details change. The service account setup is described step by step in <a href="/en/guides/gmail-signature-api-domain-wide-delegation/">Gmail signatures through the Gmail API</a>, and other tools are compared in <a href="/en/guides/google-workspace-email-signature-software/">Email signature software for Google Workspace</a>.</p>
 <ol>
 <li><b>Connect the directory.</b> The server reads users, groups and departments from the Google Admin SDK (read-only).</li>
 <li><b>Design the signature.</b> In the portal you pick a layout, logo and colours, or write your own HTML. The preview shows the signature for anyone in the directory.</li>
@@ -120,7 +122,7 @@
 </ol>
 <div class="callout"><p><b>Security:</b> the <code>gmail.settings.basic</code> scope only allows changing settings, not reading mail. The directory is read-only.</p></div>
 
-<h2>What to watch for with Gmail signatures</h2>
+<h2>What should you watch for with Gmail signatures?</h2>
 <ul>
 <li><b>Length:</b> Gmail accepts signatures up to 10,000 characters of HTML.</li>
 <li><b>Styles:</b> Gmail removes <code>&lt;style&gt;</code> blocks, so styles must be inline. SignetMail templates are built that way.</li>

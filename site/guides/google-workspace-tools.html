@@ -1,0 +1,99 @@
+<script type="application/json" id="meta">
+{
+  "updated": "2026-10-30",
+  "sl": {
+    "path": "/vodici/orodja-za-podpise-google-workspace/",
+    "title": "Orodja za e-poštne podpise v Google Workspace (2026) — primerjava možnosti",
+    "description": "Katera orodja centralno upravljajo Gmail podpise v Google Workspace, kako podpis pride do Gmaila, ali podpirajo tudi Microsoft 365 in kje tečejo. Primerjava SignetMail, Exclaimer, WiseStamp, Signature Satori, Patronum in CodeTwo.",
+    "eyebrow": "Primerjava · Google Workspace",
+    "h1": "Orodja za e-poštne podpise v Google Workspace",
+    "lead": "Kako se orodja za centralne Gmail podpise razlikujejo: pot do Gmaila, podpora za Microsoft 365, kje tečejo in za koga je katero primerno."
+  },
+  "en": {
+    "path": "/en/guides/google-workspace-email-signature-software/",
+    "title": "Email signature software for Google Workspace (2026) — how the options compare",
+    "description": "Which tools manage Gmail signatures centrally in Google Workspace, how the signature reaches Gmail, whether they also support Microsoft 365 and where they run. SignetMail, Exclaimer, WiseStamp, Signature Satori, Patronum and CodeTwo compared.",
+    "eyebrow": "Comparison · Google Workspace",
+    "h1": "Email signature software for Google Workspace",
+    "lead": "How tools for central Gmail signatures differ: the path to Gmail, Microsoft 365 support, where they run, and which one fits which company."
+  }
+}
+</script>
+
+<article lang="sl">
+<div class="tldr"><b>Na kratko</b><p>Za enoten Gmail podpis z osebnimi podatki vsakega zaposlenega potrebujete orodje, ki podpis zapiše v nastavitve Gmaila (prek Gmail API) ali ga doda na poti pošte. Če uporabljate samo Google Workspace, so primerna orodja, narejena samo za Google. Če imate tudi Microsoft 365, izberite orodje, ki podpira oboje. Če morajo podatki ostati na vašem strežniku, je med spodnjimi to mogoče samo s SignetMailom.</p></div>
+
+<div class="callout"><p><b>Razkritje:</b> primerjavo je napisal SignetMail. Podatki o drugih orodjih so iz njihovih javnih strani (oktober 2026). Cene se pogosto spreminjajo, zato jih ne navajamo — preverite jih pri ponudniku.</p></div>
+
+<h2>Katera orodja upravljajo Gmail podpise v Google Workspace?</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Orodje</th><th>Tudi Microsoft 365</th><th>Kako podpis pride do Gmaila</th><th>Kje teče</th></tr></thead>
+<tbody>
+<tr><td><b>SignetMail</b></td><td>da</td><td>Strežnik podpis zapiše v nastavitve Gmaila (Gmail API); pot pošte ostane nespremenjena.</td><td>Na vašem strežniku (Docker, Windows) ali v oblaku v EU.</td></tr>
+<tr><td><b>Exclaimer</b></td><td>da</td><td>Na napravi (podpis viden med pisanjem), v oblaku po pošiljanju ali kombinirano.</td><td>Storitev ponudnika.</td></tr>
+<tr><td><b>WiseStamp</b></td><td>da</td><td>Nastavitev v Gmailu; strežniška možnost pri višjih paketih.</td><td>Storitev ponudnika.</td></tr>
+<tr><td><b>Signature Satori</b></td><td>ne (samo Google)</td><td>Podpis nastavi v Gmailu, brez posega v pot pošte; podpira tudi vzdevke (Send As).</td><td>Storitev ponudnika (Google Workspace Marketplace).</td></tr>
+<tr><td><b>Patronum</b></td><td>ne (samo Google)</td><td>Centralna predloga s podatki iz imenika, po organizacijskih enotah ali skupinah.</td><td>Storitev ponudnika.</td></tr>
+<tr><td><b>CodeTwo</b></td><td>da (osnovni izdelek)</td><td>Podpora za Google Workspace je bila napovedana leta 2024; datuma izida na njihovi strani ni.</td><td>Storitev ponudnika (Microsoft Azure).</td></tr>
+<tr><td>Noga v Admin konzoli</td><td>—</td><td>Enako besedilo za vse v organizacijski enoti, dodano na strežniku.</td><td>Google (vgrajeno).</td></tr>
+</tbody></table></div>
+
+<h2>Kako izbrati orodje za Gmail podpise?</h2>
+<ul>
+<li><b>Samo Google ali tudi Microsoft 365?</b> Podjetja z obema sistemoma (npr. po prevzemu) potrebujejo orodje, ki zna oboje, sicer upravljajo dve predlogi v dveh orodjih.</li>
+<li><b>Ali vidi uporabnik podpis med pisanjem?</b> Če orodje podpis zapiše v nastavitve Gmaila, ga uporabnik vidi med pisanjem. Če ga doda na poti pošte, ga vidi šele v poslanih sporočilih, a deluje v vsaki aplikaciji.</li>
+<li><b>Ali smete spremeniti pot pošte?</b> Strežniške rešitve na poti pošte zahtevajo spremembe usmerjanja in zapisa SPF. Rešitve z Gmail API pošte ne preusmerjajo.</li>
+<li><b>Kje so podatki?</b> Večina orodij je storitev v oblaku ponudnika. Če morajo podatki imenika ostati na vaši infrastrukturi, potrebujete orodje, ki ga lahko namestite sami.</li>
+<li><b>Kaj še potrebujete?</b> Kampanje s pasicami, pravila po skupinah, revizijska sled in različne podpise za odgovore ponujajo ne vsa orodja v enakem obsegu.</li>
+</ul>
+
+<h2>Kdaj je SignetMail dobra izbira?</h2>
+<p>Ko imate Google Workspace, Microsoft 365 ali oboje in želite podpise upravljati na enem mestu, ko želite strežnik namestiti sami ali gostovanje v EU, in ko vam ustreza izdelek v javni beti, ki je med beto brezplačen. Kako SignetMail nastavite za Gmail, opisuje vodič <a href="/vodici/gmail-podpisi-servisni-racun/">Gmail podpisi prek Gmail API</a>.</p>
+
+<h2>Pogosta vprašanja</h2>
+<h3>Ali Google Workspace sam podpira centralne podpise?</h3>
+<p>Le delno. Admin konzola doda enako nogo vsem sporočilom, osebnega podpisa z imenom, nazivom in telefonom pa ne nastavi. Več v vodiču <a href="/vodici/noga-sporocila-google-workspace/">Noga sporočila v Google Workspace</a>.</p>
+<h3>Ali obstaja orodje za podpise, ki ga namestim na svoj strežnik?</h3>
+<p>Da. SignetMail teče v Dockerju ali kot storitev v Windows; za Gmail podpise potrebuje le dostop do Google API-jev. Večina drugih orodij za Google Workspace je storitev v oblaku ponudnika.</p>
+<h3>Ali CodeTwo podpira Google Workspace?</h3>
+<p>CodeTwo je podporo za Google Workspace napovedal junija 2024. Na njihovi strani ob pisanju tega vodiča ni datuma izida, zato preverite trenutno stanje pri ponudniku.</p>
+</article>
+
+<article lang="en">
+<div class="tldr"><b>In short</b><p>A consistent Gmail signature with each employee's own details needs a tool that writes the signature into Gmail settings (through the Gmail API) or adds it in the mail flow. If you only use Google Workspace, Google-only tools fit. If you also run Microsoft 365, pick a tool that supports both. If the data must stay on your own server, SignetMail is the only option below that allows it.</p></div>
+
+<div class="callout"><p><b>Disclosure:</b> this comparison is written by SignetMail. Information on other tools comes from their public pages (October 2026). Prices change often, so they are not listed — check them with each vendor.</p></div>
+
+<h2>Which tools manage Gmail signatures in Google Workspace?</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Tool</th><th>Also Microsoft 365</th><th>How the signature reaches Gmail</th><th>Where it runs</th></tr></thead>
+<tbody>
+<tr><td><b>SignetMail</b></td><td>yes</td><td>The server writes the signature into Gmail settings (Gmail API); mail flow is unchanged.</td><td>Your own server (Docker, Windows) or EU hosting.</td></tr>
+<tr><td><b>Exclaimer</b></td><td>yes</td><td>On the device (visible while composing), in the cloud after sending, or hybrid.</td><td>Vendor's service.</td></tr>
+<tr><td><b>WiseStamp</b></td><td>yes</td><td>Set in Gmail; server-side option on higher plans.</td><td>Vendor's service.</td></tr>
+<tr><td><b>Signature Satori</b></td><td>no (Google only)</td><td>Sets the signature in Gmail without touching mail flow; supports Send As aliases.</td><td>Vendor's service (Google Workspace Marketplace).</td></tr>
+<tr><td><b>Patronum</b></td><td>no (Google only)</td><td>Central template with directory data, targeted by organizational unit or group.</td><td>Vendor's service.</td></tr>
+<tr><td><b>CodeTwo</b></td><td>yes (core product)</td><td>Google Workspace support was announced in 2024; their page gives no release date.</td><td>Vendor's service (Microsoft Azure).</td></tr>
+<tr><td>Admin console footer</td><td>—</td><td>Same text for everyone in an organizational unit, added on the server.</td><td>Google (built in).</td></tr>
+</tbody></table></div>
+
+<h2>How do you choose a Gmail signature tool?</h2>
+<ul>
+<li><b>Google only, or Microsoft 365 too?</b> Companies with both (for example after an acquisition) need a tool that handles both, or they maintain two templates in two tools.</li>
+<li><b>Does the user see the signature while writing?</b> If the tool writes into Gmail settings, the user sees it while writing. If it is added in the mail flow, it only shows in Sent items, but it works in every app.</li>
+<li><b>Can you change mail flow?</b> Server-side solutions in the mail flow need routing and SPF changes. Gmail API solutions do not reroute mail.</li>
+<li><b>Where is the data?</b> Most tools are the vendor's cloud service. If directory data must stay on your infrastructure, you need a tool you can install yourself.</li>
+<li><b>What else do you need?</b> Campaign banners, rules by group, an audit log and separate reply signatures are not offered by every tool to the same extent.</li>
+</ul>
+
+<h2>When is SignetMail a good fit?</h2>
+<p>When you run Google Workspace, Microsoft 365 or both and want one place to manage signatures, when you want to install the server yourself or use EU hosting, and when a product in public beta that is free during the beta works for you. Setting SignetMail up for Gmail is described in <a href="/en/guides/gmail-signature-api-domain-wide-delegation/">Gmail signatures through the Gmail API</a>.</p>
+
+<h2>Frequently asked questions</h2>
+<h3>Does Google Workspace support central signatures on its own?</h3>
+<p>Only partly. The Admin console appends the same footer to every message, but it cannot set a personal signature with each person's name, title and phone. See <a href="/en/guides/google-workspace-email-footer/">Google Workspace email footer vs. signature</a>.</p>
+<h3>Is there an email signature tool I can host on my own server?</h3>
+<p>Yes. SignetMail runs in Docker or as a Windows service; for Gmail signatures it only needs access to the Google APIs. Most other tools for Google Workspace are the vendor's cloud service.</p>
+<h3>Does CodeTwo support Google Workspace?</h3>
+<p>CodeTwo announced Google Workspace support in June 2024. At the time of writing their page gives no release date, so check the current status with the vendor.</p>
+</article>

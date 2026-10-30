@@ -53,6 +53,16 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/google-workspace-email-footer/"/>
   </url>
   <url>
+    <loc>https://signetmail.si/vodici/orodja-za-podpise-google-workspace/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/orodja-za-podpise-google-workspace/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/google-workspace-email-signature-software/"/>
+  </url>
+  <url>
+    <loc>https://signetmail.si/en/guides/google-workspace-email-signature-software/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/orodja-za-podpise-google-workspace/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/google-workspace-email-signature-software/"/>
+  </url>
+  <url>
     <loc>https://signetmail.si/vodici/podpisi-google-workspace/</loc>
     <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/podpisi-google-workspace/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/google-workspace-email-signatures/"/>

@@ -1,6 +1,6 @@
 <script type="application/json" id="meta">
 {
-  "updated": "2026-10-28",
+  "updated": "2026-10-30",
   "sl": {
     "path": "/vodici/gmail-podpisi-servisni-racun/",
     "title": "Gmail podpisi za vse uporabnike prek Gmail API — servisni račun in domain-wide delegation po korakih",
@@ -23,7 +23,7 @@
 <article lang="sl">
 <div class="tldr"><b>Na kratko</b><p>Podpis v Gmailu za druge uporabnike lahko nastavi le aplikacija s servisnim računom, ki mu skrbnik v Admin konzoli dodeli <i>domain-wide delegation</i>. Potrebujete projekt v Google Cloud z omogočenima Gmail API in Admin SDK API, ključ servisnega računa in štiri obsege (scopes). Pri novih organizacijah Google ustvarjanje ključev privzeto blokira — spodaj je opisano, kako to varno odklenete samo za en projekt.</p></div>
 
-<h2>Kaj boste potrebovali</h2>
+<h2>Kaj potrebujem, da nastavim Gmail podpis vsem uporabnikom?</h2>
 <ul>
 <li>Račun <b>super skrbnika</b> v Google Workspace.</li>
 <li>Dostop do <b>Google Cloud konzole</b> z istim računom (brezplačno; plačilna kartica ni potrebna).</li>
@@ -95,7 +95,7 @@ https://www.googleapis.com/auth/admin.directory.group.member.readonly</code></pr
 <article lang="en">
 <div class="tldr"><b>In short</b><p>Only an application with a service account that an administrator granted <i>domain-wide delegation</i> in the Admin console can set other users' Gmail signatures. You need a Google Cloud project with the Gmail API and Admin SDK API enabled, a service account key and four scopes. New organizations block key creation by default — below is how to unlock it safely for a single project.</p></div>
 
-<h2>What you need</h2>
+<h2>What do I need to set Gmail signatures for all users?</h2>
 <ul>
 <li>A Google Workspace <b>super admin</b> account.</li>
 <li>Access to the <b>Google Cloud console</b> with the same account (free; no card required).</li>

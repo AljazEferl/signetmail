@@ -36,7 +36,7 @@
 @font-face{font-family:"JetBrains Mono";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"JetBrains Mono";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/jetbrains-mono-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"JetBrains Mono";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Google Workspace email signature management (G Suite) — central Gmail signatures for every user","description":"Email signature management for Google Workspace (G Suite): how to set a company-wide Gmail signature for every user, what the Google Admin console can do (footer), its limits, and how to automate signatures from directory data.","inLanguage":"en","dateModified":"2026-10-28","datePublished":"2026-10-28","mainEntityOfPage":"https://signetmail.si/en/guides/google-workspace-email-signatures/","author":{"@type":"Organization","name":"SignetMail","url":"https://signetmail.si/"},"publisher":{"@type":"Organization","name":"SignetMail","logo":{"@type":"ImageObject","url":"https://signetmail.si/apple-touch-icon.png"}},"image":"https://signetmail.si/og.png","about":{"@type":"SoftwareApplication","name":"SignetMail","applicationCategory":"BusinessApplication","url":"https://signetmail.si/en/"}},{"@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Can employees still change their signature?","acceptedAnswer":{"@type":"Answer","text":"They can, but SignetMail sets it again on the next template change or when you re-publish. It stays consistent without locking settings."}},{"@type":"Question","name":"What about companies with both Microsoft 365 and Google Workspace?","acceptedAnswer":{"@type":"Answer","text":"The portal and templates are the same. One installation uses one directory, so you need two installations for both."}},{"@type":"Question","name":"Can I apply an email signature for all users from the Google Admin console?","acceptedAnswer":{"@type":"Answer","text":"Not a personal one. The Admin console can only append the same footer to every outgoing message (Apps → Google Workspace → Gmail → Compliance → Append footer). A company-wide signature with each person's name, title and phone needs a signature management tool that uses the Gmail API — this is also what people mean by G Suite email signature management."}},{"@type":"Question","name":"Does this work for G Suite?","acceptedAnswer":{"@type":"Answer","text":"Yes. G Suite is the former name of Google Workspace; the Admin console and the Gmail API are the same."}},{"@type":"Question","name":"How much does it cost?","acceptedAnswer":{"@type":"Answer","text":"SignetMail is in public beta and free with every feature until the beta ends. You run the server yourself (Docker or Windows); we help pilot companies with the setup."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Google Workspace email signature management (G Suite) — central Gmail signatures for every user","description":"Email signature management for Google Workspace (G Suite): how to set a company-wide Gmail signature for every user, what the Google Admin console can do (footer), its limits, and how to automate signatures from directory data.","inLanguage":"en","dateModified":"2026-10-30","datePublished":"2026-10-30","mainEntityOfPage":"https://signetmail.si/en/guides/google-workspace-email-signatures/","author":{"@type":"Organization","name":"SignetMail","url":"https://signetmail.si/"},"publisher":{"@type":"Organization","name":"SignetMail","logo":{"@type":"ImageObject","url":"https://signetmail.si/apple-touch-icon.png"}},"image":"https://signetmail.si/og.png","about":{"@type":"SoftwareApplication","name":"SignetMail","applicationCategory":"BusinessApplication","url":"https://signetmail.si/en/"}},{"@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Can employees still change their signature?","acceptedAnswer":{"@type":"Answer","text":"They can, but SignetMail sets it again on the next template change or when you re-publish. It stays consistent without locking settings."}},{"@type":"Question","name":"What about companies with both Microsoft 365 and Google Workspace?","acceptedAnswer":{"@type":"Answer","text":"The portal and templates are the same. One installation uses one directory, so you need two installations for both."}},{"@type":"Question","name":"Can I apply an email signature for all users from the Google Admin console?","acceptedAnswer":{"@type":"Answer","text":"Not a personal one. The Admin console can only append the same footer to every outgoing message (Apps → Google Workspace → Gmail → Compliance → Append footer). A company-wide signature with each person's name, title and phone needs a signature management tool that uses the Gmail API — this is also what people mean by G Suite email signature management."}},{"@type":"Question","name":"Does this work for G Suite?","acceptedAnswer":{"@type":"Answer","text":"Yes. G Suite is the former name of Google Workspace; the Admin console and the Gmail API are the same."}},{"@type":"Question","name":"How much does it cost?","acceptedAnswer":{"@type":"Answer","text":"SignetMail is in public beta and free with every feature until the beta ends. You run the server yourself (Docker or Windows); we help pilot companies with the setup."}}]}]}</script>
 <style>
 :root{--bg:#f3f5f8;--surface:#fff;--ink:#0f1b2b;--muted:#53627a;--line:#d5dce5;--accent:#b02a37;--accent-soft:#f7e5e7;--night:#0b1624;--night-ink:#f2f5f9;--night-muted:#a9b6c7;--seal:#c8323f;--ok:#17633a;--ok-soft:#e3f3ea;
 --display:"Young Serif",Georgia,serif;--sans:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
@@ -113,14 +113,14 @@ footer{padding-block:8px 48px;color:var(--muted);font-size:.9rem}
   <span class="eyebrow">Guide · Google Workspace</span>
   <h1>Email signature management for Google Workspace (Gmail)</h1>
   <p class="lead">How to give every employee the same, correct Gmail signature built from directory data — and how much of that Google can do on its own.</p>
-  <p class="meta">Updated: 28 October 2026</p>
+  <p class="meta">Updated: 30 October 2026</p>
 </div></div>
 
 <main class="wrap">
 <article>
 <div class="tldr"><b>In short</b><p>Google Workspace has no built-in per-user signature templates. An administrator can only append the same text to all messages, and each employee edits their own signature. For a consistent signature with each person's name, title and phone, you need a tool that writes the signature into every user's settings through the Gmail API.</p></div>
 
-<h2>Why a consistent signature matters</h2>
+<h2>Why does a consistent email signature matter?</h2>
 <p>A signature is part of every message that leaves the company. When everyone designs their own, you quickly end up with ten versions: an old logo, a wrong phone number, a job title that no longer applies, or no signature at all. A consistent signature means:</p>
 <ul>
 <li><b>Correct details</b> — title, department and phone come from the directory, not from memory.</li>
@@ -129,7 +129,8 @@ footer{padding-block:8px 48px;color:var(--muted);font-size:.9rem}
 <li><b>Less work</b> — no need to ask anyone to fix their signature after a new hire or a promotion.</li>
 </ul>
 
-<h2>What Google Workspace can do on its own</h2>
+<h2>Can Google Workspace set a signature for all users on its own?</h2>
+<p>Not fully. The Admin console can append the same footer to every message, but it cannot set a personal signature with each employee's name, title and phone. That needs a tool or script that uses the Gmail API. There are three options:</p>
 <h3>1. A signature each user edits</h3>
 <p>In Gmail (<i>Settings → General → Signature</i>) every user sets their own signature. The administrator has no control over it, so the result depends on each person.</p>
 <h3>2. A footer for all outgoing mail</h3>
@@ -147,7 +148,7 @@ footer{padding-block:8px 48px;color:var(--muted);font-size:.9rem}
 </tbody></table></div>
 
 <h2>How it works with SignetMail</h2>
-<p>We tested the Google Workspace integration on a real tenant: Google sign-in to the portal, reading the directory, pushing signatures to Gmail and updating them when details change. The service account setup is described step by step in <a href="/en/guides/gmail-signature-api-domain-wide-delegation/">Gmail signatures through the Gmail API</a>.</p>
+<p>We tested the Google Workspace integration on a real tenant: Google sign-in to the portal, reading the directory, pushing signatures to Gmail and updating them when details change. The service account setup is described step by step in <a href="/en/guides/gmail-signature-api-domain-wide-delegation/">Gmail signatures through the Gmail API</a>, and other tools are compared in <a href="/en/guides/google-workspace-email-signature-software/">Email signature software for Google Workspace</a>.</p>
 <ol>
 <li><b>Connect the directory.</b> The server reads users, groups and departments from the Google Admin SDK (read-only).</li>
 <li><b>Design the signature.</b> In the portal you pick a layout, logo and colours, or write your own HTML. The preview shows the signature for anyone in the directory.</li>
@@ -156,7 +157,7 @@ footer{padding-block:8px 48px;color:var(--muted);font-size:.9rem}
 </ol>
 <div class="callout"><p><b>Security:</b> the <code>gmail.settings.basic</code> scope only allows changing settings, not reading mail. The directory is read-only.</p></div>
 
-<h2>What to watch for with Gmail signatures</h2>
+<h2>What should you watch for with Gmail signatures?</h2>
 <ul>
 <li><b>Length:</b> Gmail accepts signatures up to 10,000 characters of HTML.</li>
 <li><b>Styles:</b> Gmail removes <code>&lt;style&gt;</code> blocks, so styles must be inline. SignetMail templates are built that way.</li>
@@ -177,7 +178,7 @@ footer{padding-block:8px 48px;color:var(--muted);font-size:.9rem}
 <h3>How much does it cost?</h3>
 <p>SignetMail is in public beta and free with every feature until the beta ends. You run the server yourself (Docker or Windows); we help pilot companies with the setup.</p>
 <div class="cta"><div><h2>Try SignetMail for free</h2><p>Free during the public beta, with every feature and no card. We help pilot companies with the setup.</p></div><div class="btns"><a class="btn primary" href="/hvala/?d=exe">Download SignetMail</a><a class="btn" href="/en/">How it works</a></div></div>
-<nav class="more" aria-label="More guides"><h2>More guides</h2><ul><li><a href="/en/guides/gmail-signature-api-domain-wide-delegation/">Gmail signatures through the Gmail API: setup step by step</a></li><li><a href="/en/guides/company-wide-gmail-signature/">Company-wide Gmail signature for all users</a></li><li><a href="/en/guides/google-workspace-email-footer/">Google Workspace email footer vs. signature</a></li><li><a href="/en/guides/outlook-mobile-signature/">Signatures in Outlook on the phone</a></li></ul></nav>
+<nav class="more" aria-label="More guides"><h2>More guides</h2><ul><li><a href="/en/guides/gmail-signature-api-domain-wide-delegation/">Gmail signatures through the Gmail API: setup step by step</a></li><li><a href="/en/guides/company-wide-gmail-signature/">Company-wide Gmail signature for all users</a></li><li><a href="/en/guides/google-workspace-email-footer/">Google Workspace email footer vs. signature</a></li><li><a href="/en/guides/google-workspace-email-signature-software/">Email signature software for Google Workspace</a></li><li><a href="/en/guides/outlook-mobile-signature/">Signatures in Outlook on the phone</a></li></ul></nav>
 </article>
 </main>
 

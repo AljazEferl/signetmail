@@ -1,6 +1,6 @@
 <script type="application/json" id="meta">
 {
-  "updated": "2026-10-26",
+  "updated": "2026-10-30",
   "sl": {
     "path": "/vodici/noga-sporocila-google-workspace/",
     "title": "Noga sporočila v Google Workspace (G Suite) — nastavitev in razlika od podpisa",
@@ -23,7 +23,8 @@
 <article lang="sl">
 <div class="tldr"><b>Na kratko</b><p>Noga (Append footer) je besedilo, ki ga Google Workspace na strežniku doda odhodnim sporočilom izbrane organizacijske enote. Primerna je za pravno obvestilo ali kratko sporočilo za vse, ne pa za podpis z imenom, nazivom in telefonom posameznika. Za to potrebujete podpis, nastavljen prek Gmail API.</p></div>
 
-<h2>Kako nastavite nogo</h2>
+<h2>Kako dodate nogo vsem sporočilom v Google Workspace?</h2>
+<p>V Admin konzoli pod <i>Aplikacije → Google Workspace → Gmail → Skladnost → Dodaj nogo</i>. Noga velja za izbrano organizacijsko enoto in se doda na strežniku, po pošiljanju. Po korakih:</p>
 <ol>
 <li>Prijavite se v <i>admin.google.com</i> kot skrbnik.</li>
 <li>Odprite <i>Aplikacije → Google Workspace → Gmail → Skladnost</i>.</li>
@@ -40,7 +41,7 @@
 <li>Urejevalnik podpira osnovno oblikovanje in sliko z javnega naslova.</li>
 </ul>
 
-<h2>Omejitve</h2>
+<h2>Katere so omejitve noge?</h2>
 <ul>
 <li><b>Enaka za vse v enoti.</b> V nogi ni mogoče uporabiti podatkov posameznika, zato ime, naziv in telefon ostanejo zunaj.</li>
 <li><b>Brez lastnega HTML.</b> Urejevalnik ne sprejme poljubne kode HTML, zato oblikovanje ostane preprosto.</li>
@@ -49,7 +50,7 @@
 <li><b>Največ 10.000 znakov.</b></li>
 </ul>
 
-<h2>Noga ali podpis?</h2>
+<h2>Ali naj uporabim nogo ali podpis?</h2>
 <div class="tablewrap"><table>
 <thead><tr><th></th><th>Noga (Admin konzola)</th><th>Podpis prek Gmail API</th></tr></thead>
 <tbody>
@@ -71,7 +72,8 @@
 <article lang="en">
 <div class="tldr"><b>In short</b><p>The footer (Append footer) is text that Google Workspace adds on the server to outgoing messages of a selected organizational unit. It suits a legal notice or a short message for everyone, but not a signature with each person's name, title and phone. For that you need a signature set through the Gmail API.</p></div>
 
-<h2>How to set up the footer</h2>
+<h2>How do I add a footer to all emails in Google Workspace?</h2>
+<p>In the Admin console under <i>Apps → Google Workspace → Gmail → Compliance → Append footer</i>. The footer applies to the selected organizational unit and is added on the server after sending. Step by step:</p>
 <ol>
 <li>Sign in to <i>admin.google.com</i> as an administrator.</li>
 <li>Open <i>Apps → Google Workspace → Gmail → Compliance</i>.</li>
@@ -88,7 +90,7 @@
 <li>The editor supports basic formatting and an image from a public address.</li>
 </ul>
 
-<h2>Limits</h2>
+<h2>What are the limits of the footer?</h2>
 <ul>
 <li><b>Same for everyone in the unit.</b> It cannot use per-person details, so name, title and phone are out.</li>
 <li><b>No custom HTML.</b> The editor does not accept arbitrary HTML, so formatting stays simple.</li>
@@ -97,7 +99,7 @@
 <li><b>At most 10,000 characters.</b></li>
 </ul>
 
-<h2>Footer or signature?</h2>
+<h2>Should I use a footer or a signature?</h2>
 <div class="tablewrap"><table>
 <thead><tr><th></th><th>Footer (Admin console)</th><th>Signature via Gmail API</th></tr></thead>
 <tbody>
