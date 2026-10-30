@@ -327,11 +327,15 @@ jobs:
           if [ -z "$GH_TOKEN" ]; then echo "RELEASES_TOKEN ni nastavljen: preskakujem objavo."; exit 0; fi
           v="${GITHUB_REF_NAME#v}"
           cat > out/notes.md <<NOTES
-          **English:** SignetMail $v. Windows installer (\`SignetMail-Setup.exe\`), server deployment bundle (\`signetmail-deploy.tar.gz\`), Windows agent for classic Outlook (\`SignetMail-Agent-win-x64.zip\`), Exchange transport rule script (\`Set-SignetMailTransportRule.ps1\`) and Docker image \`ghcr.io/aljazeferl/signetmail-api:$v\`. Free for up to 50 active users. By using it you accept the licence terms (LICENSE). Guide: https://app.signetmail.si/docs/
+          **English:** SignetMail $v. Windows installer (\`SignetMail-Setup.exe\`), server deployment bundle (\`signetmail-deploy.tar.gz\`), Windows agent for classic Outlook (\`SignetMail-Agent-win-x64.zip\`), Exchange transport rule script (\`Set-SignetMailTransportRule.ps1\`) and Docker image \`ghcr.io/aljazeferl/signetmail-api:$v\`. Public beta: free with every feature (pilot companies above 50 active users get a free beta key on request). By using it you accept the licence terms (LICENSE). Guide: https://app.signetmail.si/docs/
 
-          **Slovenščina:** SignetMail $v. Namestitev za Windows (\`SignetMail-Setup.exe\`), paket za namestitev na strežnik (\`signetmail-deploy.tar.gz\`), agent za klasični Outlook (\`SignetMail-Agent-win-x64.zip\`), skripta za pravilo prenosa v Exchange (\`Set-SignetMailTransportRule.ps1\`) in Docker image \`ghcr.io/aljazeferl/signetmail-api:$v\`. Brezplačno do 50 aktivnih uporabnikov. Z uporabo sprejmete licenčne pogoje (LICENSE). Navodila: https://app.signetmail.si/docs/
+          **Slovenščina:** SignetMail $v. Namestitev za Windows (\`SignetMail-Setup.exe\`), paket za namestitev na strežnik (\`signetmail-deploy.tar.gz\`), agent za klasični Outlook (\`SignetMail-Agent-win-x64.zip\`), skripta za pravilo prenosa v Exchange (\`Set-SignetMailTransportRule.ps1\`) in Docker image \`ghcr.io/aljazeferl/signetmail-api:$v\`. Javna beta: brezplačno z vsemi funkcijami (pilotna podjetja nad 50 aktivnih uporabnikov dobijo brezplačen ključ za beto na zahtevo). Z uporabo sprejmete licenčne pogoje (LICENSE). Navodila: https://app.signetmail.si/docs/
           NOTES
           sed -i 's/^          //' out/notes.md
+          # Novosti izdaje (deploy/releases/notes/<oznaka>.md), če obstajajo, pred splošnim opisom.
+          if [ -f "deploy/releases/notes/$GITHUB_REF_NAME.md" ]; then
+            { cat "deploy/releases/notes/$GITHUB_REF_NAME.md"; echo; echo "---"; echo; cat out/notes.md; } > out/notes-full.md && mv out/notes-full.md out/notes.md
+          fi
           gh release create "$GITHUB_REF_NAME" out/signetmail-deploy.tar.gz out/SignetMail-Agent-win-x64.zip out/Set-SignetMailTransportRule.ps1 -R AljazEferl/signetmail-releases \
             --title "SignetMail $v" --notes-file out/notes.md
 
