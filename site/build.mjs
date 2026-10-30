@@ -170,15 +170,14 @@ function structuredData(lang) {
 const LATIN = "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD";
 const LATIN_EXT = "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF";
 const faces = [];
-for (const [family, file, weights] of [
-  ["Hanken Grotesk", "hanken-grotesk", [400, 500, 600, 700]],
-  ["Young Serif", "young-serif", [400]],
-  ["JetBrains Mono", "jetbrains-mono", [400, 500]],
+for (const [family, file, variants] of [
+  ["Familjen Grotesk", "familjen-grotesk", [["400", "normal"], ["500", "normal"], ["600", "normal"], ["700", "normal"]]],
+  ["Newsreader", "newsreader", [["400", "normal"], ["400", "italic"], ["500", "normal"], ["600", "normal"]]],
 ]) {
-  for (const weight of weights) {
+  for (const [weight, style] of variants) {
     for (const [subset, range] of [["latin-ext", LATIN_EXT], ["latin", LATIN]]) {
       faces.push(
-        `@font-face{font-family:"${family}";font-style:normal;font-display:swap;font-weight:${weight};src:url(/fonts/${file}-${subset}-${weight}-normal.woff2) format("woff2");unicode-range:${range}}`,
+        `@font-face{font-family:"${family}";font-style:${style};font-display:swap;font-weight:${weight};src:url(/fonts/${file}-${subset}-${weight}-${style}.woff2) format("woff2");unicode-range:${range}}`,
       );
     }
   }
@@ -200,8 +199,8 @@ function headFor(lang) {
   return `<title>${esc(m.title)}</title>
 <meta name="description" content="${attr(m.description)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="theme-color" content="#0b1624" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#050c14" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eef0eb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121815" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="${url}">
 <link rel="alternate" hreflang="sl" href="${ORIGIN}/">
 <link rel="alternate" hreflang="en" href="${ORIGIN}/en/">
@@ -223,8 +222,8 @@ function headFor(lang) {
 <meta name="twitter:title" content="${attr(m.title)}">
 <meta name="twitter:description" content="${attr(m.description)}">
 <meta name="twitter:image" content="${image}">
-<link rel="preload" href="/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/young-serif-latin-ext-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/familjen-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/newsreader-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>${faces.join("\n")}</style>
 ${styleHead}
 <script type="application/ld+json">${JSON.stringify(structuredData(lang)).replace(/</g, "\\u003c")}</script>`;
@@ -321,7 +320,7 @@ function cmpPage(lang) {
   const head = `<title>${esc(m.title)}</title>
 <meta name="description" content="${attr(m.description)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="theme-color" content="#0b1624">
+<meta name="theme-color" content="#eef0eb">
 <link rel="canonical" href="${url}">
 <link rel="alternate" hreflang="sl" href="${ORIGIN}/primerjava/">
 <link rel="alternate" hreflang="en" href="${ORIGIN}/en/compare/">
@@ -336,7 +335,7 @@ function cmpPage(lang) {
 <meta property="og:locale" content="${m.locale}">
 <meta property="og:image" content="${ORIGIN}/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/familjen-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>${faces.join("\n")}</style>`;
   let html = cmpBody.replace(ELEMENT, (whole, tag, before, key, after, inner) => {
     if (lang === "sl") return whole;
@@ -395,7 +394,7 @@ function guideHead(lang, { title, description, url, slPath, enPath, type, publis
   return `<title>${esc(title)}</title>
 <meta name="description" content="${attr(description)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="theme-color" content="#0b1624">
+<meta name="theme-color" content="#eef0eb">
 <link rel="canonical" href="${url}">
 <link rel="alternate" hreflang="sl" href="${ORIGIN}${slPath}">
 <link rel="alternate" hreflang="en" href="${ORIGIN}${enPath}">
@@ -410,7 +409,7 @@ function guideHead(lang, { title, description, url, slPath, enPath, type, publis
 <meta property="og:locale" content="${guideUi[lang].locale}">
 <meta property="og:image" content="${ORIGIN}/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/familjen-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>${faces.join("\n")}</style>
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`;
 }

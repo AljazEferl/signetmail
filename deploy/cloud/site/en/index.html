@@ -6,8 +6,8 @@
 <title>SignetMail: e-mail signatures for Microsoft 365 and Google Workspace</title>
 <meta name="description" content="Central e-mail signature management for Outlook and Gmail. Directory data, rules, banner campaigns, optional self-hosting. Free for smaller companies, self-hosted.">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="theme-color" content="#0b1624" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#050c14" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eef0eb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121815" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://signetmail.si/en/">
 <link rel="alternate" hreflang="sl" href="https://signetmail.si/">
 <link rel="alternate" hreflang="en" href="https://signetmail.si/en/">
@@ -29,378 +29,344 @@
 <meta name="twitter:title" content="SignetMail: e-mail signatures for Microsoft 365 and Google Workspace">
 <meta name="twitter:description" content="Central e-mail signature management for Outlook and Gmail. Directory data, rules, banner campaigns, optional self-hosting. Free for smaller companies, self-hosted.">
 <meta name="twitter:image" content="https://signetmail.si/og.png">
-<link rel="preload" href="/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/young-serif-latin-ext-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<style>@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/hanken-grotesk-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/hanken-grotesk-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/hanken-grotesk-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/hanken-grotesk-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/hanken-grotesk-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/hanken-grotesk-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:700;src:url(/fonts/hanken-grotesk-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:700;src:url(/fonts/hanken-grotesk-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Young Serif";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/young-serif-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Young Serif";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/young-serif-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"JetBrains Mono";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/jetbrains-mono-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"JetBrains Mono";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"JetBrains Mono";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/jetbrains-mono-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"JetBrains Mono";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+<link rel="preload" href="/fonts/familjen-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/newsreader-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Familjen Grotesk";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/familjen-grotesk-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Familjen Grotesk";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/familjen-grotesk-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Familjen Grotesk";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/familjen-grotesk-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Familjen Grotesk";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/familjen-grotesk-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Familjen Grotesk";font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/familjen-grotesk-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Familjen Grotesk";font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/familjen-grotesk-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Familjen Grotesk";font-style:normal;font-display:swap;font-weight:700;src:url(/fonts/familjen-grotesk-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Familjen Grotesk";font-style:normal;font-display:swap;font-weight:700;src:url(/fonts/familjen-grotesk-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Newsreader";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/newsreader-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Newsreader";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/newsreader-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Newsreader";font-style:italic;font-display:swap;font-weight:400;src:url(/fonts/newsreader-latin-ext-400-italic.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Newsreader";font-style:italic;font-display:swap;font-weight:400;src:url(/fonts/newsreader-latin-400-italic.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Newsreader";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/newsreader-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Newsreader";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/newsreader-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Newsreader";font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/newsreader-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Newsreader";font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/newsreader-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
 <style>
-/* Zasnova: pečat (signet) kot rdeča nit. Vrh strani je nočno modro (črnilo), ostalo papir; pečatno rdeča se pojavi le tam, kjer je nekaj potrjeno ali kliče k dejanju. */
+/* Zasnova: korekturni list. Stran je papir, na katerem urednik pregleduje podpis.
+   Podatki iz imenika so označeni z markerjem, opombe ob robu so v modrem korekturnem svinčniku.
+   Rdeč pečat ostane samo za znamko. Brez kartic z zaobljenimi robovi, brez nočnih pasov. */
 :root {
-  --bg: #f3f5f8;
-  --surface: #ffffff;
-  --surface-2: #e9edf2;
-  --ink: #0f1b2b;
-  --muted: #53627a;
-  --line: #d5dce5;
-  --accent: #b02a37;
-  --accent-ink: #ffffff;
-  --accent-soft: #f7e5e7;
-  --code-bg: #0b1624;
-  --code-ink: #dbe6f2;
-  --good: #1d7a4d;
-  --night: #0b1624;
-  --night-2: #12263d;
-  --night-ink: #f2f5f9;
-  --night-muted: #a9b6c7;
-  --night-line: rgba(255, 255, 255, 0.14);
-  --seal: #c8323f;
-  --display: "Young Serif", Georgia, "Times New Roman", serif;
-  --sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --paper: #eef0eb;        /* hladen, rahlo zelenkast papir */
+  --sheet: #fbfcfa;        /* list, na katerem je podpis */
+  --ink: #1a231f;          /* grafitno-zeleno črnilo */
+  --graphite: #56625b;     /* sekundarno besedilo */
+  --rule: #c9d0c8;         /* tanke črte */
+  --proof: #2546c8;        /* korekturni svinčnik: opombe, povezave */
+  --mark: #f3e35a;         /* marker: podatki iz imenika */
+  --mark-ink: #1a231f;
+  --seal: #b3262f;         /* pečat znamke */
+  --ok: #1f6b45;
+  --warn: #8a5300;
+  --display: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --text: "Newsreader", Georgia, "Times New Roman", serif;
+  --code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0a121c; --surface: #111b27; --surface-2: #182433; --ink: #e8edf3; --muted: #9aa8b8;
-    --line: #243244; --accent: #e5636f; --accent-ink: #14090b; --accent-soft: #3a1d22;
-    --code-bg: #060d16; --code-ink: #cfdcea; --good: #4fc58a; --night: #050c14; --night-2: #0d1b2c; color-scheme: dark;
+    --paper: #121815; --sheet: #19211d; --ink: #e6ebe4; --graphite: #a2aca5; --rule: #2e3833;
+    --proof: #93a9ff; --mark: #c9b736; --mark-ink: #141a17; --seal: #e0636c; --ok: #6fcf9a; --warn: #e2b45c; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0a121c; --surface: #111b27; --surface-2: #182433; --ink: #e8edf3; --muted: #9aa8b8;
-  --line: #243244; --accent: #e5636f; --accent-ink: #14090b; --accent-soft: #3a1d22;
-  --code-bg: #060d16; --code-ink: #cfdcea; --good: #4fc58a; --night: #050c14; --night-2: #0d1b2c; color-scheme: dark;
+  --paper: #121815; --sheet: #19211d; --ink: #e6ebe4; --graphite: #a2aca5; --rule: #2e3833;
+  --proof: #93a9ff; --mark: #c9b736; --mark-ink: #141a17; --seal: #e0636c; --ok: #6fcf9a; --warn: #e2b45c; color-scheme: dark;
 }
+
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 16px; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--sans); padding-inline: 20px; padding-block: 0; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
-.wrap { max-width: 1120px; margin-inline: auto; }
-h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.1; text-wrap: balance; margin: 0; letter-spacing: -0.012em; }
-h1 { font-size: clamp(2.3rem, 4.9vw, 3.7rem); }
-h2 { font-size: clamp(1.8rem, 3.8vw, 2.7rem); }
-h3 { font-size: 1.12rem; font-family: var(--sans); font-weight: 650; letter-spacing: 0; line-height: 1.3; }
+html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 400 1.125rem/1.6 var(--text); font-optical-sizing: auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+  overflow-x: hidden; -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1160px; margin-inline: auto; }
+h1, h2, h3 { font-family: var(--display); color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-weight: 600; font-size: clamp(2.6rem, 6.2vw, 4.9rem); line-height: 0.98; letter-spacing: -0.035em; }
+h2 { font-weight: 600; font-size: clamp(1.9rem, 3.6vw, 2.9rem); line-height: 1.04; letter-spacing: -0.028em; }
+h3 { font-weight: 600; font-size: 1.18rem; line-height: 1.25; letter-spacing: -0.01em; }
 p { margin: 0; }
-a { color: inherit; }
-:focus-visible { outline: 3px solid var(--seal); outline-offset: 3px; border-radius: 6px; }
-.lead { font-size: 1.15rem; color: var(--muted); max-width: 58ch; }
-section { padding-block: clamp(48px, 7vw, 88px); }
-.sec-head p { color: var(--muted); font-size: 1.1rem; }
-.sec-head { display: flex; flex-direction: column; gap: 14px; margin-bottom: 44px; max-width: 62ch; }
-.sec-head .eyebrow { display: none; }
-.eyebrow { font: 600 0.9rem/1.2 var(--sans); color: var(--accent); }
-.beta-badge { display: inline-flex; align-self: flex-start; width: fit-content; align-items: center; gap: 6px; padding: 4px 10px; margin-bottom: 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); font: 600 0.78rem/1.2 var(--sans); letter-spacing: .04em; text-transform: uppercase; }
-.beta-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.hero .beta-badge { color: #ff9aa4; border-color: rgba(255, 154, 164, .45); background: rgba(255, 154, 164, .1); }
-
-/* Gumbi */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 22px; border-radius: 10px; font: 650 0.98rem var(--sans); text-decoration: none; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; transition: transform .15s, box-shadow .15s, background-color .15s; }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.btn.small { padding: 8px 14px; font-size: 0.9rem; border-radius: 8px; }
-.btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(15, 27, 43, 0.18); }
-.btn:active { transform: none; box-shadow: none; }
+a { color: var(--proof); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--proof); outline-offset: 3px; }
 .hidden { display: none !important; }
-.fine { font-size: 0.88rem; color: var(--muted); }
+.fine { font-size: 0.95rem; color: var(--graphite); }
+.lead { font-size: 1.25rem; line-height: 1.5; color: var(--graphite); max-width: 56ch; }
 
-/* Vrh: nočna ploskev čez celotno širino, z vzorcem kot na tiskanih vrednostnicah */
-.top { position: relative; isolation: isolate; color: var(--night-ink); padding-bottom: clamp(40px, 7vw, 88px); }
-.top::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%);
-  background:
-    repeating-radial-gradient(circle at 82% 46%, transparent 0 13px, rgba(255, 255, 255, 0.04) 13px 14px),
-    radial-gradient(900px 520px at 78% 40%, var(--night-2), transparent 70%),
-    var(--night); }
-.nav { display: flex; align-items: center; gap: 20px; padding-block: 18px; flex-wrap: wrap; }
-.brand { display: flex; align-items: center; gap: 10px; font: 400 1.4rem var(--display); text-decoration: none; }
+/* Marker: vse, kar pride iz imenika, je označeno enako — tudi v prikazu in kodi. */
+.hl { background: linear-gradient(transparent 18%, var(--mark) 18%, var(--mark) 88%, transparent 88%) no-repeat 0 0 / 100% 100%; color: var(--mark-ink); padding-inline: 0.12em; margin-inline: -0.12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+/* Opomba ob robu: ležeči tisk, korekturni svinčnik */
+.note { font-style: italic; color: var(--proof); }
+sup.ref { font: 600 0.62em var(--display); color: var(--proof); margin-left: 0.15em; vertical-align: super; }
+
+/* Gumbi: pravokotni, črnilo na papirju */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 22px; border-radius: 3px; font: 600 1rem/1 var(--display); letter-spacing: -0.005em; text-decoration: none; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; transition: background-color .15s, color .15s; }
+.btn:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.btn.primary { background: var(--ink); color: var(--paper); }
+.btn.primary:hover { background: color-mix(in srgb, var(--ink) 86%, var(--proof)); }
+.btn.small { padding: 10px 14px; font-size: 0.92rem; }
+.cta-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+/* Navigacija */
+.nav { display: flex; align-items: center; gap: 28px; padding-block: 22px; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+.brand { display: flex; align-items: center; gap: 10px; font: 600 1.3rem var(--display); letter-spacing: -0.02em; text-decoration: none; color: var(--ink); }
 .nav-links { display: flex; gap: 22px; margin-left: auto; flex-wrap: wrap; }
-.nav-links a { text-decoration: none; color: var(--night-muted); font-weight: 500; font-size: 0.95rem; transition: color .15s; }
-.nav-links a:hover { color: var(--night-ink); }
-.tools { display: flex; gap: 8px; align-items: center; }
-.seg { display: inline-flex; border: 1.5px solid var(--night-line); border-radius: 8px; overflow: hidden; }
-.seg a, .seg button { text-decoration: none; background: transparent; color: var(--night-muted); border: 0; padding: 6px 10px; font: 600 0.82rem var(--sans); cursor: pointer; }
-.seg [aria-pressed="true"], .seg [aria-current="true"] { background: var(--night-ink); color: var(--night); }
-.top .btn.small { border-color: var(--night-line); color: var(--night-ink); }
-.top .btn.small:hover { background: rgba(255, 255, 255, 0.08); box-shadow: none; }
+.nav-links a { text-decoration: none; color: var(--graphite); font: 500 0.98rem var(--display); }
+.nav-links a:hover { color: var(--ink); text-decoration: underline; }
+.tools { display: flex; gap: 10px; align-items: center; }
+.seg { display: inline-flex; gap: 2px; font: 600 0.88rem var(--display); }
+.seg a { text-decoration: none; color: var(--graphite); padding: 6px 8px; border-bottom: 2px solid transparent; }
+.seg [aria-current="true"], .seg [aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
 
-/* Hero */
-.hero { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.2fr); gap: clamp(32px, 5vw, 72px); align-items: center; padding-top: clamp(28px, 6vw, 72px); }
+/* Vrh: naslov levo, list s podpisom desno, opombe ob robu */
+.hero { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr); gap: clamp(36px, 6vw, 88px); padding-block: clamp(40px, 7vw, 96px) clamp(48px, 7vw, 96px); align-items: start; }
 .hero-copy { display: flex; flex-direction: column; gap: 26px; }
-.hero h1 { color: var(--night-ink); }
-.hero .eyebrow { display: inline-flex; align-items: center; gap: 10px; color: var(--night-muted); font-weight: 500; }
-.hero .eyebrow::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--seal); box-shadow: 0 0 0 4px rgba(200, 50, 63, 0.25); }
-.hero .lead { color: var(--night-muted); }
-.hero .fine { color: var(--night-muted); }
-.cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
-#namestitev .btn.primary { background: var(--accent); }
-.hero .btn { border-color: var(--night-line); color: var(--night-ink); }
-.hero .btn.primary { background: var(--seal); border-color: var(--seal); color: #fff; }
-.hero .btn:hover { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
+.stamp-beta { align-self: flex-start; font: 600 0.95rem var(--display); color: var(--seal); border: 2px solid var(--seal); padding: 5px 12px 4px; transform: rotate(-2.5deg); letter-spacing: 0.01em; }
 
-/* Živi prikaz: sprememba v imeniku preoblikuje podpis */
-.stage { display: grid; grid-template-columns: minmax(0, 0.72fr) 48px minmax(0, 1.3fr); align-items: center; min-width: 0; }
-.dir { background: rgba(255, 255, 255, 0.06); border: 1px solid var(--night-line); border-radius: 14px; padding: 16px; display: grid; gap: 12px; backdrop-filter: blur(6px); }
-.dir-head { display: flex; align-items: center; gap: 8px; font: 600 0.84rem var(--sans); color: var(--night-muted); }
-.dir-head i { width: 8px; height: 8px; border-radius: 50%; background: #4fc58a; box-shadow: 0 0 0 3px rgba(79, 197, 138, 0.2); }
-.dir dl { margin: 0; display: grid; gap: 2px; font-size: 0.9rem; }
-.dir dt { color: var(--night-muted); font-size: 0.78rem; margin-top: 8px; }
-.dir dd { margin: 0; font-weight: 600; color: var(--night-ink); }
-.chips { display: grid; gap: 6px; margin-top: 4px; }
-.chip { text-align: left; font: 600 0.84rem var(--sans); color: var(--night-ink); background: transparent; border: 1.5px solid var(--night-line); border-radius: 8px; padding: 7px 10px; cursor: pointer; transition: background-color .15s, border-color .15s; }
-.chip:hover { background: rgba(255, 255, 255, 0.08); }
-.chip[aria-pressed="true"] { border-color: var(--seal); background: rgba(200, 50, 63, 0.18); }
-.hint { font-size: 0.78rem; color: var(--night-muted); }
-.link { width: 48px; height: 24px; display: block; justify-self: center; overflow: visible; }
-.link path { stroke: var(--night-muted); stroke-width: 2; fill: none; stroke-dasharray: 5 6; animation: flow 1.4s linear infinite; }
-.link polygon { fill: var(--night-muted); }
-@keyframes flow { to { stroke-dashoffset: -22; } }
-
-.mailwin { background: #fff; color: #172235; border-radius: 14px; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.08); overflow: hidden; min-width: 0; }
-.mailwin .mail-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; background: #eef1f5; border-bottom: 1px solid #dde3ea; font: 600 0.8rem var(--sans); color: #53627a; }
-.mailwin .mail-bar i { width: 9px; height: 9px; border-radius: 50%; background: #c9d1db; }
-.mailwin .mail-bar span { margin-left: 8px; }
-.mail-body { padding: 16px 18px 18px; display: grid; gap: 12px; }
-.mail-meta { display: grid; gap: 7px; font-size: 0.8rem; color: #6b7a90; }
-.mail-meta div { display: flex; gap: 8px; align-items: center; }
-.mail-meta b { font-weight: 600; width: 54px; flex: none; }
-.bar { height: 8px; border-radius: 4px; background: #e3e8ee; }
-.lines { display: grid; gap: 8px; margin-block: 4px 6px; }
-.sig { border-top: 1px solid #e3e8ee; padding-top: 14px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; position: relative; }
-.seal { width: 56px; height: 56px; flex: none; }
-.sig .who { font: 700 1.02rem var(--sans); }
-.sig .role { color: #53627a; font-size: 0.9rem; }
-.sig .role .t { background: linear-gradient(transparent 62%, rgba(200, 50, 63, 0.2) 62%) no-repeat 0 0 / 0 100%; }
-.sig .role.flash .t { animation: sweep 1.1s ease-out forwards; }
+.proof { display: grid; grid-template-columns: minmax(0, 1fr) 140px; gap: 0 18px; align-items: start; }
+.sheet { background: var(--sheet); border: 1px solid var(--rule); box-shadow: 6px 6px 0 color-mix(in srgb, var(--rule) 70%, transparent); padding: clamp(22px, 3vw, 34px); min-width: 0; color: var(--ink); }
+.letter { font: 400 1.1rem/1.6 var(--text); color: var(--graphite); }
+.letter .greet { margin-top: 14px; color: var(--ink); }
+.sig { margin-top: 20px; padding-top: 22px; border-top: 1px dashed var(--rule); display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; position: relative; font: 400 1.08rem/1.55 var(--display); color: var(--ink); }
+.sig .seal { width: 72px; height: 72px; }
+.sig .who { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spacing: -0.02em; margin-bottom: 2px; }
+.sig .role { color: var(--graphite); }
+.sig .line { margin-top: 6px; overflow-wrap: anywhere; }
+.sig .hl { background-size: 0% 100%; animation: sweep .7s cubic-bezier(.3,.7,.2,1) forwards; }
+.sig .hl.d1 { animation-delay: .5s; } .sig .hl.d2 { animation-delay: .9s; } .sig .hl.d3 { animation-delay: 1.3s; } .sig .hl.d4 { animation-delay: 1.7s; }
+.sig .role.flash .hl { animation: resweep .8s cubic-bezier(.3,.7,.2,1) forwards; }
 @keyframes sweep { to { background-size: 100% 100%; } }
-.sig .line { font-size: 0.82rem; margin-top: 6px; overflow-wrap: anywhere; color: #172235; }
-.sig .stamp { transform-origin: center; }
-.sig.restamp .stamp { animation: settle 0.6s cubic-bezier(.2, .9, .3, 1.25) both; }
-@keyframes settle { from { transform: scale(1.7) rotate(-16deg); opacity: 0; } to { transform: none; opacity: 1; } }
-.banner { margin-top: 2px; padding: 9px 12px; border-radius: 8px; background: #f7e5e7; font-size: 0.8rem; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; color: #172235; }
-.banner b { color: #b02a37; }
-.synced { position: absolute; right: 0; top: -11px; font: 600 0.74rem var(--sans); color: #1d7a4d; background: #e4f4ec; border-radius: 999px; padding: 3px 10px; opacity: 0; transform: translateY(4px); transition: opacity .25s, transform .25s; }
-.sig.restamp .synced { opacity: 1; transform: none; }
-.demo-note { grid-column: 1 / -1; margin-top: 14px; font-size: 0.8rem; color: var(--night-muted); }
-@media (prefers-reduced-motion: reduce) { .sig.restamp .stamp, .sig .role.flash .t, .link path { animation: none; } .sig .role.flash .t { background-size: 100% 100%; } html { scroll-behavior: auto; } .btn { transition: none; } }
+@keyframes resweep { 0% { background-size: 0% 100%; } 100% { background-size: 100% 100%; } }
+.banner { margin-top: 16px; padding: 10px 12px; border-left: 3px solid var(--seal); background: color-mix(in srgb, var(--seal) 8%, var(--sheet)); font: 500 0.9rem var(--display); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.banner b { font-weight: 600; color: var(--seal); }
+.synced { position: absolute; right: 0; top: -12px; font: italic 500 0.9rem var(--text); color: var(--ok); background: var(--sheet); padding-inline: 6px; opacity: 0; transition: opacity .25s; }
+.sig.restamp .synced { opacity: 1; }
+.notes { list-style: none; margin: 0; padding: 30px 0 0; display: grid; gap: 22px; counter-reset: n; }
+.notes li { font: italic 400 0.98rem/1.35 var(--text); color: var(--proof); padding-left: 12px; border-left: 1px solid color-mix(in srgb, var(--proof) 45%, transparent); }
+.notes b { font: 600 0.78rem var(--display); font-style: normal; margin-right: 4px; }
+.dirbox { grid-column: 1 / -1; margin-top: 26px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; font: 500 0.95rem var(--display); }
+.dirbox .hint { color: var(--graphite); }
+.dirbox dd, .dirbox dl, .dirbox dt { display: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font: 500 0.95rem var(--display); color: var(--ink); background: transparent; border: 1px solid var(--rule); border-radius: 3px; padding: 7px 11px; cursor: pointer; }
+.chip:hover { border-color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--mark); border-color: var(--mark); color: var(--mark-ink); }
+.demo-note { grid-column: 1 / -1; margin-top: 12px; font-size: 0.9rem; color: var(--graphite); }
+@media (prefers-reduced-motion: reduce) { .sig .hl, .sig .role.flash .hl { animation: none; background-size: 100% 100%; } html { scroll-behavior: auto; } .btn { transition: none; } }
 
+/* Razdelki */
+main > section, .problems { border-top: 1px solid var(--rule); }
+section { padding-block: clamp(56px, 8vw, 104px); }
+.sec-head { display: grid; gap: 16px; margin-bottom: clamp(32px, 4vw, 52px); max-width: 66ch; }
+.sec-head p { color: var(--graphite); font-size: 1.2rem; line-height: 1.5; }
 
-/* Portal: nočni pas s pravimi posnetki zaslona */
-.band { position: relative; isolation: isolate; color: var(--night-ink); }
-.band::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%);
-  background: repeating-radial-gradient(circle at 12% 0%, transparent 0 13px, rgba(255, 255, 255, 0.04) 13px 14px), radial-gradient(800px 420px at 15% 0%, var(--night-2), transparent 70%), var(--night); }
-.band .sec-head p { color: var(--night-muted); }
-.tabs { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--night-line); border-radius: 12px; margin-bottom: 20px; background: rgba(255, 255, 255, 0.04); }
-.tabs button { font: 600 0.92rem var(--sans); color: var(--night-muted); background: transparent; border: 0; border-radius: 9px; padding: 9px 16px; cursor: pointer; transition: background-color .15s, color .15s; }
-.tabs button:hover { color: var(--night-ink); }
-.tabs button[aria-selected="true"] { background: var(--night-ink); color: var(--night); }
-.frame { background: #0d1a28; border: 1px solid var(--night-line); border-radius: 18px; overflow: hidden; box-shadow: 0 40px 90px rgba(0, 0, 0, 0.5); }
-.frame-bar { display: flex; align-items: center; gap: 7px; padding: 11px 16px; background: rgba(255, 255, 255, 0.05); border-bottom: 1px solid var(--night-line); }
-.frame-bar i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, 0.2); }
-.frame-bar span { margin-left: 10px; font: 500 0.78rem var(--sans); color: var(--night-muted); background: rgba(255, 255, 255, 0.06); border-radius: 6px; padding: 3px 12px; }
+/* Težave: trije stavki, ki jih pozna vsak skrbnik */
+.problems { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); padding-block: clamp(40px, 6vw, 72px); }
+.problems > div { display: grid; gap: 10px; align-content: start; }
+.problems h3 { font-size: 1.45rem; }
+.problems p { color: var(--graphite); }
+
+/* Ena sprememba, vsi podpisi */
+.fleet { display: grid; gap: 20px; }
+.fleet-ctl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.fleet-ctl .tg { font: 500 0.98rem var(--display); color: var(--ink); background: transparent; border: 1px solid var(--rule); border-radius: 3px; padding: 10px 14px; cursor: pointer; }
+.fleet-ctl .tg:hover { border-color: var(--ink); }
+.fleet-ctl .tg[aria-pressed="true"] { background: var(--mark); border-color: var(--mark); color: var(--mark-ink); }
+.fleet-ctl .rs { font: 500 0.95rem var(--display); color: var(--proof); background: transparent; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; padding: 8px; }
+.fleet-ctl .modes { margin-left: auto; display: inline-flex; gap: 0; border: 1px solid var(--ink); border-radius: 3px; overflow: hidden; }
+.fleet-ctl .modes button { font: 600 0.92rem var(--display); color: var(--ink); background: transparent; border: 0; padding: 9px 14px; cursor: pointer; }
+.fleet-ctl .modes button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.fleet-grid { --fc: #b3262f; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--rule); border-left: 1px solid var(--rule); }
+.fc { position: relative; background: var(--sheet); border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 14px; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-content: start; min-height: 116px; font: 400 0.84rem/1.4 var(--display); }
+.fc b { font-size: 0.92rem; font-weight: 600; }
+.fc .t { color: var(--graphite); }
+.fc .a { display: block; margin-top: 2px; overflow-wrap: anywhere; }
+.fc svg { width: 26px; height: 26px; }
+.fc .seal-bg { fill: var(--fc); transition: fill .4s; }
+.fc .ban[hidden] { display: none; }
+.fc .ban { display: block; margin-top: 6px; padding: 2px 6px; border-left: 2px solid var(--fc); background: color-mix(in srgb, var(--fc) 10%, var(--sheet)); font-weight: 500; }
+.fc .flag { display: none; position: absolute; right: 10px; top: 10px; font: italic 500 0.82rem var(--text); color: var(--warn); }
+.fc.stale { background: repeating-linear-gradient(-45deg, transparent 0 7px, color-mix(in srgb, var(--warn) 9%, transparent) 7px 8px), var(--sheet); }
+.fc.stale .flag { display: block; }
+.fc.stale .a, .fc.stale .t { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--warn) 70%, transparent); }
+.fc.pulse { animation: markflash 1s ease-out both; }
+@keyframes markflash { 0% { background: var(--mark); } 100% { background: var(--sheet); } }
+.fleet-status { min-height: 1.6em; font: italic 500 1.05rem var(--text); }
+.fleet-status.warn { color: var(--warn); }
+.fleet-status.ok { color: var(--ok); }
+@media (max-width: 900px) { .fleet-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .fleet-ctl .modes { margin-left: 0; } }
+@media (max-width: 640px) { .fleet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fc { min-height: 132px; } }
+@media (prefers-reduced-motion: reduce) { .fc.pulse { animation: none; } }
+
+/* Kako deluje: zaporedje treh korakov, pod njimi pot podatkov */
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; counter-reset: s; border-top: 2px solid var(--ink); }
+.steps > div { padding: 22px 24px 0 0; display: grid; gap: 10px; align-content: start; }
+.steps > div + div { padding-left: 24px; border-left: 1px solid var(--rule); }
+.steps h3 { font-size: 1.45rem; }
+.steps p { color: var(--graphite); }
+.route { margin-top: 44px; display: grid; grid-template-columns: 1fr auto 1.2fr auto 1fr; align-items: center; gap: 16px; font: 500 1rem/1.4 var(--display); }
+.route div { display: grid; gap: 4px; }
+.route b { font-size: 1.15rem; font-weight: 600; }
+.route span { color: var(--graphite); font-size: 0.95rem; }
+.route .core { padding: 16px 18px; background: var(--ink); color: var(--paper); }
+.route .core span { color: color-mix(in srgb, var(--paper) 72%, transparent); }
+.route i { width: clamp(28px, 6vw, 72px); height: 1px; background: var(--ink); position: relative; }
+.route i::after { content: ""; position: absolute; right: -1px; top: -4px; border: 4.5px solid transparent; border-left: 7px solid var(--ink); border-right: 0; }
+
+/* Portal: posnetki brez lažnih oken */
+.tabs { display: flex; gap: 26px; margin-bottom: 20px; border-bottom: 1px solid var(--rule); }
+.tabs button { font: 600 1.02rem var(--display); color: var(--graphite); background: transparent; border: 0; padding: 0 0 12px; margin-bottom: -1px; cursor: pointer; border-bottom: 2px solid transparent; }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.frame { border: 1px solid var(--rule); background: var(--sheet); box-shadow: 8px 8px 0 color-mix(in srgb, var(--rule) 70%, transparent); }
 .frame figure { margin: 0; }
 .frame figure[hidden] { display: none; }
 .frame img { display: block; width: 100%; height: auto; }
-.frame figure:not([hidden]) img { animation: fadein .35s ease-out; }
-@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
-.shot-cap { margin-top: 18px; color: var(--night-muted); max-width: 70ch; min-height: 3em; }
-.shot-cap[hidden], .shot-cap-wrap [hidden] { display: none; }
-@media (prefers-reduced-motion: reduce) { .frame figure:not([hidden]) img { animation: none; } .tabs button { transition: none; } }
-@media (max-width: 520px) { .tabs { display: flex; } .tabs button { flex: 1; padding-inline: 8px; } }
+.shot-cap { margin-top: 18px; color: var(--graphite); max-width: 70ch; min-height: 3em; font-style: italic; }
+.shot-cap[hidden] { display: none; }
 
+/* Funkcije: seznam izrazov, brez ikon */
+.features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(32px, 5vw, 72px); }
+.feat { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 16px; padding-block: 20px; border-top: 1px solid var(--rule); }
+.feat h3 { font-size: 1.08rem; }
+.feat p { color: var(--graphite); font-size: 1.02rem; }
 
-/* Preizkus: ena sprememba, vsi podpisi */
-.fleet { display: grid; gap: 18px; }
-.fleet-ctl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.fleet-ctl .tg { font: 650 0.92rem var(--sans); color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 16px; cursor: pointer; transition: border-color .15s, background-color .15s, transform .15s; }
-.fleet-ctl .tg:hover { border-color: var(--ink); transform: translateY(-1px); }
-.fleet-ctl .tg[aria-pressed="true"] { background: var(--night); border-color: var(--night); color: var(--night-ink); }
-.fleet-ctl .rs { font: 600 0.88rem var(--sans); color: var(--muted); background: transparent; border: 0; cursor: pointer; text-decoration: underline; padding: 8px; }
-.fleet-ctl .modes { margin-left: auto; display: inline-flex; padding: 4px; gap: 4px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); }
-.fleet-ctl .modes button { font: 650 0.88rem var(--sans); color: var(--muted); background: transparent; border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
-.fleet-ctl .modes button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
-.fleet-grid { --fc: #b02a37; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.fc { position: relative; background: #fff; color: #172235; border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px 12px 12px; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; align-content: start; min-height: 112px; font-size: 0.78rem; line-height: 1.4; transition: border-color .3s, box-shadow .3s; }
-.fc b { font-size: 0.86rem; }
-.fc .t { color: #53627a; }
-.fc .a { display: block; margin-top: 2px; overflow-wrap: anywhere; }
-.fc svg { width: 30px; height: 30px; }
-.fc .seal-bg { fill: var(--fc); transition: fill .4s; }
-.fc .ban[hidden] { display: none; }
-.fc .ban { display: block; margin-top: 6px; padding: 3px 8px; border-radius: 6px; background: color-mix(in srgb, var(--fc) 14%, #fff); color: #172235; font-weight: 600; }
-.fc .flag { display: none; position: absolute; right: 8px; top: 8px; font: 700 0.68rem var(--sans); color: #8a5a00; background: #fff1d6; border-radius: 999px; padding: 2px 8px; }
-.fc.stale { border: 1.5px dashed #d9a441; background: #fffdf8; }
-.fc.stale .flag { display: block; }
-.fc.pulse { animation: ring 1s ease-out both; }
-.fc.pulse svg { animation: settle 0.55s cubic-bezier(.2, .9, .3, 1.25) both; transform-origin: center; }
-@keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(29, 122, 77, 0.55); border-color: #1d7a4d; } 100% { box-shadow: 0 0 0 14px rgba(29, 122, 77, 0); } }
-.fleet-status { min-height: 1.6em; font-weight: 600; }
-.fleet-status.warn { color: #8a5a00; }
-.fleet-status.ok { color: var(--good); }
-@media (max-width: 880px) { .fleet-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .fleet-ctl .modes { margin-left: 0; } }
-@media (max-width: 640px) { .fleet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fc { min-height: 128px; } }
-@media (prefers-reduced-motion: reduce) { .fc.pulse, .fc.pulse svg { animation: none; } .fleet-ctl .tg { transition: none; } }
-
-/* Google Workspace */
-.gw-flow { display: grid; grid-template-columns: 1fr 32px 1fr 32px 1fr; align-items: stretch; gap: 8px; margin-bottom: 36px; }
-.gw-flow div { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; display: grid; gap: 4px; align-content: center; }
-.gw-flow div b { font: 400 1.25rem var(--display); }
-.gw-flow div span { color: var(--muted); font-size: 0.92rem; }
-.gw-flow .core { background: var(--night); border-color: var(--night); color: var(--night-ink); }
-.gw-flow .core span { color: var(--night-muted); }
-.gw-flow i { align-self: center; height: 2px; background: repeating-linear-gradient(90deg, var(--accent) 0 5px, transparent 5px 11px); }
-@media (max-width: 880px) { .gw-flow { grid-template-columns: 1fr; } .gw-flow i { width: 2px; height: 24px; justify-self: center; background: repeating-linear-gradient(180deg, var(--accent) 0 5px, transparent 5px 11px); } }
-
-/* Težave */
-.problems { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; padding-block: clamp(48px, 8vw, 96px) 0; }
-.problems > div { display: flex; flex-direction: column; gap: 12px; }
-.problems h3 { font: 400 1.55rem/1.15 var(--display); }
-.problems p { color: var(--muted); }
-.problems > div::before { content: ""; width: 36px; height: 3px; border-radius: 2px; background: var(--accent); }
-
-/* Kako deluje */
-.flow-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
-.flow { display: block; min-width: 760px; width: 100%; height: auto; }
-.flow .box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.5; }
-.flow .core { fill: var(--night); }
-.flow .t { fill: var(--ink); font: 600 15px var(--sans); }
-.flow .s { fill: var(--muted); font: 400 12.5px var(--sans); }
-.flow .t-core { fill: #f2f5f9; font: 600 16px var(--sans); }
-.flow .s-core { fill: #f2f5f9; opacity: 0.8; font: 400 12.5px var(--sans); }
-.flow .arrow { stroke: var(--accent); stroke-width: 2; fill: none; stroke-dasharray: 5 6; animation: flow 1.4s linear infinite; }
-.flow .head { fill: var(--accent); }
-.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 36px; counter-reset: s; }
-.steps > div { display: flex; flex-direction: column; gap: 8px; }
-.steps h3 { font: 400 1.35rem/1.2 var(--display); }
-.steps p { color: var(--muted); }
-
-/* Funkcije */
-.features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; }
-.feat { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 16px; padding-block: 24px; border-top: 1px solid var(--line); }
-.feat > svg { width: 52px; height: 52px; padding: 11px; border-radius: 14px; background: var(--accent-soft); stroke: var(--accent); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.feat p { color: var(--muted); margin-top: 4px; }
-
-/* Predloga s kodo */
-.code-block { background: var(--code-bg); color: var(--code-ink); border-radius: 16px; padding: 22px 24px; font: 400 0.88rem/1.75 var(--mono); overflow-x: auto; white-space: pre; border: 1px solid var(--line); box-shadow: 0 24px 50px rgba(11, 22, 36, 0.25); }
-.code-block .k { color: #f19aa3; }
-.code-block .v { color: #9fd3ff; }
-.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 64px); align-items: start; margin-top: clamp(56px, 7vw, 88px); }
+.split h2 { margin-bottom: 14px; }
+.code-block { background: var(--sheet); color: var(--ink); border: 1px solid var(--rule); padding: 22px 24px; font: 400 0.92rem/1.9 var(--code); overflow-x: auto; white-space: pre; }
+.code-block .k { color: var(--graphite); }
+.code-block .v { background: var(--mark); color: var(--mark-ink); padding-inline: 2px; }
 
 /* Dostava */
-.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.table-wrap { overflow-x: auto; border-top: 2px solid var(--ink); }
 table { border-collapse: collapse; width: 100%; min-width: 640px; }
-th, td { text-align: left; padding: 16px 20px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 0.96rem; }
-th { font: 600 0.84rem var(--sans); color: var(--muted); background: var(--surface-2); }
-tr:last-child td { border-bottom: 0; }
-td:first-child { font-weight: 650; white-space: nowrap; }
+th, td { text-align: left; padding: 16px 18px 16px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 600 0.92rem var(--display); color: var(--graphite); }
+td { font-size: 1.02rem; }
+td:first-child { font: 600 1rem var(--display); white-space: nowrap; }
+
+/* Google Workspace */
+.gw-flow { display: grid; grid-template-columns: 1fr auto 1.1fr auto 1fr; align-items: center; gap: 16px; margin-bottom: 40px; font-family: var(--display); }
+.gw-flow div { display: grid; gap: 4px; }
+.gw-flow div b { font-weight: 600; font-size: 1.15rem; }
+.gw-flow div span { color: var(--graphite); font-size: 0.95rem; }
+.gw-flow .core { padding: 16px 18px; background: var(--ink); color: var(--paper); }
+.gw-flow .core span { color: color-mix(in srgb, var(--paper) 72%, transparent); }
+.gw-flow i { width: clamp(28px, 6vw, 72px); height: 1px; background: var(--ink); position: relative; }
+.gw-flow i::after { content: ""; position: absolute; right: -1px; top: -4px; border: 4.5px solid transparent; border-left: 7px solid var(--ink); border-right: 0; }
+.sec-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px clamp(24px, 4vw, 48px); }
+.sec-grid .panel { display: grid; gap: 8px; align-content: start; }
+.sec-grid .panel p { color: var(--graphite); font-size: 1.02rem; }
 
 /* Namestitev */
-.host-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-.host-grid .panel { border-radius: 20px; padding: 32px; border: 1px solid var(--line); background: var(--surface); }
-.host-grid .panel:first-child { background: var(--night); border-color: var(--night); color: var(--night-ink); }
-.host-grid .panel:first-child p { color: var(--night-muted); }
-.host-grid h3 { font: 400 1.6rem/1.15 var(--display); }
-.host-grid .panel p { color: var(--muted); margin-top: 10px; }
-
-/* Varnost */
-.sec-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 32px; }
-.sec-grid .panel p { color: var(--muted); margin-top: 8px; font-size: 0.96rem; }
-.sec-grid .panel { border-top: 3px solid var(--ink); padding-top: 16px; }
-.comm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
-.comm-card { display: flex; flex-direction: column; gap: 8px; padding: 26px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); text-decoration: none; color: var(--ink); transition: transform .15s, border-color .15s; }
-.comm-card:hover { transform: translateY(-2px); border-color: var(--seal); }
-.comm-card h3 { margin: 0; }
-.comm-card p { margin: 0; color: var(--muted); font-size: 0.96rem; }
-.comm-card span { margin-top: auto; padding-top: 8px; font-weight: 650; color: var(--seal); }
-@media (prefers-reduced-motion: reduce) { .comm-card { transition: none; } }
+.host-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; border: 1px solid var(--rule); background: var(--sheet); }
+.host-grid .panel { padding: clamp(24px, 3vw, 36px); display: grid; gap: 12px; align-content: start; }
+.host-grid .panel + .panel { border-left: 1px solid var(--rule); }
+.host-grid h3 { font-size: 1.5rem; }
+.host-grid .panel p { color: var(--graphite); }
+.host-grid .btn { justify-self: start; margin-top: 6px; }
 
 /* Cenik */
-.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
-.plan { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.plan.featured { background: var(--night); border-color: var(--night); color: var(--night-ink); position: relative; overflow: hidden; }
-.plan.featured::after { content: ""; position: absolute; right: -60px; top: -60px; width: 200px; height: 200px; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 9px, rgba(255, 255, 255, 0.07) 9px 10px); pointer-events: none; }
-.plan h3 { font: 650 1.1rem var(--sans); }
-.plan .price { font: 400 2.8rem/1 var(--display); letter-spacing: -0.01em; }
-.plan .price small { font: 500 0.95rem var(--sans); color: var(--muted); letter-spacing: 0; }
-.plan.featured .price small, .plan.featured ul { color: var(--night-muted); }
-.plan .price:not(:has(small)) { font-size: 1.6rem; padding-block: 8px; }
-.plan ul { align-content: start; list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; color: var(--muted); font-size: 0.96rem; flex: 1; }
-.plan li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; }
-.plan li::before { content: ""; width: 9px; height: 9px; margin-top: 8px; border-radius: 50%; background: var(--accent); }
-.plan.featured li::before { background: var(--seal); }
-.plan .btn { align-self: stretch; }
-.plan.featured .btn { background: var(--seal); border-color: var(--seal); color: #fff; }
-.price-note { margin-top: 20px; color: var(--muted); font-size: 0.92rem; max-width: 72ch; }
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; align-items: stretch; border: 1px solid var(--rule); background: var(--sheet); }
+.plan { padding: clamp(22px, 3vw, 32px); display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.plan + .plan { border-left: 1px solid var(--rule); }
+.plan.featured { background: var(--mark); color: var(--mark-ink); }
+.plan.featured ul, .plan.featured .price small { color: color-mix(in srgb, var(--mark-ink) 75%, transparent); }
+.plan h3 { font-size: 1.15rem; color: inherit; }
+.plan .price { font: 600 3.4rem/1 var(--display); letter-spacing: -0.04em; }
+.plan .price small { font: 500 1rem var(--display); color: var(--graphite); letter-spacing: 0; }
+.plan .price:not(:has(small)) { font-size: 1.9rem; padding-block: 12px; letter-spacing: -0.02em; }
+.plan ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; align-content: start; color: var(--graphite); font-size: 1.02rem; flex: 1; }
+.plan li { padding-left: 16px; position: relative; }
+.plan li::before { content: "–"; position: absolute; left: 0; }
+.plan .btn { align-self: flex-start; }
+.plan.featured .btn { border-color: var(--mark-ink); color: var(--mark-ink); }
+.plan.featured .btn.primary { background: var(--mark-ink); color: var(--mark); }
+.price-note { margin-top: 18px; color: var(--graphite); font-size: 1rem; max-width: 72ch; }
+
+/* O avtorju: pismo, podpisano */
+.about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
+.about h2 { margin-bottom: 18px; }
+.about .letterbody p { font-size: 1.2rem; line-height: 1.6; }
+.about .signoff { margin-top: 22px; font: italic 400 1.6rem var(--text); color: var(--ink); }
+.about .signoff small { display: block; font: 500 0.95rem var(--display); font-style: normal; color: var(--graphite); margin-top: 2px; }
+.about ul { margin: 0 0 22px; padding: 0; list-style: none; display: grid; gap: 0; border-top: 1px solid var(--rule); }
+.about li { padding: 12px 0; border-bottom: 1px solid var(--rule); font-size: 1.02rem; }
+.about .fine { margin-top: 12px; }
 
 /* Pilot */
-.pilot { position: relative; overflow: hidden; background: var(--night); color: var(--night-ink); border-radius: 24px; padding: clamp(32px, 5vw, 64px); display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 40px; }
-.pilot::before { content: ""; position: absolute; inset: 0; background: repeating-radial-gradient(circle at 100% 0%, transparent 0 14px, rgba(255, 255, 255, 0.04) 14px 15px); pointer-events: none; }
-.pilot > * { position: relative; }
-.about { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(24px, 4vw, 48px); align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: clamp(28px, 5vw, 56px); }
-.about-mark { width: clamp(88px, 12vw, 132px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 30% 30%, #d8434f, #9c2230); color: #fff; font: 400 clamp(2rem, 4vw, 2.8rem) var(--display); box-shadow: inset 0 0 0 6px rgba(255,255,255,.18), 0 12px 30px rgba(176,42,55,.25); }
-.about h2 { margin: 6px 0 12px; }
-.about p { color: var(--muted); max-width: 62ch; margin: 0 0 16px; }
-.about ul { margin: 0 0 20px; padding: 0; list-style: none; display: grid; gap: 8px; }
-.about li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; }
-.about li::before { content: ""; width: 10px; height: 10px; margin-top: 8px; border-radius: 50%; background: var(--accent); }
-.about .fine { margin-top: 10px; }
-@media (max-width: 640px) { .about { grid-template-columns: 1fr; } }
-.pilot .eyebrow { color: var(--night-muted); }
-.pilot h2 { color: inherit; }
-.pilot p { color: var(--night-muted); }
-.pilot ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; align-content: start; }
-.pilot li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; }
-.pilot li::before { content: ""; width: 12px; height: 12px; margin-top: 7px; border-radius: 50%; background: var(--seal); }
-.pilot .btn { border-color: var(--night-line); color: var(--night-ink); }
-.pilot .btn.primary { background: var(--seal); border-color: var(--seal); color: #fff; }
-.mailline { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
-.mail-addr { font: 500 0.98rem var(--mono); overflow-wrap: anywhere; }
+.pilot { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); border: 2px solid var(--ink); padding: clamp(24px, 4vw, 48px); background: var(--sheet); }
+.pilot > div { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.pilot p { color: var(--graphite); }
+.pilot ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; align-content: start; border-top: 1px solid var(--rule); }
+.pilot li { padding: 11px 0; border-bottom: 1px solid var(--rule); }
+.mailline { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.mail-addr { font: 600 1rem var(--display); overflow-wrap: anywhere; }
+
+/* Skupnost */
+.comm-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-top: 2px solid var(--ink); }
+.comm-card { display: grid; gap: 8px; align-content: start; padding: 20px 20px 4px 0; text-decoration: none; color: var(--ink); }
+.comm-card + .comm-card { padding-left: 20px; border-left: 1px solid var(--rule); }
+.comm-card h3 { font-size: 1.15rem; }
+.comm-card p { color: var(--graphite); font-size: 1rem; }
+.comm-card span { color: var(--proof); font: 600 0.98rem var(--display); text-decoration: underline; text-underline-offset: 3px; }
+.comm-card:hover h3 { text-decoration: underline; }
 
 /* FAQ */
-details { border-top: 1px solid var(--line); padding-block: 18px; }
-details:last-of-type { border-bottom: 1px solid var(--line); }
-summary { cursor: pointer; font-weight: 650; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+.faq-list { border-top: 2px solid var(--ink); max-width: 860px; }
+details { border-bottom: 1px solid var(--rule); padding-block: 18px; }
+summary { cursor: pointer; font: 600 1.12rem/1.35 var(--display); list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; }
 summary::-webkit-details-marker { display: none; }
-summary::after { content: "+"; color: var(--accent); font-size: 1.5rem; line-height: 1; transition: transform .2s; }
-details[open] summary::after { transform: rotate(45deg); }
-details p { color: var(--muted); margin-top: 10px; max-width: 70ch; }
+summary::after { content: "+"; font: 400 1.5rem/1 var(--display); color: var(--proof); }
+details[open] summary::after { content: "–"; }
+details p { color: var(--graphite); margin-top: 10px; max-width: 70ch; }
 
-footer { border-top: 1px solid var(--line); padding-block: 32px 48px; display: flex; gap: 24px; justify-content: space-between; align-items: center; flex-wrap: wrap; color: var(--muted); font-size: 0.9rem; }
+footer { border-top: 1px solid var(--rule); padding-block: 32px 56px; display: flex; gap: 24px; justify-content: space-between; align-items: center; flex-wrap: wrap; color: var(--graphite); font: 500 0.95rem var(--display); }
 footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
-.bmc { display: inline-block; line-height: 0; border-radius: 12px; transition: transform .15s; }
-.bmc:hover { transform: translateY(-2px) rotate(-1deg); }
-.bmc img { width: 190px; height: auto; display: block; }
+footer a { color: var(--graphite); }
+.bmc { display: inline-block; line-height: 0; }
+.bmc img { width: 170px; height: auto; display: block; }
 
-@media (max-width: 960px) {
+@media (max-width: 980px) {
   .hero { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 880px) {
-  .plans { grid-template-columns: minmax(0, 1fr); }
-  .split, .pilot { grid-template-columns: minmax(0, 1fr); }
-  .features, .sec-grid, .steps, .host-grid, .problems { grid-template-columns: minmax(0, 1fr); }
+  .plans, .host-grid { grid-template-columns: minmax(0, 1fr); }
+  .plan + .plan, .host-grid .panel + .panel { border-left: 0; border-top: 1px solid var(--rule); }
+  .split, .pilot, .about { grid-template-columns: minmax(0, 1fr); }
+  .features, .sec-grid, .problems { grid-template-columns: minmax(0, 1fr); }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .steps > div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); margin-top: 20px; }
+  .comm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .comm-card:nth-child(3) { padding-left: 0; border-left: 0; }
+  .route, .gw-flow { grid-template-columns: minmax(0, 1fr); }
+  .route i, .gw-flow i { width: 1px; height: 28px; justify-self: start; margin-left: 18px; }
+  .route i::after, .gw-flow i::after { right: auto; left: -4px; top: auto; bottom: -1px; border: 4.5px solid transparent; border-top: 7px solid var(--ink); border-bottom: 0; }
   .nav-links { order: 3; width: 100%; margin-left: 0; gap: 16px; }
 }
-@media (max-width: 640px) {
-  .stage { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-  .link { transform: rotate(90deg); margin-block: 14px; }
+@media (max-width: 600px) {
+  .proof { grid-template-columns: minmax(0, 1fr); }
+  .notes { padding-top: 18px; gap: 12px; }
+  .feat { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .comm-grid { grid-template-columns: minmax(0, 1fr); }
+  .comm-card + .comm-card { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); }
   .tools { margin-left: auto; }
+  .nav-links { display: none; }
+  .nav { border-bottom: 0; }
 }
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://signetmail.si/#organization","name":"SignetMail","alternateName":["Signet Mail"],"url":"https://signetmail.si/","logo":"https://signetmail.si/apple-touch-icon.png","email":"info@signetmail.si","areaServed":"Europe","sameAs":["https://github.com/AljazEferl/signetmail-releases"]},{"@type":"WebSite","@id":"https://signetmail.si/#website","url":"https://signetmail.si/","name":"SignetMail","publisher":{"@id":"https://signetmail.si/#organization"},"inLanguage":["sl","en"]},{"@type":"SoftwareApplication","@id":"https://signetmail.si/en/#software","name":"SignetMail","url":"https://signetmail.si/en/","description":"Central e-mail signature management for Outlook and Gmail. Directory data, rules, banner campaigns, optional self-hosting. Free for smaller companies, self-hosted.","alternateName":"Signet Mail","applicationCategory":"BusinessApplication","applicationSubCategory":"Email signature management","operatingSystem":"Web, Windows, Linux (Docker)","isAccessibleForFree":true,"featureList":["Central email signature management for Microsoft 365 (Outlook) and Google Workspace (Gmail)","Signature designer with layouts, or custom HTML and CSS","Employee details from Microsoft Entra ID or the Google Workspace directory","Rules by group, department or person; campaign banners with start and end dates","Outlook add-in for new Outlook, Outlook on the web and Mac","Windows agent for classic Outlook","Gmail signatures set server-side through the Gmail API","Exchange Online transport rule as a fallback for phones","Self-hosted (Docker or Windows installer) or hosted in the EU"],"screenshot":["https://signetmail.si/shots/en/editor-light.webp","https://signetmail.si/shots/en/sig-light.webp","https://signetmail.si/shots/en/rules-light.webp"],"softwareHelp":{"@type":"CreativeWork","url":"https://app.signetmail.si/docs/"},"inLanguage":"en","publisher":{"@id":"https://signetmail.si/#organization"},"offers":[{"@type":"Offer","name":"Beta","price":"0","priceCurrency":"EUR","description":"Public beta: free with every feature"}]},{"@type":"FAQPage","@id":"https://signetmail.si/en/#faq","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Does it work with Microsoft 365 and Google Workspace at the same time?","acceptedAnswer":{"@type":"Answer","text":"One installation uses one directory: Entra ID or Google Workspace. A company that uses both needs two installations."}},{"@type":"Question","name":"What happens when the license expires?","acceptedAnswer":{"@type":"Answer","text":"Published signatures keep working. Only changes in the portal are locked until you enter a new key."}},{"@type":"Question","name":"Do employees have to install anything?","acceptedAnswer":{"@type":"Answer","text":"For Outlook with the add-in, the administrator deploys it centrally through Microsoft 365. Gmail needs no installation. Classic Outlook for Windows uses an agent."}},{"@type":"Question","name":"Where is the data?","acceptedAnswer":{"@type":"Answer","text":"In your own installation, which we host or you run yourselves. User data is read from the directory and cached on the server. The server does not see mail content."}},{"@type":"Question","name":"Is there documentation?","acceptedAnswer":{"@type":"Answer","text":"Yes. Detailed documentation with installation and setup steps is at app.signetmail.si/docs/."}},{"@type":"Question","name":"How do I set up one consistent e-mail signature for everyone in Microsoft 365?","acceptedAnswer":{"@type":"Answer","text":"Connect the directory (Entra ID), design the template and rules in the portal, and let the administrator deploy the add-in centrally through Microsoft 365. The signature is then inserted into new messages and replies by itself, with data read from the directory."}},{"@type":"Question","name":"Is SignetMail an alternative to Exclaimer, CodeTwo or Signature 365?","acceptedAnswer":{"@type":"Answer","text":"It solves the same task: consistent signatures from the directory for the whole company. With SignetMail the signature is added in the client or in the mailbox settings and the server is not in the mail path. You can run it on your own side, and published signatures keep working after the license expires."}},{"@type":"Question","name":"How do I set up one consistent e-mail signature for all users in Google Workspace?","acceptedAnswer":{"@type":"Answer","text":"You connect Google Workspace (a service account with delegated access), design the template and rules in the portal, and the server writes the signature into each user's Gmail. Users install nothing, data is read from the directory, and changes show up within minutes."}},{"@type":"Question","name":"Can SignetMail read Gmail messages?","acceptedAnswer":{"@type":"Answer","text":"No. For Gmail the server needs only the permission to change settings (gmail.settings.basic) and to read the directory. It does not see message content."}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
-  <div class="top">
   <header class="nav">
     <a class="brand" href="#top" id="top" aria-label="SignetMail">
-      <svg class="seal" style="width:34px;height:34px" viewBox="0 0 64 64" aria-hidden="true"><use href="#seal-mark"/></svg>
+      <svg style="width:30px;height:30px" viewBox="0 0 64 64" aria-hidden="true"><use href="#seal-mark"/></svg>
       SignetMail
     </a>
     <nav class="nav-links" aria-label="Main navigation">
@@ -421,67 +387,62 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
     </div>
   </header>
 
-  <!-- Simbol pečata, uporabljen v logotipu in v podpisu -->
+  <!-- Pečat znamke: logotip in znak v podpisu -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <g id="seal-mark">
-        <circle cx="32" cy="32" r="30" fill="var(--accent)"/>
-        <circle cx="32" cy="32" r="25" fill="none" stroke="var(--accent-ink)" stroke-width="1.6" stroke-dasharray="2.4 2.6" opacity="0.85"/>
-        <path d="M40.5 23.5c-1.6-2.6-4.6-4-8.4-4-5 0-8.2 2.5-8.2 6.2 0 3.5 2.6 5.1 7.4 6.4 3.9 1.1 5.4 1.8 5.4 3.4 0 1.7-1.9 2.8-4.6 2.8-3 0-5.3-1.2-6.8-3.4" fill="none" stroke="var(--accent-ink)" stroke-width="3.4" stroke-linecap="round"/>
+        <circle cx="32" cy="32" r="30" fill="var(--seal)"/>
+        <circle cx="32" cy="32" r="25" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="2.4 2.6" opacity="0.85"/>
+        <path d="M40.5 23.5c-1.6-2.6-4.6-4-8.4-4-5 0-8.2 2.5-8.2 6.2 0 3.5 2.6 5.1 7.4 6.4 3.9 1.1 5.4 1.8 5.4 3.4 0 1.7-1.9 2.8-4.6 2.8-3 0-5.3-1.2-6.8-3.4" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>
       </g>
     </defs>
   </svg>
 
-    <div class="hero">
-      <div class="hero-copy">
-        <span class="beta-badge" data-i="hero.beta">Public beta</span>
-        <span class="eyebrow" data-i="hero.eyebrow">E-mail signatures for Microsoft 365 and Google Workspace</span>
-        <h1 data-i="hero.title">E-mail signatures that are the same for everyone and always correct.</h1>
-        <p class="lead" data-i="hero.lead">SignetMail takes data from your directory, puts it into a template you design once, and adds the signature to every message in Outlook and Gmail automatically. A changed job title or phone number in the directory shows up in the signature with no work for employees.</p>
-        <div class="cta-row">
-          <a class="btn primary" href="/hvala/?d=exe" data-i="hero.cta1">Download for free</a>
-          <a class="btn" href="#pilot" data-i="hero.cta2">Join the pilot</a>
-        </div>
-        <p class="fine" data-i="hero.fine">Public beta: everything is free during the beta. We are looking for the first companies for a pilot — we set it up together with you. Made in Slovenia (EU).</p>
+  <div class="hero">
+    <div class="hero-copy">
+      <span class="stamp-beta" data-i="hero.beta">Public beta</span>
+      <h1 data-i="hero.title">E-mail signatures that are the same for everyone and always correct.</h1>
+      <p class="lead" data-i="hero.lead">SignetMail takes data from your directory, puts it into a template you design once, and adds the signature to every message in Outlook and Gmail automatically. A changed job title or phone number in the directory shows up in the signature with no work for employees.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="/hvala/?d=exe" data-i="hero.cta1">Download for free</a>
+        <a class="btn" href="#pilot" data-i="hero.cta2">Join the pilot</a>
       </div>
+      <p class="fine" data-i="hero.fine">Public beta: everything is free during the beta. We are looking for the first companies for a pilot — we set it up together with you. Made in Slovenia (EU).</p>
+    </div>
 
-      <div class="stage" id="demo" role="group" aria-label="Demo: changing a title in the directory updates the signature">
-        <div class="dir">
-          <div class="dir-head"><i></i><span data-i="demo.dir">Directory · Entra ID</span></div>
-          <dl>
-            <dt data-i="demo.name">Name</dt><dd>Ana Novak</dd>
-            <dt data-i="demo.title">Title</dt><dd id="demo-title" data-i="demo.t0">Head of Sales</dd>
-          </dl>
-          <div class="hint" data-i="demo.hint">Change the title in the directory:</div>
-          <div class="chips" id="demo-chips">
-            <button type="button" class="chip" data-k="0" aria-pressed="true" data-i="demo.t0">Head of Sales</button>
-            <button type="button" class="chip" data-k="1" aria-pressed="false" data-i="demo.t1">Sales Director</button>
-            <button type="button" class="chip" data-k="2" aria-pressed="false" data-i="demo.t2">Board member</button>
-          </div>
+    <div class="proof" id="demo" role="group" aria-label="Demo: changing a title in the directory updates the signature">
+      <div class="sheet">
+        <div class="letter" aria-hidden="true">
+          <p data-i="hero.letter">… I'll send the offer by Friday so you can review it before the meeting.</p>
+          <p class="greet" data-i="hero.greet">Kind regards,</p>
         </div>
-        <svg class="link" viewBox="0 0 56 24" aria-hidden="true"><path d="M2 12 H40"/><polygon points="40,6 54,12 40,18"/></svg>
-        <div class="mailwin">
-          <div class="mail-bar" aria-hidden="true"><i></i><i></i><i></i><span data-i="demo.compose">New message</span></div>
-          <div class="mail-body">
-            <div class="mail-meta" aria-hidden="true">
-              <div><b data-i="demo.to">To</b><span>stranka@primer.si</span></div>
-              <div><b data-i="demo.subj">Subject</b><span data-i="demo.subjv">Offer for the new system</span></div>
-            </div>
-            <div class="lines" aria-hidden="true"><div class="bar" style="width:92%"></div><div class="bar" style="width:78%"></div><div class="bar" style="width:55%"></div></div>
-            <div class="sig" id="demo-sig">
-              <svg class="seal stamp" viewBox="0 0 64 64" aria-hidden="true"><use href="#seal-mark"/></svg>
-              <div>
-                <div class="who">Ana Novak</div>
-                <div class="role" id="demo-role"><span class="t" id="demo-role-t" data-i="demo.t0">Head of Sales</span> · <span data-i="cmp.company">Example Ltd.</span></div>
-                <div class="line">+386 40 123 456 · ana.novak@primer.si<br>Vzorčna ulica 12, 2000 Maribor</div>
-              </div>
-              <span class="synced" aria-live="polite" data-i="demo.synced">Signature updated</span>
-            </div>
-            <div class="banner" aria-hidden="true"><span data-i="cmp.banner">Visit us at the trade fair, 12–14 November</span><b data-i="cmp.bannerLink">More →</b></div>
+        <div class="sig" id="demo-sig">
+          <svg class="seal" viewBox="0 0 64 64" aria-hidden="true"><use href="#seal-mark"/></svg>
+          <div>
+            <div class="who"><span class="hl d1">Ana Novak</span><sup class="ref">1</sup></div>
+            <div class="role" id="demo-role"><span class="hl d2" id="demo-role-t" data-i="demo.t0">Head of Sales</span><sup class="ref">2</sup>, <span data-i="cmp.company">Example Ltd.</span></div>
+            <div class="line"><span class="hl d3">+386 40 123 456</span><sup class="ref">3</sup> &nbsp; ana.novak@primer.si<br>Vzorčna ulica 12, 2000 Maribor</div>
           </div>
+          <span class="synced" aria-live="polite" data-i="demo.synced">Signature updated</span>
         </div>
-        <p class="demo-note" data-i="cmp.note">Example with fictional data.</p>
+        <div class="banner" aria-hidden="true"><span><span data-i="cmp.banner">Visit us at the trade fair, 12–14 November</span><sup class="ref">4</sup></span><b data-i="cmp.bannerLink">More</b></div>
       </div>
+      <ol class="notes" aria-label="Opombe">
+        <li><b>1</b><span data-i="n.1">name from Entra ID</span></li>
+        <li><b>2</b><span data-i="n.2">job title from the directory; change it below</span></li>
+        <li><b>3</b><span data-i="n.3">people without a phone don't get this line</span></li>
+        <li><b>4</b><span data-i="n.4">banner for sales only, until 14 November</span></li>
+      </ol>
+      <div class="dirbox">
+        <span class="hint" data-i="demo.hint">Change the title in the directory:</span>
+        <span id="demo-title" hidden data-i="demo.t0">Head of Sales</span>
+        <div class="chips" id="demo-chips">
+          <button type="button" class="chip" data-k="0" aria-pressed="true" data-i="demo.t0">Head of Sales</button>
+          <button type="button" class="chip" data-k="1" aria-pressed="false" data-i="demo.t1">Sales Director</button>
+          <button type="button" class="chip" data-k="2" aria-pressed="false" data-i="demo.t2">Board member</button>
+        </div>
+      </div>
+      <p class="demo-note" data-i="cmp.note">Example with fictional data.</p>
     </div>
   </div>
 
@@ -495,7 +456,7 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
     <section id="preizkus">
       <div class="sec-head">
         <h2 data-i="fl.title">One change, every signature</h2>
-        <p class="lead" data-i="fl.lead">Pick a change and watch what happens to twelve signatures. Then switch to editing by hand, as most companies do today.</p>
+        <p data-i="fl.lead">Pick a change and watch what happens to twelve signatures. Then switch to editing by hand, as most companies do today.</p>
       </div>
       <div class="fleet" id="fleet">
         <p class="fine" data-i="fl.nojs">This demo needs JavaScript.</p>
@@ -504,49 +465,24 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
 
     <section id="kako">
       <div class="sec-head">
-        <span class="eyebrow" data-i="how.eyebrow">How it works</span>
         <h2 data-i="how.title">Directory data, a template, delivery to the mailbox</h2>
-      </div>
-      <div class="flow-wrap">
-        <svg class="flow" viewBox="0 0 900 250" role="img" aria-label="The directory feeds SignetMail, which delivers the signature to Outlook and Gmail">
-          <rect class="box" x="20" y="40" width="230" height="170" rx="14"/>
-          <text class="t" x="40" y="76" data-i="flow.dir">Directory</text>
-          <text class="s" x="40" y="104">Microsoft Entra ID</text>
-          <text class="s" x="40" y="126">Google Workspace</text>
-          <text class="s" x="40" y="156" data-i="flow.dir.fields">name, title, department, phone, groups</text>
-
-          <path class="arrow" d="M252 125 H314"/><path class="head" d="M314 117 L330 125 L314 133 Z"/>
-
-          <rect class="core" x="332" y="20" width="236" height="210" rx="14"/>
-          <text class="t-core" x="350" y="58">SignetMail</text>
-          <text class="s-core" x="350" y="90" data-i="flow.core.1">template (visual or code)</text>
-          <text class="s-core" x="350" y="114" data-i="flow.core.2">rules: who gets which signature</text>
-          <text class="s-core" x="350" y="138" data-i="flow.core.3">banner campaigns</text>
-          <text class="s-core" x="350" y="162" data-i="flow.core.4">versions, approvals, audit log</text>
-          <text class="s-core" x="350" y="204" data-i="flow.core.5">web portal</text>
-
-          <path class="arrow" d="M570 125 H632"/><path class="head" d="M632 117 L648 125 L632 133 Z"/>
-
-          <rect class="box" x="650" y="20" width="230" height="95" rx="14"/>
-          <text class="t" x="670" y="54">Outlook</text>
-          <text class="s" x="670" y="78" data-i="flow.out.1">add-in, Windows agent,</text>
-          <text class="s" x="670" y="98" data-i="flow.out.2">Exchange rule</text>
-          <rect class="box" x="650" y="135" width="230" height="95" rx="14"/>
-          <text class="t" x="670" y="169">Gmail</text>
-          <text class="s" x="670" y="193" data-i="flow.gm.1">signature is set directly</text>
-          <text class="s" x="670" y="213" data-i="flow.gm.2">in each user's settings</text>
-        </svg>
       </div>
       <div class="steps">
         <div><h3 data-i="step.1.t">1. Connect the directory</h3><p data-i="step.1.p">Read data from Microsoft Entra ID or Google Workspace. Nobody types data a second time.</p></div>
         <div><h3 data-i="step.2.t">2. Design the signature</h3><p data-i="step.2.p">Edit the template and set the rules in the web portal. The preview shows the result for any real person.</p></div>
         <div><h3 data-i="step.3.t">3. The signature arrives by itself</h3><p data-i="step.3.p">It is added to new messages and replies. Employees do nothing.</p></div>
       </div>
+      <div class="route" role="img" aria-label="The directory feeds SignetMail, which delivers the signature to Outlook and Gmail">
+        <div><b data-i="flow.dir">Directory</b><span>Microsoft Entra ID</span><span>Google Workspace</span><span data-i="flow.dir.fields">name, title, department, phone, groups</span></div>
+        <i></i>
+        <div class="core"><b>SignetMail</b><span data-i="flow.core.1">template (visual or code)</span><span data-i="flow.core.2">rules: who gets which signature</span><span data-i="flow.core.3">banner campaigns</span><span data-i="flow.core.4">versions, approvals, audit log</span></div>
+        <i></i>
+        <div><b>Outlook</b><span data-i="flow.out.1">add-in, Windows agent,</span><span data-i="flow.out.2">Exchange rule</span><b style="margin-top:10px">Gmail</b><span data-i="flow.gm.1">signature is set directly</span><span data-i="flow.gm.2">in each user's settings</span></div>
+      </div>
     </section>
 
-    <section id="portal" class="band">
+    <section id="portal">
       <div class="sec-head">
-        <span class="eyebrow" data-i="pv.eyebrow">Portal</span>
         <h2 data-i="pv.title">A portal where you manage everything</h2>
         <p data-i="pv.lead">You edit signatures, rules and campaigns in a web portal. Every change has a preview for a chosen person, and every publish is a version you can return to.</p>
       </div>
@@ -557,7 +493,6 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
           <button type="button" role="tab" aria-selected="false" data-s="2" data-i="pv.t3">Rules</button>
         </div>
         <div class="frame">
-          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>app.signetmail.si/portal</span></div>
           <figure data-s="0"><picture><source media="(prefers-color-scheme: dark)" srcset="/shots/en/sig-dark.webp?v=c0b4880c"><img src="/shots/en/sig-light.webp?v=9499066f" width="1200" height="750" alt="" loading="lazy"></picture></figure>
           <figure hidden data-s="1"><picture><source media="(prefers-color-scheme: dark)" srcset="/shots/en/editor-dark.webp?v=ee116c0c"><img src="/shots/en/editor-light.webp?v=798fcf3f" width="1200" height="750" alt="" loading="lazy"></picture></figure>
           <figure hidden data-s="2"><picture><source media="(prefers-color-scheme: dark)" srcset="/shots/en/rules-dark.webp?v=7e39cfb4"><img src="/shots/en/rules-light.webp?v=8d34e985" width="1200" height="750" alt="" loading="lazy"></picture></figure>
@@ -572,44 +507,41 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
 
     <section id="funkcije">
       <div class="sec-head">
-        <span class="eyebrow" data-i="feat.eyebrow">Features</span>
         <h2 data-i="feat.title">Everything a group of companies needs for a consistent look</h2>
       </div>
       <div class="features">
-        <div class="feat"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="12" r="5"/><path d="M7 30c1-6 5-9 11-9s10 3 11 9"/></svg><div><h3 data-i="f.1.t">Data from the directory</h3><p data-i="f.1.p">Name, title, department, company, office and phones come from the directory. A change there shows in the signature.</p></div></div>
-        <div class="feat"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="5" y="7" width="26" height="22" rx="3"/><path d="M5 14h26M13 14v15"/></svg><div><h3 data-i="f.2.t">Designer, visual editor or code</h3><p data-i="f.2.p">Start from a ready layout and adjust it with clicks, edit freely in the visual editor, or write HTML and Liquid. The preview shows the signature for anyone in the directory.</p></div></div>
-        <div class="feat"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="13" y="5" width="10" height="7" rx="2"/><rect x="4" y="24" width="10" height="7" rx="2"/><rect x="22" y="24" width="10" height="7" rx="2"/><path d="M18 12v6M9 24v-6h18v6"/></svg><div><h3 data-i="f.3.t">Organizations with inheritance</h3><p data-i="f.3.p">Arrange group, company and division as a tree. Logo, address and colour are inherited and changed only where they differ.</p></div></div>
-        <div class="feat"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 9h26l-10 11v9l-6-3v-6z"/></svg><div><h3 data-i="f.4.t">Rules</h3><p data-i="f.4.p">Decide who gets which signature: everyone, groups, people, company or department. A check shows the result for each person before you change anything.</p></div></div>
-        <div class="feat"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="5" y="8" width="26" height="22" rx="3"/><path d="M5 15h26M12 5v6M24 5v6M12 22h5"/></svg><div><h3 data-i="f.9.t">Signatures with a start and an end</h3><p data-i="f.9.p">A rule can have a start and an end date. At the end it switches itself off, people get the next matching signature, and the audit log keeps a record.</p></div></div>
-        <div class="feat"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M6 14v8l6 1 12 7V6l-12 7z"/><path d="M29 13c2 1.5 2 8.500 0 10"/></svg><div><h3 data-i="f.5.t">Banner campaigns</h3><p data-i="f.5.p">Add a banner for chosen people and a chosen period. Statistics count insertions and clicks, with no tracking of recipients.</p></div></div>
-        <div class="feat"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 5l11 4v8c0 7-5 11-11 14C12 28 7 24 7 17V9z"/><path d="M13 18l4 4 7-8"/></svg><div><h3 data-i="f.6.t">Versions and approvals</h3><p data-i="f.6.p">Editors prepare a draft, administrators publish. Every publication is a version you can inspect and return to.</p></div></div>
-        <div class="feat"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="13" cy="13" r="5"/><circle cx="25" cy="15" r="4"/><path d="M4 30c1-6 5-9 9-9s8 3 9 9M23 22c4 0 7 2 9 7"/></svg><div><h3 data-i="f.10.t">Several editors, clear roles</h3><p data-i="f.10.p">View, edit, publish and owner. Roles apply to a whole organization or to a single signature, and editors send drafts for review.</p></div></div>
-        <div class="feat"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="12"/><path d="M18 11v7l5 3"/></svg><div><h3 data-i="f.7.t">Audit trail</h3><p data-i="f.7.p">Every change is recorded: who, when and what. The records stay available for review.</p></div></div>
-        <div class="feat"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 18h8l3-8 4 16 3-8h8"/></svg><div><h3 data-i="f.8.t">Signatures keep working</h3><p data-i="f.8.p">If the license expires, only changes in the portal are locked. Published signatures stay in use.</p></div></div>
-        <div class="feat"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M6 12h18l-5-5M30 24H12l5 5"/></svg><div><h3 data-i="f.11.t">Move from Signature 365 or CodeTwo</h3><p data-i="f.11.p">Paste your existing signature: other tools' placeholders ({{City}}, {Title}, %%DisplayName%%) are converted, and the guide gives a switch-over order without double signatures.</p></div></div>
-        <div class="feat"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M6 30V18M14 30V10M22 30V15M30 30V6"/></svg><div><h3 data-i="f.12.t">Rollout overview</h3><p data-i="f.12.p">How many people get a signature, through the add-in or the agent, and who has not received it in the last 30 days. The logo is embedded so recipients see it right away, and a vCard is one link away.</p></div></div>
+        <div class="feat"><h3 data-i="f.1.t">Data from the directory</h3><p data-i="f.1.p">Name, title, department, company, office and phones come from the directory. A change there shows in the signature.</p></div>
+        <div class="feat"><h3 data-i="f.2.t">Designer, visual editor or code</h3><p data-i="f.2.p">Start from a ready layout and adjust it with clicks, edit freely in the visual editor, or write HTML and Liquid. The preview shows the signature for anyone in the directory.</p></div>
+        <div class="feat"><h3 data-i="f.3.t">Organizations with inheritance</h3><p data-i="f.3.p">Arrange group, company and division as a tree. Logo, address and colour are inherited and changed only where they differ.</p></div>
+        <div class="feat"><h3 data-i="f.4.t">Rules</h3><p data-i="f.4.p">Decide who gets which signature: everyone, groups, people, company or department. A check shows the result for each person before you change anything.</p></div>
+        <div class="feat"><h3 data-i="f.9.t">Signatures with a start and an end</h3><p data-i="f.9.p">A rule can have a start and an end date. At the end it switches itself off, people get the next matching signature, and the audit log keeps a record.</p></div>
+        <div class="feat"><h3 data-i="f.5.t">Banner campaigns</h3><p data-i="f.5.p">Add a banner for chosen people and a chosen period. Statistics count insertions and clicks, with no tracking of recipients.</p></div>
+        <div class="feat"><h3 data-i="f.6.t">Versions and approvals</h3><p data-i="f.6.p">Editors prepare a draft, administrators publish. Every publication is a version you can inspect and return to.</p></div>
+        <div class="feat"><h3 data-i="f.10.t">Several editors, clear roles</h3><p data-i="f.10.p">View, edit, publish and owner. Roles apply to a whole organization or to a single signature, and editors send drafts for review.</p></div>
+        <div class="feat"><h3 data-i="f.7.t">Audit trail</h3><p data-i="f.7.p">Every change is recorded: who, when and what. The records stay available for review.</p></div>
+        <div class="feat"><h3 data-i="f.8.t">Signatures keep working</h3><p data-i="f.8.p">If the license expires, only changes in the portal are locked. Published signatures stay in use.</p></div>
+        <div class="feat"><h3 data-i="f.11.t">Move from Signature 365 or CodeTwo</h3><p data-i="f.11.p">Paste your existing signature: other tools' placeholders ({{City}}, {Title}, %%DisplayName%%) are converted, and the guide gives a switch-over order without double signatures.</p></div>
+        <div class="feat"><h3 data-i="f.12.t">Rollout overview</h3><p data-i="f.12.p">How many people get a signature, through the add-in or the agent, and who has not received it in the last 30 days. The logo is embedded so recipients see it right away, and a vCard is one link away.</p></div>
       </div>
 
-      <div class="split" style="margin-top:56px">
+      <div class="split">
         <div>
-          <span class="eyebrow" data-i="code.eyebrow">For those who want more control</span>
-          <h2 style="margin-top:12px" data-i="code.title">The template is code, if you want it to be</h2>
-          <p class="lead" style="margin-top:14px" data-i="code.lead">Liquid adds conditions and loops, so the signature adapts to the person: whoever has no phone does not get that line.</p>
+          <h2 data-i="code.title">The template is code, if you want it to be</h2>
+          <p class="lead" data-i="code.lead">Liquid adds conditions and loops, so the signature adapts to the person: whoever has no phone does not get that line.</p>
         </div>
         <div class="code-block" role="img" aria-label="Example of a Liquid template"><span class="k">{{</span> <span class="v">user.displayName</span> <span class="k">}}</span>
 <span class="k">{% if</span> <span class="v">user.jobTitle</span> <span class="k">%}</span>{{ user.jobTitle }}<span class="k">{% endif %}</span>
 <span class="k">{% if</span> <span class="v">user.mobilePhone</span> <span class="k">%}</span>
   {{ user.mobilePhone }}
 <span class="k">{% endif %}</span>
-{{ org.name }} · {{ org.address }}</div>
+{{ org.name }}, {{ org.address }}</div>
       </div>
     </section>
 
     <section id="dostava">
       <div class="sec-head">
-        <span class="eyebrow" data-i="del.eyebrow">Delivery</span>
         <h2 data-i="del.title">The signature on every device where people write mail</h2>
-        <p class="lead" data-i="del.lead">SignetMail is not in the mail path. The signature is added in the client or in the mailbox settings, so mail does not flow through a third service.</p>
+        <p data-i="del.lead">SignetMail is not in the mail path. The signature is added in the client or in the mailbox settings, so mail does not flow through a third service.</p>
       </div>
       <div class="table-wrap">
         <table>
@@ -627,7 +559,7 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
     <section id="google">
       <div class="sec-head">
         <h2 data-i="gw.title">Standardise and control e-mail signatures in Google Workspace</h2>
-        <p class="lead" data-i="gw.lead">If your company uses Gmail, SignetMail writes the signature straight into each user's settings. Nothing is installed on employees' computers.</p>
+        <p data-i="gw.lead">If your company uses Gmail, SignetMail writes the signature straight into each user's settings. Nothing is installed on employees' computers.</p>
       </div>
       <div class="gw-flow" aria-hidden="true">
         <div><b data-i="gw.f1">Google Admin SDK</b><span data-i="gw.f1s">users, groups, departments</span></div>
@@ -641,36 +573,31 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
         <div class="panel"><h3 data-i="gw.2.t">Directory from Google Workspace</h3><p data-i="gw.2.p">Users, groups and departments come from the Admin SDK. Rules and campaigns work the same as with Microsoft 365.</p></div>
         <div class="panel"><h3 data-i="gw.3.t">It cannot read mail</h3><p data-i="gw.3.p">The delegated gmail.settings.basic permission only changes settings and does not allow reading messages. Admins sign in to the portal with a Google account of your domain.</p></div>
       </div>
-      <p class="fine" style="margin-top:20px"><span data-i="gw.note">One installation uses one directory: Google Workspace or Microsoft 365.</span> <a href="https://app.signetmail.si/docs/google-workspace.html" data-i="gw.docs">Google Workspace guide</a></p>
+      <p class="fine" style="margin-top:24px"><span data-i="gw.note">One installation uses one directory: Google Workspace or Microsoft 365.</span> <a href="https://app.signetmail.si/docs/google-workspace.html" data-i="gw.docs">Google Workspace guide</a></p>
     </section>
 
     <section id="namestitev">
       <div class="sec-head">
-        <span class="eyebrow" data-i="host.eyebrow">Hosting</span>
         <h2 data-i="host.title">We host it, or you run it yourselves</h2>
-        <p class="lead" data-i="host.lead">Each company has its own installation. You choose where it runs.</p>
+        <p data-i="host.lead">Each company has its own installation. You choose where it runs.</p>
       </div>
       <div class="host-grid">
         <div class="panel">
-          <h3 data-i="host.a.t">We host it (on request)</h3>
-          <p data-i="host.a.p">We handle installation, updates and backups. Your administrator only connects the directory and designs the signature. The server is in Germany (EU). Cloud hosting is not automatic: write to us and we set up your account and connect you.</p>
-          <a class="btn primary" style="margin-top:18px" href="mailto:info@signetmail.si?subject=Gostovanje%20SignetMail%20v%20oblaku" data-i="host.a.cta">Ask about hosting</a>
-        </div>
-        <div class="panel">
           <h3 data-i="host.b.t">On your side</h3>
           <p data-i="host.b.p">You run the server in your own network or cloud, as a Docker container. The data stays with you, and the license key is checked offline, without contacting us.</p>
+          <a class="btn primary" href="/hvala/?d=exe" data-i="host.dl">Download the installer</a>
+        </div>
+        <div class="panel">
+          <h3 data-i="host.a.t">We host it (on request)</h3>
+          <p data-i="host.a.p">We handle installation, updates and backups. Your administrator only connects the directory and designs the signature. The server is in Germany (EU). Cloud hosting is not automatic: write to us and we set up your account and connect you.</p>
+          <a class="btn" href="mailto:info@signetmail.si?subject=Gostovanje%20SignetMail%20v%20oblaku" data-i="host.a.cta">Ask about hosting</a>
         </div>
       </div>
-      <div class="cta-row" style="margin-top:24px">
-        <a class="btn primary" href="/hvala/?d=exe" data-i="host.dl">Download the installer</a>
-        <a class="btn" href="https://app.signetmail.si/docs/install-server.html" data-i="host.guide">Installation guide</a>
-      </div>
-      <p class="fine" style="margin-top:16px" data-i="host.note">For your own installation we help with the setup, and the documentation is public.</p>
+      <p class="fine" style="margin-top:18px"><span data-i="host.note">For your own installation we help with the setup, and the documentation is public.</span> <a href="https://app.signetmail.si/docs/install-server.html" data-i="host.guide">Installation guide</a></p>
     </section>
 
     <section id="varnost">
       <div class="sec-head">
-        <span class="eyebrow" data-i="sec.eyebrow">Security and privacy</span>
         <h2 data-i="sec.title">It does not read your mail and does not mix customers' data</h2>
       </div>
       <div class="sec-grid">
@@ -685,7 +612,6 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
 
     <section id="cenik">
       <div class="sec-head">
-        <span class="eyebrow" data-i="pr.eyebrow">Pricing</span>
         <h2 data-i="pr.title">Free during the beta</h2>
         <p data-i="pr.lead">SignetMail is in public beta. You use it for free with every feature now. Prices for after the beta will be announced in advance, and pilot companies get better terms.</p>
       </div>
@@ -730,11 +656,12 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
 
     <section id="avtor">
       <div class="about">
-        <div class="about-mark" aria-hidden="true">AE</div>
-        <div>
-          <span class="eyebrow" data-i="ab.eyebrow">Who is behind SignetMail</span>
+        <div class="letterbody">
           <h2 data-i="ab.title">Behind SignetMail is an engineer, not a sales team</h2>
           <p data-i="ab.lead">I am Aljaž Eferl, a systems engineer from Maribor, Slovenia. I work with Microsoft 365, Entra ID and Intune every day. I built SignetMail because signature licences are too expensive for smaller companies for something this simple. The product is free; if you like, I set it up for you myself.</p>
+          <p class="signoff">Aljaž Eferl<small data-i="ab.sign">systems engineer, Maribor</small></p>
+        </div>
+        <div>
           <ul>
             <li data-i="ab.1">Server setup on your side or in the cloud, and directory connection.</li>
             <li data-i="ab.2">Migration of signatures and rules from Signature 365, CodeTwo or Exclaimer, without double signatures.</li>
@@ -747,10 +674,9 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
       </div>
     </section>
 
-    <section id="pilot" style="padding-block: 24px clamp(48px, 8vw, 96px)">
+    <section id="pilot">
       <div class="pilot">
-        <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
-          <span class="eyebrow" data-i="pil.eyebrow">Pilot program</span>
+        <div>
           <h2 data-i="pil.title">We are looking for the first companies to try SignetMail</h2>
           <p data-i="pil.lead">We connect your directory, prepare the first signature together and you try it on a few employees. You tell us what is missing and we add it.</p>
           <div class="mailline">
@@ -771,21 +697,21 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
 
     <section id="skupnost">
       <div class="sec-head">
-        <span class="eyebrow" data-i="cm.eyebrow">Community</span>
-        <h2 data-i="cm.title">Ideas, questions and bugs — in the open</h2>
+        <h2 data-i="cm.title">Ideas, questions and bugs, in the open</h2>
         <p data-i="cm.lead">SignetMail is shaped by what its users need. Suggest an improvement, vote on other people's ideas or report a bug. Everything is public, so you can see what has been suggested and what is in progress.</p>
       </div>
       <div class="comm-grid">
-        <a class="comm-card" href="https://github.com/AljazEferl/signetmail-releases/discussions/categories/ideas" rel="noopener"><h3 data-i="cm.1.t">Ideas and voting</h3><p data-i="cm.1.p">Missing something? Suggest a feature or vote for existing ideas. The most supported ones come first.</p><span data-i="cm.1.a">Suggest →</span></a>
-        <a class="comm-card" href="https://github.com/AljazEferl/signetmail-releases/discussions/categories/q-a" rel="noopener"><h3 data-i="cm.2.t">Questions</h3><p data-i="cm.2.p">Installation, Entra, Exchange, Google Workspace. The answer helps you and everyone with the same question.</p><span data-i="cm.2.a">Ask →</span></a>
-        <a class="comm-card" href="https://github.com/AljazEferl/signetmail-releases/issues/new/choose" rel="noopener"><h3 data-i="cm.3.t">Report a bug</h3><p data-i="cm.3.p">Something not working? Describe the steps and version. Bugs are fixed in the next release.</p><span data-i="cm.3.a">Report a bug →</span></a>
-        <a class="comm-card" href="https://github.com/AljazEferl/signetmail-releases/releases" rel="noopener"><h3 data-i="cm.4.t">What's new</h3><p data-i="cm.4.p">The changes in every release. Watch the repository on GitHub to be notified of new releases.</p><span data-i="cm.4.a">See releases →</span></a>
+        <a class="comm-card" href="https://github.com/AljazEferl/signetmail-releases/discussions/categories/ideas" rel="noopener"><h3 data-i="cm.1.t">Ideas and voting</h3><p data-i="cm.1.p">Missing something? Suggest a feature or vote for existing ideas. The most supported ones come first.</p><span data-i="cm.1.a">Suggest</span></a>
+        <a class="comm-card" href="https://github.com/AljazEferl/signetmail-releases/discussions/categories/q-a" rel="noopener"><h3 data-i="cm.2.t">Questions</h3><p data-i="cm.2.p">Installation, Entra, Exchange, Google Workspace. The answer helps you and everyone with the same question.</p><span data-i="cm.2.a">Ask</span></a>
+        <a class="comm-card" href="https://github.com/AljazEferl/signetmail-releases/issues/new/choose" rel="noopener"><h3 data-i="cm.3.t">Report a bug</h3><p data-i="cm.3.p">Something not working? Describe the steps and version. Bugs are fixed in the next release.</p><span data-i="cm.3.a">Report a bug</span></a>
+        <a class="comm-card" href="https://github.com/AljazEferl/signetmail-releases/releases" rel="noopener"><h3 data-i="cm.4.t">What's new</h3><p data-i="cm.4.p">The changes in every release. Watch the repository on GitHub to be notified of new releases.</p><span data-i="cm.4.a">Releases</span></a>
       </div>
-      <p class="fine" style="margin-top:20px" data-i="cm.note">You need a GitHub account to take part. Do not post confidential data; for security issues and confidential matters, e-mail info@signetmail.si.</p>
+      <p class="fine" style="margin-top:24px" data-i="cm.note">You need a GitHub account to take part. Do not post confidential data; for security issues and confidential matters, e-mail info@signetmail.si.</p>
     </section>
 
-    <section id="faq" style="padding-top:0">
-      <div class="sec-head"><span class="eyebrow">FAQ</span><h2 data-i="faq.title">Frequently asked questions</h2></div>
+    <section id="faq">
+      <div class="sec-head"><h2 data-i="faq.title">Frequently asked questions</h2></div>
+      <div class="faq-list">
       <details><summary data-i="q0">Is SignetMail ready to use?</summary><p data-i="a0">SignetMail is in public beta. The portal, signature designer, rules, campaigns, the Outlook add-in on the computer and in the browser, the agent for classic Outlook and Gmail all work. Automatic signatures in Outlook on phones are still in progress; until then use the Exchange rule for phones. We help pilot companies with the setup and fix bugs as we go.</p></details>
       <details><summary data-i="q1">Does it work with Microsoft 365 and Google Workspace at the same time?</summary><p data-i="a1">One installation uses one directory: Entra ID or Google Workspace. A company that uses both needs two installations.</p></details>
       <details><summary data-i="q2">What happens when the license expires?</summary><p data-i="a2">Published signatures keep working. Only changes in the portal are locked until you enter a new key.</p></details>
@@ -796,11 +722,12 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
       <details><summary data-i="q8">How do I set up one consistent e-mail signature for all users in Google Workspace?</summary><p data-i="a8">You connect Google Workspace (a service account with delegated access), design the template and rules in the portal, and the server writes the signature into each user's Gmail. Users install nothing, data is read from the directory, and changes show up within minutes.</p></details>
       <details><summary data-i="q9">Can SignetMail read Gmail messages?</summary><p data-i="a9">No. For Gmail the server needs only the permission to change settings (gmail.settings.basic) and to read the directory. It does not see message content.</p></details>
       <details><summary data-i="q5">Is there documentation?</summary><p data-i="a5">Yes. Detailed documentation with installation and setup steps is at app.signetmail.si/docs/.</p></details>
+      </div>
     </section>
   </main>
 
   <footer>
-    <span>© SignetMail</span>
+    <span>© SignetMail, Maribor</span>
     <a class="bmc " href="https://buymeacoffee.com/signetmail" rel="noopener" aria-label="Buy me a coffee"><img src="/bmc-button.png" width="190" height="53" alt="Buy me a coffee"></a>
     <nav aria-label="Footer">
       <a href="https://app.signetmail.si/docs/" data-i="foot.docs">Documentation</a>

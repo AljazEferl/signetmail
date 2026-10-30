@@ -6,7 +6,7 @@
 <title>Orodja za e-poštne podpise v Google Workspace (2026) — primerjava možnosti</title>
 <meta name="description" content="Katera orodja centralno upravljajo Gmail podpise v Google Workspace, kako podpis pride do Gmaila, ali podpirajo tudi Microsoft 365 in kje tečejo. Primerjava SignetMail, Exclaimer, WiseStamp, Signature Satori, Patronum in CodeTwo.">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="theme-color" content="#0b1624">
+<meta name="theme-color" content="#eef0eb">
 <link rel="canonical" href="https://signetmail.si/vodici/orodja-za-podpise-google-workspace/">
 <link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/orodja-za-podpise-google-workspace/">
 <link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/google-workspace-email-signature-software/">
@@ -21,84 +21,91 @@
 <meta property="og:locale" content="sl_SI">
 <meta property="og:image" content="https://signetmail.si/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<style>@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/hanken-grotesk-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/hanken-grotesk-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/hanken-grotesk-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/hanken-grotesk-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/hanken-grotesk-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/hanken-grotesk-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:700;src:url(/fonts/hanken-grotesk-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Hanken Grotesk";font-style:normal;font-display:swap;font-weight:700;src:url(/fonts/hanken-grotesk-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Young Serif";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/young-serif-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Young Serif";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/young-serif-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"JetBrains Mono";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/jetbrains-mono-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"JetBrains Mono";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"JetBrains Mono";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/jetbrains-mono-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"JetBrains Mono";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+<link rel="preload" href="/fonts/familjen-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Familjen Grotesk";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/familjen-grotesk-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Familjen Grotesk";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/familjen-grotesk-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Familjen Grotesk";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/familjen-grotesk-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Familjen Grotesk";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/familjen-grotesk-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Familjen Grotesk";font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/familjen-grotesk-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Familjen Grotesk";font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/familjen-grotesk-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Familjen Grotesk";font-style:normal;font-display:swap;font-weight:700;src:url(/fonts/familjen-grotesk-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Familjen Grotesk";font-style:normal;font-display:swap;font-weight:700;src:url(/fonts/familjen-grotesk-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Newsreader";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/newsreader-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Newsreader";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/newsreader-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Newsreader";font-style:italic;font-display:swap;font-weight:400;src:url(/fonts/newsreader-latin-ext-400-italic.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Newsreader";font-style:italic;font-display:swap;font-weight:400;src:url(/fonts/newsreader-latin-400-italic.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Newsreader";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/newsreader-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Newsreader";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/newsreader-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Newsreader";font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/newsreader-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Newsreader";font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/newsreader-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Orodja za e-poštne podpise v Google Workspace (2026) — primerjava možnosti","description":"Katera orodja centralno upravljajo Gmail podpise v Google Workspace, kako podpis pride do Gmaila, ali podpirajo tudi Microsoft 365 in kje tečejo. Primerjava SignetMail, Exclaimer, WiseStamp, Signature Satori, Patronum in CodeTwo.","inLanguage":"sl","dateModified":"2026-10-30","datePublished":"2026-10-30","mainEntityOfPage":"https://signetmail.si/vodici/orodja-za-podpise-google-workspace/","author":{"@type":"Organization","name":"SignetMail","url":"https://signetmail.si/"},"publisher":{"@type":"Organization","name":"SignetMail","logo":{"@type":"ImageObject","url":"https://signetmail.si/apple-touch-icon.png"}},"image":"https://signetmail.si/og.png","about":{"@type":"SoftwareApplication","name":"SignetMail","applicationCategory":"BusinessApplication","url":"https://signetmail.si/"}},{"@type":"FAQPage","inLanguage":"sl","mainEntity":[{"@type":"Question","name":"Ali Google Workspace sam podpira centralne podpise?","acceptedAnswer":{"@type":"Answer","text":"Le delno. Admin konzola doda enako nogo vsem sporočilom, osebnega podpisa z imenom, nazivom in telefonom pa ne nastavi. Več v vodiču Noga sporočila v Google Workspace."}},{"@type":"Question","name":"Ali obstaja orodje za podpise, ki ga namestim na svoj strežnik?","acceptedAnswer":{"@type":"Answer","text":"Da. SignetMail teče v Dockerju ali kot storitev v Windows; za Gmail podpise potrebuje le dostop do Google API-jev. Večina drugih orodij za Google Workspace je storitev v oblaku ponudnika."}},{"@type":"Question","name":"Ali CodeTwo podpira Google Workspace?","acceptedAnswer":{"@type":"Answer","text":"CodeTwo je podporo za Google Workspace napovedal junija 2024. Na njihovi strani ob pisanju tega vodiča ni datuma izida, zato preverite trenutno stanje pri ponudniku."}}]}]}</script>
 <style>
-:root{--bg:#f3f5f8;--surface:#fff;--ink:#0f1b2b;--muted:#53627a;--line:#d5dce5;--accent:#b02a37;--accent-soft:#f7e5e7;--night:#0b1624;--night-ink:#f2f5f9;--night-muted:#a9b6c7;--seal:#c8323f;--ok:#17633a;--ok-soft:#e3f3ea;
---display:"Young Serif",Georgia,serif;--sans:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
-@media (prefers-color-scheme:dark){:root{--bg:#0a121c;--surface:#111b27;--ink:#e8edf3;--muted:#9aa8b8;--line:#243244;--accent:#e5636f;--accent-soft:#3a1d22;--night:#050c14;--ok:#6ad39a;--ok-soft:#10261b}}
+:root{--paper:#eef0eb;--sheet:#fbfcfa;--ink:#1a231f;--graphite:#56625b;--rule:#c9d0c8;--proof:#2546c8;--mark:#f3e35a;--mark-ink:#1a231f;--seal:#b3262f;--ok:#1f6b45;
+--display:"Familjen Grotesk","Helvetica Neue",Arial,sans-serif;--text:"Newsreader",Georgia,"Times New Roman",serif;--code:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#121815;--sheet:#19211d;--ink:#e6ebe4;--graphite:#a2aca5;--rule:#2e3833;--proof:#93a9ff;--mark:#c9b736;--mark-ink:#141a17;--seal:#e0636c;--ok:#6fcf9a;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#121815;--sheet:#19211d;--ink:#e6ebe4;--graphite:#a2aca5;--rule:#2e3833;--proof:#93a9ff;--mark:#c9b736;--mark-ink:#141a17;--seal:#e0636c;--ok:#6fcf9a;color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.7 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-a{color:var(--accent)}
-:focus-visible{outline:3px solid var(--seal);outline-offset:3px;border-radius:6px}
-.wrap{max-width:1080px;margin-inline:auto;padding-inline:20px}
-.top{position:relative;isolation:isolate;color:var(--night-ink);padding-bottom:64px;background:repeating-radial-gradient(circle at 88% 30%,transparent 0 13px,rgba(255,255,255,.04) 13px 14px),radial-gradient(900px 420px at 10% -10%,#17324f 0,transparent 70%),var(--night)}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:18px}
-.brand{display:flex;align-items:center;gap:10px;font:400 1.35rem var(--display);text-decoration:none;color:inherit}
-.brand svg{width:32px;height:32px}
-.bar-r{display:flex;align-items:center;gap:14px}
-.bar-r a.home{color:var(--night-muted);text-decoration:none;font:600 .9rem var(--sans)}
-.langs{display:inline-flex;border:1.5px solid rgba(255,255,255,.14);border-radius:8px;overflow:hidden}
-.langs a{color:var(--night-muted);text-decoration:none;padding:6px 10px;font:600 .82rem var(--sans)}
-.langs a[aria-current]{background:var(--night-ink);color:var(--night)}
-.eyebrow{display:inline-block;margin-top:clamp(24px,5vw,48px);font:500 .8rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#f08a94}
-h1{font:400 clamp(2rem,5.5vw,3.2rem)/1.1 var(--display);letter-spacing:-.012em;margin:12px 0 16px;text-wrap:balance;max-width:22ch}
-.lead{color:var(--night-muted);font-size:1.12rem;max-width:62ch;margin:0}
-.meta{color:var(--night-muted);font-size:.85rem;margin-top:18px}
-main{padding-block:clamp(32px,6vw,56px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.125rem/1.65 var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--proof);text-decoration-thickness:1px;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--proof);outline-offset:3px}
+.wrap{max-width:1080px;margin-inline:auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.top{border-bottom:1px solid var(--rule);padding-bottom:clamp(36px,6vw,64px)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:22px;border-bottom:1px solid var(--rule)}
+.brand{display:flex;align-items:center;gap:10px;font:600 1.3rem var(--display);letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
+.brand svg{width:30px;height:30px}
+.bar-r{display:flex;align-items:center;gap:18px}
+.bar-r a.home{color:var(--graphite);text-decoration:none;font:500 .98rem var(--display)}
+.bar-r a.home:hover{color:var(--ink);text-decoration:underline}
+.langs{display:inline-flex;gap:2px;font:600 .88rem var(--display)}
+.langs a{color:var(--graphite);text-decoration:none;padding:6px 8px;border-bottom:2px solid transparent}
+.langs a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
+.eyebrow{display:block;margin-top:clamp(32px,6vw,64px);font:500 1rem var(--display);color:var(--graphite)}
+h1{font:600 clamp(2.3rem,5.6vw,4rem)/1 var(--display);letter-spacing:-.034em;margin:12px 0 18px;text-wrap:balance;max-width:20ch;color:var(--ink)}
+.lead{color:var(--graphite);font-size:1.25rem;line-height:1.5;max-width:58ch;margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:14px 22px;border-radius:3px;font:600 1rem/1 var(--display);text-decoration:none;border:1.5px solid var(--ink);color:var(--ink);background:transparent;transition:background-color .15s}
+.btn:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.btn.primary{background:var(--ink);color:var(--paper)}
+footer{border-top:1px solid var(--rule);padding-block:28px 56px;color:var(--graphite);font:500 .95rem var(--display)}
+footer a{color:var(--graphite)}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}html{scroll-behavior:auto}}
+.meta{color:var(--graphite);font-size:.95rem;margin-top:18px;font-style:italic}
+main{padding-block:clamp(36px,6vw,64px)}
 article{max-width:720px}
-article h2{font:400 clamp(1.45rem,3.2vw,1.9rem)/1.2 var(--display);margin:2.2em 0 .5em;text-wrap:balance}
+article h2{font:600 clamp(1.5rem,3vw,2rem)/1.12 var(--display);letter-spacing:-.025em;margin:2.2em 0 .55em;text-wrap:balance}
 article h2:first-child{margin-top:0}
-article h3{font:650 1.08rem/1.35 var(--sans);margin:1.6em 0 .3em}
-article p,article li{color:color-mix(in srgb,var(--ink) 88%,var(--muted))}
+article h3{font:600 1.15rem/1.3 var(--display);letter-spacing:-.01em;margin:1.7em 0 .35em}
+article p,article li{color:color-mix(in srgb,var(--ink) 86%,var(--graphite))}
 article ul,article ol{padding-left:1.2em}
 article li{margin:.35em 0}
-article code{overflow-wrap:anywhere;font:500 .88em var(--mono);background:color-mix(in srgb,var(--surface) 70%,var(--line));padding:.1em .35em;border-radius:5px}
-article pre{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font:500 .82rem/1.6 var(--mono)}
-article pre code{background:none;padding:0;font:inherit}
-.tldr{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--seal);border-radius:14px;padding:18px 22px;margin:0 0 2em}
-.tldr b{display:block;font:500 .75rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
-.tldr p{margin:0}
-.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface);margin:1.2em 0}
-table{border-collapse:collapse;width:100%;min-width:560px;font-size:.93rem;line-height:1.5}
-th,td{text-align:left;padding:12px 14px;vertical-align:top;border-bottom:1px solid var(--line)}
-tbody tr:last-child td{border-bottom:0}
-thead th{font:600 .85rem var(--sans);color:var(--muted)}
-.callout{background:var(--ok-soft);border-radius:14px;padding:16px 20px;margin:1.4em 0}
-.callout p{margin:0}
-.cta{background:var(--night);color:var(--night-ink);border-radius:22px;padding:clamp(24px,5vw,40px);display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;margin-top:3em}
-.cta h2{color:var(--night-ink);margin:0;max-width:24ch;font:400 clamp(1.4rem,3vw,1.8rem)/1.2 var(--display)}
-.cta p{color:var(--night-muted);margin:6px 0 0;max-width:46ch}
-.btns{display:flex;flex-wrap:wrap;gap:10px}
-.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 22px;border-radius:10px;font:650 .98rem var(--sans);text-decoration:none;border:1.5px solid rgba(255,255,255,.4);color:var(--night-ink);transition:transform .15s}
-.btn:hover{transform:translateY(-1px)}
-.btn.primary{background:var(--seal);border-color:var(--seal);color:#fff}
-.more{margin-top:2.5em;padding-top:1.5em;border-top:1px solid var(--line)}
-.more h2{font:600 1rem var(--sans);margin:0 0 .6em;color:var(--muted)}
-.more ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
-.guides{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;max-width:none}
-.guides a{display:block;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;text-decoration:none;color:var(--ink);transition:transform .15s,border-color .15s}
-.guides a:hover{transform:translateY(-2px);border-color:var(--accent)}
-.guides h2{font:400 1.25rem/1.25 var(--display);margin:0 0 8px}
-.guides p{margin:0;color:var(--muted);font-size:.95rem}
-footer{padding-block:8px 48px;color:var(--muted);font-size:.9rem}
+article code{font:500 .85em var(--code);background:color-mix(in srgb,var(--mark) 55%,transparent);color:var(--ink);padding:.05em .3em;overflow-wrap:anywhere}
+article pre{overflow-x:auto;background:var(--sheet);border:1px solid var(--rule);padding:16px 18px;font:400 .85rem/1.7 var(--code)}
+article pre code{background:none;padding:0;font:inherit;overflow-wrap:normal}
+.tldr{background:var(--sheet);border:1px solid var(--rule);box-shadow:6px 6px 0 color-mix(in srgb,var(--rule) 70%,transparent);padding:20px 24px;margin:0 0 2.2em}
+.tldr b{display:block;font:italic 500 1rem var(--text);color:var(--proof);margin-bottom:6px}
+.tldr p{margin:0;font-size:1.15rem;line-height:1.55;color:var(--ink)}
+.tablewrap{overflow-x:auto;border-top:2px solid var(--ink);margin:1.4em 0}
+table{border-collapse:collapse;width:100%;min-width:560px;font:400 .98rem/1.45 var(--text)}
+th,td{text-align:left;padding:12px 14px 12px 0;vertical-align:top;border-bottom:1px solid var(--rule)}
+thead th{font:600 .9rem var(--display);color:var(--graphite)}
+td:first-child,tbody th{font:600 .95rem var(--display);color:var(--ink)}
+.callout{border-left:2px solid var(--proof);padding:4px 0 4px 18px;margin:1.6em 0}
+.callout p{margin:0;font-style:italic;color:var(--proof)}
+.callout b{font-style:normal}
+.cta{border:2px solid var(--ink);background:var(--sheet);padding:clamp(24px,4vw,40px);display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;margin-top:3.2em}
+.cta h2{margin:0;max-width:24ch;font:600 clamp(1.4rem,3vw,1.8rem)/1.1 var(--display);letter-spacing:-.025em}
+.cta p{color:var(--graphite);margin:8px 0 0;max-width:46ch}
+.more{margin-top:3em;padding-top:1.4em;border-top:2px solid var(--ink)}
+.more h2{font:600 1rem var(--display);margin:0 0 .8em;color:var(--graphite);letter-spacing:0}
+.more ul{list-style:none;padding:0;margin:0;display:grid;gap:0}
+.more li{margin:0;padding:10px 0;border-bottom:1px solid var(--rule)}
+.guides{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0;max-width:none;border-top:2px solid var(--ink)}
+.guides a{display:block;padding:22px 24px 22px 0;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--rule)}
+.guides a:hover h2{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.guides h2{font:600 1.3rem/1.2 var(--display);letter-spacing:-.02em;margin:0 0 8px}
+.guides p{margin:0;color:var(--graphite);font-size:1rem}
 @media (max-width:520px){.bar-r a.home{display:none}}
-@media (prefers-reduced-motion:reduce){.btn,.guides a{transition:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
