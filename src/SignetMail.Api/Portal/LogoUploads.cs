@@ -53,10 +53,13 @@ public static partial class LogoUploads
         return Path.IsPathRooted(path) ? path : Path.Combine(environment.ContentRootPath, path);
     }
 
+    /// <summary>Ime datoteke iz vsebine (prvih 32 znakov SHA-256).</summary>
+    public static string FileNameFor(byte[] data, string extension) => $"{Convert.ToHexStringLower(SHA256.HashData(data))[..32]}.{extension}";
+
     /// <summary>Shrani sliko in vrne ime datoteke; enaka vsebina da vedno enako ime.</summary>
     public static async Task<string> SaveAsync(string directory, byte[] data, string extension, CancellationToken ct)
     {
-        var name = $"{Convert.ToHexStringLower(SHA256.HashData(data))[..32]}.{extension}";
+        var name = FileNameFor(data, extension);
         var path = System.IO.Path.Combine(directory, name);
         System.IO.Directory.CreateDirectory(directory);
         if (!File.Exists(path))

@@ -26,7 +26,7 @@
 	respond @portalBlocked "Forbidden" 403
 
 	# Portal in API ne sodijo v iskalnike; dokumentacija (/docs/) ostane indeksirana.
-	@private path /portal/* /api/* /c/* /uploads/* /vcard/* /mcp /mcp/*
+	@private path /portal/* /api/* /c/* /uploads/* /g/* /vcard/* /mcp /mcp/*
 	header @private X-Robots-Tag "noindex, nofollow"
 
 	# Razvojne poti v produkciji ne obstajajo; za vsak slučaj jih proxy ne spusti.
@@ -56,7 +56,7 @@ signetmail.si {
 		X-Content-Type-Options "nosniff"
 		X-Frame-Options "DENY"
 		Referrer-Policy "strict-origin-when-cross-origin"
-		Content-Security-Policy "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: https:; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+		Content-Security-Policy "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src https://app.signetmail.si; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 		-Server
 	}
 

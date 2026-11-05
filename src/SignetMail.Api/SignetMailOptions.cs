@@ -29,6 +29,9 @@ public sealed class SignetMailOptions
     public GoogleOptions Google { get; set; } = new();
     public McpOptions Mcp { get; set; } = new();
 
+    /// <summary>Nalaganje slik za brezplačni generator podpisov na predstavitveni strani (samo strežnik ponudnika).</summary>
+    public GeneratorOptions Generator { get; set; } = new();
+
     /// <summary>
     /// Večnajemniški način (storitev za več strank): vsak najemnik ima ločene podatke, najemnik se določi ob prijavi.
     /// Izklopljeno (privzeto) = ena stranka, kot pri namestitvi na lastnem strežniku.
@@ -141,6 +144,21 @@ public sealed class PortalOptions
 
     /// <summary>Scope API-ja, npr. api://&lt;client-id-API-ja&gt;/access_as_user.</summary>
     public string? ApiScope { get; set; }
+}
+
+public sealed class GeneratorOptions
+{
+    /// <summary>false (privzeto) = pot /api/public/generator/image ne obstaja. Vklopi se samo na strežniku ponudnika.</summary>
+    public bool Enabled { get; set; }
+
+    /// <summary>Strani, ki smejo nalagati (CORS).</summary>
+    public string[] AllowedOrigins { get; set; } = ["https://signetmail.si", "https://www.signetmail.si"];
+
+    /// <summary>Mapa za slike; privzeto data/generator (ni v kopijah baze).</summary>
+    public string? UploadsPath { get; set; }
+
+    /// <summary>Največja skupna velikost mape v MB; ko je polna, nalaganje vrne 507.</summary>
+    public int MaxTotalMegabytes { get; set; } = 2048;
 }
 
 public sealed class SecurityOptions

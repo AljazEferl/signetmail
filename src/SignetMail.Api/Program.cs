@@ -397,6 +397,7 @@ app.MapGet("/portal/config.json", (IOptions<SignetMailOptions> options) =>
 
 app.MapAddin(devAuthEnabled);
 app.MapUploads();
+app.MapGeneratorUploads();
 VcardLinks.Map(app);
 
 // SPA: vse poti pod /portal/, ki niso datoteke, vrnejo index.html (usmerjanje v brskalniku).

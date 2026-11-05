@@ -5,62 +5,115 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 __HEAD__
 <style>
-:root{--paper:#eef0eb;--sheet:#fbfcfa;--ink:#1a231f;--graphite:#56625b;--rule:#c9d0c8;--proof:#2546c8;--mark:#f3e35a;--mark-ink:#1a231f;--seal:#b3262f;--ok:#1f6b45;
+:root{--paper:#eef0eb;--sheet:#fbfcfa;--ink:#1a231f;--graphite:#56625b;--rule:#c9d0c8;--proof:#2546c8;--mark:#f3e35a;--mark-ink:#1a231f;--seal:#b3262f;--ok:#1f6b45;--bad:#b3262f;
 --display:"Familjen Grotesk","Helvetica Neue",Arial,sans-serif;--text:"Newsreader",Georgia,"Times New Roman",serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#121815;--sheet:#19211d;--ink:#e6ebe4;--graphite:#a2aca5;--rule:#2e3833;--proof:#93a9ff;--mark:#c9b736;--mark-ink:#141a17;--seal:#e0636c;--ok:#6fcf9a;color-scheme:dark}}
-:root[data-theme="dark"]{--paper:#121815;--sheet:#19211d;--ink:#e6ebe4;--graphite:#a2aca5;--rule:#2e3833;--proof:#93a9ff;--mark:#c9b736;--mark-ink:#141a17;--seal:#e0636c;--ok:#6fcf9a;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#121815;--sheet:#19211d;--ink:#e6ebe4;--graphite:#a2aca5;--rule:#2e3833;--proof:#93a9ff;--mark:#c9b736;--mark-ink:#141a17;--seal:#e0636c;--ok:#6fcf9a;--bad:#ff8a92;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#121815;--sheet:#19211d;--ink:#e6ebe4;--graphite:#a2aca5;--rule:#2e3833;--proof:#93a9ff;--mark:#c9b736;--mark-ink:#141a17;--seal:#e0636c;--ok:#6fcf9a;--bad:#ff8a92;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 1.125rem/1.65 var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:var(--proof);text-decoration-thickness:1px;text-underline-offset:3px}
 :focus-visible{outline:2px solid var(--proof);outline-offset:3px}
-.wrap{max-width:1080px;margin-inline:auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
-.top{border-bottom:1px solid var(--rule);padding-bottom:clamp(32px,5vw,56px)}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;margin-inline:auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.top{border-bottom:1px solid var(--rule);padding-bottom:clamp(28px,4vw,48px)}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:22px;border-bottom:1px solid var(--rule)}
 .brand{display:flex;align-items:center;gap:10px;font:600 1.3rem var(--display);letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
 .brand svg{width:30px;height:30px}
 .bar-r{display:flex;align-items:center;gap:18px}
 .bar-r a.home{color:var(--graphite);text-decoration:none;font:500 .98rem var(--display)}
-.bar-r a.home:hover{color:var(--ink);text-decoration:underline}
 .langs{display:inline-flex;gap:2px;font:600 .88rem var(--display)}
 .langs a{color:var(--graphite);text-decoration:none;padding:6px 8px;border-bottom:2px solid transparent}
 .langs a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
-.eyebrow{display:block;margin-top:clamp(32px,6vw,56px);font:500 1rem var(--display);color:var(--graphite)}
-h1{font:600 clamp(2.2rem,5.2vw,3.7rem)/1.02 var(--display);letter-spacing:-.034em;margin:12px 0 16px;text-wrap:balance;max-width:20ch}
-.lead{color:var(--graphite);font-size:1.22rem;line-height:1.5;max-width:60ch;margin:0}
-section{padding-block:clamp(36px,5vw,64px)}
+.eyebrow{display:block;margin-top:clamp(28px,5vw,48px);font:500 1rem var(--display);color:var(--graphite)}
+h1{font:600 clamp(2.1rem,5vw,3.6rem)/1.02 var(--display);letter-spacing:-.034em;margin:12px 0 14px;text-wrap:balance;max-width:20ch}
+.lead{color:var(--graphite);font-size:1.2rem;line-height:1.5;max-width:62ch;margin:0}
+section{padding-block:clamp(32px,5vw,60px)}
 h2{font:600 clamp(1.6rem,3.2vw,2.2rem)/1.1 var(--display);letter-spacing:-.026em;margin:0 0 12px;text-wrap:balance}
 h3{font:600 1.15rem/1.25 var(--display);letter-spacing:-.012em;margin:22px 0 6px}
 .sub{color:var(--graphite);max-width:62ch;margin:0 0 24px}
-.tool{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,44px);align-items:start}
-form{display:grid;gap:14px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-label{display:grid;gap:4px;font:600 .92rem var(--display)}
-label small{font:italic 400 .9rem var(--text);color:var(--graphite)}
-input[type=text],input[type=email],input[type=url],input[type=tel]{font:400 1rem var(--display);color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-bottom:1.5px solid var(--ink);border-radius:0;padding:10px 12px;width:100%}
-input:focus{outline:2px solid var(--proof);outline-offset:0}
-fieldset{border:0;padding:0;margin:4px 0 0;display:grid;gap:8px}
-legend{font:600 .92rem var(--display);margin-bottom:6px;padding:0}
+/* orodje */
+.tool{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,3.5vw,40px);align-items:start}
+.panels{display:grid;gap:0;border-top:2px solid var(--ink)}
+details.p{border-bottom:1px solid var(--rule)}
+details.p>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:16px 0;font:600 1.12rem var(--display);letter-spacing:-.01em}
+details.p>summary::-webkit-details-marker{display:none}
+details.p>summary small{font:italic 400 .95rem var(--text);color:var(--graphite)}
+details.p>summary::after{content:"+";font:500 1.4rem/1 var(--display);color:var(--graphite)}
+details.p[open]>summary::after{content:"−"}
+.pbody{display:grid;gap:14px;padding:0 0 22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+label.f{display:grid;gap:4px;font:600 .9rem var(--display)}
+label.f small,.hint{font:italic 400 .9rem/1.4 var(--text);color:var(--graphite)}
+input[type=text],input[type=email],input[type=url],input[type=tel],select,textarea{font:400 1rem var(--display);color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-bottom:1.5px solid var(--ink);border-radius:0;padding:10px 12px;width:100%}
+textarea{min-height:76px;resize:vertical;font-size:.95rem}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--proof);outline-offset:0}
+input[type=range]{width:100%;accent-color:var(--ink)}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:8px;min-width:0}
+legend{font:600 .9rem var(--display);margin-bottom:6px;padding:0}
 .choices{display:flex;flex-wrap:wrap;gap:8px}
-.choices label{display:inline-flex;align-items:center;gap:8px;font:500 .95rem var(--display);border:1px solid var(--rule);padding:8px 12px;cursor:pointer;background:var(--sheet)}
+.choices label{display:inline-flex;align-items:center;gap:8px;font:500 .93rem var(--display);border:1px solid var(--rule);padding:8px 12px;cursor:pointer;background:var(--sheet)}
 .choices input{accent-color:var(--ink);margin:0}
 .choices label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--mark)}
 .colors{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .colors label{width:34px;height:34px;padding:0;border:1px solid var(--rule);position:relative;cursor:pointer}
 .colors label span{position:absolute;inset:4px}
-.colors input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.colors input[type=radio]{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
 .colors label:has(input:checked){outline:2px solid var(--ink);outline-offset:2px}
 .colors label:has(input:focus-visible){outline:2px solid var(--proof);outline-offset:2px}
-.out{position:sticky;top:16px}
-.sheet{background:#fff;color:#222;border:1.5px solid var(--ink);box-shadow:10px 10px 0 var(--rule);padding:22px 24px 26px}
-.mailhead{font:400 .85rem/1.5 var(--display);color:#6b6b6b;border-bottom:1px solid #e4e4e4;padding-bottom:10px;margin-bottom:16px}
-.mailhead b{color:#222;font-weight:600}
-.mailbody{font:400 15px/1.5 Arial,sans-serif;color:#222;margin:0 0 14px}
+.colors .custom{width:auto;display:inline-flex;align-items:center;gap:8px;padding:0 10px 0 4px;font:500 .9rem var(--display)}
+.colors .custom span{position:static;inset:auto}
+.colors .custom{height:34px}
+.colors .custom input[type=color]{width:26px;height:26px;border:0;padding:0;background:none;cursor:pointer}
+/* nalaganje slik */
+.drop{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;border:1.5px dashed var(--graphite);background:var(--sheet);padding:14px;cursor:pointer;transition:background-color .15s,border-color .15s}
+.drop:hover,.drop.over{border-color:var(--ink);background:color-mix(in srgb,var(--mark) 22%,var(--sheet))}
+.drop .thumb{width:64px;height:64px;display:grid;place-items:center;background:color-mix(in srgb,var(--rule) 45%,transparent);overflow:hidden}
+.drop .thumb img{max-width:100%;max-height:100%;display:block}
+.drop b{font:600 .98rem var(--display);display:block}
+.drop span{font:italic 400 .92rem var(--text);color:var(--graphite)}
+.drop input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.imgtools{display:grid;gap:10px}
+.cropper{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.cropbox{width:168px;height:168px;position:relative;background:repeating-conic-gradient(var(--rule) 0 25%,transparent 0 50%) 0 0/16px 16px;touch-action:none;cursor:grab;user-select:none}
+.cropbox:active{cursor:grabbing}
+.cropbox canvas{width:168px;height:168px;display:block}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.linkbtn{background:none;border:0;padding:0;font:500 .92rem var(--display);color:var(--proof);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.up{font:italic 400 .92rem var(--text);color:var(--graphite);min-height:1.3em}
+.up:empty{display:none}
+.up.ok{color:var(--ok)}.up.bad{color:var(--bad)}
+/* predogled */
+.out{position:sticky;top:14px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.seg{display:inline-flex;border:1px solid var(--rule);background:var(--sheet)}
+.seg button{font:500 .88rem var(--display);color:var(--graphite);background:none;border:0;padding:7px 12px;cursor:pointer}
+.seg button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--mark);font-weight:600}
+.count{font:500 .85rem var(--display);color:var(--graphite);font-variant-numeric:tabular-nums}
+.count.bad{color:var(--bad)}
+.stage{display:flex;justify-content:center}
+.sheet{width:100%;background:#fff;color:#222;border:1.5px solid var(--ink);box-shadow:10px 10px 0 var(--rule);padding:22px 24px 26px;transition:max-width .25s ease}
+.stage.phone .sheet{max-width:375px}
+.sheet.dark{background:#1f1f1f;color:#e8e8e8}
+.sheet.dark #sig{filter:invert(1) hue-rotate(180deg)}
+.sheet.dark #sig img{filter:invert(1) hue-rotate(180deg)}
+.mailhead{font:400 .85rem/1.5 Arial,sans-serif;color:#6b6b6b;border-bottom:1px solid #e4e4e4;padding-bottom:10px;margin-bottom:16px}
+.sheet.dark .mailhead{color:#a0a0a0;border-color:#3a3a3a}
+.mailhead b{font-weight:600}
+.mailbody{font:400 15px/1.5 Arial,sans-serif;margin:0 0 14px}
 #sig{overflow-x:auto}
-.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 20px;border-radius:3px;font:600 1rem/1 var(--display);text-decoration:none;border:1.5px solid var(--ink);color:var(--ink);background:transparent;cursor:pointer}
+.darknote{font:italic 400 .9rem var(--text);color:var(--graphite);margin:10px 0 0}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;border-radius:3px;font:600 1rem/1 var(--display);text-decoration:none;border:1.5px solid var(--ink);color:var(--ink);background:transparent;cursor:pointer}
 .btn:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:color-mix(in srgb,var(--ink) 85%,var(--paper))}
+.btn[disabled]{opacity:.55;cursor:progress}
 .status{min-height:1.6em;margin:10px 0 0;font:italic 400 1rem var(--text);color:var(--ok)}
+.status.bad{color:var(--bad)}
+/* oglas */
+.ad{margin:clamp(28px,4vw,44px) 0 0;border-top:1px solid var(--rule);padding-top:14px}
+.ad .adlabel{display:block;font:500 .8rem var(--display);color:var(--graphite);margin-bottom:8px}
+/* ostalo */
 .steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:2px solid var(--ink)}
 .steps>div{padding:4px 24px 20px 0;border-bottom:1px solid var(--rule)}
 .steps>div:nth-child(even){padding-left:24px;border-left:1px solid var(--rule)}
@@ -73,8 +126,9 @@ legend{font:600 .92rem var(--display);margin-bottom:6px;padding:0}
 .faq p{margin:0;color:var(--graphite);max-width:68ch}
 footer{border-top:1px solid var(--rule);padding-block:28px 56px;color:var(--graphite);font:500 .95rem var(--display)}
 footer a{color:var(--graphite)}
-@media (max-width:860px){.tool{grid-template-columns:minmax(0,1fr)}.out{position:static}.steps{grid-template-columns:minmax(0,1fr)}.steps>div:nth-child(even){padding-left:0;border-left:0}}
-@media (max-width:520px){.grid2{grid-template-columns:1fr}.bar-r a.home{display:none}}
+@media (max-width:920px){.tool{grid-template-columns:minmax(0,1fr)}.out{position:static;order:-1}.steps{grid-template-columns:minmax(0,1fr)}.steps>div:nth-child(even){padding-left:0;border-left:0}}
+@media (max-width:520px){.grid2{grid-template-columns:1fr}.bar-r a.home{display:none}.cropper{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.sheet,.drop{transition:none}}
 </style>
 </head>
 <body>
@@ -88,63 +142,149 @@ footer a{color:var(--graphite)}
   </div>
   <span class="eyebrow" data-i="g.eyebrow">Brezplačno orodje</span>
   <h1 data-i="g.title">Generator e-poštnega podpisa za Gmail in Outlook</h1>
-  <p class="lead" data-i="g.lead">Vpišite svoje podatke, izberite videz in podpis kopirajte v Gmail, Outlook ali Apple Mail. Brez registracije, podatki ne zapustijo vašega brskalnika.</p>
+  <p class="lead" data-i="g.lead">Vpišite podatke, dodajte fotografijo in logotip, izberite videz in podpis z enim klikom kopirajte v Gmail, Outlook ali Apple Mail. Brez registracije.</p>
 </div></div>
 
 <main class="wrap">
   <section>
     <div class="tool">
-      <form id="f" autocomplete="on" onsubmit="return false">
-        <div class="grid2">
-          <label><span data-i="g.f.name">Ime in priimek</span><input type="text" name="name" autocomplete="name"></label>
-          <label><span data-i="g.f.title">Naziv</span><input type="text" name="title" autocomplete="organization-title"></label>
-        </div>
-        <div class="grid2">
-          <label><span data-i="g.f.company">Podjetje</span><input type="text" name="company" autocomplete="organization"></label>
-          <label><span data-i="g.f.dept">Oddelek</span><input type="text" name="dept"></label>
-        </div>
-        <div class="grid2">
-          <label><span data-i="g.f.phone">Telefon</span><input type="tel" name="phone" autocomplete="tel"></label>
-          <label><span data-i="g.f.mobile">Mobilni telefon</span><input type="tel" name="mobile"></label>
-        </div>
-        <div class="grid2">
-          <label><span data-i="g.f.email">E-pošta</span><input type="email" name="email" autocomplete="email"></label>
-          <label><span data-i="g.f.web">Spletna stran</span><input type="text" name="web" autocomplete="url"></label>
-        </div>
-        <label><span data-i="g.f.address">Naslov</span><input type="text" name="address" autocomplete="street-address"></label>
-        <label><span data-i="g.f.logo">Povezava do logotipa</span><input type="url" name="logo" placeholder="https://"><small data-i="g.f.logo.hint">Javni naslov HTTPS slike PNG ali JPG. Gmail in Outlook slik iz računalnika v podpisu ne prikažeta zanesljivo.</small></label>
-        <fieldset><legend data-i="g.f.layout">Videz</legend>
-          <div class="choices">
-            <label><input type="radio" name="layout" value="classic" checked><span data-i="g.l.classic">Klasičen</span></label>
+      <form id="f" autocomplete="on" onsubmit="return false" class="panels">
+        <details class="p" open><summary><span data-i="g.s.you">Vaši podatki</span></summary><div class="pbody">
+          <div class="grid2">
+            <label class="f"><span data-i="g.f.name">Ime in priimek</span><input type="text" name="name" autocomplete="name"></label>
+            <label class="f"><span data-i="g.f.title">Naziv</span><input type="text" name="title" autocomplete="organization-title"></label>
+            <label class="f"><span data-i="g.f.company">Podjetje</span><input type="text" name="company" autocomplete="organization"></label>
+            <label class="f"><span data-i="g.f.dept">Oddelek</span><input type="text" name="dept"></label>
+            <label class="f"><span data-i="g.f.phone">Telefon</span><input type="tel" name="phone" autocomplete="tel"></label>
+            <label class="f"><span data-i="g.f.mobile">Mobilni telefon</span><input type="tel" name="mobile"></label>
+            <label class="f"><span data-i="g.f.email">E-pošta</span><input type="email" name="email" autocomplete="email"></label>
+            <label class="f"><span data-i="g.f.web">Spletna stran</span><input type="text" name="web" autocomplete="url"></label>
+          </div>
+          <label class="f"><span data-i="g.f.address">Naslov</span><input type="text" name="address" autocomplete="street-address"></label>
+        </div></details>
+
+        <details class="p" open><summary><span data-i="g.s.images">Fotografija in logotip</span><small data-i="g.s.images.s">neobvezno</small></summary><div class="pbody">
+          <div class="imgtools" id="photo-tools">
+            <label class="drop" data-slot="photo"><div class="thumb" aria-hidden="true" id="photo-thumb"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="9" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
+              <div><b data-i="g.i.photo">Fotografija</b><span data-i="g.i.drop">Povlecite sliko sem, kliknite ali prilepite (Ctrl+V)</span></div>
+              <input type="file" accept="image/*" data-file="photo"></label>
+            <div class="cropper" id="cropper" hidden>
+              <div class="cropbox" id="cropbox" aria-label="Premaknite fotografijo" data-i-aria="g.i.move"><canvas id="cropcanvas" width="336" height="336"></canvas></div>
+              <div class="imgtools">
+                <label class="f"><span data-i="g.i.zoom">Povečava</span><input type="range" id="zoom" min="1" max="4" step="0.01" value="1"></label>
+                <fieldset><legend data-i="g.i.shape">Oblika</legend><div class="choices">
+                  <label><input type="radio" name="shape" value="circle" checked><span data-i="g.i.circle">Krog</span></label>
+                  <label><input type="radio" name="shape" value="rounded"><span data-i="g.i.rounded">Zaobljena</span></label>
+                  <label><input type="radio" name="shape" value="square"><span data-i="g.i.square">Kvadrat</span></label></div></fieldset>
+              </div>
+            </div>
+            <div class="row" id="photo-row" hidden><button type="button" class="linkbtn" data-remove="photo" data-i="g.i.remove">Odstrani</button></div>
+            <p class="up" id="up-photo" role="status"></p>
+          </div>
+
+          <div class="imgtools">
+            <label class="drop" data-slot="logo"><div class="thumb" aria-hidden="true" id="logo-thumb"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="18" height="12" rx="1"/><path d="M7 14l3-3 3 3 2-2 3 3"/></svg></div>
+              <div><b data-i="g.i.logo">Logotip</b><span data-i="g.i.drop2">Povlecite sliko sem, kliknite ali prilepite</span></div>
+              <input type="file" accept="image/*" data-file="logo"></label>
+            <div id="logo-tools" class="imgtools" hidden>
+              <label class="f"><span data-i="g.i.logow">Širina logotipa</span><input type="range" id="logow" min="60" max="220" step="2" value="130"></label>
+              <div class="row"><button type="button" class="linkbtn" id="logo-color" data-i="g.i.logocolor">Uporabi barvo iz logotipa</button><button type="button" class="linkbtn" data-remove="logo" data-i="g.i.remove2">Odstrani</button></div>
+            </div>
+            <p class="up" id="up-logo" role="status"></p>
+          </div>
+          <label class="f"><span data-i="g.f.logourl">Ali povezava do slike logotipa</span><input type="url" name="logourl" placeholder="https://"><small data-i="g.f.logourl.hint">Če je logotip že na vaši spletni strani.</small></label>
+          <p class="hint" data-i="g.i.privacy">Slike pred nalaganjem pomanjšamo in stisnemo v vašem brskalniku. Shranimo jih na strežniku v EU, da jih prejemniki vaše pošte lahko vidijo.</p>
+        </div></details>
+
+        <details class="p"><summary><span data-i="g.s.social">Družbena omrežja</span><small data-i="g.s.images.s2">neobvezno</small></summary><div class="pbody">
+          <div class="grid2">
+            <label class="f">LinkedIn<input type="url" name="s_linkedin" placeholder="https://linkedin.com/in/…"></label>
+            <label class="f">Facebook<input type="url" name="s_facebook" placeholder="https://facebook.com/…"></label>
+            <label class="f">Instagram<input type="url" name="s_instagram" placeholder="https://instagram.com/…"></label>
+            <label class="f">X<input type="url" name="s_x" placeholder="https://x.com/…"></label>
+            <label class="f">YouTube<input type="url" name="s_youtube" placeholder="https://youtube.com/@…"></label>
+            <label class="f">TikTok<input type="url" name="s_tiktok" placeholder="https://tiktok.com/@…"></label>
+          </div>
+        </div></details>
+
+        <details class="p"><summary><span data-i="g.s.extra">Gumb, pasica in pravno obvestilo</span><small data-i="g.s.images.s3">neobvezno</small></summary><div class="pbody">
+          <div class="grid2">
+            <label class="f"><span data-i="g.f.cta">Besedilo gumba</span><input type="text" name="cta" data-i-ph="g.f.cta.ph" placeholder="Rezervirajte sestanek"></label>
+            <label class="f"><span data-i="g.f.ctaurl">Povezava gumba</span><input type="url" name="ctaurl" placeholder="https://"></label>
+          </div>
+          <div class="imgtools">
+            <label class="drop" data-slot="banner"><div class="thumb" aria-hidden="true" id="banner-thumb"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="8" width="20" height="8" rx="1"/></svg></div>
+              <div><b data-i="g.i.banner">Pasica</b><span data-i="g.i.banner.s">Npr. dogodek ali akcija, do 600 px široka</span></div>
+              <input type="file" accept="image/*" data-file="banner"></label>
+            <div class="row" id="banner-tools" hidden><button type="button" class="linkbtn" data-remove="banner" data-i="g.i.remove3">Odstrani</button></div>
+            <p class="up" id="up-banner" role="status"></p>
+          </div>
+          <label class="f"><span data-i="g.f.bannerurl">Povezava pasice</span><input type="url" name="bannerurl" placeholder="https://"></label>
+          <label class="f"><span data-i="g.f.legal">Pravno obvestilo</span><textarea name="legal" data-i-ph="g.f.legal.ph" placeholder="To sporočilo je zaupno in namenjeno samo naslovniku."></textarea></label>
+        </div></details>
+
+        <details class="p" open><summary><span data-i="g.s.look">Videz</span></summary><div class="pbody">
+          <fieldset><legend data-i="g.f.layout">Postavitev</legend><div class="choices">
+            <label><input type="radio" name="layout" value="classic" checked><span data-i="g.l.classic">Klasična</span></label>
             <label><input type="radio" name="layout" value="bar"><span data-i="g.l.bar">Z navpično črto</span></label>
-            <label><input type="radio" name="layout" value="compact"><span data-i="g.l.compact">Kompakten</span></label>
+            <label><input type="radio" name="layout" value="card"><span data-i="g.l.card">Kartica s fotografijo</span></label>
+            <label><input type="radio" name="layout" value="band"><span data-i="g.l.band">Barvni trak</span></label>
+            <label><input type="radio" name="layout" value="compact"><span data-i="g.l.compact">Kompaktna</span></label>
+          </div></fieldset>
+          <div class="grid2">
+            <label class="f"><span data-i="g.f.font">Pisava</span><select name="font">
+              <option value="Arial,Helvetica,sans-serif">Arial</option>
+              <option value="Helvetica,Arial,sans-serif">Helvetica</option>
+              <option value="Verdana,Geneva,sans-serif">Verdana</option>
+              <option value="Tahoma,Verdana,sans-serif">Tahoma</option>
+              <option value="'Trebuchet MS',Arial,sans-serif">Trebuchet MS</option>
+              <option value="Georgia,'Times New Roman',serif">Georgia</option>
+              <option value="'Times New Roman',Times,serif">Times New Roman</option></select></label>
+            <label class="f"><span data-i="g.f.size">Velikost</span><select name="size">
+              <option value="s" data-i="g.f.size.s">Majhna</option>
+              <option value="m" selected data-i="g.f.size.m">Srednja</option>
+              <option value="l" data-i="g.f.size.l">Velika</option></select></label>
           </div>
-        </fieldset>
-        <fieldset><legend data-i="g.f.color">Barva poudarka</legend>
-          <div class="colors">
-            <label title="#1a3d7c"><input type="radio" name="color" value="#1a3d7c" checked aria-label="#1a3d7c"><span style="background:#1a3d7c"></span></label>
-            <label title="#1f6b45"><input type="radio" name="color" value="#1f6b45" aria-label="#1f6b45"><span style="background:#1f6b45"></span></label>
-            <label title="#b3262f"><input type="radio" name="color" value="#b3262f" aria-label="#b3262f"><span style="background:#b3262f"></span></label>
-            <label title="#c26a12"><input type="radio" name="color" value="#c26a12" aria-label="#c26a12"><span style="background:#c26a12"></span></label>
-            <label title="#5b3a8c"><input type="radio" name="color" value="#5b3a8c" aria-label="#5b3a8c"><span style="background:#5b3a8c"></span></label>
-            <label title="#222222"><input type="radio" name="color" value="#222222" aria-label="#222222"><span style="background:#222222"></span></label>
-          </div>
-        </fieldset>
+          <fieldset><legend data-i="g.f.color">Barva poudarka</legend>
+            <div class="colors">
+              <label title="#1a3d7c"><input type="radio" name="color" value="#1a3d7c" checked aria-label="#1a3d7c"><span style="background:#1a3d7c"></span></label>
+              <label title="#1f6b45"><input type="radio" name="color" value="#1f6b45" aria-label="#1f6b45"><span style="background:#1f6b45"></span></label>
+              <label title="#b3262f"><input type="radio" name="color" value="#b3262f" aria-label="#b3262f"><span style="background:#b3262f"></span></label>
+              <label title="#c26a12"><input type="radio" name="color" value="#c26a12" aria-label="#c26a12"><span style="background:#c26a12"></span></label>
+              <label title="#5b3a8c"><input type="radio" name="color" value="#5b3a8c" aria-label="#5b3a8c"><span style="background:#5b3a8c"></span></label>
+              <label title="#0f6e7a"><input type="radio" name="color" value="#0f6e7a" aria-label="#0f6e7a"><span style="background:#0f6e7a"></span></label>
+              <label title="#222222"><input type="radio" name="color" value="#222222" aria-label="#222222"><span style="background:#222222"></span></label>
+              <label class="custom"><input type="radio" name="color" value="custom" aria-label="custom"><input type="color" id="customcolor" value="#2546c8" aria-label="Color"><span data-i="g.f.custom">Po meri</span></label>
+            </div>
+          </fieldset>
+        </div></details>
       </form>
 
       <div class="out">
-        <div class="sheet" aria-live="polite">
-          <div class="mailhead"><b data-i="g.p.to">Za:</b> <span data-i="g.p.client">stranka@example.com</span></div>
-          <p class="mailbody" data-i="g.p.body">Lep pozdrav,</p>
-          <div id="sig"></div>
+        <div class="toolbar">
+          <div class="seg" role="group" aria-label="Preview"><button type="button" data-view="light" aria-pressed="true" data-i="g.v.light">Svetlo</button><button type="button" data-view="dark" aria-pressed="false" data-i="g.v.dark">Temno</button></div>
+          <div class="seg" role="group" aria-label="Device"><button type="button" data-dev="desktop" aria-pressed="true" data-i="g.v.desktop">Računalnik</button><button type="button" data-dev="phone" aria-pressed="false" data-i="g.v.phone">Telefon</button></div>
+          <span class="count" id="count"></span>
         </div>
+        <div class="stage" id="stage">
+          <div class="sheet" id="sheet" aria-live="polite">
+            <div class="mailhead"><b data-i="g.p.to">Za:</b> <span data-i="g.p.client">stranka@example.com</span></div>
+            <p class="mailbody" data-i="g.p.body">Lep pozdrav,</p>
+            <div id="sig"></div>
+          </div>
+        </div>
+        <p class="darknote" id="darknote" hidden data-i="g.v.darknote">Približek: Outlook in Gmail v temnem načinu barve obrneta podobno. Temne barve poudarka ostanejo berljive.</p>
         <div class="actions">
           <button type="button" class="btn primary" id="copy" data-i="g.copy">Kopiraj podpis</button>
           <button type="button" class="btn" id="copyhtml" data-i="g.copyhtml">Kopiraj HTML</button>
+          <button type="button" class="btn" id="download" data-i="g.download">Prenesi .htm</button>
         </div>
         <p class="status" id="status" role="status"></p>
+        <p class="hint"><button type="button" class="linkbtn" id="reset" data-i="g.reset">Začni znova</button></p>
       </div>
     </div>
+
+    <aside class="ad" id="ad-slot" hidden><span class="adlabel" data-i="g.ad">Oglas</span>__AD__</aside>
   </section>
 
   <section>
@@ -181,13 +321,15 @@ footer a{color:var(--graphite)}
   <section class="faq">
     <h2 data-i="g.q.title">Pogosta vprašanja</h2>
     <h3 data-i="g.q1">Ali je generator podpisov brezplačen?</h3>
-    <p data-i="g.a1">Da. Brez registracije in brez omejitev. Podatki ostanejo v vašem brskalniku in jih ne pošiljamo na strežnik.</p>
-    <h3 data-i="g.q2">Zakaj se logotip v podpisu ne prikaže?</h3>
-    <p data-i="g.a2">Logotip mora biti na javnem naslovu HTTPS, na primer na vaši spletni strani. Slike, vstavljene iz računalnika ali kot base64, Gmail odstrani, Outlook pa jih pogosto pošlje kot prilogo.</p>
+    <p data-i="g.a1">Da. Brez registracije in brez omejitev pri številu podpisov. Podatki ostanejo v vašem brskalniku; na strežnik pošljemo samo slike, ki jih dodate, da jih prejemniki vidijo.</p>
+    <h3 data-i="g.q2">Zakaj se slika v podpisu ne prikaže?</h3>
+    <p data-i="g.a2">Gmail in Outlook prikažeta samo slike na javnem naslovu HTTPS. Generator zato slike naloži na strežnik. Slike, vstavljene iz računalnika ali kot base64, Gmail odstrani, Outlook pa jih pogosto pošlje kot prilogo.</p>
     <h3 data-i="g.q3">Kako naredim profesionalen podpis za Gmail?</h3>
-    <p data-i="g.a3">Dovolj so ime, naziv, podjetje, telefon in spletna stran ter majhen logotip. Uporabite eno barvo poudarka, berljivo pisavo in brez velikih slik ali citatov. Gmail sprejme največ 10.000 znakov.</p>
+    <p data-i="g.a3">Dovolj so ime, naziv, podjetje, telefon in spletna stran ter majhen logotip ali fotografija. Uporabite eno barvo poudarka, berljivo pisavo in brez velikih slik ali citatov. Gmail sprejme največ 10.000 znakov.</p>
     <h3 data-i="g.q4">Kako nastavim enak podpis za vse zaposlene v Google Workspace ali Microsoft 365?</h3>
     <p data-i="g.a4">Ročno mora vsak zaposleni podpis prilepiti sam. Centralno to naredi orodje za upravljanje podpisov, ki podatke vzame iz imenika in podpis nastavi vsem. Več v vodiču o enotnem podpisu v Gmailu.</p>
+    <h3 data-i="g.q5">Kako bo podpis videti v temnem načinu?</h3>
+    <p data-i="g.a5">Outlook in Gmail v temnem načinu svetle barve potemnita in temne posvetlita. Preklopite predogled na Temno: če je barva poudarka berljiva tam, bo tudi pri prejemniku.</p>
   </section>
 </main>
 
@@ -195,15 +337,20 @@ footer a{color:var(--graphite)}
 
 <script type="application/json" id="en-dict">
 {
-"g.home":"Back to home",
-"g.eyebrow":"Free tool",
+"g.home":"Back to home","g.eyebrow":"Free tool",
 "g.title":"Email signature generator for Gmail and Outlook",
-"g.lead":"Enter your details, pick a look and copy the signature into Gmail, Outlook or Apple Mail. No sign-up; your details never leave your browser.",
+"g.lead":"Enter your details, add a photo and logo, pick a look and copy the signature into Gmail, Outlook or Apple Mail in one click. No sign-up.",
+"g.s.you":"Your details","g.s.images":"Photo and logo","g.s.images.s":"optional","g.s.images.s2":"optional","g.s.images.s3":"optional","g.s.social":"Social profiles","g.s.extra":"Button, banner and legal notice","g.s.look":"Look",
 "g.f.name":"Full name","g.f.title":"Job title","g.f.company":"Company","g.f.dept":"Department","g.f.phone":"Phone","g.f.mobile":"Mobile","g.f.email":"Email","g.f.web":"Website","g.f.address":"Address",
-"g.f.logo":"Logo link","g.f.logo.hint":"A public HTTPS address of a PNG or JPG image. Gmail and Outlook do not reliably show images inserted from your computer.",
-"g.f.layout":"Layout","g.l.classic":"Classic","g.l.bar":"With a vertical line","g.l.compact":"Compact","g.f.color":"Accent color",
+"g.i.photo":"Photo","g.i.drop":"Drag an image here, click, or paste (Ctrl+V)","g.i.drop2":"Drag an image here, click, or paste","g.i.move":"Drag to position the photo","g.i.zoom":"Zoom","g.i.shape":"Shape","g.i.circle":"Circle","g.i.rounded":"Rounded","g.i.square":"Square","g.i.remove":"Remove","g.i.remove2":"Remove","g.i.remove3":"Remove",
+"g.i.logo":"Logo","g.i.logow":"Logo width","g.i.logocolor":"Use the color from the logo","g.f.logourl":"Or a link to your logo image","g.f.logourl.hint":"If the logo is already on your website.",
+"g.i.privacy":"Images are resized and compressed in your browser before upload. We store them on a server in the EU so the people you email can see them.",
+"g.f.cta":"Button text","g.f.cta.ph":"Book a meeting","g.f.ctaurl":"Button link","g.i.banner":"Banner","g.i.banner.s":"For an event or offer, up to 600 px wide","g.f.bannerurl":"Banner link","g.f.legal":"Legal notice","g.f.legal.ph":"This message is confidential and intended only for the addressee.",
+"g.f.layout":"Layout","g.l.classic":"Classic","g.l.bar":"With a vertical line","g.l.card":"Card with photo","g.l.band":"Color band","g.l.compact":"Compact",
+"g.f.font":"Font","g.f.size":"Size","g.f.size.s":"Small","g.f.size.m":"Medium","g.f.size.l":"Large","g.f.color":"Accent color","g.f.custom":"Custom",
+"g.v.light":"Light","g.v.dark":"Dark","g.v.desktop":"Desktop","g.v.phone":"Phone","g.v.darknote":"An approximation: Outlook and Gmail invert colors in a similar way in dark mode. Dark accent colors stay readable.",
 "g.p.to":"To:","g.p.client":"client@example.com","g.p.body":"Kind regards,",
-"g.copy":"Copy signature","g.copyhtml":"Copy HTML",
+"g.copy":"Copy signature","g.copyhtml":"Copy HTML","g.download":"Download .htm","g.reset":"Start over","g.ad":"Advertisement",
 "g.h.title":"How to add the signature to your email app","g.h.sub":"Click “Copy signature”, then paste it into your email app's settings.",
 "g.h.gmail":"Gmail","g.h.gmail1":"Open Settings (the gear) and See all settings.","g.h.gmail2":"On the General tab, find Signature and click Create new.","g.h.gmail3":"Paste the signature (Ctrl+V or Cmd+V) and save changes at the bottom of the page.",
 "g.h.outlook":"Outlook (new and on the web)","g.h.outlook1":"Open Settings, Account and Signatures.","g.h.outlook2":"Add a new signature and paste it into the editor.","g.h.outlook3":"Choose it as the default for new messages and replies, then save.",
@@ -211,101 +358,433 @@ footer a{color:var(--graphite)}
 "g.h.apple":"Apple Mail and iPhone","g.h.apple1":"In Mail on the Mac, open Settings and Signatures and add a new signature.","g.h.apple2":"Paste the signature and turn off Always match my default message font.","g.h.apple3":"On iPhone: Settings, Apps, Mail, Signature. Email the signature to yourself and copy it from the message.",
 "g.cta.title":"Need the same signature for every employee?","g.cta.body":"SignetMail builds the signature from your directory (Microsoft 365 or Google Workspace) and sets it for every employee in Outlook and Gmail. When a title or phone number changes, the signature updates itself. Free for up to 50 users.","g.cta.btn":"Meet SignetMail","g.cta.guides":"Guides",
 "g.q.title":"Frequently asked questions",
-"g.q1":"Is the signature generator free?","g.a1":"Yes. No sign-up and no limits. Your details stay in your browser and are not sent to a server.",
-"g.q2":"Why doesn't my logo show in the signature?","g.a2":"The logo has to be on a public HTTPS address, for example your website. Gmail strips images inserted from your computer or as base64, and Outlook often sends them as attachments.",
-"g.q3":"How do I make a professional Gmail signature?","g.a3":"Name, title, company, phone and website plus a small logo are enough. Use one accent color, a readable font and no large images or quotes. Gmail accepts up to 10,000 characters.",
+"g.q1":"Is the signature generator free?","g.a1":"Yes. No sign-up and no limit on signatures. Your details stay in your browser; only the images you add are sent to the server, so recipients can see them.",
+"g.q2":"Why doesn't an image show in my signature?","g.a2":"Gmail and Outlook only show images on a public HTTPS address, so the generator uploads them to a server. Gmail strips images inserted from your computer or as base64, and Outlook often sends them as attachments.",
+"g.q3":"How do I make a professional Gmail signature?","g.a3":"Name, title, company, phone and website plus a small logo or photo are enough. Use one accent color, a readable font and no large images or quotes. Gmail accepts up to 10,000 characters.",
 "g.q4":"How do I set the same signature for everyone in Google Workspace or Microsoft 365?","g.a4":"By hand, each employee has to paste the signature themselves. A signature management tool does it centrally: it takes the details from the directory and sets the signature for everyone. See the guide on company-wide Gmail signatures.",
+"g.q5":"How will my signature look in dark mode?","g.a5":"In dark mode Outlook and Gmail darken light colors and lighten dark ones. Switch the preview to Dark: if the accent color is readable there, it will be for the recipient too.",
 "g.f.guides":"Guides","g.f.cmp":"Comparison"
 }
 </script>
 
 <script>
 (function () {
+  "use strict";
+  var UPLOAD = "__UPLOAD__";
+  var STORE = "signetmail.generator.v1";
   var en = document.documentElement.lang === "en";
-  var T = en
-    ? { copied: "Copied. Paste it into your email app's signature settings.", copiedHtml: "HTML copied.", fail: "Copying didn't work. Select the signature above and copy it with Ctrl+C.", web: "www.example.com",
-        sample: { name: "Ana Novak", title: "Head of Sales", company: "Example Ltd.", dept: "", phone: "+386 1 555 01 24", mobile: "", email: "ana.novak@example.com", web: "www.example.com", address: "12 Sample Street, 1000 Ljubljana", logo: "" },
-        t: "T", m: "M", e: "E", w: "W" }
-    : { copied: "Kopirano. Prilepite ga v nastavitve podpisa v svojem programu.", copiedHtml: "HTML kopiran.", fail: "Kopiranje ni uspelo. Označite podpis zgoraj in ga kopirajte s Ctrl+C.", web: "www.example.com",
-        sample: { name: "Ana Novak", title: "Vodja prodaje", company: "Primer d.o.o.", dept: "", phone: "+386 1 555 01 24", mobile: "", email: "ana.novak@example.com", web: "www.example.com", address: "Vzorčna ulica 12, 1000 Ljubljana", logo: "" },
-        t: "T", m: "M", e: "E", w: "S" };
+  var T = en ? {
+    copied: "Copied. Paste it into your email app's signature settings.", copiedHtml: "HTML copied.", downloaded: "Downloaded. In classic Outlook you can also open the file and copy from there.",
+    fail: "Copying didn't work. Select the signature above and press Ctrl+C.", waiting: "Uploading images…", uploading: "Uploading…", uploaded: "Ready. The image will show for recipients.",
+    upfail: "Upload failed. The image will not show for recipients; use a link to an image on your website instead.", notimg: "That file is not an image.",
+    big: "{n} / 10,000 characters (Gmail)", over: "{n} / 10,000 characters: too long for Gmail", reset: "Start over and clear everything?",
+    sample: { name: "Ana Novak", title: "Head of Sales", company: "Example Ltd.", phone: "+386 1 555 01 24", email: "ana.novak@example.com", web: "www.example.com", address: "12 Sample Street, 1000 Ljubljana" },
+    t: "T", m: "M", e: "E", w: "W", file: "signature.htm", cta: "Book a meeting" }
+  : {
+    copied: "Kopirano. Prilepite ga v nastavitve podpisa v svojem programu.", copiedHtml: "HTML kopiran.", downloaded: "Preneseno. V klasičnem Outlooku lahko datoteko odprete in podpis kopirate od tam.",
+    fail: "Kopiranje ni uspelo. Označite podpis zgoraj in pritisnite Ctrl+C.", waiting: "Nalagam slike …", uploading: "Nalagam …", uploaded: "Pripravljeno. Slika bo vidna prejemnikom.",
+    upfail: "Nalaganje ni uspelo. Prejemniki slike ne bodo videli; namesto tega uporabite povezavo do slike na svoji spletni strani.", notimg: "Ta datoteka ni slika.",
+    big: "{n} / 10.000 znakov (Gmail)", over: "{n} / 10.000 znakov: predolgo za Gmail", reset: "Začnem znova in pobrišem vse?",
+    sample: { name: "Ana Novak", title: "Vodja prodaje", company: "Primer d.o.o.", phone: "+386 1 555 01 24", email: "ana.novak@example.com", web: "www.example.com", address: "Vzorčna ulica 12, 1000 Ljubljana" },
+    t: "T", m: "M", e: "E", w: "S", file: "podpis.htm", cta: "Rezervirajte sestanek" };
 
   var form = document.getElementById("f");
   var sig = document.getElementById("sig");
-  var status = document.getElementById("status");
-  Object.keys(T.sample).forEach(function (k) { if (form.elements[k]) form.elements[k].value = T.sample[k]; });
+  var statusEl = document.getElementById("status");
+  var FIELDS = ["name", "title", "company", "dept", "phone", "mobile", "email", "web", "address", "logourl", "s_linkedin", "s_facebook", "s_instagram", "s_x", "s_youtube", "s_tiktok", "cta", "ctaurl", "bannerurl", "legal", "font", "size"];
+  var SOCIAL = [["s_linkedin", "LinkedIn"], ["s_facebook", "Facebook"], ["s_instagram", "Instagram"], ["s_x", "X"], ["s_youtube", "YouTube"], ["s_tiktok", "TikTok"]];
 
+  // Slike: local = data URL za predogled, url = javni naslov po nalaganju, pending = nalaganje v teku.
+  var img = { photo: null, logo: null, banner: null };
+  var photoSrc = null, crop = { zoom: 1, x: 0, y: 0 };
+  var logoColor = null;
+
+  // ---------- pomožne ----------
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
-  function href(web) { return /^https?:\/\//i.test(web) ? web : "https://" + web; }
+  function href(u) { u = u.trim(); return /^(https?:|mailto:|tel:)/i.test(u) ? u : "https://" + u; }
   function tel(p) { return "tel:" + p.replace(/[^\d+]/g, ""); }
+  function val(k) { var el = form.elements[k]; return el ? String(el.value || "").trim() : ""; }
+  function radio(k) { var el = form.querySelector("input[name=" + k + "]:checked"); return el ? el.value : ""; }
+  function accent() { var c = radio("color"); return c === "custom" ? document.getElementById("customcolor").value : c; }
+  function say(msg, bad) { statusEl.textContent = msg; statusEl.className = "status" + (bad ? " bad" : ""); clearTimeout(say.t); say.t = setTimeout(function () { statusEl.textContent = ""; }, 7000); }
+  function upStatus(slot, msg, cls) { var el = document.getElementById("up-" + slot); if (el) { el.textContent = msg || ""; el.className = "up" + (cls ? " " + cls : ""); } }
+
+  // ---------- podpis ----------
+  function sizes() {
+    var s = val("size") || "m";
+    return { s: { name: 15, base: 12, line: 17, photo: 72 }, m: { name: 17, base: 13, line: 19, photo: 88 }, l: { name: 19, base: 14, line: 21, photo: 104 } }[s];
+  }
+  function imgSrc(slot) { var i = img[slot]; return i ? (i.url || i.local) : null; }
 
   function build() {
-    var v = {};
-    ["name", "title", "company", "dept", "phone", "mobile", "email", "web", "address", "logo"].forEach(function (k) { v[k] = (form.elements[k].value || "").trim(); });
-    var layout = form.elements.layout.value, c = form.elements.color.value;
-    var font = "font-family:Arial,Helvetica,sans-serif;";
-    var small = font + "font-size:13px;line-height:19px;color:#444444;";
+    var c = accent(), sz = sizes(), font = "font-family:" + (val("font") || "Arial,Helvetica,sans-serif") + ";";
+    var base = font + "font-size:" + sz.base + "px;line-height:" + sz.line + "px;color:#444444;";
     var link = "color:" + c + ";text-decoration:none;";
+    var v = {}; FIELDS.forEach(function (k) { v[k] = val(k); });
     var role = [v.title, v.dept].filter(Boolean).join(", ");
+    var layout = radio("layout");
+
     var contacts = [];
-    if (v.phone) contacts.push(T.t + " <a href=\"" + esc(tel(v.phone)) + "\" style=\"" + link + "\">" + esc(v.phone) + "</a>");
-    if (v.mobile) contacts.push(T.m + " <a href=\"" + esc(tel(v.mobile)) + "\" style=\"" + link + "\">" + esc(v.mobile) + "</a>");
-    if (v.email) contacts.push(T.e + " <a href=\"mailto:" + esc(v.email) + "\" style=\"" + link + "\">" + esc(v.email) + "</a>");
-    if (v.web) contacts.push(T.w + " <a href=\"" + esc(href(v.web)) + "\" style=\"" + link + "\">" + esc(v.web.replace(/^https?:\/\//i, "")) + "</a>");
-    var logoOk = /^https:\/\/\S+$/i.test(v.logo);
-    var logo = logoOk ? "<img src=\"" + esc(v.logo) + "\" alt=\"" + esc(v.company || "Logo") + "\" width=\"120\" style=\"display:block;width:120px;max-width:120px;height:auto;border:0;\">" : "";
-    var nameHtml = v.name ? "<div style=\"" + font + "font-size:16px;line-height:22px;font-weight:bold;color:#222222;\">" + esc(v.name) + "</div>" : "";
-    var roleHtml = role ? "<div style=\"" + font + "font-size:13px;line-height:19px;color:" + c + ";\">" + esc(role) + "</div>" : "";
-    var compHtml = v.company ? "<div style=\"" + font + "font-size:13px;line-height:19px;font-weight:bold;color:#222222;\">" + esc(v.company) + "</div>" : "";
-    var addrHtml = v.address ? "<div style=\"" + small + "\">" + esc(v.address) + "</div>" : "";
-    var html;
+    if (v.phone) contacts.push(T.t + "&nbsp;<a href=\"" + esc(tel(v.phone)) + "\" style=\"" + link + "\">" + esc(v.phone) + "</a>");
+    if (v.mobile) contacts.push(T.m + "&nbsp;<a href=\"" + esc(tel(v.mobile)) + "\" style=\"" + link + "\">" + esc(v.mobile) + "</a>");
+    if (v.email) contacts.push(T.e + "&nbsp;<a href=\"mailto:" + esc(v.email) + "\" style=\"" + link + "\">" + esc(v.email) + "</a>");
+    if (v.web) contacts.push(T.w + "&nbsp;<a href=\"" + esc(href(v.web)) + "\" style=\"" + link + "\">" + esc(v.web.replace(/^https?:\/\//i, "").replace(/\/$/, "")) + "</a>");
+
+    var socials = SOCIAL.filter(function (s) { return v[s[0]]; }).map(function (s) {
+      return "<a href=\"" + esc(href(v[s[0]])) + "\" style=\"" + font + "font-size:" + (sz.base - 1) + "px;font-weight:bold;color:" + c + ";text-decoration:none;\">" + s[1] + "</a>";
+    });
+    var socialHtml = socials.length ? "<div style=\"" + base + "padding-top:6px;\">" + socials.join("<span style=\"color:#bbbbbb;\">&nbsp;&nbsp;|&nbsp;&nbsp;</span>") + "</div>" : "";
+
+    var photo = imgSrc("photo");
+    var photoHtml = photo ? "<img src=\"" + esc(photo) + "\" alt=\"" + esc(v.name) + "\" width=\"" + sz.photo + "\" height=\"" + sz.photo + "\" style=\"display:block;width:" + sz.photo + "px;height:" + sz.photo + "px;border:0;\">" : "";
+    var logoW = +document.getElementById("logow").value;
+    var logoSrc = imgSrc("logo") || (/^https:\/\/\S+$/i.test(v.logourl) ? v.logourl : null);
+    var logoHtml = logoSrc ? "<img src=\"" + esc(logoSrc) + "\" alt=\"" + esc(v.company || "Logo") + "\" width=\"" + logoW + "\" style=\"display:block;width:" + logoW + "px;max-width:" + logoW + "px;height:auto;border:0;\">" : "";
+    if (logoHtml && v.web) logoHtml = "<a href=\"" + esc(href(v.web)) + "\" style=\"text-decoration:none;\">" + logoHtml + "</a>";
+
+    var nameHtml = v.name ? "<div style=\"" + font + "font-size:" + sz.name + "px;line-height:" + (sz.name + 6) + "px;font-weight:bold;color:#222222;\">" + esc(v.name) + "</div>" : "";
+    var roleHtml = role ? "<div style=\"" + font + "font-size:" + sz.base + "px;line-height:" + sz.line + "px;color:" + c + ";\">" + esc(role) + "</div>" : "";
+    var compHtml = v.company ? "<div style=\"" + font + "font-size:" + sz.base + "px;line-height:" + sz.line + "px;font-weight:bold;color:#222222;\">" + esc(v.company) + "</div>" : "";
+    var addrHtml = v.address ? "<div style=\"" + base + "\">" + esc(v.address) + "</div>" : "";
+    var contactHtml = contacts.length ? "<div style=\"" + base + "\">" + contacts.join("<br>") + "</div>" : "";
+    var gap = function (h) { return "<div style=\"height:" + h + "px;line-height:" + h + "px;font-size:" + h + "px;\">&nbsp;</div>"; };
+
+    var ctaHtml = "";
+    if (v.cta && v.ctaurl) {
+      ctaHtml = gap(10) + "<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:separate;\"><tr><td bgcolor=\"" + c + "\" style=\"background:" + c + ";border-radius:4px;padding:8px 16px;\">" +
+        "<a href=\"" + esc(href(v.ctaurl)) + "\" style=\"" + font + "font-size:" + sz.base + "px;line-height:" + sz.line + "px;font-weight:bold;color:#ffffff;text-decoration:none;display:inline-block;\">" + esc(v.cta) + "</a></td></tr></table>";
+    }
+    var banner = imgSrc("banner");
+    var bannerHtml = "";
+    if (banner) {
+      var bi = "<img src=\"" + esc(banner) + "\" alt=\"\" width=\"" + Math.min(600, img.banner.w || 600) + "\" style=\"display:block;width:100%;max-width:" + Math.min(600, img.banner.w || 600) + "px;height:auto;border:0;\">";
+      bannerHtml = gap(12) + (v.bannerurl ? "<a href=\"" + esc(href(v.bannerurl)) + "\">" + bi + "</a>" : bi);
+    }
+    var legalHtml = v.legal ? gap(12) + "<div style=\"" + font + "font-size:" + (sz.base - 2) + "px;line-height:" + (sz.line - 3) + "px;color:#888888;max-width:520px;\">" + esc(v.legal).replace(/\n/g, "<br>") + "</div>" : "";
+    var T0 = "<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\">";
+
+    var core;
     if (layout === "bar") {
-      html = "<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr>" +
-        (logo ? "<td style=\"vertical-align:middle;padding:0 16px 0 0;\">" + logo + "</td>" : "") +
-        "<td style=\"vertical-align:top;padding:0 0 0 14px;border-left:3px solid " + c + ";\">" + nameHtml + roleHtml +
-        "<div style=\"height:8px;line-height:8px;font-size:8px;\">&nbsp;</div>" + compHtml +
-        "<div style=\"" + small + "\">" + contacts.join("<br>") + "</div>" + addrHtml + "</td></tr></table>";
+      var left = photoHtml || logoHtml;
+      core = T0 + "<tr>" + (left ? "<td style=\"vertical-align:middle;padding:0 16px 0 0;\">" + left + "</td>" : "") +
+        "<td style=\"vertical-align:top;padding:0 0 0 16px;border-left:3px solid " + c + ";\">" + nameHtml + roleHtml + gap(8) + compHtml + contactHtml + addrHtml + socialHtml +
+        (photoHtml && logoHtml ? gap(10) + logoHtml : "") + "</td></tr></table>";
+    } else if (layout === "card") {
+      core = T0 + "<tr>" + (photoHtml ? "<td style=\"vertical-align:top;padding:0 18px 0 0;\">" + photoHtml + "</td>" : "") +
+        "<td style=\"vertical-align:top;\">" + nameHtml + roleHtml + gap(6) + "<div style=\"height:2px;line-height:2px;font-size:2px;background:" + c + ";width:40px;\">&nbsp;</div>" + gap(8) +
+        compHtml + contactHtml + addrHtml + socialHtml + "</td>" + (logoHtml ? "<td style=\"vertical-align:top;padding:0 0 0 22px;\">" + logoHtml + "</td>" : "") + "</tr></table>";
+    } else if (layout === "band") {
+      core = T0 + "<tr><td style=\"padding:0;\"><div style=\"height:4px;line-height:4px;font-size:4px;background:" + c + ";\">&nbsp;</div>" + gap(12) + "</td></tr><tr><td>" +
+        T0 + "<tr>" + (photoHtml ? "<td style=\"vertical-align:top;padding:0 16px 0 0;\">" + photoHtml + "</td>" : "") +
+        "<td style=\"vertical-align:top;\">" + nameHtml + roleHtml + gap(8) + compHtml + contactHtml + addrHtml + socialHtml + "</td></tr></table>" +
+        (logoHtml ? gap(12) + logoHtml : "") + "</td></tr></table>";
     } else if (layout === "compact") {
       var line2 = [role, v.company].filter(Boolean).map(esc).join(" | ");
-      html = "<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td style=\"vertical-align:top;\">" +
-        "<div style=\"" + font + "font-size:14px;line-height:20px;color:#222222;\"><b>" + esc(v.name) + "</b>" + (line2 ? " <span style=\"color:" + c + ";\">| " + line2 + "</span>" : "") + "</div>" +
-        "<div style=\"" + small + "\">" + contacts.join(" &nbsp;") + "</div></td></tr></table>";
+      core = T0 + "<tr>" + (photoHtml ? "<td style=\"vertical-align:middle;padding:0 12px 0 0;\">" + photoHtml.replace(/width="\d+" height="\d+"/, "width=\"48\" height=\"48\"").replace(/width:\d+px;height:\d+px/, "width:48px;height:48px") + "</td>" : "") +
+        "<td style=\"vertical-align:middle;\"><div style=\"" + font + "font-size:" + (sz.base + 1) + "px;line-height:" + sz.line + "px;color:#222222;\"><b>" + esc(v.name) + "</b>" + (line2 ? " <span style=\"color:" + c + ";\">| " + line2 + "</span>" : "") + "</div>" +
+        "<div style=\"" + base + "\">" + contacts.join("&nbsp;&nbsp;") + "</div>" + socialHtml + "</td></tr></table>";
     } else {
-      html = "<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td style=\"vertical-align:top;\">" +
-        nameHtml + roleHtml + "<div style=\"height:10px;line-height:10px;font-size:10px;border-bottom:2px solid " + c + ";width:48px;\">&nbsp;</div>" +
-        "<div style=\"height:10px;line-height:10px;font-size:10px;\">&nbsp;</div>" + compHtml +
-        "<div style=\"" + small + "\">" + contacts.join("<br>") + "</div>" + addrHtml +
-        (logo ? "<div style=\"height:12px;line-height:12px;font-size:12px;\">&nbsp;</div>" + logo : "") + "</td></tr></table>";
+      core = T0 + "<tr>" + (photoHtml ? "<td style=\"vertical-align:top;padding:0 16px 0 0;\">" + photoHtml + "</td>" : "") + "<td style=\"vertical-align:top;\">" +
+        nameHtml + roleHtml + "<div style=\"height:10px;line-height:10px;font-size:10px;border-bottom:2px solid " + c + ";width:48px;\">&nbsp;</div>" + gap(10) +
+        compHtml + contactHtml + addrHtml + socialHtml + (logoHtml ? gap(12) + logoHtml : "") + "</td></tr></table>";
     }
+    var html = core + ctaHtml + bannerHtml + legalHtml;
     sig.innerHTML = html;
+
+    var count = document.getElementById("count");
+    var n = html.length;
+    count.textContent = (n > 10000 ? T.over : T.big).replace("{n}", n.toLocaleString(en ? "en" : "sl"));
+    count.className = "count" + (n > 10000 ? " bad" : "");
+    save();
     return html;
   }
 
+  // ---------- shranjevanje v brskalniku ----------
+  function save() {
+    try {
+      var data = { v: {}, layout: radio("layout"), color: radio("color"), custom: document.getElementById("customcolor").value, logow: document.getElementById("logow").value, shape: radio("shape"), img: {} };
+      FIELDS.forEach(function (k) { data.v[k] = val(k); });
+      ["photo", "logo", "banner"].forEach(function (s) { if (img[s] && img[s].url) data.img[s] = { url: img[s].url, w: img[s].w || 0 }; });
+      localStorage.setItem(STORE, JSON.stringify(data));
+    } catch (e) { /* zasebno okno ali izklopljena shramba */ }
+  }
+  function load() {
+    var data = null;
+    try { data = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) { data = null; }
+    if (!data) { Object.keys(T.sample).forEach(function (k) { form.elements[k].value = T.sample[k]; }); return; }
+    FIELDS.forEach(function (k) { if (data.v && data.v[k] != null && form.elements[k]) form.elements[k].value = data.v[k]; });
+    ["layout", "color", "shape"].forEach(function (k) { var el = data[k] && form.querySelector("input[name=" + k + "][value=\"" + data[k] + "\"]"); if (el) el.checked = true; });
+    if (data.custom) document.getElementById("customcolor").value = data.custom;
+    if (data.logow) document.getElementById("logow").value = data.logow;
+    ["photo", "logo", "banner"].forEach(function (s) {
+      if (data.img && data.img[s]) { img[s] = { url: data.img[s].url, local: null, w: data.img[s].w }; showSlot(s, data.img[s].url); }
+    });
+  }
+
+  // ---------- slike ----------
+  function showSlot(slot, src) {
+    if (slot === "logo") {
+      document.getElementById("logo-tools").hidden = !src;
+      document.getElementById("logo-thumb").innerHTML = src ? "<img alt=\"\" src=\"" + esc(src) + "\">" : document.getElementById("logo-thumb").dataset.empty;
+    } else if (slot === "banner") {
+      document.getElementById("banner-tools").hidden = !src;
+      document.getElementById("banner-thumb").innerHTML = src ? "<img alt=\"\" src=\"" + esc(src) + "\">" : document.getElementById("banner-thumb").dataset.empty;
+    } else if (slot === "photo") {
+      document.getElementById("photo-row").hidden = !src;
+      document.getElementById("photo-thumb").innerHTML = src ? "<img alt=\"\" src=\"" + esc(src) + "\">" : document.getElementById("photo-thumb").dataset.empty;
+      if (!src) document.getElementById("cropper").hidden = true;
+    }
+  }
+  ["photo-thumb", "logo-thumb", "banner-thumb"].forEach(function (id) { var el = document.getElementById(id); el.dataset.empty = el.innerHTML; });
+
+  function decode(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || !/^image\//.test(file.type)) { reject(new Error("notimg")); return; }
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () { resolve(im); };
+      im.onerror = function () { URL.revokeObjectURL(url); reject(new Error("notimg")); };
+      im.src = url;
+    });
+  }
+  function toBlob(canvas, type, q) { return new Promise(function (r) { canvas.toBlob(r, type, q); }); }
+  function hasAlpha(canvas) {
+    var ctx = canvas.getContext("2d"), d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    for (var i = 3; i < d.length; i += 16) if (d[i] < 250) return true;
+    return false;
+  }
+  // Zmanjša na največjo širino in izbere format: PNG, če ima prosojnost, sicer JPEG; po potrebi stisne, da je pod 380 KB.
+  async function shrink(im, maxW, forcePng) {
+    var scale = Math.min(1, maxW / im.naturalWidth), w = Math.max(1, Math.round(im.naturalWidth * scale)), h = Math.max(1, Math.round(im.naturalHeight * scale));
+    var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+    var ctx = cv.getContext("2d"); ctx.imageSmoothingQuality = "high"; ctx.drawImage(im, 0, 0, w, h);
+    var png = forcePng || hasAlpha(cv), blob;
+    if (png) { blob = await toBlob(cv, "image/png"); if (blob.size <= 380000) return { blob: blob, w: w, h: h, canvas: cv }; }
+    var flat = document.createElement("canvas"); flat.width = w; flat.height = h;
+    var f = flat.getContext("2d"); f.fillStyle = "#ffffff"; f.fillRect(0, 0, w, h); f.drawImage(cv, 0, 0);
+    for (var q = 0.9; q >= 0.5; q -= 0.1) { blob = await toBlob(flat, "image/jpeg", q); if (blob.size <= 380000) break; }
+    return { blob: blob, w: w, h: h, canvas: cv };
+  }
+  function dataUrl(blob) { return new Promise(function (r) { var fr = new FileReader(); fr.onload = function () { r(fr.result); }; fr.readAsDataURL(blob); }); }
+
+  var uploadSeq = { photo: 0, logo: 0, banner: 0 };
+  async function upload(slot, blob, w) {
+    var seq = ++uploadSeq[slot];
+    img[slot] = { local: await dataUrl(blob), url: null, w: w, pending: true };
+    build();
+    upStatus(slot, T.uploading);
+    var p = fetch(UPLOAD, { method: "POST", headers: { "Content-Type": blob.type }, body: blob })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) { if (seq !== uploadSeq[slot] || !img[slot]) return; img[slot].url = j.url; img[slot].pending = false; upStatus(slot, T.uploaded, "ok"); build(); })
+      .catch(function () { if (seq !== uploadSeq[slot] || !img[slot]) return; img[slot].pending = false; img[slot].failed = true; upStatus(slot, T.upfail, "bad"); });
+    img[slot].promise = p;
+    return p;
+  }
+
+  // Barva iz logotipa: najpogostejši nasičen odtenek, potemnjen, da je berljiv na beli.
+  function dominant(canvas) {
+    var s = document.createElement("canvas"); s.width = 40; s.height = Math.max(1, Math.round(40 * canvas.height / canvas.width));
+    var x = s.getContext("2d"); x.drawImage(canvas, 0, 0, s.width, s.height);
+    var d = x.getImageData(0, 0, s.width, s.height).data, buckets = {};
+    for (var i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 200) continue;
+      var r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+      if (mx - mn < 40 || mx < 40) continue;
+      var key = (r >> 5) + "," + (g >> 5) + "," + (b >> 5);
+      var bk = buckets[key] || (buckets[key] = { n: 0, r: 0, g: 0, b: 0 });
+      bk.n++; bk.r += r; bk.g += g; bk.b += b;
+    }
+    var best = null; Object.keys(buckets).forEach(function (k) { if (!best || buckets[k].n > best.n) best = buckets[k]; });
+    if (!best) return null;
+    var c = [best.r / best.n, best.g / best.n, best.b / best.n];
+    var lum = function (c) { return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255; };
+    while (lum(c) > 0.45) c = c.map(function (v) { return v * 0.88; });
+    return "#" + c.map(function (v) { return ("0" + Math.round(v).toString(16)).slice(-2); }).join("");
+  }
+  function applyColor(hex) {
+    document.getElementById("customcolor").value = hex;
+    form.querySelector("input[name=color][value=custom]").checked = true;
+    build();
+  }
+
+  // ---------- fotografija: obrezovanje ----------
+  var cropCanvas = document.getElementById("cropcanvas"), cctx = cropCanvas.getContext("2d");
+  function drawCrop(target, size) {
+    var ctx = target.getContext("2d"), im = photoSrc;
+    ctx.clearRect(0, 0, size, size);
+    if (!im) return;
+    var cover = Math.max(size / im.naturalWidth, size / im.naturalHeight) * crop.zoom;
+    var w = im.naturalWidth * cover, h = im.naturalHeight * cover;
+    var maxX = Math.max(0, (w - size) / 2), maxY = Math.max(0, (h - size) / 2);
+    crop.x = Math.max(-maxX, Math.min(maxX, crop.x)); crop.y = Math.max(-maxY, Math.min(maxY, crop.y));
+    ctx.save();
+    var shape = radio("shape");
+    ctx.beginPath();
+    if (shape === "circle") ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+    else if (shape === "rounded") { var r = size * 0.16; ctx.moveTo(r, 0); ctx.arcTo(size, 0, size, size, r); ctx.arcTo(size, size, 0, size, r); ctx.arcTo(0, size, 0, 0, r); ctx.arcTo(0, 0, size, 0, r); }
+    else ctx.rect(0, 0, size, size);
+    ctx.clip();
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(im, (size - w) / 2 + crop.x * size / 336, (size - h) / 2 + crop.y * size / 336, w, h);
+    ctx.restore();
+  }
+  var photoTimer = null;
+  async function photoBlob() {
+    var out = document.createElement("canvas"); out.width = out.height = 208; // 2× največje velikosti (104 px)
+    drawCrop(out, 208);
+    return radio("shape") === "square" ? toBlob(out, "image/jpeg", 0.88) : toBlob(out, "image/png");
+  }
+  // Predogled takoj, nalaganje šele, ko uporabnik 1,5 s ne premika (manj nalaganj, omejitev na strežniku).
+  async function renderPhoto() {
+    drawCrop(cropCanvas, 336);
+    var blob = await photoBlob();
+    var local = await dataUrl(blob);
+    uploadSeq.photo++;
+    img.photo = { local: local, url: null, w: 208, dirty: true };
+    showSlot("photo", local);
+    upStatus("photo", "");
+    build();
+    clearTimeout(photoTimer);
+    photoTimer = setTimeout(flushPhoto, 1500);
+  }
+  async function flushPhoto() {
+    clearTimeout(photoTimer);
+    if (!img.photo || !img.photo.dirty) return;
+    img.photo.dirty = false;
+    await upload("photo", await photoBlob(), 208);
+  }
+  (function () {
+    var box = document.getElementById("cropbox"), start = null;
+    box.addEventListener("pointerdown", function (e) { if (!photoSrc) return; start = { x: e.clientX, y: e.clientY, cx: crop.x, cy: crop.y }; box.setPointerCapture(e.pointerId); });
+    box.addEventListener("pointermove", function (e) { if (!start) return; var k = 336 / box.clientWidth; crop.x = start.cx + (e.clientX - start.x) * k; crop.y = start.cy + (e.clientY - start.y) * k; drawCrop(cropCanvas, 336); });
+    box.addEventListener("pointerup", function () { if (start) { start = null; renderPhoto(); } });
+    box.addEventListener("wheel", function (e) { if (!photoSrc) return; e.preventDefault(); var z = document.getElementById("zoom"); z.value = Math.max(1, Math.min(4, +z.value - e.deltaY * 0.002)); crop.zoom = +z.value; renderPhoto(); }, { passive: false });
+    box.tabIndex = 0;
+    box.addEventListener("keydown", function (e) {
+      var step = e.shiftKey ? 20 : 6, moved = true;
+      if (e.key === "ArrowLeft") crop.x -= step; else if (e.key === "ArrowRight") crop.x += step; else if (e.key === "ArrowUp") crop.y -= step; else if (e.key === "ArrowDown") crop.y += step; else moved = false;
+      if (moved) { e.preventDefault(); renderPhoto(); }
+    });
+    document.getElementById("zoom").addEventListener("input", function (e) { crop.zoom = +e.target.value; renderPhoto(); });
+  })();
+
+  async function handle(slot, file) {
+    var im;
+    try { im = await decode(file); } catch (e) { upStatus(slot, T.notimg, "bad"); return; }
+    if (slot === "photo") {
+      photoSrc = im; crop = { zoom: 1, x: 0, y: 0 }; document.getElementById("zoom").value = 1;
+      document.getElementById("cropper").hidden = false;
+      renderPhoto();
+      return;
+    }
+    var r = await shrink(im, slot === "logo" ? 440 : 1200, false);
+    if (slot === "logo") {
+      logoColor = dominant(r.canvas);
+      document.getElementById("logo-color").hidden = !logoColor;
+      var w = Math.round(Math.min(220, Math.max(60, r.w / 2)));
+      document.getElementById("logow").value = Math.min(160, w);
+    }
+    showSlot(slot, URL.createObjectURL(r.blob));
+    upload(slot, r.blob, Math.round(r.w / 2));
+  }
+
+  document.querySelectorAll("input[data-file]").forEach(function (input) {
+    input.addEventListener("change", function () { if (input.files[0]) handle(input.dataset.file, input.files[0]); input.value = ""; });
+  });
+  document.querySelectorAll(".drop").forEach(function (zone) {
+    ["dragenter", "dragover"].forEach(function (ev) { zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.add("over"); }); });
+    ["dragleave", "drop"].forEach(function (ev) { zone.addEventListener(ev, function () { zone.classList.remove("over"); }); });
+    zone.addEventListener("drop", function (e) { e.preventDefault(); var f = e.dataTransfer.files[0]; if (f) handle(zone.dataset.slot, f); });
+  });
+  var lastSlot = "photo";
+  document.querySelectorAll(".drop").forEach(function (z) { z.addEventListener("focusin", function () { lastSlot = z.dataset.slot; }); z.addEventListener("pointerenter", function () { lastSlot = z.dataset.slot; }); });
+  document.addEventListener("paste", function (e) {
+    var item = Array.prototype.find.call(e.clipboardData ? e.clipboardData.items : [], function (i) { return i.kind === "file" && /^image\//.test(i.type); });
+    if (!item) return;
+    e.preventDefault();
+    var active = document.activeElement && document.activeElement.closest && document.activeElement.closest(".drop");
+    handle(active ? active.dataset.slot : (img.photo ? (img.logo ? "banner" : "logo") : lastSlot), item.getAsFile());
+  });
+  document.querySelectorAll("[data-remove]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var s = b.dataset.remove; img[s] = null; uploadSeq[s]++; upStatus(s, "");
+      if (s === "photo") photoSrc = null;
+      showSlot(s, null); build();
+    });
+  });
+  document.getElementById("logo-color").addEventListener("click", function () { if (logoColor) applyColor(logoColor); });
+  form.querySelectorAll("input[name=shape]").forEach(function (r) { r.addEventListener("change", function () { if (photoSrc) renderPhoto(); }); });
+
+  // ---------- predogled ----------
+  document.querySelectorAll("[data-view]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll("[data-view]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      var dark = b.dataset.view === "dark";
+      document.getElementById("sheet").classList.toggle("dark", dark);
+      document.getElementById("darknote").hidden = !dark;
+    });
+  });
+  document.querySelectorAll("[data-dev]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll("[data-dev]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      document.getElementById("stage").classList.toggle("phone", b.dataset.dev === "phone");
+    });
+  });
+
+  // ---------- izvoz ----------
+  async function ready() {
+    if (img.photo && img.photo.dirty) await flushPhoto();
+    var pending = ["photo", "logo", "banner"].map(function (s) { return img[s] && img[s].pending ? img[s].promise : null; }).filter(Boolean);
+    if (pending.length) { say(T.waiting); await Promise.all(pending); }
+    var failed = ["photo", "logo", "banner"].some(function (s) { return img[s] && !img[s].url; });
+    return { html: build(), failed: failed };
+  }
+  function exportHtml(html) {
+    // Brez slik, ki niso naložene (data: URL), ker jih Gmail odstrani.
+    return html.replace(/<img [^>]*src="data:[^"]*"[^>]*>/g, "");
+  }
+  document.getElementById("copy").addEventListener("click", async function () {
+    var btn = this; btn.disabled = true;
+    try {
+      var r = await ready(), html = exportHtml(r.html);
+      var tmp = document.createElement("div"); tmp.innerHTML = html;
+      var ok = false;
+      if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+        try { await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([tmp.innerText], { type: "text/plain" }) })]); ok = true; } catch (e) { ok = false; }
+      }
+      if (!ok) {
+        var holder = document.createElement("div"); holder.style.cssText = "position:fixed;left:-9999px;top:0;background:#fff"; holder.innerHTML = html; document.body.appendChild(holder);
+        var range = document.createRange(); range.selectNodeContents(holder); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        sel.removeAllRanges(); holder.remove();
+      }
+      say(ok ? (r.failed ? T.copied + " " + T.upfail : T.copied) : T.fail, !ok || r.failed);
+    } finally { btn.disabled = false; }
+  });
+  document.getElementById("copyhtml").addEventListener("click", async function () {
+    var r = await ready(), html = exportHtml(r.html);
+    try { await navigator.clipboard.writeText(html); say(T.copiedHtml); } catch (e) { say(T.fail, true); }
+  });
+  document.getElementById("download").addEventListener("click", async function () {
+    var r = await ready(), html = exportHtml(r.html);
+    var doc = "<!doctype html>\n<html><head><meta charset=\"utf-8\"><title>" + esc(val("name") || "Signature") + "</title></head><body>\n" + html + "\n</body></html>\n";
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([doc], { type: "text/html" })); a.download = T.file;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    say(T.downloaded);
+  });
+  document.getElementById("reset").addEventListener("click", function () {
+    if (!window.confirm(T.reset)) return;
+    try { localStorage.removeItem(STORE); } catch (e) { /* ni shrambe */ }
+    form.reset(); img = { photo: null, logo: null, banner: null }; photoSrc = null;
+    ["photo", "logo", "banner"].forEach(function (s) { showSlot(s, null); upStatus(s, ""); });
+    Object.keys(T.sample).forEach(function (k) { form.elements[k].value = T.sample[k]; });
+    build();
+  });
+
   form.addEventListener("input", build);
   form.addEventListener("change", build);
+  document.getElementById("logo-color").hidden = true;
+  load();
   build();
-
-  function say(msg) { status.textContent = msg; clearTimeout(say.t); say.t = setTimeout(function () { status.textContent = ""; }, 6000); }
-  function selectSig() { var r = document.createRange(); r.selectNodeContents(sig); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); return s; }
-
-  document.getElementById("copy").addEventListener("click", function () {
-    var html = build();
-    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
-      navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([sig.innerText], { type: "text/plain" }) })])
-        .then(function () { say(T.copied); }, fallback);
-    } else fallback();
-    function fallback() {
-      var s = selectSig(), ok = false;
-      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
-      s.removeAllRanges();
-      say(ok ? T.copied : T.fail);
-    }
-  });
-  document.getElementById("copyhtml").addEventListener("click", function () {
-    var html = build();
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(html).then(function () { say(T.copiedHtml); }, function () { say(T.fail); });
-    else say(T.fail);
-  });
 })();
 </script>
 </body>

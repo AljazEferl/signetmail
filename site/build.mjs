@@ -370,7 +370,7 @@ const genMeta = {
 };
 const genFaq = { sl: [], en: [] };
 for (const lang of ["sl", "en"]) {
-  for (let i = 1; i <= 4; i++) {
+  for (let i = 1; i <= 5; i++) {
     const q = lang === "en" ? genEn[`g.q${i}`] : genBody.match(new RegExp(`data-i="g\\.q${i}">([^<]*)<`))[1];
     const a = lang === "en" ? genEn[`g.a${i}`] : genBody.match(new RegExp(`data-i="g\\.a${i}">([^<]*)<`))[1];
     genFaq[lang].push({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } });
@@ -409,9 +409,24 @@ ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(
     const value = genEn[key];
     return value === undefined ? whole : `<${tag}${before}data-i="${key}"${after}>${esc(value)}</${tag}>`;
   });
+  if (lang === "en") {
+    // Besedilo v praznih poljih in opisi za bralnike zaslona.
+    html = html.replace(/<[^>]*\sdata-i-(ph|aria)="([^"]+)"[^>]*>/g, (tag, kind, key) => {
+      const value = genEn[key];
+      if (value === undefined) return tag;
+      return tag.replace(kind === "ph" ? /placeholder="[^"]*"/ : /aria-label="[^"]*"/, `${kind === "ph" ? "placeholder" : "aria-label"}="${attr(value)}"`);
+    });
+  }
+  const ads = cfg.adsense && cfg.adsense.client && cfg.adsense.slot;
+  html = ads
+    ? html.replace('<aside class="ad" id="ad-slot" hidden>', '<aside class="ad" id="ad-slot">')
+        .replace("__AD__", `<ins class="adsbygoogle" style="display:block" data-ad-client="${attr(cfg.adsense.client)}" data-ad-slot="${attr(cfg.adsense.slot)}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(window.adsbygoogle=window.adsbygoogle||[]).push({});</script>`)
+        .replace("</head>", `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${attr(cfg.adsense.client)}" crossorigin="anonymous"></script>\n</head>`)
+    : html.replace(/\s*<aside class="ad" id="ad-slot" hidden>[\s\S]*?<\/aside>/, "");
   return html
     .replace("__HEAD__", head)
     .replaceAll("__L__", lang)
+    .replaceAll("__UPLOAD__", cfg.generatorUpload || "https://app.signetmail.si/api/public/generator/image")
     .replaceAll("__HOME__", m.home)
     .replaceAll("__GUIDES__", m.guides)
     .replaceAll("__CMP__", m.cmp)
