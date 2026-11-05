@@ -1,7 +1,7 @@
 // Builds the documentation site: docs/content/*.md -> static HTML (default: ../src/SignetMail.Api/wwwroot/docs).
 // Features: sidebar navigation, per-page table of contents, callouts, client-side search, link/anchor check.
 import { marked } from "marked";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -116,9 +116,13 @@ const layout = (page) => {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eef0eb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121815" media="(prefers-color-scheme: dark)">
 <title>${isHome ? "SignetMail documentation" : `${escapeHtml(page.title)} – SignetMail documentation`}</title>
-<meta name="description" content="SignetMail documentation: install, configure and operate central e-mail signature management for Microsoft 365.">
+<meta name="description" content="SignetMail documentation: install, configure and operate central e-mail signature management for Microsoft 365 and Google Workspace.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/familjen-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/newsreader-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/docs.css">
 <script src="assets/docs.js" defer></script>
 </head>
@@ -127,7 +131,7 @@ const layout = (page) => {
   <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="side">☰</button>
   <a class="brand" href="index.html"><img src="assets/favicon.svg" alt="" width="24" height="24"><span>SignetMail <em>docs</em></span></a>
   <div class="search"><input id="q" type="search" placeholder="Search the documentation…" autocomplete="off" aria-label="Search"><div id="results" class="results" hidden></div></div>
-  <a class="portal-link" href="/portal/">Open portal →</a>
+  <a class="portal-link" href="/portal/">Open portal</a>
 </header>
 <div class="shell">
 <nav id="side" class="side" aria-label="Documentation">${sidebar}</nav>
@@ -151,6 +155,7 @@ mkdirSync(join(outDir, "assets"), { recursive: true });
 for (const page of pages.values()) writeFileSync(join(outDir, `${page.name}.html`), layout(page));
 copyFileSync(join(here, "assets", "docs.css"), join(outDir, "assets", "docs.css"));
 copyFileSync(join(here, "assets", "docs.js"), join(outDir, "assets", "docs.js"));
+cpSync(join(here, "assets", "fonts"), join(outDir, "assets", "fonts"), { recursive: true });
 const favicon = join(here, "..", "src", "signetmail-portal", "public", "favicon.svg");
 if (existsSync(favicon)) copyFileSync(favicon, join(outDir, "assets", "favicon.svg"));
 else fail("portal favicon.svg not found");
