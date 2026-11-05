@@ -266,7 +266,7 @@ function bodyFor(lang) {
     const path = resolve(here, "static", "shots", lang, file);
     return existsSync(path) ? `/shots/${lang}/${file}?v=${createHash("sha256").update(readFileSync(path)).digest("hex").slice(0, 8)}` : whole;
   });
-  body = body.replaceAll("__L__", lang).replace("__BMC_CLASS__", cfg.buyMeACoffee ? "" : "hidden").replaceAll("__CMP__", lang === "sl" ? "/primerjava/" : "/en/compare/").replaceAll("__GUIDES__", lang === "sl" ? "/vodici/" : "/en/guides/").replace("__BMC__", cfg.buyMeACoffee ? `https://buymeacoffee.com/${cfg.buyMeACoffee}` : "#");
+  body = body.replaceAll("__L__", lang).replace("__BMC_CLASS__", cfg.buyMeACoffee ? "" : "hidden").replaceAll("__CMP__", lang === "sl" ? "/primerjava/" : "/en/compare/").replaceAll("__GUIDES__", lang === "sl" ? "/vodici/" : "/en/guides/").replaceAll("__GEN__", lang === "sl" ? "/generator-podpisov/" : "/en/email-signature-generator/").replace("__BMC__", cfg.buyMeACoffee ? `https://buymeacoffee.com/${cfg.buyMeACoffee}` : "#");
   return `${body}\n${copyScript}\n${demoScript}`;
 }
 
@@ -356,6 +356,73 @@ mkdirSync(resolve(outDir, "en/compare"), { recursive: true });
 writeFileSync(resolve(outDir, "primerjava/index.html"), cmpPage("sl"));
 writeFileSync(resolve(outDir, "en/compare/index.html"), cmpPage("en"));
 
+// Generator podpisov (/generator-podpisov/ in /en/email-signature-generator/): brezplačno orodje, SL v HTML, EN slovar v en-dict.
+const genSource = readFileSync(resolve(here, "generator.html"), "utf8");
+const genEn = JSON.parse(genSource.match(/<script type="application\/json" id="en-dict">([\s\S]*?)<\/script>/)[1]);
+const genBody = genSource.replace(/<script type="application\/json" id="en-dict">[\s\S]*?<\/script>\s*/, "");
+const genMeta = {
+  sl: { path: "/generator-podpisov/", home: "/", guides: "/vodici/", cmp: "/primerjava/", locale: "sl_SI",
+    title: "Brezplačen generator e-poštnega podpisa za Gmail in Outlook",
+    description: "Brezplačno ustvarite profesionalen e-poštni podpis za Gmail, Outlook in Apple Mail: vpišite podatke, izberite videz, kopirajte. Brez registracije, z navodili za vstavljanje." },
+  en: { path: "/en/email-signature-generator/", home: "/en/", guides: "/en/guides/", cmp: "/en/compare/", locale: "en_US",
+    title: "Free email signature generator for Gmail and Outlook",
+    description: "Create a professional email signature for Gmail, Outlook and Apple Mail for free: enter your details, pick a layout, copy. No sign-up, with step-by-step instructions to add it." },
+};
+const genFaq = { sl: [], en: [] };
+for (const lang of ["sl", "en"]) {
+  for (let i = 1; i <= 4; i++) {
+    const q = lang === "en" ? genEn[`g.q${i}`] : genBody.match(new RegExp(`data-i="g\\.q${i}">([^<]*)<`))[1];
+    const a = lang === "en" ? genEn[`g.a${i}`] : genBody.match(new RegExp(`data-i="g\\.a${i}">([^<]*)<`))[1];
+    genFaq[lang].push({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } });
+  }
+}
+function genPage(lang) {
+  const m = genMeta[lang];
+  const url = `${ORIGIN}${m.path}`;
+  const ld = [
+    { "@context": "https://schema.org", "@type": "WebApplication", name: m.title, url, applicationCategory: "BusinessApplication", operatingSystem: "Any", inLanguage: lang, isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" }, publisher: { "@type": "Organization", name: "SignetMail", url: ORIGIN } },
+    { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: genFaq[lang] },
+  ];
+  const head = `<title>${esc(m.title)}</title>
+<meta name="description" content="${attr(m.description)}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#eef0eb">
+<link rel="canonical" href="${url}">
+<link rel="alternate" hreflang="sl" href="${ORIGIN}${genMeta.sl.path}">
+<link rel="alternate" hreflang="en" href="${ORIGIN}${genMeta.en.path}">
+<link rel="alternate" hreflang="x-default" href="${ORIGIN}${genMeta.en.path}">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SignetMail">
+<meta property="og:title" content="${attr(m.title)}">
+<meta property="og:description" content="${attr(m.description)}">
+<meta property="og:url" content="${url}">
+<meta property="og:locale" content="${m.locale}">
+<meta property="og:image" content="${ORIGIN}/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/familjen-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, "\\u003c")}</script>`).join("\n")}
+<style>${faces.join("\n")}</style>`;
+  let html = genBody.replace(ELEMENT, (whole, tag, before, key, after) => {
+    if (lang === "sl") return whole;
+    const value = genEn[key];
+    return value === undefined ? whole : `<${tag}${before}data-i="${key}"${after}>${esc(value)}</${tag}>`;
+  });
+  return html
+    .replace("__HEAD__", head)
+    .replaceAll("__L__", lang)
+    .replaceAll("__HOME__", m.home)
+    .replaceAll("__GUIDES__", m.guides)
+    .replaceAll("__CMP__", m.cmp)
+    .replace(/<a href="\/generator-podpisov\/" id="lang-sl"/, `<a href="/generator-podpisov/" id="lang-sl"${lang === "sl" ? ' aria-current="true"' : ""}`)
+    .replace(/<a href="\/en\/email-signature-generator\/" id="lang-en"/, `<a href="/en/email-signature-generator/" id="lang-en"${lang === "en" ? ' aria-current="true"' : ""}`);
+}
+for (const lang of ["sl", "en"]) {
+  mkdirSync(resolve(outDir, genMeta[lang].path.slice(1)), { recursive: true });
+  writeFileSync(resolve(outDir, genMeta[lang].path.slice(1), "index.html"), genPage(lang));
+}
+
 // ---------- vodiči (/vodici/…, /en/guides/…) ----------
 // Vsak vodič je site/guides/<id>.html: JSON z meta podatki in <article lang="sl"> ter <article lang="en">.
 const guideShell = readFileSync(resolve(here, "guide.html"), "utf8");
@@ -424,6 +491,8 @@ function guideShellFill(lang, { head, eyebrow, h1, lead, meta, body, slPath, enP
     .replace("__GUIDES_LABEL__", ui.guidesLabel)
     .replace("__CMP__", ui.cmp)
     .replace("__CMP_LABEL__", ui.cmpLabel)
+    .replace("__GEN__", lang === "sl" ? "/generator-podpisov/" : "/en/email-signature-generator/")
+    .replace("__GEN_LABEL__", lang === "sl" ? "Generator podpisov" : "Signature generator")
     .replace("__SL_PATH__", slPath)
     .replace("__EN_PATH__", enPath)
     .replace("__SL_CUR__", lang === "sl" ? ' aria-current="true"' : "")
@@ -479,6 +548,7 @@ writeFileSync(
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${["/", "/en/"].map((p) => `  <url>\n    <loc>${ORIGIN}${p}</loc>\n${alternates("    ")}\n  </url>`).join("\n")}
 ${[[guideUi.sl.guides, guideUi.en.guides], ...guides.map((g) => [g.info.sl.path, g.info.en.path])].flatMap(([sl, en]) => [sl, en].map((p) => `  <url>\n    <loc>${ORIGIN}${p}</loc>\n    <xhtml:link rel="alternate" hreflang="sl" href="${ORIGIN}${sl}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${ORIGIN}${en}"/>\n  </url>`)).join("\n")}
+${[genMeta.sl.path, genMeta.en.path].map((p) => `  <url>\n    <loc>${ORIGIN}${p}</loc>\n    <xhtml:link rel="alternate" hreflang="sl" href="${ORIGIN}${genMeta.sl.path}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${ORIGIN}${genMeta.en.path}"/>\n  </url>`).join("\n")}
 ${[["/primerjava/", "/primerjava/"], ["/en/compare/", "/primerjava/"]].map(([p]) => `  <url>\n    <loc>${ORIGIN}${p}</loc>\n    <xhtml:link rel="alternate" hreflang="sl" href="${ORIGIN}/primerjava/"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${ORIGIN}/en/compare/"/>\n  </url>`).join("\n")}
 </urlset>
 `,
@@ -504,7 +574,7 @@ const llms = `# SignetMail
 Key facts:
 ${FEATURES.en.map((f) => `- ${f}`).join("\n")}
 - Pricing: free with every feature during the public beta; plans for larger organizations and hosting will follow after the beta.
-- Status: public beta. Automatic signatures in Outlook on iOS/Android are in progress; until then an Exchange Online rule covers phones.
+- Status: public beta. Works in Outlook on Windows, Mac, the web, iOS and Android, and in Gmail.
 - Alternative to: CodeTwo Email Signatures 365, Exclaimer, Signature 365, Letsignit, WiseStamp.
 - Made in Maribor, Slovenia. Contact: info@signetmail.si
 - Also written as: Signet Mail
@@ -514,6 +584,7 @@ ${FEATURES.en.map((f) => `- ${f}`).join("\n")}
 - [Home (English)](${ORIGIN}/en/): features, pricing and FAQ
 - [Domov (slovenščina)](${ORIGIN}/): ista vsebina v slovenščini
 - [Comparison with CodeTwo, Exclaimer and Signature 365](${ORIGIN}/en/compare/)
+- [Free email signature generator for Gmail and Outlook](${ORIGIN}${genMeta.en.path}): create a single signature and copy it into Gmail, Outlook or Apple Mail
 - [Documentation](https://app.signetmail.si/docs/): installation, Microsoft 365 and Google Workspace setup, rules, templates
 - [Downloads and releases](${cfg.repo}/releases)
 

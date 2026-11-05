@@ -104,7 +104,7 @@ In short: Google Workspace has no "set signature for everyone" button. There are
 
 ## Method 1: everyone sets it themselves
 
-You prepare a template (in Google Docs or as HTML) and employees paste it into Gmail: Settings → See all settings → General → Signature.
+You prepare a template (in Google Docs or as HTML) and employees paste it into Gmail: Settings → See all settings → General → Signature. You can make the template with our free email signature generator.
 - Pro: free and needs no admin rights.
 - Con: the result depends on each person. After a few months you have different fonts, old logos and wrong numbers, and every change means asking everyone again.
 

@@ -13,7 +13,7 @@ Key facts:
 - Exchange Online transport rule as a fallback for phones
 - Self-hosted (Docker or Windows installer) or hosted in the EU
 - Pricing: free with every feature during the public beta; plans for larger organizations and hosting will follow after the beta.
-- Status: public beta. Automatic signatures in Outlook on iOS/Android are in progress; until then an Exchange Online rule covers phones.
+- Status: public beta. Works in Outlook on Windows, Mac, the web, iOS and Android, and in Gmail.
 - Alternative to: CodeTwo Email Signatures 365, Exclaimer, Signature 365, Letsignit, WiseStamp.
 - Made in Maribor, Slovenia. Contact: info@signetmail.si
 - Also written as: Signet Mail
@@ -23,6 +23,7 @@ Key facts:
 - [Home (English)](https://signetmail.si/en/): features, pricing and FAQ
 - [Domov (slovenščina)](https://signetmail.si/): ista vsebina v slovenščini
 - [Comparison with CodeTwo, Exclaimer and Signature 365](https://signetmail.si/en/compare/)
+- [Free email signature generator for Gmail and Outlook](https://signetmail.si/en/email-signature-generator/): create a single signature and copy it into Gmail, Outlook or Apple Mail
 - [Documentation](https://app.signetmail.si/docs/): installation, Microsoft 365 and Google Workspace setup, rules, templates
 - [Downloads and releases](https://github.com/AljazEferl/signetmail-releases/releases)
 

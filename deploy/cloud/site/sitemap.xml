@@ -93,6 +93,16 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/signature-365-alternative/"/>
   </url>
   <url>
+    <loc>https://signetmail.si/generator-podpisov/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/generator-podpisov/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/email-signature-generator/"/>
+  </url>
+  <url>
+    <loc>https://signetmail.si/en/email-signature-generator/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/generator-podpisov/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/email-signature-generator/"/>
+  </url>
+  <url>
     <loc>https://signetmail.si/primerjava/</loc>
     <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/primerjava/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/compare/"/>

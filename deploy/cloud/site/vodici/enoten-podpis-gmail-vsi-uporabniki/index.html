@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Enoten podpis v Gmailu za vse zaposlene — kako ga nastavite v Google Workspace</title>
+<title>Enoten podpis v Gmailu za vse zaposlene — Google Workspace (G Suite)</title>
 <meta name="description" content="Kako nastaviti enak e-poštni podpis v Gmailu za vse uporabnike podjetja: trije načini (ročno, noga v Admin konzoli, Gmail API), koraki in pogoste napake.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#eef0eb">
@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="SignetMail">
-<meta property="og:title" content="Enoten podpis v Gmailu za vse zaposlene — kako ga nastavite v Google Workspace">
+<meta property="og:title" content="Enoten podpis v Gmailu za vse zaposlene — Google Workspace (G Suite)">
 <meta property="og:description" content="Kako nastaviti enak e-poštni podpis v Gmailu za vse uporabnike podjetja: trije načini (ročno, noga v Admin konzoli, Gmail API), koraki in pogoste napake.">
 <meta property="og:url" content="https://signetmail.si/vodici/enoten-podpis-gmail-vsi-uporabniki/">
 <meta property="og:locale" content="sl_SI">
@@ -38,7 +38,7 @@
 @font-face{font-family:"Newsreader";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/newsreader-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Newsreader";font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/newsreader-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Newsreader";font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/newsreader-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Enoten podpis v Gmailu za vse zaposlene — kako ga nastavite v Google Workspace","description":"Kako nastaviti enak e-poštni podpis v Gmailu za vse uporabnike podjetja: trije načini (ročno, noga v Admin konzoli, Gmail API), koraki in pogoste napake.","inLanguage":"sl","dateModified":"2026-10-30","datePublished":"2026-10-30","mainEntityOfPage":"https://signetmail.si/vodici/enoten-podpis-gmail-vsi-uporabniki/","author":{"@type":"Organization","name":"SignetMail","url":"https://signetmail.si/"},"publisher":{"@type":"Organization","name":"SignetMail","logo":{"@type":"ImageObject","url":"https://signetmail.si/apple-touch-icon.png"}},"image":"https://signetmail.si/og.png","about":{"@type":"SoftwareApplication","name":"SignetMail","applicationCategory":"BusinessApplication","url":"https://signetmail.si/"}},{"@type":"FAQPage","inLanguage":"sl","mainEntity":[{"@type":"Question","name":"Ali lahko zaposleni podpis spremenijo?","acceptedAnswer":{"@type":"Answer","text":"Lahko. Orodje ga ob naslednji objavi ali spremembi predloge nastavi znova, zato ostane enoten brez zaklepanja nastavitev."}},{"@type":"Question","name":"Ali to deluje tudi na telefonu?","acceptedAnswer":{"@type":"Answer","text":"Podpis, nastavljen prek Gmail API, velja v Gmailu na spletu. Aplikacija Gmail za iOS in Android ima svoj, preprostejši podpis; za pošto s telefona lahko kot varovalko uporabite nogo v Admin konzoli."}},{"@type":"Question","name":"Ali velja tudi za G Suite?","acceptedAnswer":{"@type":"Answer","text":"Da. G Suite je prejšnje ime za Google Workspace; Admin konzola in Gmail API sta enaka."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Enoten podpis v Gmailu za vse zaposlene — Google Workspace (G Suite)","description":"Kako nastaviti enak e-poštni podpis v Gmailu za vse uporabnike podjetja: trije načini (ročno, noga v Admin konzoli, Gmail API), koraki in pogoste napake.","inLanguage":"sl","dateModified":"2026-10-30","datePublished":"2026-10-30","mainEntityOfPage":"https://signetmail.si/vodici/enoten-podpis-gmail-vsi-uporabniki/","author":{"@type":"Organization","name":"SignetMail","url":"https://signetmail.si/"},"publisher":{"@type":"Organization","name":"SignetMail","logo":{"@type":"ImageObject","url":"https://signetmail.si/apple-touch-icon.png"}},"image":"https://signetmail.si/og.png","about":{"@type":"SoftwareApplication","name":"SignetMail","applicationCategory":"BusinessApplication","url":"https://signetmail.si/"}},{"@type":"FAQPage","inLanguage":"sl","mainEntity":[{"@type":"Question","name":"Ali lahko zaposleni podpis spremenijo?","acceptedAnswer":{"@type":"Answer","text":"Lahko. Orodje ga ob naslednji objavi ali spremembi predloge nastavi znova, zato ostane enoten brez zaklepanja nastavitev."}},{"@type":"Question","name":"Ali to deluje tudi na telefonu?","acceptedAnswer":{"@type":"Answer","text":"Podpis, nastavljen prek Gmail API, velja v Gmailu na spletu. Aplikacija Gmail za iOS in Android ima svoj, preprostejši podpis; za pošto s telefona lahko kot varovalko uporabite nogo v Admin konzoli."}},{"@type":"Question","name":"Ali velja tudi za G Suite?","acceptedAnswer":{"@type":"Answer","text":"Da. G Suite je prejšnje ime za Google Workspace; Admin konzola in Gmail API sta enaka."}}]}]}</script>
 <style>
 :root{--paper:#eef0eb;--sheet:#fbfcfa;--ink:#1a231f;--graphite:#56625b;--rule:#c9d0c8;--proof:#2546c8;--mark:#f3e35a;--mark-ink:#1a231f;--seal:#b3262f;--ok:#1f6b45;
 --display:"Familjen Grotesk","Helvetica Neue",Arial,sans-serif;--text:"Newsreader",Georgia,"Times New Roman",serif;--code:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
@@ -128,7 +128,7 @@ td:first-child,tbody th{font:600 .95rem var(--display);color:var(--ink)}
 <div class="tldr"><b>Na kratko</b><p>Google Workspace nima gumba »nastavi podpis vsem«. Na voljo so trije načini: vsak zaposleni podpis nastavi sam po vaših navodilih, skrbnik v Admin konzoli doda enako nogo vsem sporočilom ali pa orodje prek Gmail API podpis zapiše v nastavitve vsakega uporabnika. Samo zadnji način da vsakemu njegovo ime, naziv in telefon brez dela za zaposlene.</p></div>
 
 <h2>Način 1: vsak nastavi sam</h2>
-<p>Pripravite predlogo (na primer v Google Dokumentih ali kot HTML), zaposleni pa jo kopirajo v Gmail: <i>Nastavitve → Prikaži vse nastavitve → Splošno → Podpis</i>.</p>
+<p>Pripravite predlogo (na primer v Google Dokumentih ali kot HTML), zaposleni pa jo kopirajo v Gmail: <i>Nastavitve → Prikaži vse nastavitve → Splošno → Podpis</i>. Predlogo lahko pripravite z našim <a href="/generator-podpisov/">brezplačnim generatorjem podpisov</a>.</p>
 <ul>
 <li><b>Prednost:</b> brez stroškov in brez skrbniških pravic.</li>
 <li><b>Slabost:</b> rezultat je odvisen od vsakega posameznika. Po nekaj mesecih imate različne pisave, stare logotipe in napačne številke, ob vsaki spremembi pa morate znova prositi vse.</li>
@@ -185,6 +185,6 @@ td:first-child,tbody th{font:600 .95rem var(--display);color:var(--ink)}
 </article>
 </main>
 
-<footer><div class="wrap">© SignetMail · <a href="/">Na glavno stran</a> · <a href="/vodici/">Vodiči</a> · <a href="/primerjava/">Primerjava</a></div></footer>
+<footer><div class="wrap">© SignetMail · <a href="/">Na glavno stran</a> · <a href="/vodici/">Vodiči</a> · <a href="/primerjava/">Primerjava</a> · <a href="/generator-podpisov/">Generator podpisov</a></div></footer>
 </body>
 </html>

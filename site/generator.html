@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="__L__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+__HEAD__
+<style>
+:root{--paper:#eef0eb;--sheet:#fbfcfa;--ink:#1a231f;--graphite:#56625b;--rule:#c9d0c8;--proof:#2546c8;--mark:#f3e35a;--mark-ink:#1a231f;--seal:#b3262f;--ok:#1f6b45;
+--display:"Familjen Grotesk","Helvetica Neue",Arial,sans-serif;--text:"Newsreader",Georgia,"Times New Roman",serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#121815;--sheet:#19211d;--ink:#e6ebe4;--graphite:#a2aca5;--rule:#2e3833;--proof:#93a9ff;--mark:#c9b736;--mark-ink:#141a17;--seal:#e0636c;--ok:#6fcf9a;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#121815;--sheet:#19211d;--ink:#e6ebe4;--graphite:#a2aca5;--rule:#2e3833;--proof:#93a9ff;--mark:#c9b736;--mark-ink:#141a17;--seal:#e0636c;--ok:#6fcf9a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.125rem/1.65 var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--proof);text-decoration-thickness:1px;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--proof);outline-offset:3px}
+.wrap{max-width:1080px;margin-inline:auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.top{border-bottom:1px solid var(--rule);padding-bottom:clamp(32px,5vw,56px)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:22px;border-bottom:1px solid var(--rule)}
+.brand{display:flex;align-items:center;gap:10px;font:600 1.3rem var(--display);letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
+.brand svg{width:30px;height:30px}
+.bar-r{display:flex;align-items:center;gap:18px}
+.bar-r a.home{color:var(--graphite);text-decoration:none;font:500 .98rem var(--display)}
+.bar-r a.home:hover{color:var(--ink);text-decoration:underline}
+.langs{display:inline-flex;gap:2px;font:600 .88rem var(--display)}
+.langs a{color:var(--graphite);text-decoration:none;padding:6px 8px;border-bottom:2px solid transparent}
+.langs a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
+.eyebrow{display:block;margin-top:clamp(32px,6vw,56px);font:500 1rem var(--display);color:var(--graphite)}
+h1{font:600 clamp(2.2rem,5.2vw,3.7rem)/1.02 var(--display);letter-spacing:-.034em;margin:12px 0 16px;text-wrap:balance;max-width:20ch}
+.lead{color:var(--graphite);font-size:1.22rem;line-height:1.5;max-width:60ch;margin:0}
+section{padding-block:clamp(36px,5vw,64px)}
+h2{font:600 clamp(1.6rem,3.2vw,2.2rem)/1.1 var(--display);letter-spacing:-.026em;margin:0 0 12px;text-wrap:balance}
+h3{font:600 1.15rem/1.25 var(--display);letter-spacing:-.012em;margin:22px 0 6px}
+.sub{color:var(--graphite);max-width:62ch;margin:0 0 24px}
+.tool{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,44px);align-items:start}
+form{display:grid;gap:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:grid;gap:4px;font:600 .92rem var(--display)}
+label small{font:italic 400 .9rem var(--text);color:var(--graphite)}
+input[type=text],input[type=email],input[type=url],input[type=tel]{font:400 1rem var(--display);color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-bottom:1.5px solid var(--ink);border-radius:0;padding:10px 12px;width:100%}
+input:focus{outline:2px solid var(--proof);outline-offset:0}
+fieldset{border:0;padding:0;margin:4px 0 0;display:grid;gap:8px}
+legend{font:600 .92rem var(--display);margin-bottom:6px;padding:0}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choices label{display:inline-flex;align-items:center;gap:8px;font:500 .95rem var(--display);border:1px solid var(--rule);padding:8px 12px;cursor:pointer;background:var(--sheet)}
+.choices input{accent-color:var(--ink);margin:0}
+.choices label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--mark)}
+.colors{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.colors label{width:34px;height:34px;padding:0;border:1px solid var(--rule);position:relative;cursor:pointer}
+.colors label span{position:absolute;inset:4px}
+.colors input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.colors label:has(input:checked){outline:2px solid var(--ink);outline-offset:2px}
+.colors label:has(input:focus-visible){outline:2px solid var(--proof);outline-offset:2px}
+.out{position:sticky;top:16px}
+.sheet{background:#fff;color:#222;border:1.5px solid var(--ink);box-shadow:10px 10px 0 var(--rule);padding:22px 24px 26px}
+.mailhead{font:400 .85rem/1.5 var(--display);color:#6b6b6b;border-bottom:1px solid #e4e4e4;padding-bottom:10px;margin-bottom:16px}
+.mailhead b{color:#222;font-weight:600}
+.mailbody{font:400 15px/1.5 Arial,sans-serif;color:#222;margin:0 0 14px}
+#sig{overflow-x:auto}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 20px;border-radius:3px;font:600 1rem/1 var(--display);text-decoration:none;border:1.5px solid var(--ink);color:var(--ink);background:transparent;cursor:pointer}
+.btn:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.status{min-height:1.6em;margin:10px 0 0;font:italic 400 1rem var(--text);color:var(--ok)}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:2px solid var(--ink)}
+.steps>div{padding:4px 24px 20px 0;border-bottom:1px solid var(--rule)}
+.steps>div:nth-child(even){padding-left:24px;border-left:1px solid var(--rule)}
+.steps ol{margin:0;padding-left:1.2em;color:var(--graphite)}
+.steps li{margin:4px 0}
+.cta{border:2px solid var(--ink);background:var(--sheet);padding:clamp(24px,5vw,44px);display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+.cta h2{margin:0 0 8px;max-width:24ch}
+.cta p{color:var(--graphite);margin:0;max-width:56ch}
+.faq h3{margin-top:26px}
+.faq p{margin:0;color:var(--graphite);max-width:68ch}
+footer{border-top:1px solid var(--rule);padding-block:28px 56px;color:var(--graphite);font:500 .95rem var(--display)}
+footer a{color:var(--graphite)}
+@media (max-width:860px){.tool{grid-template-columns:minmax(0,1fr)}.out{position:static}.steps{grid-template-columns:minmax(0,1fr)}.steps>div:nth-child(even){padding-left:0;border-left:0}}
+@media (max-width:520px){.grid2{grid-template-columns:1fr}.bar-r a.home{display:none}}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <div class="bar">
+    <a class="brand" href="__HOME__"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#c8323f"/><circle cx="32" cy="32" r="25" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="2.4 2.6" opacity="0.85"/><path d="M40.5 23.5c-1.6-2.6-4.6-4-8.4-4-5 0-8.2 2.5-8.2 6.2 0 3.5 2.6 5.1 7.4 6.4 3.9 1.1 5.4 1.8 5.4 3.4 0 1.7-1.9 2.8-4.6 2.8-3 0-5.3-1.2-6.8-3.4" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>SignetMail</a>
+    <div class="bar-r">
+      <a class="home" href="__HOME__" data-i="g.home">Na glavno stran</a>
+      <nav class="langs" aria-label="Jezik / Language"><a href="/generator-podpisov/" id="lang-sl">SL</a><a href="/en/email-signature-generator/" id="lang-en">EN</a></nav>
+    </div>
+  </div>
+  <span class="eyebrow" data-i="g.eyebrow">Brezplačno orodje</span>
+  <h1 data-i="g.title">Generator e-poštnega podpisa za Gmail in Outlook</h1>
+  <p class="lead" data-i="g.lead">Vpišite svoje podatke, izberite videz in podpis kopirajte v Gmail, Outlook ali Apple Mail. Brez registracije, podatki ne zapustijo vašega brskalnika.</p>
+</div></div>
+
+<main class="wrap">
+  <section>
+    <div class="tool">
+      <form id="f" autocomplete="on" onsubmit="return false">
+        <div class="grid2">
+          <label><span data-i="g.f.name">Ime in priimek</span><input type="text" name="name" autocomplete="name"></label>
+          <label><span data-i="g.f.title">Naziv</span><input type="text" name="title" autocomplete="organization-title"></label>
+        </div>
+        <div class="grid2">
+          <label><span data-i="g.f.company">Podjetje</span><input type="text" name="company" autocomplete="organization"></label>
+          <label><span data-i="g.f.dept">Oddelek</span><input type="text" name="dept"></label>
+        </div>
+        <div class="grid2">
+          <label><span data-i="g.f.phone">Telefon</span><input type="tel" name="phone" autocomplete="tel"></label>
+          <label><span data-i="g.f.mobile">Mobilni telefon</span><input type="tel" name="mobile"></label>
+        </div>
+        <div class="grid2">
+          <label><span data-i="g.f.email">E-pošta</span><input type="email" name="email" autocomplete="email"></label>
+          <label><span data-i="g.f.web">Spletna stran</span><input type="text" name="web" autocomplete="url"></label>
+        </div>
+        <label><span data-i="g.f.address">Naslov</span><input type="text" name="address" autocomplete="street-address"></label>
+        <label><span data-i="g.f.logo">Povezava do logotipa</span><input type="url" name="logo" placeholder="https://"><small data-i="g.f.logo.hint">Javni naslov HTTPS slike PNG ali JPG. Gmail in Outlook slik iz računalnika v podpisu ne prikažeta zanesljivo.</small></label>
+        <fieldset><legend data-i="g.f.layout">Videz</legend>
+          <div class="choices">
+            <label><input type="radio" name="layout" value="classic" checked><span data-i="g.l.classic">Klasičen</span></label>
+            <label><input type="radio" name="layout" value="bar"><span data-i="g.l.bar">Z navpično črto</span></label>
+            <label><input type="radio" name="layout" value="compact"><span data-i="g.l.compact">Kompakten</span></label>
+          </div>
+        </fieldset>
+        <fieldset><legend data-i="g.f.color">Barva poudarka</legend>
+          <div class="colors">
+            <label title="#1a3d7c"><input type="radio" name="color" value="#1a3d7c" checked aria-label="#1a3d7c"><span style="background:#1a3d7c"></span></label>
+            <label title="#1f6b45"><input type="radio" name="color" value="#1f6b45" aria-label="#1f6b45"><span style="background:#1f6b45"></span></label>
+            <label title="#b3262f"><input type="radio" name="color" value="#b3262f" aria-label="#b3262f"><span style="background:#b3262f"></span></label>
+            <label title="#c26a12"><input type="radio" name="color" value="#c26a12" aria-label="#c26a12"><span style="background:#c26a12"></span></label>
+            <label title="#5b3a8c"><input type="radio" name="color" value="#5b3a8c" aria-label="#5b3a8c"><span style="background:#5b3a8c"></span></label>
+            <label title="#222222"><input type="radio" name="color" value="#222222" aria-label="#222222"><span style="background:#222222"></span></label>
+          </div>
+        </fieldset>
+      </form>
+
+      <div class="out">
+        <div class="sheet" aria-live="polite">
+          <div class="mailhead"><b data-i="g.p.to">Za:</b> <span data-i="g.p.client">stranka@example.com</span></div>
+          <p class="mailbody" data-i="g.p.body">Lep pozdrav,</p>
+          <div id="sig"></div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn primary" id="copy" data-i="g.copy">Kopiraj podpis</button>
+          <button type="button" class="btn" id="copyhtml" data-i="g.copyhtml">Kopiraj HTML</button>
+        </div>
+        <p class="status" id="status" role="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i="g.h.title">Kako podpis vstavite v svoj program</h2>
+    <p class="sub" data-i="g.h.sub">Kliknite »Kopiraj podpis«, nato podpis prilepite v nastavitve svojega programa.</p>
+    <div class="steps">
+      <div><h3 data-i="g.h.gmail">Gmail</h3><ol>
+        <li data-i="g.h.gmail1">Odprite Nastavitve (zobnik) in Prikaži vse nastavitve.</li>
+        <li data-i="g.h.gmail2">Na zavihku Splošno poiščite Podpis in kliknite Ustvari novo.</li>
+        <li data-i="g.h.gmail3">Prilepite podpis (Ctrl+V ali Cmd+V) in na dnu strani shranite spremembe.</li></ol></div>
+      <div><h3 data-i="g.h.outlook">Outlook (nov in na spletu)</h3><ol>
+        <li data-i="g.h.outlook1">Odprite Nastavitve, Račun in Podpisi.</li>
+        <li data-i="g.h.outlook2">Dodajte nov podpis in ga prilepite v urejevalnik.</li>
+        <li data-i="g.h.outlook3">Izberite ga kot privzeti podpis za nova sporočila in odgovore ter shranite.</li></ol></div>
+      <div><h3 data-i="g.h.classic">Klasični Outlook za Windows</h3><ol>
+        <li data-i="g.h.classic1">Odprite Datoteka, Možnosti, Pošta in Podpisi.</li>
+        <li data-i="g.h.classic2">Kliknite Novo, vpišite ime in podpis prilepite v polje za urejanje.</li>
+        <li data-i="g.h.classic3">Desno zgoraj ga izberite za nova sporočila in odgovore.</li></ol></div>
+      <div><h3 data-i="g.h.apple">Apple Mail in iPhone</h3><ol>
+        <li data-i="g.h.apple1">V Mailu na Macu odprite Nastavitve in Podpisi ter dodajte nov podpis.</li>
+        <li data-i="g.h.apple2">Prilepite podpis in izklopite Vedno uporabi mojo privzeto pisavo.</li>
+        <li data-i="g.h.apple3">Na iPhonu: Nastavitve, Aplikacije, Mail, Podpis. Podpis si pošljite po e-pošti in ga kopirajte iz sporočila.</li></ol></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="cta">
+      <div><h2 data-i="g.cta.title">Potrebujete enak podpis za vse zaposlene?</h2>
+      <p data-i="g.cta.body">SignetMail podpis sestavi iz imenika (Microsoft 365 ali Google Workspace) in ga sam nastavi vsakemu zaposlenemu v Outlooku in Gmailu. Ob spremembi naziva ali telefona se podpis posodobi sam. Do 50 uporabnikov brezplačno.</p></div>
+      <div class="actions" style="margin:0"><a class="btn primary" href="__HOME__" data-i="g.cta.btn">Spoznajte SignetMail</a><a class="btn" href="__GUIDES__" data-i="g.cta.guides">Vodiči</a></div>
+    </div>
+  </section>
+
+  <section class="faq">
+    <h2 data-i="g.q.title">Pogosta vprašanja</h2>
+    <h3 data-i="g.q1">Ali je generator podpisov brezplačen?</h3>
+    <p data-i="g.a1">Da. Brez registracije in brez omejitev. Podatki ostanejo v vašem brskalniku in jih ne pošiljamo na strežnik.</p>
+    <h3 data-i="g.q2">Zakaj se logotip v podpisu ne prikaže?</h3>
+    <p data-i="g.a2">Logotip mora biti na javnem naslovu HTTPS, na primer na vaši spletni strani. Slike, vstavljene iz računalnika ali kot base64, Gmail odstrani, Outlook pa jih pogosto pošlje kot prilogo.</p>
+    <h3 data-i="g.q3">Kako naredim profesionalen podpis za Gmail?</h3>
+    <p data-i="g.a3">Dovolj so ime, naziv, podjetje, telefon in spletna stran ter majhen logotip. Uporabite eno barvo poudarka, berljivo pisavo in brez velikih slik ali citatov. Gmail sprejme največ 10.000 znakov.</p>
+    <h3 data-i="g.q4">Kako nastavim enak podpis za vse zaposlene v Google Workspace ali Microsoft 365?</h3>
+    <p data-i="g.a4">Ročno mora vsak zaposleni podpis prilepiti sam. Centralno to naredi orodje za upravljanje podpisov, ki podatke vzame iz imenika in podpis nastavi vsem. Več v vodiču o enotnem podpisu v Gmailu.</p>
+  </section>
+</main>
+
+<footer><div class="wrap"><a href="__HOME__">signetmail.si</a>, <a href="__GUIDES__" data-i="g.f.guides">Vodiči</a>, <a href="__CMP__" data-i="g.f.cmp">Primerjava</a></div></footer>
+
+<script type="application/json" id="en-dict">
+{
+"g.home":"Back to home",
+"g.eyebrow":"Free tool",
+"g.title":"Email signature generator for Gmail and Outlook",
+"g.lead":"Enter your details, pick a look and copy the signature into Gmail, Outlook or Apple Mail. No sign-up; your details never leave your browser.",
+"g.f.name":"Full name","g.f.title":"Job title","g.f.company":"Company","g.f.dept":"Department","g.f.phone":"Phone","g.f.mobile":"Mobile","g.f.email":"Email","g.f.web":"Website","g.f.address":"Address",
+"g.f.logo":"Logo link","g.f.logo.hint":"A public HTTPS address of a PNG or JPG image. Gmail and Outlook do not reliably show images inserted from your computer.",
+"g.f.layout":"Layout","g.l.classic":"Classic","g.l.bar":"With a vertical line","g.l.compact":"Compact","g.f.color":"Accent color",
+"g.p.to":"To:","g.p.client":"client@example.com","g.p.body":"Kind regards,",
+"g.copy":"Copy signature","g.copyhtml":"Copy HTML",
+"g.h.title":"How to add the signature to your email app","g.h.sub":"Click “Copy signature”, then paste it into your email app's settings.",
+"g.h.gmail":"Gmail","g.h.gmail1":"Open Settings (the gear) and See all settings.","g.h.gmail2":"On the General tab, find Signature and click Create new.","g.h.gmail3":"Paste the signature (Ctrl+V or Cmd+V) and save changes at the bottom of the page.",
+"g.h.outlook":"Outlook (new and on the web)","g.h.outlook1":"Open Settings, Account and Signatures.","g.h.outlook2":"Add a new signature and paste it into the editor.","g.h.outlook3":"Choose it as the default for new messages and replies, then save.",
+"g.h.classic":"Classic Outlook for Windows","g.h.classic1":"Open File, Options, Mail and Signatures.","g.h.classic2":"Click New, enter a name and paste the signature into the edit box.","g.h.classic3":"At the top right, choose it for new messages and replies.",
+"g.h.apple":"Apple Mail and iPhone","g.h.apple1":"In Mail on the Mac, open Settings and Signatures and add a new signature.","g.h.apple2":"Paste the signature and turn off Always match my default message font.","g.h.apple3":"On iPhone: Settings, Apps, Mail, Signature. Email the signature to yourself and copy it from the message.",
+"g.cta.title":"Need the same signature for every employee?","g.cta.body":"SignetMail builds the signature from your directory (Microsoft 365 or Google Workspace) and sets it for every employee in Outlook and Gmail. When a title or phone number changes, the signature updates itself. Free for up to 50 users.","g.cta.btn":"Meet SignetMail","g.cta.guides":"Guides",
+"g.q.title":"Frequently asked questions",
+"g.q1":"Is the signature generator free?","g.a1":"Yes. No sign-up and no limits. Your details stay in your browser and are not sent to a server.",
+"g.q2":"Why doesn't my logo show in the signature?","g.a2":"The logo has to be on a public HTTPS address, for example your website. Gmail strips images inserted from your computer or as base64, and Outlook often sends them as attachments.",
+"g.q3":"How do I make a professional Gmail signature?","g.a3":"Name, title, company, phone and website plus a small logo are enough. Use one accent color, a readable font and no large images or quotes. Gmail accepts up to 10,000 characters.",
+"g.q4":"How do I set the same signature for everyone in Google Workspace or Microsoft 365?","g.a4":"By hand, each employee has to paste the signature themselves. A signature management tool does it centrally: it takes the details from the directory and sets the signature for everyone. See the guide on company-wide Gmail signatures.",
+"g.f.guides":"Guides","g.f.cmp":"Comparison"
+}
+</script>
+
+<script>
+(function () {
+  var en = document.documentElement.lang === "en";
+  var T = en
+    ? { copied: "Copied. Paste it into your email app's signature settings.", copiedHtml: "HTML copied.", fail: "Copying didn't work. Select the signature above and copy it with Ctrl+C.", web: "www.example.com",
+        sample: { name: "Ana Novak", title: "Head of Sales", company: "Example Ltd.", dept: "", phone: "+386 1 555 01 24", mobile: "", email: "ana.novak@example.com", web: "www.example.com", address: "12 Sample Street, 1000 Ljubljana", logo: "" },
+        t: "T", m: "M", e: "E", w: "W" }
+    : { copied: "Kopirano. Prilepite ga v nastavitve podpisa v svojem programu.", copiedHtml: "HTML kopiran.", fail: "Kopiranje ni uspelo. Označite podpis zgoraj in ga kopirajte s Ctrl+C.", web: "www.example.com",
+        sample: { name: "Ana Novak", title: "Vodja prodaje", company: "Primer d.o.o.", dept: "", phone: "+386 1 555 01 24", mobile: "", email: "ana.novak@example.com", web: "www.example.com", address: "Vzorčna ulica 12, 1000 Ljubljana", logo: "" },
+        t: "T", m: "M", e: "E", w: "S" };
+
+  var form = document.getElementById("f");
+  var sig = document.getElementById("sig");
+  var status = document.getElementById("status");
+  Object.keys(T.sample).forEach(function (k) { if (form.elements[k]) form.elements[k].value = T.sample[k]; });
+
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function href(web) { return /^https?:\/\//i.test(web) ? web : "https://" + web; }
+  function tel(p) { return "tel:" + p.replace(/[^\d+]/g, ""); }
+
+  function build() {
+    var v = {};
+    ["name", "title", "company", "dept", "phone", "mobile", "email", "web", "address", "logo"].forEach(function (k) { v[k] = (form.elements[k].value || "").trim(); });
+    var layout = form.elements.layout.value, c = form.elements.color.value;
+    var font = "font-family:Arial,Helvetica,sans-serif;";
+    var small = font + "font-size:13px;line-height:19px;color:#444444;";
+    var link = "color:" + c + ";text-decoration:none;";
+    var role = [v.title, v.dept].filter(Boolean).join(", ");
+    var contacts = [];
+    if (v.phone) contacts.push(T.t + " <a href=\"" + esc(tel(v.phone)) + "\" style=\"" + link + "\">" + esc(v.phone) + "</a>");
+    if (v.mobile) contacts.push(T.m + " <a href=\"" + esc(tel(v.mobile)) + "\" style=\"" + link + "\">" + esc(v.mobile) + "</a>");
+    if (v.email) contacts.push(T.e + " <a href=\"mailto:" + esc(v.email) + "\" style=\"" + link + "\">" + esc(v.email) + "</a>");
+    if (v.web) contacts.push(T.w + " <a href=\"" + esc(href(v.web)) + "\" style=\"" + link + "\">" + esc(v.web.replace(/^https?:\/\//i, "")) + "</a>");
+    var logoOk = /^https:\/\/\S+$/i.test(v.logo);
+    var logo = logoOk ? "<img src=\"" + esc(v.logo) + "\" alt=\"" + esc(v.company || "Logo") + "\" width=\"120\" style=\"display:block;width:120px;max-width:120px;height:auto;border:0;\">" : "";
+    var nameHtml = v.name ? "<div style=\"" + font + "font-size:16px;line-height:22px;font-weight:bold;color:#222222;\">" + esc(v.name) + "</div>" : "";
+    var roleHtml = role ? "<div style=\"" + font + "font-size:13px;line-height:19px;color:" + c + ";\">" + esc(role) + "</div>" : "";
+    var compHtml = v.company ? "<div style=\"" + font + "font-size:13px;line-height:19px;font-weight:bold;color:#222222;\">" + esc(v.company) + "</div>" : "";
+    var addrHtml = v.address ? "<div style=\"" + small + "\">" + esc(v.address) + "</div>" : "";
+    var html;
+    if (layout === "bar") {
+      html = "<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr>" +
+        (logo ? "<td style=\"vertical-align:middle;padding:0 16px 0 0;\">" + logo + "</td>" : "") +
+        "<td style=\"vertical-align:top;padding:0 0 0 14px;border-left:3px solid " + c + ";\">" + nameHtml + roleHtml +
+        "<div style=\"height:8px;line-height:8px;font-size:8px;\">&nbsp;</div>" + compHtml +
+        "<div style=\"" + small + "\">" + contacts.join("<br>") + "</div>" + addrHtml + "</td></tr></table>";
+    } else if (layout === "compact") {
+      var line2 = [role, v.company].filter(Boolean).map(esc).join(" | ");
+      html = "<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td style=\"vertical-align:top;\">" +
+        "<div style=\"" + font + "font-size:14px;line-height:20px;color:#222222;\"><b>" + esc(v.name) + "</b>" + (line2 ? " <span style=\"color:" + c + ";\">| " + line2 + "</span>" : "") + "</div>" +
+        "<div style=\"" + small + "\">" + contacts.join(" &nbsp;") + "</div></td></tr></table>";
+    } else {
+      html = "<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;\"><tr><td style=\"vertical-align:top;\">" +
+        nameHtml + roleHtml + "<div style=\"height:10px;line-height:10px;font-size:10px;border-bottom:2px solid " + c + ";width:48px;\">&nbsp;</div>" +
+        "<div style=\"height:10px;line-height:10px;font-size:10px;\">&nbsp;</div>" + compHtml +
+        "<div style=\"" + small + "\">" + contacts.join("<br>") + "</div>" + addrHtml +
+        (logo ? "<div style=\"height:12px;line-height:12px;font-size:12px;\">&nbsp;</div>" + logo : "") + "</td></tr></table>";
+    }
+    sig.innerHTML = html;
+    return html;
+  }
+
+  form.addEventListener("input", build);
+  form.addEventListener("change", build);
+  build();
+
+  function say(msg) { status.textContent = msg; clearTimeout(say.t); say.t = setTimeout(function () { status.textContent = ""; }, 6000); }
+  function selectSig() { var r = document.createRange(); r.selectNodeContents(sig); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); return s; }
+
+  document.getElementById("copy").addEventListener("click", function () {
+    var html = build();
+    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+      navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([sig.innerText], { type: "text/plain" }) })])
+        .then(function () { say(T.copied); }, fallback);
+    } else fallback();
+    function fallback() {
+      var s = selectSig(), ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      s.removeAllRanges();
+      say(ok ? T.copied : T.fail);
+    }
+  });
+  document.getElementById("copyhtml").addEventListener("click", function () {
+    var html = build();
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(html).then(function () { say(T.copiedHtml); }, function () { say(T.fail); });
+    else say(T.fail);
+  });
+})();
+</script>
+</body>
+</html>
