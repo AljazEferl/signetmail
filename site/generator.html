@@ -537,13 +537,19 @@ footer a{color:var(--graphite)}
   }
   ["photo-thumb", "logo-thumb", "banner-thumb"].forEach(function (id) { var el = document.getElementById(id); el.dataset.empty = el.innerHTML; });
 
+  // Slika iz datoteke prek data: URL (ne blob:), da deluje tudi pri strogi varnostni politiki strani (CSP).
   function decode(file) {
     return new Promise(function (resolve, reject) {
-      if (!file || !/^image\//.test(file.type)) { reject(new Error("notimg")); return; }
-      var url = URL.createObjectURL(file), im = new Image();
-      im.onload = function () { resolve(im); };
-      im.onerror = function () { URL.revokeObjectURL(url); reject(new Error("notimg")); };
-      im.src = url;
+      if (!file || (file.type && !/^image\//.test(file.type))) { reject(new Error("notimg")); return; }
+      var fr = new FileReader();
+      fr.onerror = function () { reject(new Error("notimg")); };
+      fr.onload = function () {
+        var im = new Image();
+        im.onload = function () { resolve(im); };
+        im.onerror = function () { reject(new Error("notimg")); };
+        im.src = fr.result;
+      };
+      fr.readAsDataURL(file);
     });
   }
   function toBlob(canvas, type, q) { return new Promise(function (r) { canvas.toBlob(r, type, q); }); }
@@ -683,7 +689,7 @@ footer a{color:var(--graphite)}
       var w = Math.round(Math.min(220, Math.max(60, r.w / 2)));
       document.getElementById("logow").value = Math.min(160, w);
     }
-    showSlot(slot, URL.createObjectURL(r.blob));
+    showSlot(slot, await dataUrl(r.blob));
     upload(slot, r.blob, Math.round(r.w / 2));
   }
 
