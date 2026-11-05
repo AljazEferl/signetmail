@@ -234,6 +234,13 @@ app.Use(async (context, next) =>
 {
     if (HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method))
     {
+        // Koren strežnika nima vsebine: brez tega Safari na telefonu prazen odgovor ponudi kot datoteko za prenos.
+        if (context.Request.Path.Equals("/") || context.Request.Path.Equals("/portal"))
+        {
+            context.Response.Redirect("/portal/");
+            return;
+        }
+
         if (context.Request.Path.Equals("/docs"))
         {
             context.Response.Redirect("/docs/");
