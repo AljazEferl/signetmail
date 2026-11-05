@@ -58,6 +58,11 @@ jobs:
 
       - name: Restore
         run: .github/scripts/run.sh Restore dotnet restore
+      - name: Vulnerable NuGet packages
+        # Ustavi gradnjo, če ima katera (tudi posredna) odvisnost znano ranljivost.
+        run: |
+          dotnet list package --vulnerable --include-transitive 2>&1 | tee vulnerable.txt
+          if grep -q "has the following vulnerable packages" vulnerable.txt; then echo "::error::Vulnerable NuGet packages found"; exit 1; fi
 
       - name: Build
         run: .github/scripts/run.sh Build dotnet build --no-restore --configuration Release

@@ -367,7 +367,7 @@ SignetMail is in public beta and free with every feature until the beta ends. Yo
 # Signatures in Outlook on the phone
 
 URL: https://signetmail.si/en/guides/outlook-mobile-signature/
-Updated: 2026-10-30
+Updated: 2026-11-05
 
 Why messages sent from phones often leave without the proper signature, and how to fix it for every employee at once.
 
@@ -411,10 +411,10 @@ Admin effort | high | one-time deployment | one-time setup |
 ## How SignetMail handles it
 
 SignetMail supports both automatic methods, and you can combine them:
-- The Outlook add-in inserts the signature on every new message in new Outlook, on the web and on Mac. Support for Outlook on phones is in progress (SignetMail is in public beta).
+- The Outlook add-in inserts the signature on every new message in new Outlook, on the web, on Mac and in Outlook for iOS and Android.
 - The Exchange Online rule is created by a script you run once. Messages that already got a signature from the add-in on the computer or in the browser are marked, so the rule does not add it twice.
 
-Recommendation today: the add-in for computers and the browser, the Exchange rule for phones. Once the add-in works on phones too, the rule stays only as a safety net for apps that do not run add-ins (such as the built-in Mail app).
+Recommendation: the add-in for computers, the browser and Outlook on phones. Use the Exchange rule as a safety net for apps that do not run add-ins (such as the built-in Mail app on iPhone).
 
 ## Frequently asked questions
 

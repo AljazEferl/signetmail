@@ -36,7 +36,8 @@ fi
 previous=$("${docker[@]}" image inspect --format '{{.Id}}' "$image" 2>/dev/null || true)
 
 echo "== Nov image ($version) =="
-"${docker[@]}" compose pull signetmail-api
+# Tudi Caddy (spletni strežnik pred aplikacijo) dobi varnostne popravke.
+"${docker[@]}" compose pull
 "${docker[@]}" compose up -d
 
 echo "== Preverjanje /health =="
