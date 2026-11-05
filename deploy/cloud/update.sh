@@ -62,6 +62,16 @@ if [ "$ok" = 1 ]; then
     "${docker[@]}" rm "$cid" >/dev/null
     echo "Stran posodobljena."
   fi
+  # Caddyfile je priklopljen kot ena datoteka: po urejanju (npr. sed -i) vsebnik še bere staro različico.
+  # Če se vsebina razlikuje, vsebnik Caddy ustvarimo na novo (nekaj sekund prekinitve).
+  if [ -f Caddyfile ]; then
+    inside=$("${docker[@]}" compose exec -T caddy cat /etc/caddy/Caddyfile 2>/dev/null | sha256sum | cut -d' ' -f1)
+    ondisk=$(sha256sum Caddyfile | cut -d' ' -f1)
+    if [ -n "$inside" ] && [ "$inside" != "$ondisk" ]; then
+      echo "== Caddyfile se je spremenil: ponovno ustvarjam Caddy =="
+      "${docker[@]}" compose up -d --force-recreate caddy
+    fi
+  fi
   "${docker[@]}" image prune -f >/dev/null
 else
   echo "NAPAKA: /health ne odgovarja. Vračam prejšnjo različico."
