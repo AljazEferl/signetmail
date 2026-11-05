@@ -40,7 +40,9 @@ if [ -n "${BACKUP_GIT_REMOTE:-}" ]; then
   pass_file=${BACKUP_PASSPHRASE_FILE:-./.backup-passphrase}
   [ -s "$pass_file" ] || { echo "Manjka geslo za šifriranje ($pass_file)." >&2; exit 1; }
   # Ob zagonu prek sudo (npr. iz update.sh) je $HOME /root — ključ je v domači mapi pravega uporabnika.
-  owner_home=$(getent passwd "${SUDO_USER:-$(id -un)}" | cut -d: -f6)
+  # Kot navaden uporabnik (update.sh zažene »sudo -u efi«, takrat je SUDO_USER=root) velja on sam; SUDO_USER samo, če teče kot root.
+  if [ "$(id -u)" = 0 ]; then owner=${SUDO_USER:-root}; else owner=$(id -un); fi
+  owner_home=$(getent passwd "$owner" | cut -d: -f6)
   key=${BACKUP_SSH_KEY:-${owner_home:-$HOME}/.ssh/backup_deploy}
   key=${key/#\~/${owner_home:-$HOME}}
   [ -r "$key" ] || { echo "Ključ za GitHub ($key) ne obstaja ali ni berljiv." >&2; exit 1; }
