@@ -513,3 +513,13 @@ details.more > summary {
 .designer-blank svg{width:28px;height:28px}
 
 .beta-chip{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font:600 10px/16px var(--fontFamilyBase,sans-serif);letter-spacing:.06em;text-transform:uppercase;color:#ff9aa4;border:1px solid rgba(255,154,164,.45);background:rgba(255,154,164,.1);vertical-align:middle}
+
+/* Prvi koraki na začetni strani */
+.getting-started { margin-bottom: 16px; }
+.gs-steps { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.gs-steps li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; }
+.gs-steps li.done .gs-title { color: var(--colorNeutralForeground3, #616161); text-decoration: line-through; }
+.gs-steps li.next .gs-title { font-weight: 600; }
+.gs-icon { font-size: 20px; margin-top: 1px; color: var(--colorNeutralForeground3, #616161); }
+.gs-icon.ok { color: var(--colorPaletteGreenForeground1, #107c10); }
+.gs-steps .caption, .gs-steps .fui-Caption1 { display: block; max-width: 70ch; }

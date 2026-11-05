@@ -21,6 +21,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { OrganizationTree, SignatureFrame, StatusBadges } from "../components/common";
 import { ImportDialog } from "../components/ImportDialog";
+import { GettingStarted } from "../components/GettingStarted";
 import { useI18n } from "../i18n";
 import { usePortal, useLoad } from "../lib/context";
 import { atLeast, roleLabelKeys, slugify } from "../lib/roles";
@@ -45,6 +46,8 @@ export function SignaturesPage() {
           <Caption1 className="muted">{t("signatures.subtitle")}</Caption1>
         </div>
       </div>
+
+      {organizations.some((o) => atLeast(o.role, "Admin")) && <GettingStarted />}
 
       <div className="split">
         <div className="panel panel-pad">
