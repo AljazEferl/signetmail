@@ -46,6 +46,7 @@ footer a{color:var(--graphite)}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .need{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:0;border-top:1px solid var(--rule)}
 .need li{padding:10px 0;border-bottom:1px solid var(--rule)}
+h3.sub{font:600 1.05rem var(--display);letter-spacing:-.01em;margin:22px 0 0}
 .small{font-size:.95rem;color:var(--graphite);margin-top:16px;font-style:italic}
 .bmc{display:inline-block;line-height:0}
 .bmc img{width:210px;height:auto;display:block}
@@ -94,7 +95,11 @@ footer a{color:var(--graphite)}
   </section>
   <section class="card" aria-labelledby="h-need">
     <h2 id="h-need" data-t="needTitle"></h2>
+    <h3 class="sub" data-t="nMs"></h3>
     <ul class="need"><li data-t="n1"></li><li data-t="n2"></li><li data-t="n3"></li></ul>
+    <h3 class="sub" data-t="nG"></h3>
+    <ul class="need"><li data-t="g1"></li><li data-t="g2"></li><li data-t="g3"></li><li data-t="g4"></li></ul>
+    <p class="small" style="margin-top:10px"><a href="https://app.signetmail.si/docs/google-workspace.html" data-t="gDoc"></a></p>
   </section>
   <section class="card" aria-labelledby="h-sup">
     <h2 id="h-sup" data-t="supTitle"></h2>
@@ -115,28 +120,28 @@ footer a{color:var(--graphite)}
       dlTitle: "Prenos", dl: "Izberite način namestitve.", exe: "Prenesi namestitev za Windows", all: "Vse izdaje (GitHub)", docker: "Namestitev z Dockerjem",
       smart: "Namestitveni program še ni podpisan, zato lahko Windows prikaže opozorilo SmartScreen: izberite »Več informacij« in »Vseeno zaženi«.",
       terms: "Z uporabo se strinjate z licenčnimi pogoji (EULA), ki vključujejo dnevno preverjanje licence. Pogoje sprejme lastnik ob prvi prijavi v portal.",
-      needTitle: "Kaj boste potrebovali", n1: "Aplikacijo v Microsoft Entra ID (ID imenika in ID aplikacije)", n2: "Ime strežnika (DNS) in TLS certifikat v obliki PFX", n3: "E-poštni naslov lastnika portala",
+      needTitle: "Kaj boste potrebovali", nMs: "Za Microsoft 365", nG: "Za Google Workspace (namestitev z Dockerjem)", g1: "Servisni račun v Google Cloud s ključem JSON", g2: "Pooblastilo domain-wide delegation v Google Admin konzoli (štirje obsegi)", g3: "ID odjemalca OAuth za prijavo v portal", g4: "Ime strežnika (DNS) in e-poštni naslov lastnika portala", gDoc: "Navodila za Google Workspace", n1: "Aplikacijo v Microsoft Entra ID (ID imenika in ID aplikacije)", n2: "Ime strežnika (DNS) in TLS certifikat v obliki PFX", n3: "E-poštni naslov lastnika portala",
       supTitle: "Podprite razvoj", support: "Majhna donacija ali zvezdica na GitHubu pomaga, da SignetMail raste.", sponsors: "GitHub Sponsors", star: "Zvezdica na GitHubu",
       free: "Donacija ni obvezna: program ostaja brezplačen za manjša podjetja, vse funkcije so vključene.", back: "Nazaj na signetmail.si" },
     en: { title: "Thank you for using SignetMail!", lead: "SignetMail is free for smaller companies. If it is useful to you, you can support it and help keep development going.",
       dlTitle: "Download", dl: "Choose how you want to install.", exe: "Download the Windows installer", all: "All releases (GitHub)", docker: "Install with Docker",
       smart: "The installer is not code-signed yet, so Windows may show a SmartScreen warning: choose \"More info\" and \"Run anyway\".",
       terms: "By using it you accept the licence terms (EULA), which include a daily licence check. The owner accepts them at first sign-in to the portal.",
-      needTitle: "What you will need", n1: "An app registration in Microsoft Entra ID (tenant ID and client ID)", n2: "A server host name (DNS) and a TLS certificate as a PFX file", n3: "The e-mail address of the portal owner",
+      needTitle: "What you will need", nMs: "For Microsoft 365", nG: "For Google Workspace (Docker installation)", g1: "A Google Cloud service account with a JSON key", g2: "Domain-wide delegation in the Google Admin console (four scopes)", g3: "An OAuth client ID for signing in to the portal", g4: "A server host name (DNS) and the portal owner's e-mail", gDoc: "Google Workspace setup guide", n1: "An app registration in Microsoft Entra ID (tenant ID and client ID)", n2: "A server host name (DNS) and a TLS certificate as a PFX file", n3: "The e-mail address of the portal owner",
       supTitle: "Support development", support: "A small donation or a star on GitHub helps SignetMail grow.", sponsors: "GitHub Sponsors", star: "Star on GitHub",
       free: "Donating is optional: the software stays free for smaller companies, with every feature included.", back: "Back to signetmail.si" },
     de: { title: "Danke, dass Sie SignetMail nutzen!", lead: "SignetMail ist für kleinere Unternehmen kostenlos. Wenn es Ihnen nützt, können Sie die Weiterentwicklung unterstützen.",
       dlTitle: "Download", dl: "Wählen Sie die Installationsart.", exe: "Windows-Installer herunterladen", all: "Alle Releases (GitHub)", docker: "Installation mit Docker",
       smart: "Der Installer ist noch nicht signiert, daher zeigt Windows evtl. eine SmartScreen-Warnung: wählen Sie „Weitere Informationen“ und „Trotzdem ausführen“.",
       terms: "Mit der Nutzung akzeptieren Sie die Lizenzbedingungen (EULA), die eine tägliche Lizenzprüfung enthalten. Der Eigentümer akzeptiert sie bei der ersten Anmeldung im Portal.",
-      needTitle: "Was Sie benötigen", n1: "Eine App-Registrierung in Microsoft Entra ID (Verzeichnis-ID und Anwendungs-ID)", n2: "Einen Servernamen (DNS) und ein TLS-Zertifikat als PFX-Datei", n3: "Die E-Mail-Adresse des Portal-Eigentümers",
+      needTitle: "Was Sie benötigen", nMs: "Für Microsoft 365", nG: "Für Google Workspace (Installation mit Docker)", g1: "Ein Dienstkonto in Google Cloud mit JSON-Schlüssel", g2: "Domainweite Delegierung in der Google Admin-Konsole (vier Bereiche)", g3: "Eine OAuth-Client-ID für die Anmeldung im Portal", g4: "Einen Servernamen (DNS) und die E-Mail-Adresse des Portal-Eigentümers", gDoc: "Anleitung für Google Workspace", n1: "Eine App-Registrierung in Microsoft Entra ID (Verzeichnis-ID und Anwendungs-ID)", n2: "Einen Servernamen (DNS) und ein TLS-Zertifikat als PFX-Datei", n3: "Die E-Mail-Adresse des Portal-Eigentümers",
       supTitle: "Entwicklung unterstützen", support: "Eine kleine Spende oder ein Stern auf GitHub hilft SignetMail beim Wachsen.", sponsors: "GitHub Sponsors", star: "Stern auf GitHub",
       free: "Spenden sind freiwillig: Die Software bleibt für kleinere Unternehmen kostenlos, mit allen Funktionen.", back: "Zurück zu signetmail.si" },
     hr: { title: "Hvala što koristite SignetMail!", lead: "SignetMail je besplatan za manje tvrtke. Ako vam je koristan, možete ga podržati i omogućiti daljnji razvoj.",
       dlTitle: "Preuzimanje", dl: "Odaberite način instalacije.", exe: "Preuzmi instalaciju za Windows", all: "Sva izdanja (GitHub)", docker: "Instalacija s Dockerom",
       smart: "Instalacijski program još nije potpisan pa Windows može prikazati upozorenje SmartScreen: odaberite „Više informacija“ i „Svejedno pokreni“.",
       terms: "Korištenjem prihvaćate licencne uvjete (EULA) koji uključuju dnevnu provjeru licence. Vlasnik ih prihvaća pri prvoj prijavi u portal.",
-      needTitle: "Što će vam trebati", n1: "Registraciju aplikacije u Microsoft Entra ID-u (ID direktorija i ID aplikacije)", n2: "Naziv poslužitelja (DNS) i TLS certifikat u PFX formatu", n3: "E-adresu vlasnika portala",
+      needTitle: "Što će vam trebati", nMs: "Za Microsoft 365", nG: "Za Google Workspace (instalacija s Dockerom)", g1: "Servisni račun u Google Cloudu s JSON ključem", g2: "Delegiranje na razini domene u Google Admin konzoli (četiri opsega)", g3: "OAuth ID klijenta za prijavu u portal", g4: "Naziv poslužitelja (DNS) i e-adresu vlasnika portala", gDoc: "Upute za Google Workspace", n1: "Registraciju aplikacije u Microsoft Entra ID-u (ID direktorija i ID aplikacije)", n2: "Naziv poslužitelja (DNS) i TLS certifikat u PFX formatu", n3: "E-adresu vlasnika portala",
       supTitle: "Podržite razvoj", support: "Mala donacija ili zvjezdica na GitHubu pomaže SignetMailu da raste.", sponsors: "GitHub Sponsors", star: "Zvjezdica na GitHubu",
       free: "Donacija nije obvezna: program ostaje besplatan za manje tvrtke, sa svim funkcijama.", back: "Natrag na signetmail.si" }
   };
