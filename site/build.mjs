@@ -16,6 +16,10 @@ const out = resolve(process.argv[2] ?? resolve(here, "../deploy/cloud/site/index
 const outDir = dirname(out);
 const ORIGIN = "https://signetmail.si";
 const cfg = JSON.parse(readFileSync(resolve(here, "config.json"), "utf8"));
+// Oznaka Product Hunt (svetla/temna glede na temo brskalnika); prazno, če v config.json ni productHunt.
+const phBadge = cfg.productHunt && cfg.productHunt.postId
+  ? `<a class="ph" href="${attr(cfg.productHunt.url)}" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=${attr(cfg.productHunt.postId)}&amp;theme=dark"><img alt="SignetMail on Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=${attr(cfg.productHunt.postId)}&amp;theme=light"></picture></a>`
+  : "";
 const source = readFileSync(resolve(here, "index.html"), "utf8");
 
 const split = source.indexOf('<div class="wrap">');
@@ -266,7 +270,7 @@ function bodyFor(lang) {
     const path = resolve(here, "static", "shots", lang, file);
     return existsSync(path) ? `/shots/${lang}/${file}?v=${createHash("sha256").update(readFileSync(path)).digest("hex").slice(0, 8)}` : whole;
   });
-  body = body.replaceAll("__L__", lang).replace("__BMC_CLASS__", cfg.buyMeACoffee ? "" : "hidden").replaceAll("__CMP__", lang === "sl" ? "/primerjava/" : "/en/compare/").replaceAll("__GUIDES__", lang === "sl" ? "/vodici/" : "/en/guides/").replaceAll("__GEN__", lang === "sl" ? "/generator-podpisov/" : "/en/email-signature-generator/").replace("__BMC__", cfg.buyMeACoffee ? `https://buymeacoffee.com/${cfg.buyMeACoffee}` : "#");
+  body = body.replace("__PH_BADGE__", phBadge).replaceAll("__L__", lang).replace("__BMC_CLASS__", cfg.buyMeACoffee ? "" : "hidden").replaceAll("__CMP__", lang === "sl" ? "/primerjava/" : "/en/compare/").replaceAll("__GUIDES__", lang === "sl" ? "/vodici/" : "/en/guides/").replaceAll("__GEN__", lang === "sl" ? "/generator-podpisov/" : "/en/email-signature-generator/").replace("__BMC__", cfg.buyMeACoffee ? `https://buymeacoffee.com/${cfg.buyMeACoffee}` : "#");
   return `${body}\n${copyScript}\n${demoScript}`;
 }
 
@@ -425,6 +429,7 @@ ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(
     : html.replace(/\s*<aside class="ad" id="ad-slot" hidden>[\s\S]*?<\/aside>/, "");
   return html
     .replace("__HEAD__", head)
+    .replace("__PH_BADGE__", phBadge)
     .replaceAll("__L__", lang)
     .replaceAll("__UPLOAD__", cfg.generatorUpload || "https://app.signetmail.si/api/public/generator/image")
     .replaceAll("__HOME__", m.home)
