@@ -34,6 +34,7 @@ Key facts:
 - [Email signature software for Google Workspace](https://signetmail.si/en/guides/google-workspace-email-signature-software/): Which tools manage Gmail signatures centrally in Google Workspace, how the signature reaches Gmail, whether they also support Microsoft 365 and where they run. SignetMail, Exclaimer, WiseStamp, Signature Satori, Patronum and CodeTwo compared.
 - [Email signature management for Google Workspace (Gmail)](https://signetmail.si/en/guides/google-workspace-email-signatures/): Email signature management for Google Workspace (G Suite): how to set a company-wide Gmail signature for every user, what the Google Admin console can do (footer), its limits, and how to automate signatures from directory data.
 - [Signatures in Outlook on the phone](https://signetmail.si/en/guides/outlook-mobile-signature/): Why Outlook on phones does not use the same signature as the desktop and how to give every employee a consistent signature: an Outlook add-in, an Exchange Online transport rule, or manual setup.
+- [A Signature 365 alternative](https://signetmail.si/en/guides/signature-365-alternative/): How SignetMail differs from Signature 365 (Symprex): Google Workspace support, self-hosting or EU hosting, how the signature is delivered, and free use for up to 50 users.
 
 ## Vodiči (slovenščina)
 
@@ -43,6 +44,7 @@ Key facts:
 - [Orodja za e-poštne podpise v Google Workspace](https://signetmail.si/vodici/orodja-za-podpise-google-workspace/): Katera orodja centralno upravljajo Gmail podpise v Google Workspace, kako podpis pride do Gmaila, ali podpirajo tudi Microsoft 365 in kje tečejo. Primerjava SignetMail, Exclaimer, WiseStamp, Signature Satori, Patronum in CodeTwo.
 - [Enotni e-poštni podpisi v Google Workspace](https://signetmail.si/vodici/podpisi-google-workspace/): Kako v Google Workspace poenotiti in centralno upravljati Gmail podpise vseh zaposlenih: kaj zmore Google sam, kje so omejitve in kako to avtomatizirate s podatki iz imenika.
 - [Podpis v Outlooku na telefonu](https://signetmail.si/vodici/podpis-outlook-telefon/): Zakaj Outlook na telefonu nima istega podpisa kot na računalniku in kako zagotovite enoten podpis za vse zaposlene: dodatek za Outlook, pravilo v Exchange Online ali ročna nastavitev.
+- [Alternativa za Signature 365](https://signetmail.si/vodici/signature-365-alternativa/): Kako se SignetMail razlikuje od Signature 365 (Symprex): podpora za Google Workspace, namestitev na lastni strežnik ali gostovanje v EU, način dostave podpisa in brezplačna uporaba do 50 uporabnikov.
 
 ## Optional
 

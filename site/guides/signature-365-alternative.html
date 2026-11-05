@@ -1,0 +1,125 @@
+<script type="application/json" id="meta">
+{
+  "updated": "2026-11-05",
+  "sl": {
+    "path": "/vodici/signature-365-alternativa/",
+    "title": "Alternativa za Signature 365 — SignetMail in Signature 365 primerjava",
+    "description": "Kako se SignetMail razlikuje od Signature 365 (Symprex): podpora za Google Workspace, namestitev na lastni strežnik ali gostovanje v EU, način dostave podpisa in brezplačna uporaba do 50 uporabnikov.",
+    "eyebrow": "Primerjava · Signature 365",
+    "h1": "Alternativa za Signature 365",
+    "lead": "Kdaj je SignetMail smiselna zamenjava za Signature 365, kdaj ne, in v čem se orodji razlikujeta."
+  },
+  "en": {
+    "path": "/en/guides/signature-365-alternative/",
+    "title": "Signature 365 alternative — SignetMail vs. Signature 365 compared",
+    "description": "How SignetMail differs from Signature 365 (Symprex): Google Workspace support, self-hosting or EU hosting, how the signature is delivered, and free use for up to 50 users.",
+    "eyebrow": "Comparison · Signature 365",
+    "h1": "A Signature 365 alternative",
+    "lead": "When SignetMail makes sense as a replacement for Signature 365, when it does not, and how the two tools differ."
+  }
+}
+</script>
+
+<article lang="sl">
+<div class="tldr"><b>Na kratko</b><p>Signature 365 (podjetje Symprex) je storitev v oblaku za podpise v Microsoft 365. SignetMail je alternativa za podjetja, ki imajo poleg Microsoft 365 tudi Google Workspace, ki želijo strežnik namestiti sami ali gostovanje v EU, ali ki imajo do 50 uporabnikov in želijo brezplačno rešitev. Če potrebujete certifikate, kot sta ISO 27001 in SOC 2, ali podporo po telefonu, je Signature 365 bolj zrela izbira.</p></div>
+
+<div class="callout"><p><b>Razkritje:</b> primerjavo je napisal SignetMail. Podatki o Signature 365 so z njihovih javnih strani (november 2026). Cene in funkcije se spreminjajo, zato jih preverite pri ponudniku.</p></div>
+
+<h2>Kako se SignetMail in Signature 365 razlikujeta?</h2>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>SignetMail</th><th>Signature 365</th></tr></thead>
+<tbody>
+<tr><td>Platforme</td><td>Microsoft 365 in Google Workspace v istem portalu.</td><td>Microsoft 365. Google Workspace na njihovi strani ni omenjen.</td></tr>
+<tr><td>Kje teče</td><td>Na vašem strežniku (Docker ali namestitev za Windows) ali na željo v oblaku v EU.</td><td>Storitev v oblaku ponudnika (Microsoft Azure). Za Exchange na lastnem strežniku imajo ločen izdelek.</td></tr>
+<tr><td>Kako pride podpis</td><td>Dodatek za Outlook, agent za klasični Outlook na Windows, za Gmail prek Gmail API. Pot pošte ostane nespremenjena.</td><td>Dodatek za Outlook in po izbiri usmerjanje pošte prek njihove storitve.</td></tr>
+<tr><td>Podatki imenika</td><td>Iz Entra ID ali Google Workspace, ostanejo na vašem strežniku.</td><td>Iz Microsoft 365, v storitvi ponudnika.</td></tr>
+<tr><td>Brezplačno</td><td>Do 50 aktivnih uporabnikov, med javno beto vse funkcije.</td><td>14-dnevni preizkus.</td></tr>
+<tr><td>Certifikati</td><td>Brez certifikatov (mlad izdelek).</td><td>ISO 27001, ISO 27018, SOC 2.</td></tr>
+<tr><td>Podpora</td><td>E-pošta, v slovenščini in angleščini.</td><td>E-pošta in telefon, v delovnem času v Združenem kraljestvu.</td></tr>
+</tbody></table></div>
+
+<h2>Kdaj je SignetMail dobra alternativa za Signature 365?</h2>
+<ul>
+<li><b>Imate tudi Google Workspace.</b> Na primer po prevzemu ali v skupini podjetij. Z enim orodjem upravljate podpise v Outlooku in Gmailu.</li>
+<li><b>Podatki morajo ostati pri vas.</b> SignetMail namestite na svoj strežnik, imenik in podpisi ne zapustijo vašega okolja.</li>
+<li><b>Ne želite spreminjati poti pošte.</b> SignetMail pošte ne preusmerja, zato ni sprememb zapisa SPF ali konektorjev.</li>
+<li><b>Ste manjše podjetje.</b> Do 50 aktivnih uporabnikov je SignetMail brezplačen.</li>
+<li><b>Želite podporo v slovenščini</b> od ponudnika iz Slovenije.</li>
+</ul>
+
+<h2>Kdaj ostanite pri Signature 365?</h2>
+<ul>
+<li>Če vaša varnostna politika zahteva dobavitelja s certifikati ISO 27001 ali SOC 2.</li>
+<li>Če potrebujete podporo po telefonu in pogodbeno zagotovljeno razpoložljivost (SLA).</li>
+<li>Če želite storitev, ki jo v celoti vzdržuje ponudnik, brez lastnega strežnika.</li>
+</ul>
+
+<h2>Kako preidete s Signature 365 na SignetMail?</h2>
+<ol>
+<li><b>Namestite SignetMail</b> z Dockerjem ali namestitvenim programom za Windows in povežite Entra ID.</li>
+<li><b>Prenesite predlogo.</b> HTML obstoječega podpisa uvozite v SignetMail in podatke zamenjajte z mesti za ime, naziv in telefon.</li>
+<li><b>Nastavite pravila</b> za oddelke ali skupine, kot ste jih imeli v Signature 365.</li>
+<li><b>Preizkusite na pilotni skupini.</b> Dodatek za Outlook najprej dodelite nekaj ljudem in preverite podpise.</li>
+<li><b>Izklopite Signature 365.</b> Odstranite njihov dodatek in, če ste ga uporabljali, pravilo za usmerjanje pošte, da podpis ni dodan dvakrat.</li>
+</ol>
+
+<h2>Pogosta vprašanja</h2>
+<h3>Ali je SignetMail brezplačna alternativa za Signature 365?</h3>
+<p>Do 50 aktivnih uporabnikov da, z vsemi funkcijami med javno beto. Nad 50 uporabniki potrebujete licenco na zahtevo.</p>
+<h3>Ali SignetMail deluje v Outlooku na telefonu?</h3>
+<p>Da. Dodatek za Outlook deluje v Outlooku za Windows, Mac, splet ter iOS in Android. Za klasični Outlook na Windows je na voljo tudi agent.</p>
+<h3>Ali lahko obdržim obstoječo obliko podpisa?</h3>
+<p>Da. HTML obstoječega podpisa uvozite in ga prilagodite, ne da bi začeli znova. Več v vodiču <a href="/vodici/orodja-za-podpise-google-workspace/">Orodja za e-poštne podpise v Google Workspace</a> in na strani <a href="/primerjava/">Primerjava</a>.</p>
+</article>
+
+<article lang="en">
+<div class="tldr"><b>In short</b><p>Signature 365 (by Symprex) is a cloud service for signatures in Microsoft 365. SignetMail is an alternative for companies that run Google Workspace as well as Microsoft 365, that want to host the server themselves or in the EU, or that have up to 50 users and want a free option. If you need ISO 27001 and SOC 2 certified vendors or phone support, Signature 365 is the more mature choice.</p></div>
+
+<div class="callout"><p><b>Disclosure:</b> this comparison is written by SignetMail. Information on Signature 365 comes from their public pages (November 2026). Prices and features change, so check them with the vendor.</p></div>
+
+<h2>How do SignetMail and Signature 365 differ?</h2>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>SignetMail</th><th>Signature 365</th></tr></thead>
+<tbody>
+<tr><td>Platforms</td><td>Microsoft 365 and Google Workspace in the same portal.</td><td>Microsoft 365. Google Workspace is not mentioned on their site.</td></tr>
+<tr><td>Where it runs</td><td>On your own server (Docker or a Windows installer), or in the EU on request.</td><td>The vendor's cloud service (Microsoft Azure). Exchange on-premises is a separate product.</td></tr>
+<tr><td>How the signature is added</td><td>Outlook add-in, an agent for classic Outlook on Windows, and the Gmail API for Gmail. Mail flow is unchanged.</td><td>Outlook add-in and optional routing of mail through their service.</td></tr>
+<tr><td>Directory data</td><td>From Entra ID or Google Workspace, kept on your server.</td><td>From Microsoft 365, in the vendor's service.</td></tr>
+<tr><td>Free</td><td>Up to 50 active users, every feature during the public beta.</td><td>14-day trial.</td></tr>
+<tr><td>Certifications</td><td>None (a young product).</td><td>ISO 27001, ISO 27018, SOC 2.</td></tr>
+<tr><td>Support</td><td>E-mail, in Slovenian and English.</td><td>E-mail and phone, during UK business hours.</td></tr>
+</tbody></table></div>
+
+<h2>When is SignetMail a good Signature 365 alternative?</h2>
+<ul>
+<li><b>You also run Google Workspace.</b> For example after an acquisition or across a group of companies. One tool manages signatures in Outlook and Gmail.</li>
+<li><b>Data must stay with you.</b> You install SignetMail on your own server; the directory and signatures stay in your environment.</li>
+<li><b>You don't want to change mail flow.</b> SignetMail does not reroute mail, so there are no SPF or connector changes.</li>
+<li><b>You are a smaller company.</b> SignetMail is free for up to 50 active users.</li>
+<li><b>You want an EU vendor</b> you can reach in your own time zone.</li>
+</ul>
+
+<h2>When should you stay with Signature 365?</h2>
+<ul>
+<li>If your security policy requires a vendor with ISO 27001 or SOC 2 certification.</li>
+<li>If you need phone support and a contractual availability guarantee (SLA).</li>
+<li>If you want a service run entirely by the vendor, with no server of your own.</li>
+</ul>
+
+<h2>How do you switch from Signature 365 to SignetMail?</h2>
+<ol>
+<li><b>Install SignetMail</b> with Docker or the Windows installer and connect Entra ID.</li>
+<li><b>Bring your template over.</b> Import the HTML of your current signature and replace the details with placeholders for name, title and phone.</li>
+<li><b>Set up rules</b> for departments or groups, as you had them in Signature 365.</li>
+<li><b>Test with a pilot group.</b> Assign the Outlook add-in to a few people first and check their signatures.</li>
+<li><b>Turn off Signature 365.</b> Remove their add-in and, if you used it, the mail routing rule, so the signature is not added twice.</li>
+</ol>
+
+<h2>Frequently asked questions</h2>
+<h3>Is SignetMail a free alternative to Signature 365?</h3>
+<p>For up to 50 active users, yes, with every feature during the public beta. Above 50 users you need a license on request.</p>
+<h3>Does SignetMail work in Outlook on phones?</h3>
+<p>Yes. The Outlook add-in works in Outlook for Windows, Mac, the web, iOS and Android. For classic Outlook on Windows there is also an agent.</p>
+<h3>Can I keep my existing signature design?</h3>
+<p>Yes. Import the HTML of your current signature and adjust it instead of starting over. See also <a href="/en/guides/google-workspace-email-signature-software/">Email signature software for Google Workspace</a> and the <a href="/en/compare/">comparison page</a>.</p>
+</article>
