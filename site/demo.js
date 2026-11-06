@@ -3,38 +3,75 @@
   var en = /^en/i.test(document.documentElement.lang || "");
   var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // ---------- 1. Vrh strani: sprememba naziva v imeniku preoblikuje podpis ----------
+  // ---------- 1. Vrh strani: imenik posodobi podpis v treh odjemalcih ----------
   (function () {
-    var root = document.getElementById("demo");
+    var root = document.getElementById("stage");
     if (!root) return;
-    var chips = Array.prototype.slice.call(root.querySelectorAll(".chip"));
-    var titles = chips.map(function (c) { return c.textContent; });
-    var dirTitle = document.getElementById("demo-title");
-    var sigTitle = document.getElementById("demo-role-t");
-    var role = document.getElementById("demo-role");
-    var sig = document.getElementById("demo-sig");
-    var current = 0, timer = null, busy = null;
+    var tpl = document.getElementById("sig-tpl");
+    var clients = Array.prototype.slice.call(root.querySelectorAll(".client"));
+    clients.forEach(function (c) { c.querySelector(".sg").appendChild(tpl.content.cloneNode(true)); });
+    var f = { name: document.getElementById("f-name"), title: document.getElementById("f-title"), phone: document.getElementById("f-phone") };
+    var ban = document.getElementById("f-ban");
+    var last = {}, timers = [];
 
-    function show(i, replay) {
-      current = i;
-      chips.forEach(function (c, k) { c.setAttribute("aria-pressed", String(k === i)); });
-      dirTitle.textContent = titles[i];
-      clearTimeout(busy);
-      sig.classList.remove("restamp");
-      role.classList.remove("flash");
-      busy = setTimeout(function () {
-        sigTitle.textContent = titles[i];
-        void sig.offsetWidth;
-        if (replay) { sig.classList.add("restamp"); role.classList.add("flash"); }
-      }, calm ? 0 : 450);
+    function render(animate) {
+      var v = { name: f.name.value.trim() || " ", title: f.title.value.trim() || " ", phone: f.phone.value.trim() };
+      timers.forEach(clearTimeout); timers = [];
+      clients.forEach(function (c, i) {
+        timers.push(setTimeout(function () {
+          ["name", "title", "phone"].forEach(function (k) {
+            var el = c.querySelector('[data-f="' + k + '"]');
+            var changed = el.textContent !== v[k];
+            el.textContent = v[k];
+            el.classList.toggle("chg", changed);
+          });
+          c.querySelector(".ph").hidden = !v.phone;
+          c.querySelector(".bn").hidden = !ban.checked;
+          if (animate) {
+            c.classList.remove("sweep", "on"); void c.offsetWidth; c.classList.add("sweep", "on");
+            timers.push(setTimeout(function () { c.classList.remove("on"); }, 1800));
+          }
+        }, animate && !calm ? 260 + i * 220 : 0));
+      });
     }
-    function stop() { if (timer) { clearInterval(timer); timer = null; } }
-    chips.forEach(function (c, i) { c.addEventListener("click", function () { stop(); show(i, true); }); });
-    if (!calm) {
-      timer = setInterval(function () { show((current + 1) % titles.length, true); }, 4200);
-      root.addEventListener("pointerenter", stop);
-      root.addEventListener("focusin", stop);
+    render(false);
+
+    // Zavihki (samo na telefonu vidni): en odjemalec naenkrat
+    var tabs = Array.prototype.slice.call(root.querySelectorAll(".ctabs button"));
+    function pick(i) {
+      tabs.forEach(function (t, k) { t.setAttribute("aria-selected", String(k === i)); });
+      clients.forEach(function (c, k) { c.classList.toggle("cur", k === i); });
     }
+    tabs.forEach(function (t, i) { t.addEventListener("click", function () { pick(i); }); });
+    pick(0);
+
+    var deb = null;
+    function changed() { clearTimeout(deb); deb = setTimeout(function () { render(true); }, 350); }
+    [f.name, f.title, f.phone].forEach(function (i) { i.addEventListener("input", changed); });
+    ban.addEventListener("change", function () { render(true); });
+
+    // Samodejni prikaz: ob nalaganju se naziv sam prepiše, dokler obiskovalec ne poseže.
+    if (calm) return;
+    var touched = false;
+    root.addEventListener("pointerdown", function () { touched = true; });
+    root.addEventListener("focusin", function () { touched = true; });
+    var seq = en ? ["Sales Director", "Board Member", "Head of Sales"] : ["Direktorica prodaje", "Članica uprave", "Vodja prodaje"];
+    var step = 0;
+    function typeTo(text, done) {
+      var cur = f.title.value;
+      (function erase() {
+        if (touched) return;
+        if (cur.length) { cur = cur.slice(0, -1); f.title.value = cur; setTimeout(erase, 28); return; }
+        var k = 0;
+        (function type() {
+          if (touched) return;
+          if (k <= text.length) { f.title.value = text.slice(0, k++); setTimeout(type, 55); return; }
+          render(true); done();
+        })();
+      })();
+    }
+    function loop() { if (touched) return; typeTo(seq[step % seq.length], function () { step++; setTimeout(loop, 4200); }); }
+    setTimeout(loop, 1800);
   })();
 
   // ---------- 2. Ena sprememba, vsi podpisi ----------

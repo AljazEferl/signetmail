@@ -124,42 +124,7 @@ sup.ref { font: 600 0.62em var(--display); color: var(--proof); margin-left: 0.1
 .seg a { text-decoration: none; color: var(--graphite); padding: 6px 8px; border-bottom: 2px solid transparent; }
 .seg [aria-current="true"], .seg [aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
 
-/* Vrh: naslov levo, list s podpisom desno, opombe ob robu */
-.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(32px, 5vw, 72px); padding-block: clamp(32px, 5vw, 72px) clamp(48px, 7vw, 96px); align-items: start; }
-.hero h1 { font-size: clamp(2.5rem, 4.6vw, 4.4rem); }
-.hero-copy { display: flex; flex-direction: column; gap: 26px; }
-.stamp-beta { align-self: flex-start; font: 600 0.95rem var(--display); color: var(--seal); border: 2px solid var(--seal); padding: 5px 12px 4px; transform: rotate(-2.5deg); letter-spacing: 0.01em; }
-
-.proof { display: grid; grid-template-columns: minmax(0, 1fr) 140px; gap: 0 18px; align-items: start; }
-.sheet { background: var(--sheet); border: 1px solid var(--rule); box-shadow: 6px 6px 0 color-mix(in srgb, var(--rule) 70%, transparent); padding: clamp(22px, 3vw, 34px); min-width: 0; color: var(--ink); }
-.letter { font: 400 1.1rem/1.6 var(--text); color: var(--graphite); }
-.letter .greet { margin-top: 14px; color: var(--ink); }
-.sig { margin-top: 20px; padding-top: 22px; border-top: 1px dashed var(--rule); display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; position: relative; font: 400 1.08rem/1.55 var(--display); color: var(--ink); }
-.sig .seal { width: 72px; height: 72px; }
-.sig .who { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spacing: -0.02em; margin-bottom: 2px; }
-.sig .role { color: var(--graphite); }
-.sig .line { margin-top: 6px; overflow-wrap: anywhere; }
-.sig .hl { background-size: 0% 100%; animation: sweep .7s cubic-bezier(.3,.7,.2,1) forwards; }
-.sig .hl.d1 { animation-delay: .5s; } .sig .hl.d2 { animation-delay: .9s; } .sig .hl.d3 { animation-delay: 1.3s; } .sig .hl.d4 { animation-delay: 1.7s; }
-.sig .role.flash .hl { animation: resweep .8s cubic-bezier(.3,.7,.2,1) forwards; }
-@keyframes sweep { to { background-size: 100% 100%; } }
-@keyframes resweep { 0% { background-size: 0% 100%; } 100% { background-size: 100% 100%; } }
-.banner { margin-top: 16px; padding: 10px 12px; border-left: 3px solid var(--seal); background: color-mix(in srgb, var(--seal) 8%, var(--sheet)); font: 500 0.9rem var(--display); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.banner b { font-weight: 600; color: var(--seal); }
-.synced { position: absolute; right: 0; top: -12px; font: italic 500 0.9rem var(--text); color: var(--ok); background: var(--sheet); padding-inline: 6px; opacity: 0; transition: opacity .25s; }
-.sig.restamp .synced { opacity: 1; }
-.notes { list-style: none; margin: 0; padding: 30px 0 0; display: grid; gap: 22px; counter-reset: n; }
-.notes li { font: italic 400 0.98rem/1.35 var(--text); color: var(--proof); padding-left: 12px; border-left: 1px solid color-mix(in srgb, var(--proof) 45%, transparent); }
-.notes b { font: 600 0.78rem var(--display); font-style: normal; margin-right: 4px; }
-.dirbox { grid-column: 1 / -1; margin-top: 26px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; font: 500 0.95rem var(--display); }
-.dirbox .hint { color: var(--graphite); }
-.dirbox dd, .dirbox dl, .dirbox dt { display: none; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { font: 500 0.95rem var(--display); color: var(--ink); background: transparent; border: 1px solid var(--rule); border-radius: 3px; padding: 7px 11px; cursor: pointer; }
-.chip:hover { border-color: var(--ink); }
-.chip[aria-pressed="true"] { background: var(--mark); border-color: var(--mark); color: var(--mark-ink); }
-.demo-note { grid-column: 1 / -1; margin-top: 12px; font-size: 0.9rem; color: var(--graphite); }
-@media (prefers-reduced-motion: reduce) { .sig .hl, .sig .role.flash .hl { animation: none; background-size: 100% 100%; } html { scroll-behavior: auto; } .btn { transition: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
 
 /* Razdelki */
 main > section, .problems { border-top: 1px solid var(--rule); }
@@ -335,8 +300,95 @@ footer .ph img { display: block; width: 250px; height: 54px; }
 .bmc { display: inline-block; line-height: 0; }
 .bmc img { width: 170px; height: auto; display: block; }
 
+.stamp-beta { align-self: flex-start; font: 600 0.95rem var(--display); color: var(--seal); border: 2px solid var(--seal); padding: 5px 12px 4px; transform: rotate(-2.5deg); letter-spacing: 0.01em; }
+/* Vrh: naslov levo, besedilo in gumba desno; pod njima oder.
+   Imenik je vrstica s polji, pod njim isti podpis v treh odjemalcih. Marker je samo v podpisih:
+   tam se vidi, kaj je prišlo iz imenika. */
+.hero2 { padding-block: clamp(22px, 2.6vw, 36px) clamp(48px, 7vw, 88px); }
+.h2-head { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: end; }
+.h2-title { display: grid; gap: 16px; justify-items: start; }
+.hero2 h1 { font-size: clamp(2.5rem, 5.6vw, 5.2rem); line-height: 0.95; letter-spacing: -0.045em; }
+:lang(en) .hero2 h1 { font-size: clamp(2.4rem, 4.7vw, 4.3rem); }
+.h2-act { display: grid; gap: 16px; justify-items: start; padding-bottom: 6px; }
+.h2-act .lead { font-size: 1.12rem; line-height: 1.5; }
+.h2-act .fine { font-size: 0.9rem; }
+.stage { margin-top: clamp(26px, 3vw, 40px); border-top: 2px solid var(--ink); padding-top: 18px; display: grid; gap: 18px; }
+.dir { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)) auto; gap: 14px 18px; align-items: end; font-family: var(--display); }
+.dir-head { display: grid; gap: 1px; padding-bottom: 6px; }
+.dir-head b { font-size: 1.1rem; font-weight: 600; }
+.dir-head span { color: var(--graphite); font-size: 0.85rem; white-space: nowrap; }
+.dir label { display: grid; gap: 4px; font: 500 0.84rem var(--display); color: var(--graphite); min-width: 0; }
+.dir input:not([type]) { font: 500 1rem var(--display); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-bottom: 2px solid var(--ink); border-radius: 2px 2px 0 0; padding: 8px 10px 6px; width: 100%; min-width: 0; }
+.dir input:not([type]):hover { border-color: var(--graphite); border-bottom-color: var(--ink); }
+.dir input:not([type]):focus-visible { outline: 2px solid var(--proof); outline-offset: 1px; }
+.dir .tog { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 0.92rem; cursor: pointer; padding-bottom: 10px; white-space: nowrap; }
+.dir .tog input { width: 18px; height: 18px; accent-color: var(--ink); margin: 0; }
+.ctabs { display: none; }
+.clients { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 216px; gap: 18px; align-items: start; min-width: 0; }
+.client { margin: 0; display: grid; gap: 7px; align-content: start; min-width: 0; }
+.client figcaption { display: flex; justify-content: space-between; gap: 10px; font: 500 0.88rem var(--display); color: var(--graphite); }
+.client figcaption b { font-weight: 600; color: var(--ink); }
+.upd { font: italic 500 0.88rem var(--text); color: var(--ok); opacity: 0; transition: opacity .25s; }
+.client.on .upd { opacity: 1; }
+.mail { background: var(--sheet); border: 1px solid var(--rule); box-shadow: 5px 5px 0 color-mix(in srgb, var(--rule) 70%, transparent); padding: 12px 16px 14px; color: var(--ink); min-width: 0; }
+.mail .hdr { display: flex; flex-wrap: wrap; gap: 2px 16px; font: 500 0.8rem var(--display); color: var(--graphite); padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
+.mail .body { font: 400 0.98rem/1.45 var(--text); color: var(--graphite); margin-top: 8px; }
+.sg { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--rule); }
+.sg .s { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 12px; font: 400 0.88rem/1.45 var(--display); }
+.sg .seal { width: 42px; height: 42px; }
+.sg .nm { font-weight: 700; font-size: 1.08rem; letter-spacing: -0.015em; }
+.sg .tt { color: var(--graphite); }
+.sg .ln { overflow-wrap: anywhere; }
+.sg .ph[hidden] { display: none; }
+.sg .bn { margin-top: 9px; padding: 5px 9px; border-left: 3px solid var(--seal); background: color-mix(in srgb, var(--seal) 8%, var(--sheet)); font: 500 0.8rem var(--display); display: flex; justify-content: space-between; gap: 10px; }
+.sg .bn b { color: var(--seal); font-weight: 600; }
+.sg .bn[hidden] { display: none; }
+/* Gmail: brez slike, ker Gmail API vstavi podpis kot besedilo s povezavami */
+.c-gm .sg .s { grid-template-columns: minmax(0, 1fr); }
+.c-gm .sg .seal { display: none; }
+.phone { border: 1.5px solid var(--ink); border-radius: 24px; padding: 10px 7px 14px; background: var(--paper); box-shadow: 5px 5px 0 color-mix(in srgb, var(--rule) 70%, transparent); }
+.phone .bar { width: 64px; height: 5px; border-radius: 3px; background: var(--ink); margin: 0 auto 8px; opacity: .8; }
+.phone .mail { box-shadow: none; border-radius: 13px; padding: 10px 11px 12px; }
+.phone .sg .s { grid-template-columns: 28px minmax(0, 1fr); gap: 8px; font-size: 0.78rem; }
+.phone .sg .seal { width: 28px; height: 28px; }
+.phone .sg .nm { font-size: 0.96rem; }
+.phone .sg .ln { overflow-wrap: normal; white-space: nowrap; }
+.phone .sg .bn { flex-direction: column; gap: 1px; }
+.stage .demo-note { margin: 0; font-size: 0.9rem; color: var(--graphite); }
+.sg .hl { background-size: 100% 100%; }
+.client.sweep .sg .hl.chg { animation: resweep .7s cubic-bezier(.3,.7,.2,1) both; }
+.client.sweep .seal { animation: stamp .45s cubic-bezier(.2,.9,.3,1.3) both; }
+@keyframes resweep { 0% { background-size: 0% 100%; } 100% { background-size: 100% 100%; } }
+@keyframes stamp { 0% { transform: scale(1.35) rotate(-14deg); opacity: .2; } 100% { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .client.sweep .sg .hl.chg, .client.sweep .seal { animation: none; } }
+@media (max-width: 1060px) {
+  .dir { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dir-head { grid-column: 1 / -1; grid-template-columns: auto auto; justify-content: start; gap: 12px; align-items: baseline; padding-bottom: 0; }
+  .dir .tog { grid-column: 1 / -1; padding-bottom: 0; }
+}
 @media (max-width: 980px) {
-  .hero { grid-template-columns: minmax(0, 1fr); }
+  .h2-head { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .clients { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .c-ph { display: none; }
+}
+/* Telefon: en odjemalec naenkrat, z zavihki; polja eno pod drugim */
+@media (max-width: 640px) {
+  .hero2 h1 { font-size: clamp(2.3rem, 11vw, 3.2rem); }
+  .h2-act .lead { font-size: 1.02rem; }
+  .h2-act .fine { display: none; }
+  .h2-act .cta-row .btn:not(.primary) { display: none; }
+  .dir { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 12px; }
+  .dir label:first-of-type { grid-column: 1 / -1; }
+  .stage { display: flex; flex-direction: column; gap: 16px; }
+  .ctabs { order: 1; } .clients { order: 2; } .dir { order: 3; } .stage .demo-note { order: 4; }
+  .hero2 .stamp-beta { font-size: 0.85rem; }
+  .ctabs { display: flex; gap: 22px; border-bottom: 1px solid var(--rule); }
+  .ctabs button { font: 600 0.98rem var(--display); color: var(--graphite); background: transparent; border: 0; padding: 0 0 10px; margin-bottom: -1px; border-bottom: 2px solid transparent; cursor: pointer; }
+  .ctabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+  .clients { grid-template-columns: minmax(0, 1fr); }
+  .clients .client { display: none; }
+  .clients .client.cur { display: grid; }
+  .c-ph.cur { max-width: 250px; }
 }
 @media (max-width: 880px) {
   .plans, .host-grid { grid-template-columns: minmax(0, 1fr); }
@@ -353,8 +405,6 @@ footer .ph img { display: block; width: 250px; height: 54px; }
   .nav-links { order: 3; width: 100%; margin-left: 0; gap: 16px; }
 }
 @media (max-width: 600px) {
-  .proof { grid-template-columns: minmax(0, 1fr); }
-  .notes { padding-top: 18px; gap: 12px; }
   .feat { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .comm-grid { grid-template-columns: minmax(0, 1fr); }
   .comm-card + .comm-card { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); }
@@ -401,52 +451,80 @@ footer .ph img { display: block; width: 250px; height: 54px; }
     </defs>
   </svg>
 
-  <div class="hero">
-    <div class="hero-copy">
-      <span class="stamp-beta" data-i="hero.beta">Javna beta</span>
-      <h1 data-i="hero.title">E-poštni podpisi, ki so pri vseh enaki in vedno pravilni.</h1>
-      <p class="lead" data-i="hero.lead">SignetMail vzame podatke iz vašega imenika, jih vstavi v predlogo, ki jo oblikujete enkrat, in podpis samodejno pripne vsakemu sporočilu v Outlooku in Gmailu. Zamenjan naziv ali telefon v imeniku se pokaže v podpisu brez dela za zaposlene.</p>
-      <div class="cta-row">
-        <a class="btn primary" href="/hvala/?d=exe" data-i="hero.cta1">Prenesite brezplačno</a>
-        <a class="btn" href="#pilot" data-i="hero.cta2">Postanite pilotno podjetje</a>
+  <div class="hero2">
+    <div class="h2-head">
+      <div class="h2-title">
+        <span class="stamp-beta" data-i="hero.beta">Javna beta</span>
+        <h1 data-i="v2.title">Spremenite imenik. Podpisi sledijo.</h1>
       </div>
-      <p class="fine" data-i="hero.fine">Javna beta: med beto je vse brezplačno. Iščemo prva pilotna podjetja in postavitev naredimo skupaj z vami. Slovenski izdelek, razvit v EU.</p>
+      <div class="h2-act">
+        <p class="lead" data-i="v2.lead">SignetMail vzame podatke iz Entra ID ali Google Workspace in podpis pripne vsakemu sporočilu v Outlooku in Gmailu, tudi na telefonu.</p>
+        <div class="cta-row">
+          <a class="btn primary" href="/hvala/?d=exe" data-i="hero.cta1">Prenesite brezplačno</a>
+          <a class="btn" href="#pilot" data-i="hero.cta2">Postanite pilotno podjetje</a>
+        </div>
+        <p class="fine" data-i="v2.fine">Brezplačno med javno beto. Slovenski izdelek, razvit v EU.</p>
+      </div>
     </div>
 
-    <div class="proof" id="demo" role="group" aria-label="Prikaz: sprememba naziva v imeniku posodobi podpis">
-      <div class="sheet">
-        <div class="letter" aria-hidden="true">
-          <p data-i="hero.letter">… ponudbo pošljem do petka, da jo pregledate pred sestankom.</p>
-          <p class="greet" data-i="hero.greet">Lep pozdrav,</p>
-        </div>
-        <div class="sig" id="demo-sig">
-          <svg class="seal" viewBox="0 0 64 64" aria-hidden="true"><use href="#seal-mark"/></svg>
-          <div>
-            <div class="who"><span class="hl d1">Ana Novak</span><sup class="ref">1</sup></div>
-            <div class="role" id="demo-role"><span class="hl d2" id="demo-role-t" data-i="demo.t0">Vodja prodaje</span><sup class="ref">2</sup>, <span data-i="cmp.company">Primer d.o.o.</span></div>
-            <div class="line"><span class="hl d3">+386 40 123 456</span><sup class="ref">3</sup> &nbsp; ana.novak@primer.si<br>Vzorčna ulica 12, 2000 Maribor</div>
+    <div class="stage" id="stage" role="group" aria-label="Prikaz: podatki iz imenika posodobijo podpis v treh odjemalcih">
+      <form class="dir" id="dir" autocomplete="off" onsubmit="return false">
+        <div class="dir-head"><b data-i="v2.dir">Imenik</b><span data-i="v2.dirSrc">Entra ID, ana.novak</span></div>
+        <label><span data-i="v2.fName">Ime in priimek</span><input id="f-name" value="Ana Novak" maxlength="40"></label>
+        <label><span data-i="v2.fTitle">Naziv</span><input id="f-title" value="Vodja prodaje" maxlength="40"></label>
+        <label><span data-i="v2.fPhone">Mobilni telefon</span><input id="f-phone" value="+386 40 123 456" maxlength="24" inputmode="tel"></label>
+        <label class="tog"><input type="checkbox" id="f-ban" checked><span data-i="v2.fBan">Pasica za sejem</span></label>
+      </form>
+
+      <div class="ctabs" role="tablist" aria-label="Odjemalec">
+        <button type="button" role="tab" aria-selected="true" data-t="0" data-i="v2.t0">Outlook</button>
+        <button type="button" role="tab" aria-selected="false" data-t="1" data-i="v2.t1">Gmail</button>
+        <button type="button" role="tab" aria-selected="false" data-t="2" data-i="v2.t2">Telefon</button>
+      </div>
+
+      <div class="clients">
+        <figure class="client c-ol" data-c="0">
+          <figcaption><b data-i="v2.c0">Outlook za Windows</b><span class="upd" data-i="v2.upd">posodobljeno</span></figcaption>
+          <div class="mail">
+            <div class="hdr"><span data-i="v2.to">Za: Marko Kranjc</span><span data-i="v2.subj">Zadeva: Ponudba</span></div>
+            <p class="body" data-i="v2.body">Ponudbo pošljem do petka.</p>
+            <div class="sg"></div>
           </div>
-          <span class="synced" aria-live="polite" data-i="demo.synced">Podpis posodobljen</span>
-        </div>
-        <div class="banner" aria-hidden="true"><span><span data-i="cmp.banner">Obiščite nas na sejmu, 12.–14. november</span><sup class="ref">4</sup></span><b data-i="cmp.bannerLink">Več</b></div>
+        </figure>
+        <figure class="client c-gm" data-c="1">
+          <figcaption><b data-i="v2.c1">Gmail v brskalniku</b><span class="upd" data-i="v2.upd2">posodobljeno</span></figcaption>
+          <div class="mail">
+            <div class="hdr"><span data-i="v2.to2">Za: tina.horvat@example.com</span></div>
+            <p class="body" data-i="v2.body2">Pošiljam povzetek sestanka.</p>
+            <div class="sg"></div>
+          </div>
+        </figure>
+        <figure class="client c-ph" data-c="2">
+          <figcaption><b data-i="v2.c2">Outlook na telefonu</b><span class="upd" data-i="v2.upd3">posodobljeno</span></figcaption>
+          <div class="phone">
+            <div class="bar"></div>
+            <div class="mail">
+              <p class="body" data-i="v2.body3">Se vidimo v četrtek.</p>
+              <div class="sg"></div>
+            </div>
+          </div>
+        </figure>
       </div>
-      <ol class="notes" aria-label="Opombe">
-        <li><b>1</b><span data-i="n.1">ime iz Entra ID</span></li>
-        <li><b>2</b><span data-i="n.2">naziv iz imenika; spremenite ga spodaj</span></li>
-        <li><b>3</b><span data-i="n.3">kdor nima telefona, te vrstice ne dobi</span></li>
-        <li><b>4</b><span data-i="n.4">pasica samo za prodajo, do 14. novembra</span></li>
-      </ol>
-      <div class="dirbox">
-        <span class="hint" data-i="demo.hint">Spremenite naziv v imeniku:</span>
-        <span id="demo-title" hidden data-i="demo.t0">Vodja prodaje</span>
-        <div class="chips" id="demo-chips">
-          <button type="button" class="chip" data-k="0" aria-pressed="true" data-i="demo.t0">Vodja prodaje</button>
-          <button type="button" class="chip" data-k="1" aria-pressed="false" data-i="demo.t1">Direktorica prodaje</button>
-          <button type="button" class="chip" data-k="2" aria-pressed="false" data-i="demo.t2">Članica uprave</button>
-        </div>
-      </div>
-      <p class="demo-note" data-i="cmp.note">Primer z izmišljenimi podatki.</p>
+      <p class="demo-note" data-i="v2.note">Pišite v polja imenika. Prazen telefon pomeni, da vrstice s telefonom ni. Primer z izmišljenimi podatki.</p>
     </div>
+
+    <template id="sig-tpl">
+      <div class="s">
+        <svg class="seal" viewBox="0 0 64 64" aria-hidden="true"><use href="#seal-mark"/></svg>
+        <div>
+          <div class="nm"><span class="hl" data-f="name"></span></div>
+          <div class="tt"><span class="hl" data-f="title"></span>, <span data-i="cmp.company">Primer d.o.o.</span></div>
+          <div class="ln ph"><span class="hl" data-f="phone"></span></div>
+          <div class="ln">ana.novak@example.com</div>
+        </div>
+      </div>
+      <div class="bn"><span data-i="v2.banner">Sejem, 12.–14. november</span><b data-i="cmp.bannerLink">Več</b></div>
+    </template>
   </div>
 
   <main>
@@ -455,16 +533,6 @@ footer .ph img { display: block; width: 250px; height: 54px; }
       <div><h3 data-i="prob.2.t">Podatki zastarijo</h3><p data-i="prob.2.p">Nov naziv, nova številka ali selitev pisarne ostane v podpisu, dokler se kdo ne spomni.</p></div>
       <div><h3 data-i="prob.3.t">Akcije ni mogoče dodati</h3><p data-i="prob.3.p">Pasica za sejem ali novo storitev bi morala biti v vseh podpisih čez noč, ne po prošnji vsakemu posebej.</p></div>
     </div>
-
-    <section id="preizkus">
-      <div class="sec-head">
-        <h2 data-i="fl.title">Ena sprememba, vsi podpisi</h2>
-        <p data-i="fl.lead">Izberite spremembo in poglejte, kaj se zgodi z dvanajstimi podpisi. Nato preklopite na ročno urejanje, kot je danes v večini podjetij.</p>
-      </div>
-      <div class="fleet" id="fleet">
-        <p class="fine" data-i="fl.nojs">Za ta prikaz je potreben JavaScript.</p>
-      </div>
-    </section>
 
     <section id="kako">
       <div class="sec-head">
@@ -481,6 +549,16 @@ footer .ph img { display: block; width: 250px; height: 54px; }
         <div class="core"><b>SignetMail</b><span data-i="flow.core.1">predloga (vizualno ali koda)</span><span data-i="flow.core.2">pravila: kdo dobi kateri podpis</span><span data-i="flow.core.3">kampanje s pasico</span><span data-i="flow.core.4">verzije, odobritve, revizijska sled</span></div>
         <i></i>
         <div><b>Outlook</b><span data-i="flow.out.1">dodatek, Windows agent,</span><span data-i="flow.out.2">pravilo v Exchangeu</span><b style="margin-top:10px">Gmail</b><span data-i="flow.gm.1">podpis se nastavi neposredno</span><span data-i="flow.gm.2">v nastavitvah uporabnika</span></div>
+      </div>
+    </section>
+
+    <section id="preizkus">
+      <div class="sec-head">
+        <h2 data-i="fl.title">Ena sprememba, vsi podpisi</h2>
+        <p data-i="fl.lead">Izberite spremembo in poglejte, kaj se zgodi z dvanajstimi podpisi. Nato preklopite na ročno urejanje, kot je danes v večini podjetij.</p>
+      </div>
+      <div class="fleet" id="fleet">
+        <p class="fine" data-i="fl.nojs">Za ta prikaz je potreben JavaScript.</p>
       </div>
     </section>
 
@@ -765,38 +843,75 @@ footer .ph img { display: block; width: 250px; height: 54px; }
   var en = /^en/i.test(document.documentElement.lang || "");
   var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // ---------- 1. Vrh strani: sprememba naziva v imeniku preoblikuje podpis ----------
+  // ---------- 1. Vrh strani: imenik posodobi podpis v treh odjemalcih ----------
   (function () {
-    var root = document.getElementById("demo");
+    var root = document.getElementById("stage");
     if (!root) return;
-    var chips = Array.prototype.slice.call(root.querySelectorAll(".chip"));
-    var titles = chips.map(function (c) { return c.textContent; });
-    var dirTitle = document.getElementById("demo-title");
-    var sigTitle = document.getElementById("demo-role-t");
-    var role = document.getElementById("demo-role");
-    var sig = document.getElementById("demo-sig");
-    var current = 0, timer = null, busy = null;
+    var tpl = document.getElementById("sig-tpl");
+    var clients = Array.prototype.slice.call(root.querySelectorAll(".client"));
+    clients.forEach(function (c) { c.querySelector(".sg").appendChild(tpl.content.cloneNode(true)); });
+    var f = { name: document.getElementById("f-name"), title: document.getElementById("f-title"), phone: document.getElementById("f-phone") };
+    var ban = document.getElementById("f-ban");
+    var last = {}, timers = [];
 
-    function show(i, replay) {
-      current = i;
-      chips.forEach(function (c, k) { c.setAttribute("aria-pressed", String(k === i)); });
-      dirTitle.textContent = titles[i];
-      clearTimeout(busy);
-      sig.classList.remove("restamp");
-      role.classList.remove("flash");
-      busy = setTimeout(function () {
-        sigTitle.textContent = titles[i];
-        void sig.offsetWidth;
-        if (replay) { sig.classList.add("restamp"); role.classList.add("flash"); }
-      }, calm ? 0 : 450);
+    function render(animate) {
+      var v = { name: f.name.value.trim() || " ", title: f.title.value.trim() || " ", phone: f.phone.value.trim() };
+      timers.forEach(clearTimeout); timers = [];
+      clients.forEach(function (c, i) {
+        timers.push(setTimeout(function () {
+          ["name", "title", "phone"].forEach(function (k) {
+            var el = c.querySelector('[data-f="' + k + '"]');
+            var changed = el.textContent !== v[k];
+            el.textContent = v[k];
+            el.classList.toggle("chg", changed);
+          });
+          c.querySelector(".ph").hidden = !v.phone;
+          c.querySelector(".bn").hidden = !ban.checked;
+          if (animate) {
+            c.classList.remove("sweep", "on"); void c.offsetWidth; c.classList.add("sweep", "on");
+            timers.push(setTimeout(function () { c.classList.remove("on"); }, 1800));
+          }
+        }, animate && !calm ? 260 + i * 220 : 0));
+      });
     }
-    function stop() { if (timer) { clearInterval(timer); timer = null; } }
-    chips.forEach(function (c, i) { c.addEventListener("click", function () { stop(); show(i, true); }); });
-    if (!calm) {
-      timer = setInterval(function () { show((current + 1) % titles.length, true); }, 4200);
-      root.addEventListener("pointerenter", stop);
-      root.addEventListener("focusin", stop);
+    render(false);
+
+    // Zavihki (samo na telefonu vidni): en odjemalec naenkrat
+    var tabs = Array.prototype.slice.call(root.querySelectorAll(".ctabs button"));
+    function pick(i) {
+      tabs.forEach(function (t, k) { t.setAttribute("aria-selected", String(k === i)); });
+      clients.forEach(function (c, k) { c.classList.toggle("cur", k === i); });
     }
+    tabs.forEach(function (t, i) { t.addEventListener("click", function () { pick(i); }); });
+    pick(0);
+
+    var deb = null;
+    function changed() { clearTimeout(deb); deb = setTimeout(function () { render(true); }, 350); }
+    [f.name, f.title, f.phone].forEach(function (i) { i.addEventListener("input", changed); });
+    ban.addEventListener("change", function () { render(true); });
+
+    // Samodejni prikaz: ob nalaganju se naziv sam prepiše, dokler obiskovalec ne poseže.
+    if (calm) return;
+    var touched = false;
+    root.addEventListener("pointerdown", function () { touched = true; });
+    root.addEventListener("focusin", function () { touched = true; });
+    var seq = en ? ["Sales Director", "Board Member", "Head of Sales"] : ["Direktorica prodaje", "Članica uprave", "Vodja prodaje"];
+    var step = 0;
+    function typeTo(text, done) {
+      var cur = f.title.value;
+      (function erase() {
+        if (touched) return;
+        if (cur.length) { cur = cur.slice(0, -1); f.title.value = cur; setTimeout(erase, 28); return; }
+        var k = 0;
+        (function type() {
+          if (touched) return;
+          if (k <= text.length) { f.title.value = text.slice(0, k++); setTimeout(type, 55); return; }
+          render(true); done();
+        })();
+      })();
+    }
+    function loop() { if (touched) return; typeTo(seq[step % seq.length], function () { step++; setTimeout(loop, 4200); }); }
+    setTimeout(loop, 1800);
   })();
 
   // ---------- 2. Ena sprememba, vsi podpisi ----------

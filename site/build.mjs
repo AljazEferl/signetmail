@@ -76,6 +76,8 @@ const meta = {
       "Jezik / Language": "Language",
       "Primerjava: neenotni podpisi danes in enoten podpis s SignetMail": "Comparison: inconsistent signatures today and one consistent signature with SignetMail",
       "Prikaz: sprememba naziva v imeniku posodobi podpis": "Demo: changing a title in the directory updates the signature",
+      "Prikaz: podatki iz imenika posodobijo podpis v treh odjemalcih": "Demo: directory data updates the signature in three mail clients",
+      "Odjemalec": "Mail client",
       "Težave, ki jih rešuje": "Problems it solves",
       "Imenik gre v SignetMail, ta pa podpis dostavi v Outlook in Gmail": "The directory feeds SignetMail, which delivers the signature to Outlook and Gmail",
       "Primer predloge v Liquidu": "Example of a Liquid template",
@@ -259,6 +261,7 @@ function bodyFor(lang) {
     return value === undefined ? whole : `<${tag}${before}data-i="${key}"${after}>${esc(value)}</${tag}>`;
   });
   for (const [from, to] of Object.entries(m.aria)) body = body.split(`aria-label="${from}"`).join(`aria-label="${attr(to)}"`);
+  if (lang === "en") body = body.replace('id="f-title" value="Vodja prodaje"', 'id="f-title" value="Head of Sales"');
   body = body.replace(/id="mail-copy"/, `id="mail-copy" data-copied="${attr(m.copied)}"`);
   // Jezikovno stikalo: povezavi, trenutni jezik je označen.
   body = body
