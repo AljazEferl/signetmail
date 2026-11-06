@@ -450,10 +450,10 @@ const guideDir = resolve(here, "guides");
 const guideUi = {
   sl: { home: "/", homeLabel: "Na glavno stran", guides: "/vodici/", guidesLabel: "Vodiči", cmp: "/primerjava/", cmpLabel: "Primerjava", updated: "Posodobljeno", more: "Več vodičev",
     ctaT: "Preizkusite SignetMail brezplačno", ctaP: "Med javno beto brezplačno, z vsemi funkcijami in brez kartice. Pilotnim podjetjem pomagamo pri postavitvi.", ctaDl: "Prenesite SignetMail", ctaHome: "Kako deluje",
-    indexTitle: "Vodiči za e-poštne podpise", indexDesc: "Praktični vodiči za enotne e-poštne podpise v Microsoft 365, Outlooku in Google Workspace.", indexEyebrow: "Vodiči", indexLead: "Kako poenotiti podpise v Outlooku, na telefonu in v Gmailu — kaj zmore sistem sam in kje pomaga orodje.", locale: "sl_SI" },
+    indexTitle: "Vodiči za e-poštne podpise", indexDesc: "Praktični vodiči za enotne e-poštne podpise v Microsoft 365, Outlooku in Google Workspace.", indexEyebrow: "Vodiči", indexLead: "Kako poenotiti podpise v Outlooku, na telefonu in v Gmailu: kaj zmore sistem sam in kje pomaga orodje.", locale: "sl_SI" },
   en: { home: "/en/", homeLabel: "Back to home", guides: "/en/guides/", guidesLabel: "Guides", cmp: "/en/compare/", cmpLabel: "Comparison", updated: "Updated", more: "More guides",
     ctaT: "Try SignetMail for free", ctaP: "Free during the public beta, with every feature and no card. We help pilot companies with the setup.", ctaDl: "Download SignetMail", ctaHome: "How it works",
-    indexTitle: "E-mail signature guides", indexDesc: "Practical guides to consistent e-mail signatures in Microsoft 365, Outlook and Google Workspace.", indexEyebrow: "Guides", indexLead: "How to standardize signatures in Outlook, on phones and in Gmail — what the platform does on its own and where a tool helps.", locale: "en_US" },
+    indexTitle: "E-mail signature guides", indexDesc: "Practical guides to consistent e-mail signatures in Microsoft 365, Outlook and Google Workspace.", indexEyebrow: "Guides", indexLead: "How to standardize signatures in Outlook, on phones and in Gmail: what the platform does on its own and where a tool helps.", locale: "en_US" },
 };
 const guides = (existsSync(guideDir) ? readdirSync(guideDir).filter((f) => f.endsWith(".html")).sort() : []).map((file) => {
   const raw = readFileSync(resolve(guideDir, file), "utf8");
@@ -507,8 +507,9 @@ function guideShellFill(lang, { head, eyebrow, h1, lead, meta, body, slPath, enP
     .replaceAll("__L__", lang)
     .replaceAll("__HOME__", ui.home)
     .replaceAll("__HOME_LABEL__", ui.homeLabel)
-    .replace("__GUIDES__", ui.guides)
-    .replace("__GUIDES_LABEL__", ui.guidesLabel)
+    .replaceAll("__GUIDES__", ui.guides)
+    .replaceAll("__GUIDES_LABEL__", ui.guidesLabel)
+    .replace("__CRUMB_LABEL__", lang === "sl" ? "Pot" : "Breadcrumb")
     .replace("__CMP__", ui.cmp)
     .replace("__CMP_LABEL__", ui.cmpLabel)
     .replace("__GEN__", lang === "sl" ? "/generator-podpisov/" : "/en/email-signature-generator/")
@@ -517,7 +518,6 @@ function guideShellFill(lang, { head, eyebrow, h1, lead, meta, body, slPath, enP
     .replace("__EN_PATH__", enPath)
     .replace("__SL_CUR__", lang === "sl" ? ' aria-current="true"' : "")
     .replace("__EN_CUR__", lang === "en" ? ' aria-current="true"' : "")
-    .replace("__EYEBROW__", esc(eyebrow))
     .replace("__H1__", esc(h1))
     .replace("__LEAD__", esc(lead))
     .replace("__META__", meta)
@@ -549,7 +549,7 @@ for (const lang of ["sl", "en"]) {
   const ui = guideUi[lang];
   const cards = guides.map((g) => `<a href="${g.info[lang].path}"><h2>${esc(g.info[lang].h1)}</h2><p>${esc(g.info[lang].description)}</p></a>`).join("\n");
   writePage(ui.guides, guideShellFill(lang, {
-    head: guideHead(lang, { title: `${ui.indexTitle} — SignetMail`, description: ui.indexDesc, url: `${ORIGIN}${ui.guides}`, slPath: guideUi.sl.guides, enPath: guideUi.en.guides, type: "index" }),
+    head: guideHead(lang, { title: `${ui.indexTitle} | SignetMail`, description: ui.indexDesc, url: `${ORIGIN}${ui.guides}`, slPath: guideUi.sl.guides, enPath: guideUi.en.guides, type: "index" }),
     eyebrow: ui.indexEyebrow, h1: ui.indexTitle, lead: ui.indexLead, meta: "",
     body: `<div class="guides">\n${cards}\n</div>`, slPath: guideUi.sl.guides, enPath: guideUi.en.guides,
   }));

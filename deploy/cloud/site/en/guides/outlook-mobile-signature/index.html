@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Outlook mobile signature (iOS and Android) — how to make it consistent</title>
+<title>Outlook mobile signature (iOS and Android): how to make it consistent</title>
 <meta name="description" content="Why Outlook on phones does not use the same signature as the desktop and how to give every employee a consistent signature: an Outlook add-in, an Exchange Online transport rule, or manual setup.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#eef0eb">
@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="SignetMail">
-<meta property="og:title" content="Outlook mobile signature (iOS and Android) — how to make it consistent">
+<meta property="og:title" content="Outlook mobile signature (iOS and Android): how to make it consistent">
 <meta property="og:description" content="Why Outlook on phones does not use the same signature as the desktop and how to give every employee a consistent signature: an Outlook add-in, an Exchange Online transport rule, or manual setup.">
 <meta property="og:url" content="https://signetmail.si/en/guides/outlook-mobile-signature/">
 <meta property="og:locale" content="en_US">
@@ -38,7 +38,7 @@
 @font-face{font-family:"Newsreader";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/newsreader-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Newsreader";font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/newsreader-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Newsreader";font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/newsreader-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Outlook mobile signature (iOS and Android) — how to make it consistent","description":"Why Outlook on phones does not use the same signature as the desktop and how to give every employee a consistent signature: an Outlook add-in, an Exchange Online transport rule, or manual setup.","inLanguage":"en","dateModified":"2026-11-05","datePublished":"2026-11-05","mainEntityOfPage":"https://signetmail.si/en/guides/outlook-mobile-signature/","author":{"@type":"Organization","name":"SignetMail","url":"https://signetmail.si/"},"publisher":{"@type":"Organization","name":"SignetMail","logo":{"@type":"ImageObject","url":"https://signetmail.si/apple-touch-icon.png"}},"image":"https://signetmail.si/og.png","about":{"@type":"SoftwareApplication","name":"SignetMail","applicationCategory":"BusinessApplication","url":"https://signetmail.si/en/"}},{"@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Doesn't the desktop signature sync to the phone?","acceptedAnswer":{"@type":"Answer","text":"Outlook on the desktop and on the web sync signatures with each other, but the phone app has its own setting. That is why you need one of the methods above."}},{"@type":"Question","name":"Does the logo work on phones?","acceptedAnswer":{"@type":"Answer","text":"Yes, if the image is on a public HTTPS address. With the Exchange rule the logo is linked rather than embedded, so some recipients only see it after allowing images."}},{"@type":"Question","name":"How much does it cost?","acceptedAnswer":{"@type":"Answer","text":"SignetMail is in public beta and free with every feature until the beta ends, including the add-in and the Exchange rule."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Outlook mobile signature (iOS and Android): how to make it consistent","description":"Why Outlook on phones does not use the same signature as the desktop and how to give every employee a consistent signature: an Outlook add-in, an Exchange Online transport rule, or manual setup.","inLanguage":"en","dateModified":"2026-11-05","datePublished":"2026-11-05","mainEntityOfPage":"https://signetmail.si/en/guides/outlook-mobile-signature/","author":{"@type":"Organization","name":"SignetMail","url":"https://signetmail.si/"},"publisher":{"@type":"Organization","name":"SignetMail","logo":{"@type":"ImageObject","url":"https://signetmail.si/apple-touch-icon.png"}},"image":"https://signetmail.si/og.png","about":{"@type":"SoftwareApplication","name":"SignetMail","applicationCategory":"BusinessApplication","url":"https://signetmail.si/en/"}},{"@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Doesn't the desktop signature sync to the phone?","acceptedAnswer":{"@type":"Answer","text":"Outlook on the desktop and on the web sync signatures with each other, but the phone app has its own setting. That is why you need one of the methods above."}},{"@type":"Question","name":"Does the logo work on phones?","acceptedAnswer":{"@type":"Answer","text":"Yes, if the image is on a public HTTPS address. With the Exchange rule the logo is linked rather than embedded, so some recipients only see it after allowing images."}},{"@type":"Question","name":"How much does it cost?","acceptedAnswer":{"@type":"Answer","text":"SignetMail is in public beta and free with every feature until the beta ends, including the add-in and the Exchange rule."}}]}]}</script>
 <style>
 :root{--paper:#eef0eb;--sheet:#fbfcfa;--ink:#1a231f;--graphite:#56625b;--rule:#c9d0c8;--proof:#2546c8;--mark:#f3e35a;--mark-ink:#1a231f;--seal:#b3262f;--ok:#1f6b45;
 --display:"Familjen Grotesk","Helvetica Neue",Arial,sans-serif;--text:"Newsreader",Georgia,"Times New Roman",serif;--code:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
@@ -46,7 +46,8 @@
 :root[data-theme="dark"]{--paper:#121815;--sheet:#19211d;--ink:#e6ebe4;--graphite:#a2aca5;--rule:#2e3833;--proof:#93a9ff;--mark:#c9b736;--mark-ink:#141a17;--seal:#e0636c;--ok:#6fcf9a;color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 1.125rem/1.65 var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html{overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.125rem/1.65 var(--text);-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:var(--proof);text-decoration-thickness:1px;text-underline-offset:3px}
 :focus-visible{outline:2px solid var(--proof);outline-offset:3px}
 .wrap{max-width:1080px;margin-inline:auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
@@ -60,7 +61,10 @@ a{color:var(--proof);text-decoration-thickness:1px;text-underline-offset:3px}
 .langs{display:inline-flex;gap:2px;font:600 .88rem var(--display)}
 .langs a{color:var(--graphite);text-decoration:none;padding:6px 8px;border-bottom:2px solid transparent}
 .langs a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
-.eyebrow{display:block;margin-top:clamp(32px,6vw,64px);font:500 1rem var(--display);color:var(--graphite)}
+.crumb{display:block;margin-top:clamp(32px,6vw,64px);font:500 1rem var(--display)}
+.crumb a{color:var(--graphite)}
+.crumb a:hover{color:var(--ink)}
+article p,article li{max-width:68ch}
 h1{font:600 clamp(2.3rem,5.6vw,4rem)/1 var(--display);letter-spacing:-.034em;margin:12px 0 18px;text-wrap:balance;max-width:20ch;color:var(--ink)}
 .lead{color:var(--graphite);font-size:1.25rem;line-height:1.5;max-width:58ch;margin:0}
 .btns{display:flex;flex-wrap:wrap;gap:10px}
@@ -117,7 +121,7 @@ td:first-child,tbody th{font:600 .95rem var(--display);color:var(--ink)}
       <nav class="langs" aria-label="Jezik / Language"><a href="/vodici/podpis-outlook-telefon/" hreflang="sl">SL</a><a href="/en/guides/outlook-mobile-signature/" hreflang="en" aria-current="true">EN</a></nav>
     </div>
   </div>
-  <span class="eyebrow">Guide · Outlook mobile</span>
+  <nav class="crumb" aria-label="Breadcrumb"><a href="/en/guides/">Guides</a></nav>
   <h1>Signatures in Outlook on the phone</h1>
   <p class="lead">Why messages sent from phones often leave without the proper signature, and how to fix it for every employee at once.</p>
   <p class="meta">Updated: 5 November 2026</p>
@@ -128,7 +132,7 @@ td:first-child,tbody th{font:600 .95rem var(--display);color:var(--ink)}
 <div class="tldr"><b>In short</b><p>Outlook for iOS and Android keeps its own signature in the app settings, separate from Outlook on the computer. For a consistent signature you have three options: an Outlook add-in that inserts it automatically, an Exchange Online rule that adds it on the server, or setting it by hand on every phone.</p></div>
 
 <h2>Why doesn't Outlook on the phone use the company signature?</h2>
-<p>Outlook on the desktop and on the web keeps signatures in the mailbox, while the phone app has its own setting (<i>Settings → Signature</i>). By default it says something like "Get Outlook for iOS", and employees rarely change it. The result: messages from phones leave without logo, title and phone — or with a signature someone typed by hand years ago.</p>
+<p>Outlook on the desktop and on the web keeps signatures in the mailbox, while the phone app has its own setting (<i>Settings → Signature</i>). By default it says something like "Get Outlook for iOS", and employees rarely change it. The result: messages from phones leave without logo, title and phone, or with a signature someone typed by hand years ago.</p>
 
 <h2>How do you set the same signature on every phone?</h2>
 <p>There are three ways: each employee types it in, an Outlook add-in inserts it automatically while writing, or an Exchange Online rule adds it on the server to every outgoing message. Only the Exchange rule works in every app, and only the add-in shows the signature while writing.</p>
@@ -144,7 +148,7 @@ td:first-child,tbody th{font:600 .95rem var(--display);color:var(--ink)}
 </ul>
 
 <h3>3. An Exchange Online rule (server-side)</h3>
-<p>A transport rule adds the signature to every outgoing message on the server, whatever the device or app — including the built-in Mail app on iPhone. Drawbacks: the sender does not see the signature while writing, in replies it is added at the end (below the quote), and Exchange supports a limited set of directory fields.</p>
+<p>A transport rule adds the signature to every outgoing message on the server, whatever the device or app (including the built-in Mail app on iPhone). Drawbacks: the sender does not see the signature while writing, in replies it is added at the end (below the quote), and Exchange supports a limited set of directory fields.</p>
 
 <div class="tablewrap"><table>
 <thead><tr><th></th><th>By hand</th><th>Outlook add-in</th><th>Exchange rule</th></tr></thead>
@@ -176,6 +180,6 @@ td:first-child,tbody th{font:600 .95rem var(--display);color:var(--ink)}
 </article>
 </main>
 
-<footer><div class="wrap">© SignetMail · <a href="/en/">Back to home</a> · <a href="/en/guides/">Guides</a> · <a href="/en/compare/">Comparison</a> · <a href="/en/email-signature-generator/">Signature generator</a></div></footer>
+<footer><div class="wrap">© SignetMail, <a href="/en/">Back to home</a>, <a href="/en/guides/">Guides</a>, <a href="/en/compare/">Comparison</a>, <a href="/en/email-signature-generator/">Signature generator</a></div></footer>
 </body>
 </html>

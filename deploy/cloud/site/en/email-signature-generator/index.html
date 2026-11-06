@@ -46,7 +46,8 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#121815;--sheet:#19211d;--ink:#e6ebe4;--graphite:#a2aca5;--rule:#2e3833;--proof:#93a9ff;--mark:#c9b736;--mark-ink:#141a17;--seal:#e0636c;--ok:#6fcf9a;--bad:#ff8a92;color-scheme:dark}}
 :root[data-theme="dark"]{--paper:#121815;--sheet:#19211d;--ink:#e6ebe4;--graphite:#a2aca5;--rule:#2e3833;--proof:#93a9ff;--mark:#c9b736;--mark-ink:#141a17;--seal:#e0636c;--ok:#6fcf9a;--bad:#ff8a92;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 1.125rem/1.65 var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html{overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.125rem/1.65 var(--text);-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:var(--proof);text-decoration-thickness:1px;text-underline-offset:3px}
 :focus-visible{outline:2px solid var(--proof);outline-offset:3px}
 [hidden]{display:none!important}
@@ -102,6 +103,7 @@ legend{font:600 .9rem var(--display);margin-bottom:6px;padding:0}
 .colors .custom input[type=color]{width:26px;height:26px;border:0;padding:0;background:none;cursor:pointer}
 /* nalaganje slik */
 .drop{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;border:1.5px dashed var(--graphite);background:var(--sheet);padding:14px;cursor:pointer;transition:background-color .15s,border-color .15s}
+.drop:focus-within{outline:2px solid var(--proof);outline-offset:2px}
 .drop:hover,.drop.over{border-color:var(--ink);background:color-mix(in srgb,var(--mark) 22%,var(--sheet))}
 .drop .thumb{width:64px;height:64px;display:grid;place-items:center;background:color-mix(in srgb,var(--rule) 45%,transparent);overflow:hidden}
 .drop .thumb img{max-width:100%;max-height:100%;display:block}
@@ -178,7 +180,6 @@ footer .ph img{display:block;width:250px;height:54px}
       <nav class="langs" aria-label="Jezik / Language"><a href="/generator-podpisov/" id="lang-sl">SL</a><a href="/en/email-signature-generator/" id="lang-en" aria-current="true">EN</a></nav>
     </div>
   </div>
-  <span class="eyebrow" data-i="g.eyebrow">Free tool</span>
   <h1 data-i="g.title">Email signature generator for Gmail and Outlook</h1>
   <p class="lead" data-i="g.lead">Enter your details, add a photo and logo, pick a look and copy the signature into Gmail, Outlook or Apple Mail in one click. No sign-up.</p>
 </div></div>

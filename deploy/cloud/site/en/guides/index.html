@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>E-mail signature guides — SignetMail</title>
+<title>E-mail signature guides | SignetMail</title>
 <meta name="description" content="Practical guides to consistent e-mail signatures in Microsoft 365, Outlook and Google Workspace.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#eef0eb">
@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SignetMail">
-<meta property="og:title" content="E-mail signature guides — SignetMail">
+<meta property="og:title" content="E-mail signature guides | SignetMail">
 <meta property="og:description" content="Practical guides to consistent e-mail signatures in Microsoft 365, Outlook and Google Workspace.">
 <meta property="og:url" content="https://signetmail.si/en/guides/">
 <meta property="og:locale" content="en_US">
@@ -38,7 +38,7 @@
 @font-face{font-family:"Newsreader";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/newsreader-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Newsreader";font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/newsreader-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Newsreader";font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/newsreader-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"E-mail signature guides — SignetMail","description":"Practical guides to consistent e-mail signatures in Microsoft 365, Outlook and Google Workspace.","inLanguage":"en","url":"https://signetmail.si/en/guides/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"E-mail signature guides | SignetMail","description":"Practical guides to consistent e-mail signatures in Microsoft 365, Outlook and Google Workspace.","inLanguage":"en","url":"https://signetmail.si/en/guides/"}</script>
 <style>
 :root{--paper:#eef0eb;--sheet:#fbfcfa;--ink:#1a231f;--graphite:#56625b;--rule:#c9d0c8;--proof:#2546c8;--mark:#f3e35a;--mark-ink:#1a231f;--seal:#b3262f;--ok:#1f6b45;
 --display:"Familjen Grotesk","Helvetica Neue",Arial,sans-serif;--text:"Newsreader",Georgia,"Times New Roman",serif;--code:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
@@ -46,7 +46,8 @@
 :root[data-theme="dark"]{--paper:#121815;--sheet:#19211d;--ink:#e6ebe4;--graphite:#a2aca5;--rule:#2e3833;--proof:#93a9ff;--mark:#c9b736;--mark-ink:#141a17;--seal:#e0636c;--ok:#6fcf9a;color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 1.125rem/1.65 var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html{overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.125rem/1.65 var(--text);-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:var(--proof);text-decoration-thickness:1px;text-underline-offset:3px}
 :focus-visible{outline:2px solid var(--proof);outline-offset:3px}
 .wrap{max-width:1080px;margin-inline:auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
@@ -60,7 +61,10 @@ a{color:var(--proof);text-decoration-thickness:1px;text-underline-offset:3px}
 .langs{display:inline-flex;gap:2px;font:600 .88rem var(--display)}
 .langs a{color:var(--graphite);text-decoration:none;padding:6px 8px;border-bottom:2px solid transparent}
 .langs a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
-.eyebrow{display:block;margin-top:clamp(32px,6vw,64px);font:500 1rem var(--display);color:var(--graphite)}
+.crumb{display:block;margin-top:clamp(32px,6vw,64px);font:500 1rem var(--display)}
+.crumb a{color:var(--graphite)}
+.crumb a:hover{color:var(--ink)}
+article p,article li{max-width:68ch}
 h1{font:600 clamp(2.3rem,5.6vw,4rem)/1 var(--display);letter-spacing:-.034em;margin:12px 0 18px;text-wrap:balance;max-width:20ch;color:var(--ink)}
 .lead{color:var(--graphite);font-size:1.25rem;line-height:1.5;max-width:58ch;margin:0}
 .btns{display:flex;flex-wrap:wrap;gap:10px}
@@ -117,16 +121,16 @@ td:first-child,tbody th{font:600 .95rem var(--display);color:var(--ink)}
       <nav class="langs" aria-label="Jezik / Language"><a href="/vodici/" hreflang="sl">SL</a><a href="/en/guides/" hreflang="en" aria-current="true">EN</a></nav>
     </div>
   </div>
-  <span class="eyebrow">Guides</span>
+  <nav class="crumb" aria-label="Breadcrumb"><a href="/en/guides/">Guides</a></nav>
   <h1>E-mail signature guides</h1>
-  <p class="lead">How to standardize signatures in Outlook, on phones and in Gmail — what the platform does on its own and where a tool helps.</p>
+  <p class="lead">How to standardize signatures in Outlook, on phones and in Gmail: what the platform does on its own and where a tool helps.</p>
   
 </div></div>
 
 <main class="wrap">
 <div class="guides">
 <a href="/en/guides/gmail-signature-api-domain-wide-delegation/"><h2>Gmail signatures through the Gmail API: setup step by step</h2><p>Step-by-step setup of a Google Workspace service account with domain-wide delegation so a tool or script can set every user's Gmail signature, including the fix for 'Service account key creation is disabled'.</p></a>
-<a href="/en/guides/company-wide-gmail-signature/"><h2>Company-wide Gmail signature for all users</h2><p>How to set a company-wide Gmail signature for every user in Google Workspace (G Suite): three methods — manual, Admin console footer, Gmail API — step by step, with limits and common mistakes.</p></a>
+<a href="/en/guides/company-wide-gmail-signature/"><h2>Company-wide Gmail signature for all users</h2><p>How to set a company-wide Gmail signature for every user in Google Workspace (G Suite): three methods: manual, Admin console footer, Gmail API: step by step, with limits and common mistakes.</p></a>
 <a href="/en/guides/google-workspace-email-footer/"><h2>Google Workspace email footer vs. signature</h2><p>How to add an email footer to all outgoing mail in the Google Workspace (G Suite) Admin console with Append footer, what it can do, its limits, and when you need a real per-user signature instead.</p></a>
 <a href="/en/guides/google-workspace-email-signature-software/"><h2>Email signature software for Google Workspace</h2><p>Which tools manage Gmail signatures centrally in Google Workspace, how the signature reaches Gmail, whether they also support Microsoft 365 and where they run. SignetMail, Exclaimer, WiseStamp, Signature Satori, Patronum and CodeTwo compared.</p></a>
 <a href="/en/guides/google-workspace-email-signatures/"><h2>Email signature management for Google Workspace (Gmail)</h2><p>Email signature management for Google Workspace (G Suite): how to set a company-wide Gmail signature for every user, what the Google Admin console can do (footer), its limits, and how to automate signatures from directory data.</p></a>
@@ -135,6 +139,6 @@ td:first-child,tbody th{font:600 .95rem var(--display);color:var(--ink)}
 </div>
 </main>
 
-<footer><div class="wrap">© SignetMail · <a href="/en/">Back to home</a> · <a href="/en/guides/">Guides</a> · <a href="/en/compare/">Comparison</a> · <a href="/en/email-signature-generator/">Signature generator</a></div></footer>
+<footer><div class="wrap">© SignetMail, <a href="/en/">Back to home</a>, <a href="/en/guides/">Guides</a>, <a href="/en/compare/">Comparison</a>, <a href="/en/email-signature-generator/">Signature generator</a></div></footer>
 </body>
 </html>

@@ -11,7 +11,8 @@ __HEAD__
 :root[data-theme="dark"]{--paper:#121815;--sheet:#19211d;--ink:#e6ebe4;--graphite:#a2aca5;--rule:#2e3833;--proof:#93a9ff;--mark:#c9b736;--mark-ink:#141a17;--seal:#e0636c;--ok:#6fcf9a;color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 1.125rem/1.65 var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html{overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.125rem/1.65 var(--text);-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:var(--proof);text-decoration-thickness:1px;text-underline-offset:3px}
 :focus-visible{outline:2px solid var(--proof);outline-offset:3px}
 .wrap{max-width:1080px;margin-inline:auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
@@ -55,7 +56,7 @@ input[type=range]{flex:1 1 260px;accent-color:var(--ink);height:32px}
 .row .n{font:600 1rem var(--display)}
 .row .n small{display:block;color:var(--graphite);font:italic 400 .9rem var(--text)}
 .track{height:16px;background:color-mix(in srgb,var(--rule) 55%,transparent);overflow:hidden}
-.fill{height:100%;background:var(--graphite);width:0;transition:width .35s cubic-bezier(.2,.7,.2,1)}
+.fill{height:100%;background:var(--graphite);width:100%;transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
 .row.me .fill{background:var(--mark)}
 .row .v{font:600 1.05rem var(--display);font-variant-numeric:tabular-nums;min-width:9ch;text-align:right}
 .calc .note{margin:20px 0 0;color:var(--graphite);font-size:.95rem;font-style:italic}
@@ -94,7 +95,6 @@ tbody th{font:600 .95rem var(--display);width:15%;color:var(--ink)}
       <nav class="langs" aria-label="Jezik / Language"><a href="/primerjava/" id="lang-sl">SL</a><a href="/en/compare/" id="lang-en">EN</a></nav>
     </div>
   </div>
-  <span class="eyebrow" data-i="c.eyebrow">Primerjava</span>
   <h1 data-i="c.title">SignetMail v primerjavi z drugimi orodji za podpise</h1>
   <p class="lead" data-i="c.lead">Pošteno: kje smo drugačni, koliko stane drugje in kdaj je bolje izbrati nekoga drugega. Podatki so z javnih strani ponudnikov, vir in datum sta spodaj.</p>
 </div></div>
@@ -104,12 +104,12 @@ tbody th{font:600 .95rem var(--display);width:15%;color:var(--ink)}
     <h2 data-i="c.d.title">Kaj je pri SignetMailu drugače</h2>
     <p class="sub" data-i="c.d.sub">Ne tekmujemo s številom funkcij, ampak z načinom uporabe.</p>
     <div class="diff">
-      <div class="card"><span class="tag" data-i="c.d1.tag">Cena</span><h3 data-i="c.d1.t">Brezplačno do 50 uporabnikov</h3><p data-i="c.d1.p">Vse funkcije, brez poteka. Pri drugih je brezplačen le preizkus za 14 dni.</p></div>
-      <div class="card"><span class="tag" data-i="c.d2.tag">Podatki</span><h3 data-i="c.d2.t">Strežnik lahko zaženete pri sebi</h3><p data-i="c.d2.p">Docker ali namestitev za Windows. Imenik in podpisi ostanejo v vašem omrežju, licenca ne zahteva povezave z nami.</p></div>
-      <div class="card"><span class="tag" data-i="c.d3.tag">Platforme</span><h3 data-i="c.d3.t">Microsoft 365 in Google Workspace</h3><p data-i="c.d3.p">Isti portal, ista pravila in predloge. Ena namestitev uporablja en imenik.</p></div>
-      <div class="card"><span class="tag" data-i="c.d4.tag">Nadzor</span><h3 data-i="c.d4.t">Pomočnik z UI, končna potrditev ročna</h3><p data-i="c.d4.p">Prek MCP lahko umetna inteligenca pripravi ali spremeni podpis, objavo pa vedno potrdi človek v portalu.</p></div>
-      <div class="card"><span class="tag" data-i="c.d6.tag">Doma</span><h3 data-i="c.d6.t">Slovenski izdelek, razvit v EU</h3><p data-i="c.d6.p">Podpora v slovenščini, ponudnik, ki ga dosežete v svojem jeziku in časovnem pasu.</p></div>
-      <div class="card"><span class="tag" data-i="c.d5.tag">Gostovanje</span><h3 data-i="c.d5.t">Oblak na zahtevo</h3><p data-i="c.d5.p">Če strežnika ne želite vzdrževati, ga gostimo mi, na strežniku v Nemčiji (EU). Dogovorimo se osebno.</p></div>
+      <div class="card"><h3 data-i="c.d1.t">Brezplačno do 50 uporabnikov</h3><p data-i="c.d1.p">Vse funkcije, brez poteka. Pri drugih je brezplačen le preizkus za 14 dni.</p></div>
+      <div class="card"><h3 data-i="c.d2.t">Strežnik lahko zaženete pri sebi</h3><p data-i="c.d2.p">Docker ali namestitev za Windows. Imenik in podpisi ostanejo v vašem omrežju, licenca ne zahteva povezave z nami.</p></div>
+      <div class="card"><h3 data-i="c.d3.t">Microsoft 365 in Google Workspace</h3><p data-i="c.d3.p">Isti portal, ista pravila in predloge. Ena namestitev uporablja en imenik.</p></div>
+      <div class="card"><h3 data-i="c.d4.t">Pomočnik z UI, končna potrditev ročna</h3><p data-i="c.d4.p">Prek MCP lahko umetna inteligenca pripravi ali spremeni podpis, objavo pa vedno potrdi človek v portalu.</p></div>
+      <div class="card"><h3 data-i="c.d6.t">Slovenski izdelek, razvit v EU</h3><p data-i="c.d6.p">Podpora v slovenščini, ponudnik, ki ga dosežete v svojem jeziku in časovnem pasu.</p></div>
+      <div class="card"><h3 data-i="c.d5.t">Oblak na zahtevo</h3><p data-i="c.d5.p">Če strežnika ne želite vzdrževati, ga gostimo mi, na strežniku v Nemčiji (EU). Dogovorimo se osebno.</p></div>
     </div>
   </section>
 
@@ -216,7 +216,7 @@ tbody th{font:600 .95rem var(--display);width:15%;color:var(--ink)}
   </section>
 </main>
 
-<footer><div class="wrap">© SignetMail · <a href="__HOME__" data-i="c.home2">Na glavno stran</a> · <a href="https://app.signetmail.si/docs/licensing.html" data-i="foot.terms">Pogoji uporabe</a></div></footer>
+<footer><div class="wrap">© SignetMail, <a href="__HOME__" data-i="c.home2">Na glavno stran</a>, <a href="https://app.signetmail.si/docs/licensing.html" data-i="foot.terms">Pogoji uporabe</a></div></footer>
 
 <script type="application/json" id="en-dict">
 {

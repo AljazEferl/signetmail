@@ -3,25 +3,25 @@
   "updated": "2026-10-30",
   "sl": {
     "path": "/vodici/gmail-podpisi-servisni-racun/",
-    "title": "Gmail podpisi za vse uporabnike prek Gmail API — servisni račun in domain-wide delegation po korakih",
+    "title": "Gmail podpisi za vse uporabnike prek Gmail API: servisni račun in domain-wide delegation po korakih",
     "description": "Kako v Google Workspace nastaviti servisni račun z domain-wide delegation, da lahko orodje ali skripta nastavi Gmail podpis vsem uporabnikom. Z rešitvijo za napako »Service account key creation is disabled«.",
     "eyebrow": "Vodič · Google Workspace",
     "h1": "Gmail podpisi prek Gmail API: nastavitev po korakih",
-    "lead": "Servisni račun, domain-wide delegation in OAuth odjemalec — vse, kar potrebujete, da orodje ali skripta nastavi podpis vsakemu uporabniku. Z napakami, na katere boste najverjetneje naleteli."
+    "lead": "Servisni račun, domain-wide delegation in OAuth odjemalec: vse, kar potrebujete, da orodje ali skripta nastavi podpis vsakemu uporabniku. Z napakami, na katere boste najverjetneje naleteli."
   },
   "en": {
     "path": "/en/guides/gmail-signature-api-domain-wide-delegation/",
-    "title": "Set Gmail signatures for all users with the Gmail API — service account and domain-wide delegation, step by step",
+    "title": "Set Gmail signatures for all users with the Gmail API: service account and domain-wide delegation, step by step",
     "description": "Step-by-step setup of a Google Workspace service account with domain-wide delegation so a tool or script can set every user's Gmail signature, including the fix for 'Service account key creation is disabled'.",
     "eyebrow": "Guide · Google Workspace",
     "h1": "Gmail signatures through the Gmail API: setup step by step",
-    "lead": "Service account, domain-wide delegation and an OAuth client — everything a tool or script needs to set each user's signature, including the errors you are most likely to hit."
+    "lead": "Service account, domain-wide delegation and an OAuth client: everything a tool or script needs to set each user's signature, including the errors you are most likely to hit."
   }
 }
 </script>
 
 <article lang="sl">
-<div class="tldr"><b>Na kratko</b><p>Podpis v Gmailu za druge uporabnike lahko nastavi le aplikacija s servisnim računom, ki mu skrbnik v Admin konzoli dodeli <i>domain-wide delegation</i>. Potrebujete projekt v Google Cloud z omogočenima Gmail API in Admin SDK API, ključ servisnega računa in štiri obsege (scopes). Pri novih organizacijah Google ustvarjanje ključev privzeto blokira — spodaj je opisano, kako to varno odklenete samo za en projekt.</p></div>
+<div class="tldr"><b>Na kratko</b><p>Podpis v Gmailu za druge uporabnike lahko nastavi le aplikacija s servisnim računom, ki mu skrbnik v Admin konzoli dodeli <i>domain-wide delegation</i>. Potrebujete projekt v Google Cloud z omogočenima Gmail API in Admin SDK API, ključ servisnega računa in štiri obsege (scopes). Pri novih organizacijah Google ustvarjanje ključev privzeto blokira, spodaj je opisano, kako to varno odklenete samo za en projekt.</p></div>
 
 <h2>Kaj potrebujem, da nastavim Gmail podpis vsem uporabnikom?</h2>
 <ul>
@@ -41,7 +41,7 @@
 <h2>2. Servisni račun in ključ</h2>
 <ol>
 <li><i>IAM &amp; Admin → Service accounts → Create service account</i>. Vloge projekta ne potrebuje.</li>
-<li>Na zavihku <i>Keys</i>: <i>Add key → Create new key → JSON</i>. Datoteko shranite varno — kdor jo ima, lahko deluje v imenu servisnega računa.</li>
+<li>Na zavihku <i>Keys</i>: <i>Add key → Create new key → JSON</i>. Datoteko shranite varno: kdor jo ima, lahko deluje v imenu servisnega računa.</li>
 <li>Na zavihku <i>Details</i> si zapišite <b>Unique ID</b> (številka); potrebovali jo boste v koraku 3.</li>
 </ol>
 
@@ -61,7 +61,7 @@
 https://www.googleapis.com/auth/admin.directory.user.readonly
 https://www.googleapis.com/auth/admin.directory.group.readonly
 https://www.googleapis.com/auth/admin.directory.group.member.readonly</code></pre>
-<p>Prvi obseg dovoli spreminjanje nastavitev Gmaila (tudi podpisa), <b>ne pa branja pošte</b>. Ostali trije so samo za branje imenika — iz njega pridejo ime, naziv, oddelek in telefon. Sprememba običajno velja v nekaj minutah, lahko pa do 24 ur.</p>
+<p>Prvi obseg dovoli spreminjanje nastavitev Gmaila (tudi podpisa), <b>ne pa branja pošte</b>. Ostali trije so samo za branje imenika, od koder pridejo ime, naziv, oddelek in telefon. Sprememba običajno velja v nekaj minutah, lahko pa do 24 ur.</p>
 
 <h2>4. Nastavitev podpisa</h2>
 <p>Aplikacija s ključem pridobi žeton v imenu uporabnika (<i>subject</i> = njegov e-naslov) in pokliče:</p>
@@ -93,7 +93,7 @@ https://www.googleapis.com/auth/admin.directory.group.member.readonly</code></pr
 </article>
 
 <article lang="en">
-<div class="tldr"><b>In short</b><p>Only an application with a service account that an administrator granted <i>domain-wide delegation</i> in the Admin console can set other users' Gmail signatures. You need a Google Cloud project with the Gmail API and Admin SDK API enabled, a service account key and four scopes. New organizations block key creation by default — below is how to unlock it safely for a single project.</p></div>
+<div class="tldr"><b>In short</b><p>Only an application with a service account that an administrator granted <i>domain-wide delegation</i> in the Admin console can set other users' Gmail signatures. You need a Google Cloud project with the Gmail API and Admin SDK API enabled, a service account key and four scopes. New organizations block key creation by default, below is how to unlock it safely for a single project.</p></div>
 
 <h2>What do I need to set Gmail signatures for all users?</h2>
 <ul>
@@ -113,7 +113,7 @@ https://www.googleapis.com/auth/admin.directory.group.member.readonly</code></pr
 <h2>2. Service account and key</h2>
 <ol>
 <li><i>IAM &amp; Admin → Service accounts → Create service account</i>. It needs no project role.</li>
-<li>On the <i>Keys</i> tab: <i>Add key → Create new key → JSON</i>. Keep the file safe — whoever has it can act as the service account.</li>
+<li>On the <i>Keys</i> tab: <i>Add key → Create new key → JSON</i>. Keep the file safe: whoever has it can act as the service account.</li>
 <li>On the <i>Details</i> tab note the <b>Unique ID</b> (a number); you need it in step 3.</li>
 </ol>
 
@@ -133,7 +133,7 @@ https://www.googleapis.com/auth/admin.directory.group.member.readonly</code></pr
 https://www.googleapis.com/auth/admin.directory.user.readonly
 https://www.googleapis.com/auth/admin.directory.group.readonly
 https://www.googleapis.com/auth/admin.directory.group.member.readonly</code></pre>
-<p>The first scope allows changing Gmail settings (including the signature), <b>not reading mail</b>. The other three only read the directory — that is where name, title, department and phone come from. The change usually applies within minutes, but can take up to 24 hours.</p>
+<p>The first scope allows changing Gmail settings (including the signature), <b>not reading mail</b>. The other three only read the directory, which is where name, title, department and phone come from. The change usually applies within minutes, but can take up to 24 hours.</p>
 
 <h2>4. Setting the signature</h2>
 <p>With the key, the application gets a token on behalf of the user (<i>subject</i> = their e-mail) and calls:</p>

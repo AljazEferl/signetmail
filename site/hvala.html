@@ -14,7 +14,8 @@
 :root[data-theme="dark"]{--paper:#121815;--sheet:#19211d;--ink:#e6ebe4;--graphite:#a2aca5;--rule:#2e3833;--proof:#93a9ff;--mark:#c9b736;--mark-ink:#141a17;--seal:#e0636c;--ok:#6fcf9a;color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 1.125rem/1.65 var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html{overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.125rem/1.65 var(--text);-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:var(--proof);text-decoration-thickness:1px;text-underline-offset:3px}
 :focus-visible{outline:2px solid var(--proof);outline-offset:3px}
 .wrap{max-width:780px;margin-inline:auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}

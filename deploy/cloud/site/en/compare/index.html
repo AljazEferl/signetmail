@@ -45,7 +45,8 @@
 :root[data-theme="dark"]{--paper:#121815;--sheet:#19211d;--ink:#e6ebe4;--graphite:#a2aca5;--rule:#2e3833;--proof:#93a9ff;--mark:#c9b736;--mark-ink:#141a17;--seal:#e0636c;--ok:#6fcf9a;color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 1.125rem/1.65 var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html{overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.125rem/1.65 var(--text);-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:var(--proof);text-decoration-thickness:1px;text-underline-offset:3px}
 :focus-visible{outline:2px solid var(--proof);outline-offset:3px}
 .wrap{max-width:1080px;margin-inline:auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
@@ -89,7 +90,7 @@ input[type=range]{flex:1 1 260px;accent-color:var(--ink);height:32px}
 .row .n{font:600 1rem var(--display)}
 .row .n small{display:block;color:var(--graphite);font:italic 400 .9rem var(--text)}
 .track{height:16px;background:color-mix(in srgb,var(--rule) 55%,transparent);overflow:hidden}
-.fill{height:100%;background:var(--graphite);width:0;transition:width .35s cubic-bezier(.2,.7,.2,1)}
+.fill{height:100%;background:var(--graphite);width:100%;transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
 .row.me .fill{background:var(--mark)}
 .row .v{font:600 1.05rem var(--display);font-variant-numeric:tabular-nums;min-width:9ch;text-align:right}
 .calc .note{margin:20px 0 0;color:var(--graphite);font-size:.95rem;font-style:italic}
@@ -128,7 +129,6 @@ tbody th{font:600 .95rem var(--display);width:15%;color:var(--ink)}
       <nav class="langs" aria-label="Jezik / Language"><a href="/primerjava/" id="lang-sl">SL</a><a href="/en/compare/" id="lang-en" aria-current="true">EN</a></nav>
     </div>
   </div>
-  <span class="eyebrow" data-i="c.eyebrow">Comparison</span>
   <h1 data-i="c.title">SignetMail compared with other signature tools</h1>
   <p class="lead" data-i="c.lead">Plainly: where we differ, what the others cost and when someone else is the better choice. The data comes from the vendors' public pages; sources and date are below.</p>
 </div></div>
@@ -138,12 +138,12 @@ tbody th{font:600 .95rem var(--display);width:15%;color:var(--ink)}
     <h2 data-i="c.d.title">What is different about SignetMail</h2>
     <p class="sub" data-i="c.d.sub">We do not compete on the number of features but on how you use it.</p>
     <div class="diff">
-      <div class="card"><span class="tag" data-i="c.d1.tag">Price</span><h3 data-i="c.d1.t">Free up to 50 users</h3><p data-i="c.d1.p">All features, no expiry. The others offer only a 14-day trial.</p></div>
-      <div class="card"><span class="tag" data-i="c.d2.tag">Data</span><h3 data-i="c.d2.t">Run the server yourself</h3><p data-i="c.d2.p">Docker or a Windows installer. Directory and signatures stay in your network, and the license does not need a connection to us.</p></div>
-      <div class="card"><span class="tag" data-i="c.d3.tag">Platforms</span><h3 data-i="c.d3.t">Microsoft 365 and Google Workspace</h3><p data-i="c.d3.p">The same portal, rules and templates. One installation uses one directory.</p></div>
-      <div class="card"><span class="tag" data-i="c.d4.tag">Control</span><h3 data-i="c.d4.t">AI assistant, human final approval</h3><p data-i="c.d4.p">Through MCP an AI can prepare or change a signature, but publishing is always confirmed by a person in the portal.</p></div>
-      <div class="card"><span class="tag" data-i="c.d6.tag">Home</span><h3 data-i="c.d6.t">Made in Slovenia (EU)</h3><p data-i="c.d6.p">Support in Slovenian, from a vendor you can reach in your own language and time zone.</p></div>
-      <div class="card"><span class="tag" data-i="c.d5.tag">Hosting</span><h3 data-i="c.d5.t">Cloud on request</h3><p data-i="c.d5.p">If you do not want to run the server, we host it, on a server in Germany (EU). We agree on it personally.</p></div>
+      <div class="card"><h3 data-i="c.d1.t">Free up to 50 users</h3><p data-i="c.d1.p">All features, no expiry. The others offer only a 14-day trial.</p></div>
+      <div class="card"><h3 data-i="c.d2.t">Run the server yourself</h3><p data-i="c.d2.p">Docker or a Windows installer. Directory and signatures stay in your network, and the license does not need a connection to us.</p></div>
+      <div class="card"><h3 data-i="c.d3.t">Microsoft 365 and Google Workspace</h3><p data-i="c.d3.p">The same portal, rules and templates. One installation uses one directory.</p></div>
+      <div class="card"><h3 data-i="c.d4.t">AI assistant, human final approval</h3><p data-i="c.d4.p">Through MCP an AI can prepare or change a signature, but publishing is always confirmed by a person in the portal.</p></div>
+      <div class="card"><h3 data-i="c.d6.t">Made in Slovenia (EU)</h3><p data-i="c.d6.p">Support in Slovenian, from a vendor you can reach in your own language and time zone.</p></div>
+      <div class="card"><h3 data-i="c.d5.t">Cloud on request</h3><p data-i="c.d5.p">If you do not want to run the server, we host it, on a server in Germany (EU). We agree on it personally.</p></div>
     </div>
   </section>
 
@@ -250,7 +250,7 @@ tbody th{font:600 .95rem var(--display);width:15%;color:var(--ink)}
   </section>
 </main>
 
-<footer><div class="wrap">© SignetMail · <a href="/en/" data-i="c.home2">Back to home</a> · <a href="https://app.signetmail.si/docs/licensing.html" data-i="foot.terms">Terms of use</a></div></footer>
+<footer><div class="wrap">© SignetMail, <a href="/en/" data-i="c.home2">Back to home</a>, <a href="https://app.signetmail.si/docs/licensing.html" data-i="foot.terms">Terms of use</a></div></footer>
 
 <script>
 (function () {

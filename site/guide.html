@@ -11,7 +11,8 @@ __HEAD__
 :root[data-theme="dark"]{--paper:#121815;--sheet:#19211d;--ink:#e6ebe4;--graphite:#a2aca5;--rule:#2e3833;--proof:#93a9ff;--mark:#c9b736;--mark-ink:#141a17;--seal:#e0636c;--ok:#6fcf9a;color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 1.125rem/1.65 var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html{overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.125rem/1.65 var(--text);-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:var(--proof);text-decoration-thickness:1px;text-underline-offset:3px}
 :focus-visible{outline:2px solid var(--proof);outline-offset:3px}
 .wrap{max-width:1080px;margin-inline:auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
@@ -25,7 +26,10 @@ a{color:var(--proof);text-decoration-thickness:1px;text-underline-offset:3px}
 .langs{display:inline-flex;gap:2px;font:600 .88rem var(--display)}
 .langs a{color:var(--graphite);text-decoration:none;padding:6px 8px;border-bottom:2px solid transparent}
 .langs a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
-.eyebrow{display:block;margin-top:clamp(32px,6vw,64px);font:500 1rem var(--display);color:var(--graphite)}
+.crumb{display:block;margin-top:clamp(32px,6vw,64px);font:500 1rem var(--display)}
+.crumb a{color:var(--graphite)}
+.crumb a:hover{color:var(--ink)}
+article p,article li{max-width:68ch}
 h1{font:600 clamp(2.3rem,5.6vw,4rem)/1 var(--display);letter-spacing:-.034em;margin:12px 0 18px;text-wrap:balance;max-width:20ch;color:var(--ink)}
 .lead{color:var(--graphite);font-size:1.25rem;line-height:1.5;max-width:58ch;margin:0}
 .btns{display:flex;flex-wrap:wrap;gap:10px}
@@ -82,7 +86,7 @@ td:first-child,tbody th{font:600 .95rem var(--display);color:var(--ink)}
       <nav class="langs" aria-label="Jezik / Language"><a href="__SL_PATH__" hreflang="sl"__SL_CUR__>SL</a><a href="__EN_PATH__" hreflang="en"__EN_CUR__>EN</a></nav>
     </div>
   </div>
-  <span class="eyebrow">__EYEBROW__</span>
+  <nav class="crumb" aria-label="__CRUMB_LABEL__"><a href="__GUIDES__">__GUIDES_LABEL__</a></nav>
   <h1>__H1__</h1>
   <p class="lead">__LEAD__</p>
   __META__
@@ -92,6 +96,6 @@ td:first-child,tbody th{font:600 .95rem var(--display);color:var(--ink)}
 __BODY__
 </main>
 
-<footer><div class="wrap">© SignetMail · <a href="__HOME__">__HOME_LABEL__</a> · <a href="__GUIDES__">__GUIDES_LABEL__</a> · <a href="__CMP__">__CMP_LABEL__</a> · <a href="__GEN__">__GEN_LABEL__</a></div></footer>
+<footer><div class="wrap">© SignetMail, <a href="__HOME__">__HOME_LABEL__</a>, <a href="__GUIDES__">__GUIDES_LABEL__</a>, <a href="__CMP__">__CMP_LABEL__</a>, <a href="__GEN__">__GEN_LABEL__</a></div></footer>
 </body>
 </html>

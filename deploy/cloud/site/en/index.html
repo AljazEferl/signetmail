@@ -80,11 +80,12 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+html { overflow-x: clip; }
 body {
   margin: 0; background: var(--paper); color: var(--ink);
   font: 400 1.125rem/1.6 var(--text); font-optical-sizing: auto;
   padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
-  overflow-x: hidden; -webkit-font-smoothing: antialiased;
+  overflow-x: clip; -webkit-font-smoothing: antialiased;
 }
 .wrap { max-width: 1160px; margin-inline: auto; }
 h1, h2, h3 { font-family: var(--display); color: var(--ink); margin: 0; text-wrap: balance; }
@@ -98,7 +99,7 @@ a { color: var(--proof); text-decoration-thickness: 1px; text-underline-offset: 
 .fine { font-size: 0.95rem; color: var(--graphite); }
 .lead { font-size: 1.25rem; line-height: 1.5; color: var(--graphite); max-width: 56ch; }
 
-/* Marker: vse, kar pride iz imenika, je označeno enako — tudi v prikazu in kodi. */
+/* Marker: vse, kar pride iz imenika, je označeno enako, tudi v prikazu in kodi. */
 .hl { background: linear-gradient(transparent 18%, var(--mark) 18%, var(--mark) 88%, transparent 88%) no-repeat 0 0 / 100% 100%; color: var(--mark-ink); padding-inline: 0.12em; margin-inline: -0.12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 /* Opomba ob robu: ležeči tisk, korekturni svinčnik */
 .note { font-style: italic; color: var(--proof); }
@@ -124,7 +125,8 @@ sup.ref { font: 600 0.62em var(--display); color: var(--proof); margin-left: 0.1
 .seg [aria-current="true"], .seg [aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
 
 /* Vrh: naslov levo, list s podpisom desno, opombe ob robu */
-.hero { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr); gap: clamp(36px, 6vw, 88px); padding-block: clamp(40px, 7vw, 96px) clamp(48px, 7vw, 96px); align-items: start; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(32px, 5vw, 72px); padding-block: clamp(32px, 5vw, 72px) clamp(48px, 7vw, 96px); align-items: start; }
+.hero h1 { font-size: clamp(2.5rem, 4.6vw, 4.4rem); }
 .hero-copy { display: flex; flex-direction: column; gap: 26px; }
 .stamp-beta { align-self: flex-start; font: 600 0.95rem var(--display); color: var(--seal); border: 2px solid var(--seal); padding: 5px 12px 4px; transform: rotate(-2.5deg); letter-spacing: 0.01em; }
 
@@ -181,7 +183,7 @@ section { padding-block: clamp(56px, 8vw, 104px); }
 .fleet-ctl .modes { margin-left: auto; display: inline-flex; gap: 0; border: 1px solid var(--ink); border-radius: 3px; overflow: hidden; }
 .fleet-ctl .modes button { font: 600 0.92rem var(--display); color: var(--ink); background: transparent; border: 0; padding: 9px 14px; cursor: pointer; }
 .fleet-ctl .modes button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.fleet-grid { --fc: #b3262f; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--rule); border-left: 1px solid var(--rule); }
+.fleet-grid { --fc: var(--seal); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--rule); border-left: 1px solid var(--rule); }
 .fc { position: relative; background: var(--sheet); border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 14px; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-content: start; min-height: 116px; font: 400 0.84rem/1.4 var(--display); }
 .fc b { font-size: 0.92rem; font-weight: 600; }
 .fc .t { color: var(--graphite); }
@@ -408,7 +410,7 @@ footer .ph img { display: block; width: 250px; height: 54px; }
         <a class="btn primary" href="/hvala/?d=exe" data-i="hero.cta1">Download for free</a>
         <a class="btn" href="#pilot" data-i="hero.cta2">Join the pilot</a>
       </div>
-      <p class="fine" data-i="hero.fine">Public beta: everything is free during the beta. We are looking for the first companies for a pilot — we set it up together with you. Made in Slovenia (EU).</p>
+      <p class="fine" data-i="hero.fine">Public beta: everything is free during the beta. We are looking for the first pilot companies and will set it up together with you. Made in Slovenia (EU).</p>
     </div>
 
     <div class="proof" id="demo" role="group" aria-label="Demo: changing a title in the directory updates the signature">
@@ -500,7 +502,7 @@ footer .ph img { display: block; width: 250px; height: 54px; }
         </div>
         <div class="shot-cap-wrap">
           <p class="shot-cap" data-s="0" data-i="pv.c1">All of the organisation's signatures in one place, with the live version and unpublished changes.</p>
-          <p class="shot-cap" data-s="1" hidden data-i="pv.c2">Pick a layout and set colours, logo and details with a few clicks — or edit visually or in code. Live preview for anyone in the directory.</p>
+          <p class="shot-cap" data-s="1" hidden data-i="pv.c2">Pick a layout and set colours, logo and details with a few clicks, or edit visually or in code. Live preview for anyone in the directory.</p>
           <p class="shot-cap" data-s="2" hidden data-i="pv.c3">Rules by priority, groups, departments and date ranges. The first match decides the signature.</p>
         </div>
       </div>
