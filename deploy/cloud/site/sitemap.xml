@@ -23,6 +23,16 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/"/>
   </url>
   <url>
+    <loc>https://signetmail.si/vodici/orodja-za-podpise-microsoft-365/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/orodja-za-podpise-microsoft-365/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/best-email-signature-software-microsoft-365/"/>
+  </url>
+  <url>
+    <loc>https://signetmail.si/en/guides/best-email-signature-software-microsoft-365/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/orodja-za-podpise-microsoft-365/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/best-email-signature-software-microsoft-365/"/>
+  </url>
+  <url>
     <loc>https://signetmail.si/vodici/gmail-podpisi-servisni-racun/</loc>
     <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/gmail-podpisi-servisni-racun/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/gmail-signature-api-domain-wide-delegation/"/>
@@ -73,6 +83,26 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/google-workspace-email-signatures/"/>
   </url>
   <url>
+    <loc>https://signetmail.si/vodici/obvezni-podatki-v-e-postnem-podpisu/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/obvezni-podatki-v-e-postnem-podpisu/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/email-signature-legal-requirements-eu/"/>
+  </url>
+  <url>
+    <loc>https://signetmail.si/en/guides/email-signature-legal-requirements-eu/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/obvezni-podatki-v-e-postnem-podpisu/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/email-signature-legal-requirements-eu/"/>
+  </url>
+  <url>
+    <loc>https://signetmail.si/vodici/podpisi-novi-outlook/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/podpisi-novi-outlook/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/new-outlook-signatures/"/>
+  </url>
+  <url>
+    <loc>https://signetmail.si/en/guides/new-outlook-signatures/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/podpisi-novi-outlook/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/new-outlook-signatures/"/>
+  </url>
+  <url>
     <loc>https://signetmail.si/vodici/podpis-outlook-telefon/</loc>
     <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/podpis-outlook-telefon/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/outlook-mobile-signature/"/>
@@ -91,6 +121,36 @@
     <loc>https://signetmail.si/en/guides/signature-365-alternative/</loc>
     <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/signature-365-alternativa/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/signature-365-alternative/"/>
+  </url>
+  <url>
+    <loc>https://signetmail.si/vodici/pasice-v-e-postnem-podpisu/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/pasice-v-e-postnem-podpisu/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/email-signature-banners/"/>
+  </url>
+  <url>
+    <loc>https://signetmail.si/en/guides/email-signature-banners/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/pasice-v-e-postnem-podpisu/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/email-signature-banners/"/>
+  </url>
+  <url>
+    <loc>https://signetmail.si/vodici/primeri-e-postnih-podpisov/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/primeri-e-postnih-podpisov/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/business-email-signature-examples/"/>
+  </url>
+  <url>
+    <loc>https://signetmail.si/en/guides/business-email-signature-examples/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/primeri-e-postnih-podpisov/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/business-email-signature-examples/"/>
+  </url>
+  <url>
+    <loc>https://signetmail.si/vodici/pravilnik-o-e-postnih-podpisih/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/pravilnik-o-e-postnih-podpisih/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/email-signature-policy-template/"/>
+  </url>
+  <url>
+    <loc>https://signetmail.si/en/guides/email-signature-policy-template/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/pravilnik-o-e-postnih-podpisih/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/email-signature-policy-template/"/>
   </url>
   <url>
     <loc>https://signetmail.si/generator-podpisov/</loc>

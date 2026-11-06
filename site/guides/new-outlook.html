@@ -1,0 +1,101 @@
+<script type="application/json" id="meta">
+{
+  "updated": "2026-11-06",
+  "sl": {
+    "path": "/vodici/podpisi-novi-outlook/",
+    "title": "Podpisi v novem Outlooku za Windows: kaj se spremeni in kako jih poenotite",
+    "description": "Novi Outlook za Windows podpise hrani v oblaku in ne podpira klasičnih dodatkov COM. Kaj to pomeni za orodja, ki podpise zapisujejo v datoteke, in kako zagotovite enoten podpis v klasičnem in novem Outlooku.",
+    "eyebrow": "",
+    "h1": "Podpisi v novem Outlooku za Windows",
+    "lead": "Zakaj podpis, ki ga je v klasičnem Outlooku nastavilo orodje ali skripta, v novem Outlooku manjka, in kako to rešite za oba hkrati."
+  },
+  "en": {
+    "path": "/en/guides/new-outlook-signatures/",
+    "title": "Signatures in the new Outlook for Windows: what changes and how to keep them consistent",
+    "description": "The new Outlook for Windows keeps signatures in the cloud and does not run classic COM add-ins. What that means for tools that write signature files, and how to keep one signature across classic and new Outlook.",
+    "eyebrow": "",
+    "h1": "Signatures in the new Outlook for Windows",
+    "lead": "Why a signature set by a tool or script in classic Outlook is missing in the new Outlook, and how to fix both at once."
+  }
+}
+</script>
+
+<article lang="sl">
+<div class="tldr"><b>Na kratko</b><p>Klasični Outlook podpise bere iz datotek na računalniku, novi Outlook za Windows pa iz nabiralnika v oblaku, kot Outlook na spletu. Skripte in orodja, ki podpis zapišejo v mapo s podpisi, v novem Outlooku zato ne delujejo, prav tako ne dodatki COM. Deluje dodatek za Outlook (spletni dodatek), ki podpis vstavi med pisanjem, in to v klasičnem Outlooku, novem Outlooku, na spletu in na telefonu.</p></div>
+
+<h2>Kaj je drugače v novem Outlooku?</h2>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>Klasični Outlook</th><th>Novi Outlook za Windows</th></tr></thead>
+<tbody>
+<tr><td>Kje so podpisi</td><td>Datoteke na računalniku (mapa Signatures v profilu uporabnika), v novejših različicah tudi v nabiralniku</td><td>V nabiralniku v oblaku, enako kot Outlook na spletu</td></tr>
+<tr><td>Dodatki COM in VSTO</td><td>Podprti</td><td>Niso podprti</td></tr>
+<tr><td>Spletni dodatki (Office add-ins)</td><td>Podprti</td><td>Podprti, tudi samodejni zagon ob novem sporočilu</td></tr>
+<tr><td>Skripte, ki pišejo podpise v datoteke</td><td>Delujejo</td><td>Ne vplivajo na podpis</td></tr>
+</tbody></table></div>
+
+<h2>Zakaj podpis v novem Outlooku manjka?</h2>
+<p>Veliko podjetij je podpise do zdaj urejalo s skripto ob prijavi (PowerShell ali VBScript), skupinsko politiko ali orodjem, ki na vsak računalnik zapiše datoteke HTM, RTF in TXT. Novi Outlook teh datotek ne bere. Ko zaposleni preklopi na novi Outlook, ima prazen podpis ali tistega, ki ga je nekoč sam nastavil na spletu.</p>
+
+<h2>Kako zagotovite enak podpis v obeh Outlookih?</h2>
+<h3>1. Dodatek za Outlook</h3>
+<p>Spletni dodatek se ob novem sporočilu, odgovoru ali posredovanju zažene sam in vstavi podpis. Deluje v klasičnem in novem Outlooku za Windows, v Outlooku za Mac, na spletu ter na iOS in Androidu. Skrbnik ga namesti centralno v skrbniškem središču Microsoft 365 (Integrated apps).</p>
+<h3>2. Pravilo v Exchange Online</h3>
+<p>Pravilo doda enako besedilo na dno vseh odhodnih sporočil, ne glede na odjemalca. Pošiljatelj ga ne vidi med pisanjem, besedilo ne more vsebovati osebnih podatkov posameznika, v odgovorih pa pristane pod citiranim besedilom. Primerno za zakonsko nogo, ne za celoten podpis.</p>
+<h3>3. Ročna nastavitev v novem Outlooku</h3>
+<p>Vsak zaposleni podpis vpiše v <i>Nastavitve → Račun → Podpisi</i>. Ker je shranjen v nabiralniku, velja tudi na spletu, a ga je treba ob vsaki spremembi popraviti pri vsakem posebej.</p>
+
+<h2>Kako to rešuje SignetMail?</h2>
+<ul>
+<li><b>Dodatek za Outlook</b> vstavi podpis iz predloge v klasičnem in novem Outlooku, na spletu in na telefonu.</li>
+<li><b>Agent za Windows</b> za klasični Outlook zapiše podpis tudi v datoteke, zato ga vidijo uporabniki, ki dodatkov ne uporabljajo ali so brez povezave.</li>
+<li>Oba vzameta podatke iz istega imenika, zato je podpis enak ne glede na to, kateri Outlook kdo uporablja.</li>
+</ul>
+
+<h2>Pogosta vprašanja</h2>
+<h3>Ali skripta za podpise ob prijavi deluje z novim Outlookom?</h3>
+<p>Ne. Skripta zapiše datoteke na računalnik, novi Outlook pa podpise bere iz nabiralnika v oblaku. Potrebujete dodatek za Outlook ali orodje, ki podpis nastavi v nabiralniku.</p>
+<h3>Ali lahko preprečim prehod na novi Outlook, dokler podpisi niso urejeni?</h3>
+<p>Microsoft skrbnikom omogoča, da prehod začasno nadzorujejo s pravilniki, a dolgoročno se premika na novi Outlook. Bolje je podpise urediti na način, ki deluje v obeh.</p>
+<h3>Ali dodatek za podpise deluje tudi v Outlooku na telefonu?</h3>
+<p>Da, v posodobljenih aplikacijah za iOS in Android. Več v vodiču <a href="/vodici/podpis-outlook-telefon/">Podpis v Outlooku na telefonu</a>.</p>
+</article>
+
+<article lang="en">
+<div class="tldr"><b>In short</b><p>Classic Outlook reads signatures from files on the computer; the new Outlook for Windows reads them from the cloud mailbox, like Outlook on the web. Scripts and tools that write signature files therefore have no effect in the new Outlook, and neither do COM add-ins. What works is an Outlook add-in (a web add-in) that inserts the signature while composing, in classic Outlook, the new Outlook, on the web and on phones.</p></div>
+
+<h2>What is different in the new Outlook?</h2>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>Classic Outlook</th><th>New Outlook for Windows</th></tr></thead>
+<tbody>
+<tr><td>Where signatures live</td><td>Files on the computer (the Signatures folder in the user profile), and in recent versions also in the mailbox</td><td>In the cloud mailbox, same as Outlook on the web</td></tr>
+<tr><td>COM and VSTO add-ins</td><td>Supported</td><td>Not supported</td></tr>
+<tr><td>Web add-ins (Office add-ins)</td><td>Supported</td><td>Supported, including automatic launch on a new message</td></tr>
+<tr><td>Scripts that write signature files</td><td>Work</td><td>No effect on the signature</td></tr>
+</tbody></table></div>
+
+<h2>Why is the signature missing in the new Outlook?</h2>
+<p>Many companies have managed signatures with a logon script (PowerShell or VBScript), Group Policy, or a tool that writes HTM, RTF and TXT files to each computer. The new Outlook doesn't read those files. When an employee switches to the new Outlook, the signature is empty, or it's whatever they once set on the web.</p>
+
+<h2>How do you keep one signature in both Outlooks?</h2>
+<h3>1. An Outlook add-in</h3>
+<p>A web add-in starts on its own when someone writes a new message, a reply or a forward, and inserts the signature. It works in classic and new Outlook for Windows, Outlook for Mac, the web, iOS and Android. An admin deploys it centrally in the Microsoft 365 admin center (Integrated apps).</p>
+<h3>2. An Exchange Online rule</h3>
+<p>A rule appends the same text to every outgoing message, whatever the client. The sender doesn't see it while writing, it can't contain each person's details, and in replies it lands below the quoted text. Good for a legal footer, not for a full signature.</p>
+<h3>3. Manual setup in the new Outlook</h3>
+<p>Each employee enters a signature in <i>Settings → Account → Signatures</i>. Because it is stored in the mailbox, it also applies on the web, but every change has to be made for each person.</p>
+
+<h2>How SignetMail handles it</h2>
+<ul>
+<li>The <b>Outlook add-in</b> inserts the template signature in classic and new Outlook, on the web and on phones.</li>
+<li>The <b>Windows agent</b> for classic Outlook also writes the signature files, so people who don't use add-ins or are offline still have it.</li>
+<li>Both take data from the same directory, so the signature is the same whichever Outlook someone uses.</li>
+</ul>
+
+<h2>Frequently asked questions</h2>
+<h3>Does a logon signature script work with the new Outlook?</h3>
+<p>No. The script writes files to the computer, while the new Outlook reads signatures from the cloud mailbox. You need an Outlook add-in or a tool that sets the signature in the mailbox.</p>
+<h3>Can I hold off the switch to the new Outlook until signatures are sorted?</h3>
+<p>Microsoft lets admins control the switch with policies for now, but it is moving everyone to the new Outlook over time. It is better to set up signatures in a way that works in both.</p>
+<h3>Does a signature add-in also work in Outlook on phones?</h3>
+<p>Yes, in up-to-date apps for iOS and Android. More in <a href="/en/guides/outlook-mobile-signature/">Signatures in Outlook on the phone</a>.</p>
+</article>

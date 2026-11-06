@@ -2,6 +2,94 @@
 
 > Central email signature management for Microsoft 365 (Outlook) and Google Workspace (Gmail). Source: https://signetmail.si/en/guides/
 
+# 7 email signature tools for Microsoft 365
+
+URL: https://signetmail.si/en/guides/best-email-signature-software-microsoft-365/
+Updated: 2026-11-06
+
+What each tool offers, how it adds the signature, whether it also covers Google Workspace, and roughly what it costs.
+
+In short: For most companies on Microsoft 365 the common choices are Exclaimer and CodeTwo. If you also run Google Workspace, pick a tool that covers both (Exclaimer, Rocketseed, WiseStamp or SignetMail). If data must stay on your own server, or you want a free option for up to 50 users, SignetMail is the only one on this list that does that.
+
+Disclosure: this list is written by SignetMail, which is also on it. Prices come from public price lists and comparison pages (G2, WiseStamp) in November 2026, in US dollars per user per month. Vendors change them often, so check before you buy.
+
+## How to choose a signature tool
+
+Before comparing prices, answer four questions:
+- Which platforms do you run? Only Microsoft 365, or Google Workspace too, for example in a subsidiary?
+- How should the signature reach the message? A tool can add it on the server as mail leaves the company (works from every device, but the sender doesn't see it while writing), or with an Outlook add-in while composing (visible, but limited to supported clients).
+- Where does the data live? Most tools are a vendor cloud service. If you have strict data rules, check where it runs and whether it can run on your side.
+- How many users? Pricing is per user, often with a minimum number of licenses.
+
+## Comparison at a glance
+
+Tool | Platforms | How it adds the signature | Trial | From | 
+
+Exclaimer | Microsoft 365, Google Workspace, Exchange | In the vendor cloud or with an Outlook add-in | 14 days | about $0.90, minimum 10 users | 
+
+CodeTwo | Microsoft 365 | On the server (Exchange Online) or with an Outlook add-in | 14 days | about $1.22 billed yearly | 
+
+Signature 365 | Microsoft 365 | Outlook add-in, optional mail routing | 14 days | on their site | 
+
+Letsignit | Microsoft 365, Google Workspace with fewer features | Mainly an Outlook add-in | yes | about $2 | 
+
+WiseStamp | Microsoft 365, Google Workspace | No mail flow changes | 14 days | $19 a month plus $1 per employee | 
+
+Rocketseed | Microsoft 365, Google Workspace, Exchange | On the server, as a managed service | 14 days, 50+ employees | about $1.25 | 
+
+SignetMail | Microsoft 365, Google Workspace | Outlook add-in, agent for classic Outlook, Gmail API | free for up to 50 users | free during the public beta | 
+
+## 1. Exclaimer
+
+The most widely used tool in this category. It supports Microsoft 365, Google Workspace and on-premises Exchange, and adds the signature in the cloud or with an Outlook add-in. Higher tiers add analytics, A/B testing and CRM integrations. A fit for mid-size and large companies that want a service run entirely by the vendor.
+
+## 2. CodeTwo Email Signatures 365
+
+A Polish vendor focused on Microsoft 365. It can add the signature on the server as mail passes through Exchange Online, so it is the same from every device, or with an Outlook add-in. Google Workspace is not supported. A good choice if you run only Microsoft 365 and want a proven product.
+
+## 3. Signature 365
+
+A Microsoft 365 service from Symprex, with an Outlook add-in and optional routing of mail through their service. It holds ISO 27001 and SOC 2 certifications and offers phone support. More in A Signature 365 alternative.
+
+## 4. Letsignit
+
+A French vendor with a good template editor and signature campaigns. It adds the signature mainly through an Outlook add-in, so mail flow stays unchanged. Google Workspace is supported, with fewer features.
+
+## 5. WiseStamp
+
+Started as a tool for individuals and now has company plans for Google Workspace and Microsoft 365. Pricing is a monthly base plus an amount per employee. A fit for smaller teams that want to start quickly.
+
+## 6. Rocketseed
+
+A managed service that always adds the signature on the server. It supports Microsoft 365, Google Workspace, Exchange and hybrid setups. The trial is only for companies with 50 or more employees.
+
+## 7. SignetMail
+
+A product from Slovenia that you install on your own server (Docker or a Windows installer) or use in the EU cloud. It takes data from Entra ID or Google Workspace and adds the signature with an Outlook add-in (phones included), an agent for classic Outlook on Windows, and the Gmail API. Mail flow stays unchanged. It is free for up to 50 active users. It is a younger product without certifications such as ISO 27001 or SOC 2.
+
+## Which tool fits you?
+- Microsoft 365 only, mid-size or large company: CodeTwo or Exclaimer.
+- Microsoft 365 and Google Workspace: Exclaimer, Rocketseed or SignetMail.
+- Data must stay with you: SignetMail on your own server.
+- Up to 50 users and no budget: SignetMail. For a single person, the free signature generator is enough.
+- Certifications are a vendor requirement: Exclaimer, CodeTwo or Signature 365.
+
+## Frequently asked questions
+
+### Can Microsoft 365 apply a consistent signature without an extra tool?
+
+Partly. An admin can set up an Exchange Online rule that appends text to every outgoing message. That text is the same for everyone, the sender doesn't see it while writing, and in replies it lands below the quoted text. For each employee's own details you need a tool.
+
+### Which is better: a server-side signature or one in Outlook?
+
+A server-side signature works from every device, but the sender doesn't see it and mail flow has to change. An Outlook add-in signature is visible while writing and leaves mail flow alone, but works only in supported clients: Outlook for Windows, Mac, the web, iOS and Android.
+
+### Is there a free signature tool for Microsoft 365?
+
+Most vendors offer only a 7 to 14-day trial. SignetMail is free for up to 50 active users, with every feature during the public beta.
+
+---
+
 # Gmail signatures through the Gmail API: setup step by step
 
 URL: https://signetmail.si/en/guides/gmail-signature-api-domain-wide-delegation/
@@ -156,7 +244,7 @@ Yes. The tool sets it again on the next publish or template change, so it stays 
 
 ### Does it work on phones?
 
-A signature set through the Gmail API applies in Gmail on the web. The Gmail app for iOS and Android has its own, simpler signature; for mail from phones you can use the Admin console footer as a safety net.
+Mostly, yes. Since April 2025 the Gmail app for iOS and Android uses the web signature (with images and formatting) when the user hasn't set a separate mobile signature in the app. If they have, the app signature wins. As a safety net you can also use the Admin console footer.
 
 ### Does this apply to G Suite?
 
@@ -364,6 +452,146 @@ SignetMail is in public beta and free with every feature until the beta ends. Yo
 
 ---
 
+# Email signature legal requirements in the EU
+
+URL: https://signetmail.si/en/guides/email-signature-legal-requirements-eu/
+Updated: 2026-11-06
+
+What EU company law asks for on business email, how national rules add to it, and how to fit it into a signature that stays short.
+
+In short: EU company law (Article 26 of Directive (EU) 2017/1132) requires company letters and order forms, on paper or in any other medium, to show the register and registration number, the legal form and the registered office, and, where capital is mentioned, the subscribed and paid-up capital. Member states turn this into national law and some add more, such as the names of managing directors in Germany. The simplest fix is a short legal footer in every employee's signature.
+
+Note: this is not legal advice. It summarises Article 26 of Directive (EU) 2017/1132 and selected national rules as of November 2026. Check the law of your country with a lawyer or accountant.
+
+## What does EU law require?
+
+Article 26 of the directive says member states must require that letters and order forms, whether on paper or in any other medium, state:
+- the register where the company is filed and its registration number,
+- the company's legal form and the location of its registered office,
+- where relevant, that the company is being wound up.
+
+If the capital is mentioned, it must be the subscribed and paid-up capital. The same details must appear on the company website.
+
+## Does it apply to email?
+
+Yes, in practice. The directive explicitly covers "any other medium", and business email that a company sends to customers, suppliers and partners (quotes, replies, orders) is treated as a business letter in most member states.
+
+## National examples
+- Slovenia (Article 45 of the Companies Act, ZGD-1): full company name, registered office, registry court and registration number; for limited and joint-stock companies also the share capital and any unpaid contributions.
+- Germany (for a GmbH, §35a GmbHG): legal form, registered office, registry court and register number, plus all managing directors and, if there is one, the chair of the supervisory board.
+- Other countries have similar lists. Check your own company law before you finalize the footer.
+
+## Example signature with the required details
+
+Keep the personal part short and put the legal details in a smaller footer below it:
+
+Ana Novak
+
+Head of Sales, Example Ltd.
+
++386 1 555 01 10 · ana.novak@example.com
+
+Example Consulting and Services Ltd., Vzorčna ulica 12, 2000 Maribor, Slovenia. Registered at the District Court of Maribor, registration no. 1234567000. Share capital: EUR 7,500.00, fully paid up.
+
+Made-up data. The footer is the same for everyone, so you add it to the template once.
+
+## What is not required?
+- VAT number: required on invoices, not on every email in most countries. Many companies add it anyway.
+- Confidentiality disclaimers are not legally required and usually have little legal effect. If you want one, keep it short.
+- Bank details are not required in a signature.
+- Logo, social links and banners are about the brand, not the law.
+
+## How to make sure everyone has it
+
+If each employee sets up their own signature, some will miss the footer or keep an old version after the capital or office changes. Put the footer in a central template instead:
+- in Microsoft 365, with a signature tool or an Exchange Online rule that appends text to messages,
+- in Google Workspace, with the footer in the Admin console (Google Workspace email footer vs. signature) or through the Gmail API,
+- in SignetMail, as part of the template: change it once and every signature follows.
+
+## Checklist
+- Is the full legal name shown, with the legal form?
+- Are the registered office and the register shown?
+- Is the registration number shown?
+- If capital is mentioned, is it the subscribed and paid-up amount?
+- Do national rules ask for more, such as the names of directors?
+- Is the footer the same for every employee, in Outlook and Gmail on phones too?
+
+## Frequently asked questions
+
+### Is an email legally a business letter?
+
+The EU directive covers letters in any medium, and member states generally treat external business email as business correspondence. Internal email usually doesn't need the legal footer.
+
+### Do I have to state the share capital?
+
+Under EU law, only if you mention capital at all, and then it must be the subscribed and paid-up amount. Some countries, such as Slovenia for limited companies, require it on every letter.
+
+### What about sole traders?
+
+The directive covers limited liability companies. Sole traders follow national rules, which are often lighter; check with your accountant.
+
+---
+
+# Signatures in the new Outlook for Windows
+
+URL: https://signetmail.si/en/guides/new-outlook-signatures/
+Updated: 2026-11-06
+
+Why a signature set by a tool or script in classic Outlook is missing in the new Outlook, and how to fix both at once.
+
+In short: Classic Outlook reads signatures from files on the computer; the new Outlook for Windows reads them from the cloud mailbox, like Outlook on the web. Scripts and tools that write signature files therefore have no effect in the new Outlook, and neither do COM add-ins. What works is an Outlook add-in (a web add-in) that inserts the signature while composing, in classic Outlook, the new Outlook, on the web and on phones.
+
+## What is different in the new Outlook?
+
+| Classic Outlook | New Outlook for Windows | 
+
+Where signatures live | Files on the computer (the Signatures folder in the user profile), and in recent versions also in the mailbox | In the cloud mailbox, same as Outlook on the web | 
+
+COM and VSTO add-ins | Supported | Not supported | 
+
+Web add-ins (Office add-ins) | Supported | Supported, including automatic launch on a new message | 
+
+Scripts that write signature files | Work | No effect on the signature | 
+
+## Why is the signature missing in the new Outlook?
+
+Many companies have managed signatures with a logon script (PowerShell or VBScript), Group Policy, or a tool that writes HTM, RTF and TXT files to each computer. The new Outlook doesn't read those files. When an employee switches to the new Outlook, the signature is empty, or it's whatever they once set on the web.
+
+## How do you keep one signature in both Outlooks?
+
+### 1. An Outlook add-in
+
+A web add-in starts on its own when someone writes a new message, a reply or a forward, and inserts the signature. It works in classic and new Outlook for Windows, Outlook for Mac, the web, iOS and Android. An admin deploys it centrally in the Microsoft 365 admin center (Integrated apps).
+
+### 2. An Exchange Online rule
+
+A rule appends the same text to every outgoing message, whatever the client. The sender doesn't see it while writing, it can't contain each person's details, and in replies it lands below the quoted text. Good for a legal footer, not for a full signature.
+
+### 3. Manual setup in the new Outlook
+
+Each employee enters a signature in Settings → Account → Signatures. Because it is stored in the mailbox, it also applies on the web, but every change has to be made for each person.
+
+## How SignetMail handles it
+- The Outlook add-in inserts the template signature in classic and new Outlook, on the web and on phones.
+- The Windows agent for classic Outlook also writes the signature files, so people who don't use add-ins or are offline still have it.
+- Both take data from the same directory, so the signature is the same whichever Outlook someone uses.
+
+## Frequently asked questions
+
+### Does a logon signature script work with the new Outlook?
+
+No. The script writes files to the computer, while the new Outlook reads signatures from the cloud mailbox. You need an Outlook add-in or a tool that sets the signature in the mailbox.
+
+### Can I hold off the switch to the new Outlook until signatures are sorted?
+
+Microsoft lets admins control the switch with policies for now, but it is moving everyone to the new Outlook over time. It is better to set up signatures in a way that works in both.
+
+### Does a signature add-in also work in Outlook on phones?
+
+Yes, in up-to-date apps for iOS and Android. More in Signatures in Outlook on the phone.
+
+---
+
 # Signatures in Outlook on the phone
 
 URL: https://signetmail.si/en/guides/outlook-mobile-signature/
@@ -493,3 +721,279 @@ Yes. The Outlook add-in works in Outlook for Windows, Mac, the web, iOS and Andr
 ### Can I keep my existing signature design?
 
 Yes. Import the HTML of your current signature and adjust it instead of starting over. See also Email signature software for Google Workspace and the comparison page.
+
+---
+
+# Email signature banners
+
+URL: https://signetmail.si/en/guides/email-signature-banners/
+Updated: 2026-11-06
+
+Your company sends hundreds of messages a day. A banner below the signature is the cheapest space you already have.
+
+In short: A signature banner is a small image or line with a link below the signature, for a trade fair, a webinar or a new service. It works when it is small, carries one message, has an end date and is shown to the right people. Doing that by hand is close to impossible; with a central signature tool you switch it on for chosen departments and it removes itself after the end date.
+
+## Why a banner in the signature?
+- Reach at no cost. A company with 30 employees sends thousands of messages a month, mostly to existing customers and partners.
+- The right audience. Recipients already work with you, so the message is more relevant than an ad.
+- No extra work for employees. If a tool adds the banner, nobody copies it by hand.
+
+## Example banner
+
+Jure Kovač
+
+Sales Advisor, Example Ltd.
+
++386 1 555 01 14 · jure.kovac@example.com
+
+Visit us at the trade fair, 12–14 November, hall BMore
+
+Made-up data. A banner can be a text line with a link or an image.
+
+## Seven rules for a good banner
+- One message. The trade fair or the new service, not both.
+- Short copy. Around eight words and a clear call to action, such as "Register" or "Learn more".
+- Small size. No wider than the signature, about 600 × 100 pixels, and under 50 KB.
+- Alt text. Many clients don't show images automatically, so give the image a description that says the same thing.
+- An end date. A banner for a fair that is already over does more harm than good. Set the date it comes down.
+- The right audience. Sales should carry the new-service banner, not accounting writing to suppliers.
+- Not in replies. In long threads the banner repeats in every reply. Many tools can show it in new messages only.
+
+## How do you measure it?
+
+Add UTM tags to the banner link (for example ?utm_source=email&utm_medium=signature&utm_campaign=fair2026) and watch visits in your website analytics. You see clicks without tracking message opens. Tracking pixels in business email are questionable under GDPR and recipients often block them.
+
+## How to do it in SignetMail
+- Add the banner in the portal as a campaign. If set up, a second person, such as marketing, approves it before it goes live.
+- Choose who gets it: everyone, a department, or a group in the directory.
+- Set a start and end date. After the end date the banner disappears from every signature with no extra work.
+
+## Frequently asked questions
+
+### Does a banner make a message more likely to land in spam?
+
+A small image with text and one link shouldn't. Problems come from large images without text, many links and URL shorteners. Link to your own domain.
+
+### Should the banner be an image or text?
+
+Both work. A text banner always shows and is lighter; an image stands out more. If you use an image, give it alt text.
+
+### Can different departments have different banners?
+
+Yes, with a central signature tool. Sales can promote the trade fair while support points to a new knowledge base, both at the same time.
+
+---
+
+# 10 business email signature examples
+
+URL: https://signetmail.si/en/guides/business-email-signature-examples/
+Updated: 2026-11-06
+
+Ten layouts that work in Outlook and Gmail, and when to use each. All details are made up.
+
+In short: A good business signature is short, readable on a phone, and the same for every employee. Below are ten layouts, from the simplest to one with a banner and a legal footer. All are built as HTML with tables and inline styles, so they work in Outlook and Gmail.
+
+## 1. Minimal
+
+Just name, title and contact. Good for teams that send many replies and want a short signature.
+
+Ana Novak
+Head of Sales, Example Ltd.
++386 1 555 01 10ana.novak@example.com
+| 
+
+## 2. With a logo
+
+Logo on the left, details on the right. The most common B2B layout. Keep the logo at 80 to 100 pixels wide at most.
+
+P
+| Marko Kranjc
+Account Manager, Example Ltd.
++386 1 555 01 11marko.kranjc@example.com
+| 
+
+## 3. With a photo
+
+A round photo helps in sales and consulting, where the customer works with one specific person.
+
+TH
+| Tina Horvat
+Customer Advisor, Example Ltd.
++386 1 555 01 12tina.horvat@example.com
+| 
+
+## 4. In brand colour
+
+Name in the brand colour and a thin rule. Use the colour once, not on every line.
+
+| | Luka Zupan
+Developer, Sample IT Ltd.
+luka.zupan@example.com
+| 
+
+## 5. With an event banner
+
+A banner below the signature for a trade fair or webinar. It has an end date and can be limited to sales.
+
+P
+| Jure Kovač
+Sales Advisor, Example Ltd.
++386 1 555 01 14jure.kovac@example.com
+| 
+
+Visit us at the trade fair, 12–14 November, hall B
+
+## 6. With a legal footer
+
+Required company details in a smaller footer. The personal part stays short.
+
+Maja Potočnik
+HR Lead, Example Ltd.
++386 1 555 01 15maja.potocnik@example.com
+| 
+
+Example Consulting and Services Ltd., Vzorčna ulica 12, 2000 Maribor, Slovenia. District Court of Maribor, reg. no. 1234567000. Share capital EUR 7,500.00, fully paid up.
+
+## 7. Bilingual
+
+Job title in two languages for companies with foreign customers. The company name stays the same.
+
+P
+| Eva Bizjak
+Head of Marketing | Vodja marketinga, Example Ltd.
++386 1 555 01 16eva.bizjak@example.com
+| 
+
+## 8. With a meeting link
+
+A booking link cuts the back-and-forth. Add it only for people who actually take meetings.
+
+Nejc Vidmar
+Systems Engineer, Example Ltd.
++386 1 555 01 17nejc.vidmar@example.com
+Book a 20-minute call
+| 
+
+## 9. For internal mail
+
+A shorter version without logo, footer or banner. Colleagues know you, but the phone number is still handy.
+
+Sara Krajnc
+Legal Counsel, Example Ltd.
+int. 118
+
+## 10. For phones
+
+Long lines wrap on phones. Put details one below another and keep the logo small.
+
+P
+| Peter Golob
+Managing Director, Example Ltd.
++386 1 555 01 19peter.golob@example.com
+| 
+
+## How do you make a signature like this?
+
+For one person, the free signature generator is enough: enter your details, pick a layout and copy the signature into Outlook or Gmail. For a whole company it is better when details come from the directory and a tool inserts the signature, otherwise everyone drifts apart within months.
+
+## Frequently asked questions
+
+### How big should the logo be in an email signature?
+
+About 80 to 100 pixels wide, as a PNG or JPEG under 50 KB. Larger images show up as attachments or don't load in some clients.
+
+### Should the signature be an image?
+
+No. A signature that is one image doesn't adapt, its text can't be copied, and many clients don't show images automatically. Keep text as text and use images only for the logo or photo.
+
+### How many lines should a signature have?
+
+Four to six lines for the personal part. A legal footer and a banner can come on top, in smaller type.
+
+---
+
+# Email signature policy template
+
+URL: https://signetmail.si/en/guides/email-signature-policy-template/
+Updated: 2026-11-06
+
+A template you can copy, adapt and send to management, with a short note on why each point is there.
+
+In short: A signature policy sets what goes into a signature, what stays out and who manages it. Without one, everyone designs their own. The template below has eight points; change the names and adopt it as an internal policy or guideline.
+
+## Why does a company need a signature policy?
+- The signature is part of every message that leaves the company. Customers see it more often than your website.
+- The law requires some details, such as the legal name, registered office and registration number (see Email signature legal requirements in the EU).
+- Clear rules make IT's job easier: once it is written down, there is nothing to negotiate person by person.
+
+## Policy template
+
+Replace the text in square brackets with your own details.
+
+EMAIL SIGNATURE POLICY
+[Example Ltd.], effective [1 January 2027]
+
+1. Purpose
+This policy sets a consistent look and content for the
+email signatures of all employees in business email.
+
+2. Required content
+Every signature in messages to external recipients includes:
+- first and last name,
+- job title as recorded by HR,
+- company name,
+- business phone (if the employee has one) and email address,
+- a footer with the legal name, registered office,
+register and registration number.
+
+3. Not allowed
+Signatures do not contain:
+- private phone numbers or addresses,
+- quotes, personal slogans or animations,
+- other companies' logos without marketing approval,
+- links to private social media profiles.
+
+4. Design
+Signatures use the template prepared by [marketing].
+Employees do not change the template. Logo size and
+colours are set in the template.
+
+5. Management
+Signatures are managed centrally by [IT] with
+[SignetMail]. Details come from the directory
+([Entra ID / Google Workspace]). To change a job title
+or phone number, employees ask [HR] rather than
+editing the signature themselves.
+
+6. Banners and campaigns
+Banners (trade fairs, new services, awards) are approved
+by [marketing]. A banner has an end date and can be
+limited to specific departments.
+
+7. Phones and internal mail
+The signature also applies to messages sent from phones.
+Internal messages use a shorter version (name, title,
+phone) without the footer or banners.
+
+8. Responsibility and review
+[IT] is responsible for signature compliance.
+The policy is reviewed once a year.
+
+## What to watch when adapting it
+- Point 5 matters most. If details come from the directory, the directory must be kept up to date. Wrong titles and phone numbers in Entra ID or Google Workspace end up in signatures.
+- Don't ban too much. A policy nobody can follow won't be followed. A short list is enough.
+- A policy without a tool rarely holds. If everyone sets their own signature, they drift apart again within months. A central tool enforces the policy by itself.
+
+## Frequently asked questions
+
+### Who should own the signature policy?
+
+Usually marketing owns the design, IT owns the delivery, and HR owns the accuracy of directory data. Name all three in the policy.
+
+### Can employees add pronouns or certifications?
+
+That is a company decision. If you allow them, add them as an optional field in the template so the design stays consistent.
+
+### How do I check that employees follow the policy?
+
+By hand it is close to impossible. With a central signature tool the question goes away, because the tool inserts the signature, not the employee.
