@@ -273,7 +273,7 @@ function bodyFor(lang) {
     const path = resolve(here, "static", "shots", lang, file);
     return existsSync(path) ? `/shots/${lang}/${file}?v=${createHash("sha256").update(readFileSync(path)).digest("hex").slice(0, 8)}` : whole;
   });
-  body = body.replace("__PH_BADGE__", phBadge).replaceAll("__L__", lang).replace("__BMC_CLASS__", cfg.buyMeACoffee ? "" : "hidden").replaceAll("__CMP__", lang === "sl" ? "/primerjava/" : "/en/compare/").replaceAll("__GUIDES__", lang === "sl" ? "/vodici/" : "/en/guides/").replaceAll("__GEN__", lang === "sl" ? "/generator-podpisov/" : "/en/email-signature-generator/").replace("__BMC__", cfg.buyMeACoffee ? `https://buymeacoffee.com/${cfg.buyMeACoffee}` : "#");
+  body = body.replace("__PH_BADGE__", phBadge).replaceAll("__L__", lang).replace("__BMC_CLASS__", cfg.buyMeACoffee ? "" : "hidden").replaceAll("__CMP__", lang === "sl" ? "/primerjava/" : "/en/compare/").replaceAll("__GUIDES__", lang === "sl" ? "/vodici/" : "/en/guides/").replaceAll("__GEN__", lang === "sl" ? "/generator-podpisov/" : "/en/email-signature-generator/").replaceAll("__GW_TOOLS__", lang === "sl" ? "/vodici/orodja-za-podpise-google-workspace/" : "/en/guides/google-workspace-email-signature-software/").replaceAll("__GW_WIDE__", lang === "sl" ? "/vodici/enoten-podpis-gmail-vsi-uporabniki/" : "/en/guides/company-wide-gmail-signature/").replace("__BMC__", cfg.buyMeACoffee ? `https://buymeacoffee.com/${cfg.buyMeACoffee}` : "#");
   return `${body}\n${copyScript}\n${demoScript}`;
 }
 

@@ -72,6 +72,7 @@ A product from Slovenia that you install on your own server (Docker or a Windows
 - Microsoft 365 and Google Workspace: Exclaimer, Rocketseed or SignetMail.
 - Data must stay with you: SignetMail on your own server.
 - Up to 50 users and no budget: SignetMail. For a single person, the free signature generator is enough.
+- You need rules for every employee: before picking a tool, see the email signature policy template and the EU legal requirements.
 - Certifications are a vendor requirement: Exclaimer, CodeTwo or Signature 365.
 
 ## Frequently asked questions
@@ -575,6 +576,7 @@ Each employee enters a signature in Settings → Account → Signatures. Because
 - The Outlook add-in inserts the template signature in classic and new Outlook, on the web and on phones.
 - The Windows agent for classic Outlook also writes the signature files, so people who don't use add-ins or are offline still have it.
 - Both take data from the same directory, so the signature is the same whichever Outlook someone uses.
+- For a comparison of signature tools for Outlook, see Best email signature software for Microsoft 365.
 
 ## Frequently asked questions
 
@@ -748,7 +750,7 @@ Sales Advisor, Example Ltd.
 
 Visit us at the trade fair, 12–14 November, hall BMore
 
-Made-up data. A banner can be a text line with a link or an image.
+Made-up data. A banner can be a text line with a link or an image. More signature layouts are in Business email signature examples.
 
 ## Seven rules for a good banner
 - One message. The trade fair or the new service, not both.
@@ -766,6 +768,7 @@ Add UTM tags to the banner link (for example ?utm_source=email&utm_medium=signat
 ## How to do it in SignetMail
 - Add the banner in the portal as a campaign. If set up, a second person, such as marketing, approves it before it goes live.
 - Choose who gets it: everyone, a department, or a group in the directory.
+- Write down who approves a banner and how long it runs in your email signature policy.
 - Set a start and end date. After the end date the banner disappears from every signature with no extra work.
 
 ## Frequently asked questions
@@ -842,6 +845,7 @@ Sales Advisor, Example Ltd.
 | 
 
 Visit us at the trade fair, 12–14 November, hall B
+More on banners in Email signature banners.
 
 ## 6. With a legal footer
 
@@ -853,6 +857,7 @@ HR Lead, Example Ltd.
 | 
 
 Example Consulting and Services Ltd., Vzorčna ulica 12, 2000 Maribor, Slovenia. District Court of Maribor, reg. no. 1234567000. Share capital EUR 7,500.00, fully paid up.
+Which details are required is explained in Email signature legal requirements in the EU.
 
 ## 7. Bilingual
 
@@ -983,6 +988,7 @@ The policy is reviewed once a year.
 - Point 5 matters most. If details come from the directory, the directory must be kept up to date. Wrong titles and phone numbers in Entra ID or Google Workspace end up in signatures.
 - Don't ban too much. A policy nobody can follow won't be followed. A short list is enough.
 - A policy without a tool rarely holds. If everyone sets their own signature, they drift apart again within months. A central tool enforces the policy by itself.
+- For point 6 (banners) see Email signature banners for rules on size, end dates and targeting by department.
 
 ## Frequently asked questions
 
