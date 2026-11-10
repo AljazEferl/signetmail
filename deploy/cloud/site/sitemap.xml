@@ -33,6 +33,26 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/best-email-signature-software-microsoft-365/"/>
   </url>
   <url>
+    <loc>https://signetmail.si/vodici/codetwo-alternativa/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/codetwo-alternativa/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/codetwo-alternative/"/>
+  </url>
+  <url>
+    <loc>https://signetmail.si/en/guides/codetwo-alternative/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/codetwo-alternativa/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/codetwo-alternative/"/>
+  </url>
+  <url>
+    <loc>https://signetmail.si/vodici/exclaimer-alternativa/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/exclaimer-alternativa/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/exclaimer-alternative/"/>
+  </url>
+  <url>
+    <loc>https://signetmail.si/en/guides/exclaimer-alternative/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/exclaimer-alternativa/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/exclaimer-alternative/"/>
+  </url>
+  <url>
     <loc>https://signetmail.si/vodici/gmail-podpisi-servisni-racun/</loc>
     <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/gmail-podpisi-servisni-racun/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/gmail-signature-api-domain-wide-delegation/"/>

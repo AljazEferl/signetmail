@@ -91,6 +91,140 @@ Most vendors offer only a 7 to 14-day trial. SignetMail is free for up to 50 act
 
 ---
 
+# A CodeTwo alternative
+
+URL: https://signetmail.si/en/guides/codetwo-alternative/
+Updated: 2026-11-10
+
+When SignetMail makes sense as a replacement for CodeTwo Email Signatures 365, when it does not, and how the two tools differ in price, platforms and support.
+
+In short: CodeTwo Email Signatures 365 is an established cloud service for signatures in Microsoft 365, licensed per user per year. SignetMail is an alternative for companies with up to 50 users who don't want to pay per seat, for those who run Google Workspace as well as Microsoft 365, and for those who want the server on their side. If you need 24/7 phone support and a product with a long track record, CodeTwo is the safer choice.
+
+Disclosure: this comparison is written by SignetMail. Information on CodeTwo comes from their public pages as of 15 October 2026. Prices and features change, so check them with the vendor.
+
+## How do SignetMail and CodeTwo differ?
+
+| SignetMail | CodeTwo Email Signatures 365 | 
+
+Price | €0 up to 50 active users, every feature. | From €1.22 down to €0.73 per user per month (annual billing), minimum 10 licenses. | 
+
+Free | Permanently up to 50 users. | 14-day trial, no card. | 
+
+Platforms | Microsoft 365 and Google Workspace in the same portal. | Microsoft 365. Google Workspace is not listed in their FAQ. | 
+
+Where it runs | On your own server (Docker, Windows) or hosted on request. | A cloud app in Microsoft Azure; you choose the region. Exchange on your own network is a separate product. | 
+
+Features | Everything in every install. | One package with every feature: campaigns, QR codes, vCard, satisfaction analytics. | 
+
+Support | E-mail, with no guaranteed response time. | 24/7, e-mail and phone. | 
+
+## What does it cost per year?
+
+CodeTwo prices step down with volume. For 30 users the upper bound at €1.22 per user per month is about €440 a year (30 × 1.22 × 12); the real amount can be lower because the price falls for more licenses. SignetMail is free at 30 users. For an exact figure at your user count, use the comparison page.
+
+## When is SignetMail a good CodeTwo alternative?
+- You have up to 50 users and don't want to pay per seat.
+- You also run Google Workspace. One tool manages signatures in Outlook and Gmail.
+- Data must stay with you. You install SignetMail on your own server; the directory and signatures stay in your environment.
+- You want an EU vendor you can reach in your own time zone.
+
+## When should you stay with CodeTwo?
+- If you need 24/7 support by e-mail and phone.
+- If you want a product with a long history and many references (SignetMail is a young product).
+- If you don't want to maintain anything and it matters that the vendor is a large, established company.
+
+## How do you switch from CodeTwo to SignetMail?
+- Install SignetMail with Docker or the Windows installer and connect Entra ID or Google Workspace.
+- Bring your template over. Import the HTML of your current signature and replace the details with placeholders for name, title and phone.
+- Set up rules for departments or groups, as you had them in CodeTwo.
+- Test with a pilot group. Assign the Outlook add-in to a few people first and check their signatures.
+- Turn off CodeTwo. Remove their rule or add-in so the signature is not added twice.
+
+## Frequently asked questions
+
+### Is SignetMail a free alternative to CodeTwo?
+
+For up to 50 active users, yes, with every feature during the public beta. Above 50 users you need a license on request.
+
+### Does SignetMail support Google Workspace?
+
+Yes. The signature is written to each user's Gmail through the Gmail API. See Email signature software for Google Workspace.
+
+### Can I keep my existing signature design?
+
+Yes. Import the HTML of your current signature and adjust it instead of starting over. Similar switches are described in An Exclaimer alternative and A Signature 365 alternative.
+
+Sources: CodeTwo Email Signatures 365: Pricing · CodeTwo: FAQ. Names and trademarks belong to their owners; SignetMail is not affiliated with them. If you spot an error, write to info@signetmail.si.
+
+---
+
+# An Exclaimer alternative
+
+URL: https://signetmail.si/en/guides/exclaimer-alternative/
+Updated: 2026-11-10
+
+When SignetMail makes sense as a replacement for Exclaimer, when it does not, and how the two tools differ in price, features and support.
+
+In short: Exclaimer is a large cloud signature service with several plans (Starter, Standard, Pro) that supports Microsoft 365, Google Workspace and Exchange. SignetMail is an alternative for companies with up to 50 users who don't want to pay per seat and who want the server and data on their side. If you need integrations (HRIS, Salesforce, HubSpot), an audit log and an established vendor, Exclaimer is the more mature choice.
+
+Disclosure: this comparison is written by SignetMail. Information on Exclaimer comes from their public pages as of 15 October 2026. Prices and features change, so check them with the vendor.
+
+## How do SignetMail and Exclaimer differ?
+
+| SignetMail | Exclaimer | 
+
+Price | €0 up to 50 active users, every feature. | Starter $0.90, Standard $1.45, Pro $1.75 per user per month (annual billing), minimum 10 users. | 
+
+Free | Permanently up to 50 users. | 14-day trial, no card. | 
+
+Features | Everything in every install. | Three plans; targeting rules from Standard, audit log from Pro. Integrations (HRIS, Salesforce, HubSpot) in higher plans. | 
+
+Platforms | Microsoft 365 and Google Workspace in the same portal. | Microsoft 365, Google Workspace and Exchange. | 
+
+Where it runs | On your own server (Docker, Windows) or hosted on request. | Cloud service. | 
+
+Support | E-mail, with no guaranteed response time. | 24/5. | 
+
+## What does it cost per year?
+
+For 30 users, Exclaimer Starter comes to about $324 a year (30 × 0.90 × 12), Standard to about $522 and Pro to about $630. Prices are in dollars, excluding VAT. SignetMail is free at 30 users. For an exact figure at your user count, use the comparison page.
+
+## When is SignetMail a good Exclaimer alternative?
+- You have up to 50 users and don't want to pay per seat.
+- Data must stay with you. You install SignetMail on your own server; the directory and signatures stay in your environment.
+- You need targeting rules from day one. In SignetMail every feature is in every install, while some Exclaimer features are tied to a higher plan.
+- You want an EU vendor you can reach in your own time zone.
+
+## When should you stay with Exclaimer?
+- If you need integrations with tools such as Salesforce, HubSpot or an HRIS.
+- If you need an audit log and 24/5 support.
+- If you want a product with a long history and don't want to maintain anything (SignetMail is a young product).
+
+## How do you switch from Exclaimer to SignetMail?
+- Install SignetMail with Docker or the Windows installer and connect Entra ID or Google Workspace.
+- Bring your template over. Import the HTML of your current signature and replace the details with placeholders for name, title and phone.
+- Set up rules for departments or groups, as you had them in Exclaimer.
+- Test with a pilot group. Assign the Outlook add-in to a few people first and check their signatures.
+- Turn off Exclaimer. Remove their rule or add-in so the signature is not added twice.
+
+## Frequently asked questions
+
+### Is SignetMail a free alternative to Exclaimer?
+
+For up to 50 active users, yes, with every feature during the public beta. Above 50 users you need a license on request.
+
+### Does SignetMail support Google Workspace like Exclaimer does?
+
+Yes. The signature is written to each user's Gmail through the Gmail API. See Email signature software for Google Workspace.
+
+### Can I use campaign banners in SignetMail?
+
+Yes. You add a banner as a campaign, choose who gets it and when it comes down. See Email signature banners. For a comparison with a similarly priced tool, see A CodeTwo alternative.
+
+Sources: Exclaimer: Pricing and Plans · exclaimer.com. Names and trademarks belong to their owners; SignetMail is not affiliated with them. If you spot an error, write to info@signetmail.si.
+
+---
+
 # Gmail signatures through the Gmail API: setup step by step
 
 URL: https://signetmail.si/en/guides/gmail-signature-api-domain-wide-delegation/
@@ -719,6 +853,10 @@ For up to 50 active users, yes, with every feature during the public beta. Above
 ### Does SignetMail work in Outlook on phones?
 
 Yes. The Outlook add-in works in Outlook for Windows, Mac, the web, iOS and Android. For classic Outlook on Windows there is also an agent.
+
+### Are there comparisons with other tools?
+
+Yes: A CodeTwo alternative and An Exclaimer alternative.
 
 ### Can I keep my existing signature design?
 
