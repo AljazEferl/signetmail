@@ -77,6 +77,14 @@ A product from Slovenia that you install on your own server (Docker or a Windows
 
 ## Frequently asked questions
 
+### Who offers signature tools for Microsoft 365?
+
+The established vendors are Exclaimer, CodeTwo, Signature 365 (Symprex), Letsignit, WiseStamp, Rocketseed and SignetMail. Exclaimer is the most widely used, CodeTwo covers Microsoft 365 only, Signature 365 holds ISO 27001 and SOC 2, Letsignit and WiseStamp suit smaller teams, Rocketseed is a managed server-side service, and SignetMail is free for up to 50 users and runs on your own server. Each is described above, with pricing.
+
+### Which Microsoft 365 signature tools run in the cloud?
+
+Exclaimer, CodeTwo, Signature 365, Letsignit, WiseStamp and Rocketseed are cloud services operated by the vendor. Rocketseed and CodeTwo can add the signature on the server as mail passes through their service, which means routing mail through it. SignetMail is the exception: you install it on your own server or use the EU cloud, and mail flow stays unchanged.
+
 ### Can Microsoft 365 apply a consistent signature without an extra tool?
 
 Partly. An admin can set up an Exchange Online rule that appends text to every outgoing message. That text is the same for everyone, the sender doesn't see it while writing, and in replies it lands below the quoted text. For each employee's own details you need a tool.
