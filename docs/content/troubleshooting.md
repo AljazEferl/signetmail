@@ -28,7 +28,7 @@ sudo docker compose logs --tail 100 signetmail-api
 | People search is empty | Directory not loaded yet | Wait for the first sync after start, or restart and check the log. |
 | **Insufficient privileges** when listing groups | `Group.Read.All` / `GroupMember.Read.All` not granted | Add them as **Application** permissions (not Delegated), **Grant admin consent**, then `sudo docker compose restart signetmail-api`. |
 | Group rule matches nobody | Membership not read yet, or nested groups | Membership is read after saving and at each sync. Only direct members are guaranteed; make the intended people direct members. |
-| A user's new title is not in the signature | Directory sync interval | The directory is refreshed every 60 minutes; the add-in refetches on use, the agent every 4 hours. |
+| A user's new title is not in the signature | Directory sync interval | The directory is refreshed every 60 minutes; the add-in refetches on use, the agent every 4 hours. To see the change straight away, press **Synchronize now** on **Overview**. |
 | Roles via group do not work | Groups claim missing, or groups overage | See [Entra setup, step 6](entra-setup.md#6-roles-from-entra-groups-optional); grant the role directly as a workaround. |
 
 ## Signatures and rendering

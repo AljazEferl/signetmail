@@ -331,6 +331,12 @@ export interface PlatformTenant {
 }
 
 /** Pregled: števila za nadzorno ploščo. */
+export interface SyncResult {
+  lastSyncUtc: string | null;
+  directoryUsers: number;
+  error: string | null;
+}
+
 export interface Overview {
   directoryUsers: number;
   usersWithSignature: number;

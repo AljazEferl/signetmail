@@ -1,4 +1,6 @@
 import { Button, Caption1, MessageBar, MessageBarBody, Spinner } from "@fluentui/react-components";
+import { ArrowSyncRegular } from "@fluentui/react-icons";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useI18n } from "../i18n";
 import { useLoad, usePortal } from "../lib/context";
@@ -6,10 +8,26 @@ import { useLoad, usePortal } from "../lib/context";
 /** Nadzorna plošča: koliko ljudi dobi podpis, prek katerega kanala, in kaj je objavljeno. */
 export function OverviewPage() {
   const { t, formatDateTime } = useI18n();
-  const { api } = usePortal();
+  const { api, notify, fail } = usePortal();
   const overview = useLoad(() => api.overview(), []);
   const o = overview.data;
+  const [syncing, setSyncing] = useState(false);
   const percent = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 100) : 0);
+
+  // Imenik se sicer osveži sam vsako uro; gumb je za trenutke, ko je naziv ali telefon pravkar popravljen v imeniku.
+  const syncNow = async () => {
+    setSyncing(true);
+    try {
+      const result = await api.syncDirectory();
+      if (result.error) fail(result.error);
+      else notify(t("overview.syncDone", { n: result.directoryUsers }));
+      overview.reload();
+    } catch (error) {
+      fail(error);
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   return (
     <div className="page">
@@ -38,6 +56,17 @@ export function OverviewPage() {
               <Caption1 className="muted">{t("overview.users")}</Caption1>
               <div className="stat-value">{o.directoryUsers}</div>
               <Caption1 className="muted">{o.lastSyncUtc ? `${t("overview.sync")} ${formatDateTime(o.lastSyncUtc)}` : t("overview.syncNever")}</Caption1>
+              <div style={{ marginTop: 8 }}>
+                <Button
+                  size="small"
+                  icon={<ArrowSyncRegular />}
+                  disabled={syncing}
+                  onClick={syncNow}
+                  title={t("overview.syncNowHint")}
+                >
+                  {syncing ? t("overview.syncing") : t("overview.syncNow")}
+                </Button>
+              </div>
             </div>
             <div className="stat">
               <Caption1 className="muted">{t("overview.withSignature")}</Caption1>

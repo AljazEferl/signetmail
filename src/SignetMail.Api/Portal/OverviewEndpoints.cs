@@ -19,6 +19,9 @@ public sealed record OverviewDto(
     DateTimeOffset? LastSyncUtc,
     string? SyncError);
 
+/// <summary>Izid ročne sinhronizacije imenika.</summary>
+public sealed record SyncResultDto(DateTimeOffset? LastSyncUtc, int DirectoryUsers, string? Error);
+
 public sealed record UserRowDto(
     string Upn,
     string DisplayName,
@@ -39,6 +42,7 @@ public static partial class PortalEndpoints
     {
         portal.MapGet("/overview", Overview);
         portal.MapGet("/users", ListUsers);
+        portal.MapPost("/directory/sync", SyncDirectory);
     }
 
     private static async Task<IResult> Overview(HttpContext http, UserDirectory directory, TenantContext tenants, SignatureConfigCache cache, SignetMailDbContext db, TimeProvider time, CancellationToken ct)
@@ -69,6 +73,37 @@ public static partial class PortalEndpoints
             recent.Select(a => a.Upn).Distinct().Count(),
             state.LastSyncUtc,
             access.IsOwner ? state.LastError : null));
+    }
+
+    /// <summary>
+    /// Takoj prebere imenik, namesto da bi skrbnik čakal na redno sinhronizacijo.
+    /// Potrebno, ko se v imeniku spremeni naziv ali telefon in mora biti sprememba v podpisu vidna zdaj.
+    /// </summary>
+    private static async Task<IResult> SyncDirectory(HttpContext http, DirectorySyncService sync, UserDirectory directory,
+        ManualSyncThrottle throttle, TenantContext tenants, SignetMailDbContext db, CancellationToken ct)
+    {
+        var access = Access(http);
+        var isAdmin = access.IsOwner || access.Tree.All.Any(o => access.RoleForOrganization(o.Id) >= PortalRole.Admin);
+        if (!isAdmin) return Forbidden("Imenik sinhronizira Admin.");
+
+        var tenantId = tenants.CurrentId;
+        if (!throttle.TryEnter(tenantId, out var retryAfter))
+        {
+            var seconds = Math.Max(1, (int)Math.Ceiling(retryAfter.TotalSeconds));
+            http.Response.Headers.RetryAfter = seconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            return Problem(StatusCodes.Status429TooManyRequests, $"Imenik je bil pravkar sinhroniziran. Poskusite znova čez {seconds} s.");
+        }
+
+        await sync.SyncTenantAsync(tenantId, ct);
+
+        var state = directory.For(tenantId);
+        db.AddAudit(access.User.Upn, "directory.sync", "Directory", null, null,
+            state.LastError is null
+                ? $"Ročna sinhronizacija imenika: {directory.All.Count} oseb."
+                : $"Ročna sinhronizacija imenika ni uspela: {state.LastError}");
+        await db.SaveChangesAsync(ct);
+
+        return Results.Ok(new SyncResultDto(state.LastSyncUtc, directory.All.Count, state.LastError));
     }
 
     /// <summary>Osebe iz imenika s podpisom in zadnjo aktivnostjo po kanalu (kot "Users" pri drugih orodjih).</summary>

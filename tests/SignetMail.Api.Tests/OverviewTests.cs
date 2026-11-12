@@ -12,6 +12,7 @@ public sealed class OverviewTests
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     private sealed record Overview(int DirectoryUsers, int UsersWithSignature, int ActiveAddin, int ActiveAgent, int ActiveAny);
+    private sealed record SyncResult(DateTimeOffset? LastSyncUtc, int DirectoryUsers, string? Error);
     private sealed record UserRow(string Upn, string? Signature, DateTime? LastAddinUtc, string? AddinVersion, DateTime? LastAgentUtc, string? AgentVersion);
 
     [Fact]
@@ -60,5 +61,33 @@ public sealed class OverviewTests
         var nobody = await factory.CreateUserClientAsync("spela.zupan@primer.si");
 
         Assert.Equal(HttpStatusCode.Forbidden, (await nobody.GetAsync("/api/portal/users")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Manual_sync_reloads_the_directory_and_then_waits()
+    {
+        using var factory = new ApiFactory();
+        var ana = await factory.CreateUserClientAsync(Owner);
+
+        var first = await ana.PostAsync("/api/portal/directory/sync", null);
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        var result = JsonSerializer.Deserialize<SyncResult>(await first.Content.ReadAsStringAsync(), Json)!;
+        Assert.Null(result.Error);
+        Assert.NotNull(result.LastSyncUtc);
+        Assert.True(result.DirectoryUsers > 0);
+
+        // Drugi klic takoj za prvim ne sme znova obremeniti imenika.
+        var second = await ana.PostAsync("/api/portal/directory/sync", null);
+        Assert.Equal(HttpStatusCode.TooManyRequests, second.StatusCode);
+        Assert.NotNull(second.Headers.RetryAfter);
+    }
+
+    [Fact]
+    public async Task Manual_sync_needs_an_admin()
+    {
+        using var factory = new ApiFactory();
+        var nobody = await factory.CreateUserClientAsync("spela.zupan@primer.si");
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await nobody.PostAsync("/api/portal/directory/sync", null)).StatusCode);
     }
 }

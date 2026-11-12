@@ -6,34 +6,35 @@ import type {
   Campaign,
   CampaignInput,
   CampaignStats,
+  ConnectionsInfo,
+  CreatedToken,
   DirectoryGroups,
   DirectoryUser,
+  GoogleStatus,
+  ImportResult,
+  LibraryImage,
   License,
   Me,
   Organization,
+  Overview,
+  PersonalFieldDefinition,
+  PlatformTenant,
   PortalConfig,
+  PortalNotification,
   PortalRole,
   Preview,
   Resolved,
-  ImportResult,
   Rule,
   RuleInput,
   ScopeType,
   SignatureKind,
+  SyncResult,
   Template,
   TemplateContent,
   TemplateSummary,
   TemplateVersion,
-  GoogleStatus,
-  ConnectionsInfo,
-  CreatedToken,
-  PlatformTenant,
-  Overview,
-  UserRow,
   UserFilter,
-  LibraryImage,
-  PortalNotification,
-  PersonalFieldDefinition,
+  UserRow,
 } from "./types";
 
 export class ApiError extends Error {
@@ -210,6 +211,7 @@ export class PortalApi {
   directoryGroups = (q: string, take = 20) => this.request<DirectoryGroups>("GET", `/directory/groups?q=${encodeURIComponent(q)}&take=${take}`);
   directory = (q: string, take = 20) => this.request<DirectoryUser[]>("GET", `/directory/users?q=${encodeURIComponent(q)}&take=${take}`);
   overview = () => this.request<Overview>("GET", "/overview");
+  syncDirectory = () => this.request<SyncResult>("POST", "/directory/sync");
   users = (search: string, filter: UserFilter) =>
     this.request<UserRow[]>("GET", `/users?search=${encodeURIComponent(search)}&filter=${filter}&take=500`);
   resolve = (upn: string) => this.request<Resolved>("GET", `/resolve?upn=${encodeURIComponent(upn)}`);

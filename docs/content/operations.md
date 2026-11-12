@@ -10,6 +10,12 @@ Day-to-day running of a SignetMail server: updating, monitoring, backups, restor
 
 **Notifications** in the portal lists what is waiting for you: signature drafts submitted for your review, campaigns waiting for approval (for Admins of that organization) and, for Owners, a failed directory synchronization or a license that needs attention. The number next to the menu item updates on every page change.
 
+## Synchronizing the directory by hand
+
+The directory is read at start-up and then every 60 minutes (`SignetMail:Directory:SyncIntervalMinutes`). When you have just changed a job title or phone number in Entra ID or Google Workspace and want it in signatures now, press **Synchronize now** on **Overview**. It reads the directory immediately and reports how many people came back.
+
+The button is available to Admins and Owners, and can be used once a minute per organization so the directory source is not hammered. The periodic synchronization in the background is unaffected by it.
+
 ## Daily checks (30 seconds)
 
 ```bash

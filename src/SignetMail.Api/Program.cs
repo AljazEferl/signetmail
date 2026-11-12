@@ -86,6 +86,7 @@ else
 
 builder.Services.AddSingleton<GroupMembershipService>();
 
+builder.Services.AddSingleton<ManualSyncThrottle>();
 builder.Services.AddSingleton<DirectorySyncService>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<DirectorySyncService>());
 builder.Services.AddSingleton<TenantProvisioner>();
