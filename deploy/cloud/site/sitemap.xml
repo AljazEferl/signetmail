@@ -163,6 +163,16 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/business-email-signature-examples/"/>
   </url>
   <url>
+    <loc>https://signetmail.si/vodici/podpis-se-ne-prikaze-outlook/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/podpis-se-ne-prikaze-outlook/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/email-signature-not-showing-outlook/"/>
+  </url>
+  <url>
+    <loc>https://signetmail.si/en/guides/email-signature-not-showing-outlook/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/podpis-se-ne-prikaze-outlook/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/email-signature-not-showing-outlook/"/>
+  </url>
+  <url>
     <loc>https://signetmail.si/vodici/pravilnik-o-e-postnih-podpisih/</loc>
     <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/pravilnik-o-e-postnih-podpisih/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/email-signature-policy-template/"/>

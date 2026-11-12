@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Podpis se ne prikaže v Outlooku: vzroki in rešitve</title>
+<meta name="description" content="Zakaj podpisa ni v Outlooku, v odgovorih, na telefonu ali pri prejemniku: razlike med klasičnim in novim Outlookom, dodatki, slike, pravila na strežniku in podpisi v oblaku. Po vrsti, od najpogostejšega vzroka naprej.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#eef0eb">
+<link rel="canonical" href="https://signetmail.si/vodici/podpis-se-ne-prikaze-outlook/">
+<link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/podpis-se-ne-prikaze-outlook/">
+<link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/email-signature-not-showing-outlook/">
+<link rel="alternate" hreflang="x-default" href="https://signetmail.si/en/guides/email-signature-not-showing-outlook/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SignetMail">
+<meta property="og:title" content="Podpis se ne prikaže v Outlooku: vzroki in rešitve">
+<meta property="og:description" content="Zakaj podpisa ni v Outlooku, v odgovorih, na telefonu ali pri prejemniku: razlike med klasičnim in novim Outlookom, dodatki, slike, pravila na strežniku in podpisi v oblaku. Po vrsti, od najpogostejšega vzroka naprej.">
+<meta property="og:url" content="https://signetmail.si/vodici/podpis-se-ne-prikaze-outlook/">
+<meta property="og:locale" content="sl_SI">
+<meta property="og:image" content="https://signetmail.si/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/familjen-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Familjen Grotesk";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/familjen-grotesk-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Familjen Grotesk";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/familjen-grotesk-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Familjen Grotesk";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/familjen-grotesk-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Familjen Grotesk";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/familjen-grotesk-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Familjen Grotesk";font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/familjen-grotesk-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Familjen Grotesk";font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/familjen-grotesk-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Familjen Grotesk";font-style:normal;font-display:swap;font-weight:700;src:url(/fonts/familjen-grotesk-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Familjen Grotesk";font-style:normal;font-display:swap;font-weight:700;src:url(/fonts/familjen-grotesk-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Newsreader";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/newsreader-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Newsreader";font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/newsreader-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Newsreader";font-style:italic;font-display:swap;font-weight:400;src:url(/fonts/newsreader-latin-ext-400-italic.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Newsreader";font-style:italic;font-display:swap;font-weight:400;src:url(/fonts/newsreader-latin-400-italic.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Newsreader";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/newsreader-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Newsreader";font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/newsreader-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Newsreader";font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/newsreader-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Newsreader";font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/newsreader-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Podpis se ne prikaže v Outlooku: vzroki in rešitve","description":"Zakaj podpisa ni v Outlooku, v odgovorih, na telefonu ali pri prejemniku: razlike med klasičnim in novim Outlookom, dodatki, slike, pravila na strežniku in podpisi v oblaku. Po vrsti, od najpogostejšega vzroka naprej.","inLanguage":"sl","dateModified":"2026-11-12","datePublished":"2026-11-12","mainEntityOfPage":"https://signetmail.si/vodici/podpis-se-ne-prikaze-outlook/","author":{"@type":"Organization","name":"SignetMail","url":"https://signetmail.si/"},"publisher":{"@type":"Organization","name":"SignetMail","logo":{"@type":"ImageObject","url":"https://signetmail.si/apple-touch-icon.png"}},"image":"https://signetmail.si/og.png","about":{"@type":"SoftwareApplication","name":"SignetMail","applicationCategory":"BusinessApplication","url":"https://signetmail.si/"}},{"@type":"FAQPage","inLanguage":"sl","mainEntity":[{"@type":"Question","name":"Zakaj se moj podpis v Outlooku ne prikaže?","acceptedAnswer":{"@type":"Answer","text":"Najpogosteje zato, ker uporabljate novi Outlook, podpis pa je bil nastavljen na način, ki velja samo za klasičnega — na primer s skripto, ki zapiše datoteke. Drugi pogosti vzroki so podpis, nastavljen samo za nova sporočila in ne za odgovore, dodatek, ki uporabniku ni dodeljen, in slike, ki jih blokira prejemnik."}},{"@type":"Question","name":"Zakaj podpisa ni v odgovorih, v novih sporočilih pa je?","acceptedAnswer":{"@type":"Answer","text":"To sta ločeni nastavitvi. V oknu za podpise je poleg polja za nova sporočila še polje za odgovore in posredovanja, ki je pogosto nastavljeno na »brez«."}},{"@type":"Question","name":"Zakaj prejemnik ne vidi logotipa v mojem podpisu?","acceptedAnswer":{"@type":"Answer","text":"Ker njegov odjemalec ni naložil slike. Slika mora biti na javno dostopnem naslovu, ne na notranjem strežniku, in mora imeti nadomestno besedilo. Nekateri prejemniki slik ne naložijo nikoli, zato naj podpis deluje tudi brez njih."}},{"@type":"Question","name":"Zakaj svojega podpisa ne vidim, prejemnik pa ga vidi?","acceptedAnswer":{"@type":"Answer","text":"Ker ga dodaja pravilo na strežniku, ko sporočilo zapusti vaš nabiralnik. Med pisanjem ga zato ne vidite. To je pričakovano vedenje pravil v Exchange Online in ne napaka."}}]}]}</script>
+<style>
+:root{--paper:#eef0eb;--sheet:#fbfcfa;--ink:#1a231f;--graphite:#56625b;--rule:#c9d0c8;--proof:#2546c8;--mark:#f3e35a;--mark-ink:#1a231f;--seal:#b3262f;--ok:#1f6b45;
+--display:"Familjen Grotesk","Helvetica Neue",Arial,sans-serif;--text:"Newsreader",Georgia,"Times New Roman",serif;--code:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#121815;--sheet:#19211d;--ink:#e6ebe4;--graphite:#a2aca5;--rule:#2e3833;--proof:#93a9ff;--mark:#c9b736;--mark-ink:#141a17;--seal:#e0636c;--ok:#6fcf9a;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#121815;--sheet:#19211d;--ink:#e6ebe4;--graphite:#a2aca5;--rule:#2e3833;--proof:#93a9ff;--mark:#c9b736;--mark-ink:#141a17;--seal:#e0636c;--ok:#6fcf9a;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html{overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.125rem/1.65 var(--text);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:var(--proof);text-decoration-thickness:1px;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--proof);outline-offset:3px}
+.wrap{max-width:1080px;margin-inline:auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.top{border-bottom:1px solid var(--rule);padding-bottom:clamp(36px,6vw,64px)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:22px;border-bottom:1px solid var(--rule)}
+.brand{display:flex;align-items:center;gap:10px;font:600 1.3rem var(--display);letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
+.brand svg{width:30px;height:30px}
+.bar-r{display:flex;align-items:center;gap:18px}
+.bar-r a.home{color:var(--graphite);text-decoration:none;font:500 .98rem var(--display)}
+.bar-r a.home:hover{color:var(--ink);text-decoration:underline}
+.langs{display:inline-flex;gap:2px;font:600 .88rem var(--display)}
+.langs a{color:var(--graphite);text-decoration:none;padding:6px 8px;border-bottom:2px solid transparent}
+.langs a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
+.crumb{display:block;margin-top:clamp(32px,6vw,64px);font:500 1rem var(--display)}
+.crumb a{color:var(--graphite)}
+.crumb a:hover{color:var(--ink)}
+article p,article li{max-width:68ch}
+h1{font:600 clamp(2.3rem,5.6vw,4rem)/1 var(--display);letter-spacing:-.034em;margin:12px 0 18px;text-wrap:balance;max-width:20ch;color:var(--ink)}
+.lead{color:var(--graphite);font-size:1.25rem;line-height:1.5;max-width:58ch;margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:14px 22px;border-radius:3px;font:600 1rem/1 var(--display);text-decoration:none;border:1.5px solid var(--ink);color:var(--ink);background:transparent;transition:background-color .15s}
+.btn:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.btn.primary{background:var(--ink);color:var(--paper)}
+footer{border-top:1px solid var(--rule);padding-block:28px 56px;color:var(--graphite);font:500 .95rem var(--display)}
+footer a{color:var(--graphite)}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}html{scroll-behavior:auto}}
+.meta{color:var(--graphite);font-size:.95rem;margin-top:18px;font-style:italic}
+main{padding-block:clamp(36px,6vw,64px)}
+article{max-width:720px}
+article h2{font:600 clamp(1.5rem,3vw,2rem)/1.12 var(--display);letter-spacing:-.025em;margin:2.2em 0 .55em;text-wrap:balance}
+article h2:first-child{margin-top:0}
+article h3{font:600 1.15rem/1.3 var(--display);letter-spacing:-.01em;margin:1.7em 0 .35em}
+article p,article li{color:color-mix(in srgb,var(--ink) 86%,var(--graphite))}
+article ul,article ol{padding-left:1.2em}
+article li{margin:.35em 0}
+article code{font:500 .85em var(--code);background:color-mix(in srgb,var(--mark) 55%,transparent);color:var(--ink);padding:.05em .3em;overflow-wrap:anywhere}
+article pre{overflow-x:auto;background:var(--sheet);border:1px solid var(--rule);padding:16px 18px;font:400 .85rem/1.7 var(--code)}
+article pre code{background:none;padding:0;font:inherit;overflow-wrap:normal}
+.tldr{background:var(--sheet);border:1px solid var(--rule);box-shadow:6px 6px 0 color-mix(in srgb,var(--rule) 70%,transparent);padding:20px 24px;margin:0 0 2.2em}
+.tldr b{display:block;font:italic 500 1rem var(--text);color:var(--proof);margin-bottom:6px}
+.tldr p{margin:0;font-size:1.15rem;line-height:1.55;color:var(--ink)}
+.tablewrap{overflow-x:auto;border-top:2px solid var(--ink);margin:1.4em 0}
+table{border-collapse:collapse;width:100%;min-width:560px;font:400 .98rem/1.45 var(--text)}
+th,td{text-align:left;padding:12px 14px 12px 0;vertical-align:top;border-bottom:1px solid var(--rule)}
+thead th{font:600 .9rem var(--display);color:var(--graphite)}
+td:first-child,tbody th{font:600 .95rem var(--display);color:var(--ink)}
+.callout{border-left:2px solid var(--proof);padding:4px 0 4px 18px;margin:1.6em 0}
+.callout p{margin:0;font-style:italic;color:var(--proof)}
+.callout b{font-style:normal}
+.sigx{background:#fff;color:#1a231f;border:1px solid var(--rule);box-shadow:6px 6px 0 color-mix(in srgb,var(--rule) 70%,transparent);padding:18px 22px;margin:1.2em 0 1.8em;max-width:560px;overflow-x:auto}
+.sigx table{width:auto;min-width:0;border-collapse:collapse;margin:0}
+.sigx td,.sigx th{padding:0;border:0;font:inherit;color:inherit;white-space:normal;vertical-align:top}
+.sigx figcaption{font:italic .9rem var(--text);color:#56625b;margin-top:12px}
+.cta{border:2px solid var(--ink);background:var(--sheet);padding:clamp(24px,4vw,40px);display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;margin-top:3.2em}
+.cta h2{margin:0;max-width:24ch;font:600 clamp(1.4rem,3vw,1.8rem)/1.1 var(--display);letter-spacing:-.025em}
+.cta p{color:var(--graphite);margin:8px 0 0;max-width:46ch}
+.more{margin-top:3em;padding-top:1.4em;border-top:2px solid var(--ink)}
+.more h2{font:600 1rem var(--display);margin:0 0 .8em;color:var(--graphite);letter-spacing:0}
+.more ul{list-style:none;padding:0;margin:0;display:grid;gap:0}
+.more li{margin:0;padding:10px 0;border-bottom:1px solid var(--rule)}
+.guides{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0;max-width:none;border-top:2px solid var(--ink)}
+.guides a{display:block;padding:22px 24px 22px 0;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--rule)}
+.guides a:hover h2{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.guides h2{font:600 1.3rem/1.2 var(--display);letter-spacing:-.02em;margin:0 0 8px}
+.guides p{margin:0;color:var(--graphite);font-size:1rem}
+@media (max-width:520px){.bar-r a.home{display:none}}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <div class="bar">
+    <a class="brand" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#c8323f"/><circle cx="32" cy="32" r="25" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="2.4 2.6" opacity="0.85"/><path d="M40.5 23.5c-1.6-2.6-4.6-4-8.4-4-5 0-8.2 2.5-8.2 6.2 0 3.5 2.6 5.1 7.4 6.4 3.9 1.1 5.4 1.8 5.4 3.4 0 1.7-1.9 2.8-4.6 2.8-3 0-5.3-1.2-6.8-3.4" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>SignetMail</a>
+    <div class="bar-r">
+      <a class="home" href="/">Na glavno stran</a>
+      <nav class="langs" aria-label="Jezik / Language"><a href="/vodici/podpis-se-ne-prikaze-outlook/" hreflang="sl" aria-current="true">SL</a><a href="/en/guides/email-signature-not-showing-outlook/" hreflang="en">EN</a></nav>
+    </div>
+  </div>
+  <nav class="crumb" aria-label="Pot"><a href="/vodici/">Vodiči</a></nav>
+  <h1>Podpis se ne prikaže v Outlooku</h1>
+  <p class="lead">Deset vzrokov, zakaj podpisa ni, razvrščenih po tem, kako pogosti so. Vsak ima preverjanje, ki traja minuto.</p>
+  <p class="meta">Posodobljeno: 12. november 2026</p>
+</div></div>
+
+<main class="wrap">
+<article>
+<div class="tldr"><b>Na kratko</b><p>Najpogostejši vzrok je, da uporabljate novi Outlook, podpis pa je bil nastavljen na način, ki velja samo za klasičnega. Drugi pogosti vzroki so podpis, ki je nastavljen za nova sporočila in ne za odgovore, dodatek, ki ni dodeljen uporabniku, in slike, ki jih blokira prejemnik. Spodaj so vzroki po vrsti, vsak s preverjanjem.</p></div>
+
+<h2>Najprej: kateri Outlook uporabljate?</h2>
+<p>To je najpomembnejše vprašanje, ker klasični in novi Outlook podpise hranita na različnih mestih. V novem Outlooku je zgoraj desno stikalo <i>Novi Outlook</i>, vmesnik pa je enak kot Outlook na spletu. Klasični Outlook ima trak z zavihki <i>Datoteka</i>, <i>Osnovno</i>, <i>Pošiljanje in prejemanje</i>.</p>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>Klasični Outlook</th><th>Novi Outlook in splet</th></tr></thead>
+<tbody>
+<tr><td>Kje je podpis</td><td>Datoteke v profilu uporabnika, v novejših različicah tudi v nabiralniku</td><td>V nabiralniku v oblaku</td></tr>
+<tr><td>Skripte, ki pišejo datoteke</td><td>Delujejo</td><td>Nimajo učinka</td></tr>
+<tr><td>Dodatki COM</td><td>Delujejo</td><td>Ne delujejo</td></tr>
+<tr><td>Spletni dodatki</td><td>Delujejo</td><td>Delujejo</td></tr>
+</tbody></table></div>
+<p>Če je bil podpis nastavljen s skripto ob prijavi ali s skupinsko politiko, v novem Outlooku ne bo nikoli. Več v vodiču <a href="/vodici/podpisi-novi-outlook/">Podpisi v novem Outlooku za Windows</a>.</p>
+
+<h2>Deset vzrokov po vrsti</h2>
+
+<h3>1. Podpis je nastavljen za nova sporočila, ne pa za odgovore</h3>
+<p>To sta dve ločeni nastavitvi in prav pri odgovorih je privzeto pogosto <i>brez</i>. Preverite v <i>Datoteka → Možnosti → Pošta → Podpisi</i> (klasični) oziroma <i>Nastavitve → Račun → Podpisi</i> (novi): sta polji za nova sporočila in za odgovore oba nastavljena?</p>
+
+<h3>2. Dodatek ni dodeljen ali se ne zažene</h3>
+<p>Če podpise vstavlja spletni dodatek, ga mora skrbnik dodeliti uporabniku v skrbniškem središču Microsoft 365 (Integrated apps). Po dodelitvi traja nekaj časa, da se razširi. Preverite v <i>Osnovno → Pridobi dodatke → Moji dodatki</i>, ali je dodatek naveden, in znova zaženite Outlook.</p>
+
+<h3>3. Podpis je v nabiralniku, a se še ni sinhroniziral</h3>
+<p>Podpisi, shranjeni v nabiralniku, se do odjemalca razširijo z zamikom, včasih deset minut ali več. Če ste pravkar spremenili predlogo, počakajte in šele nato iščite napako. Hitro preverjanje: odprite Outlook na spletu — če je podpis tam, je nastavitev pravilna in gre le za sinhronizacijo.</p>
+
+<h3>4. Pravilo na strežniku pošiljatelju ni vidno</h3>
+<p>Če podpis ali nogo dodaja pravilo v Exchange Online, ga med pisanjem ne vidite. Doda se šele, ko sporočilo zapusti strežnik. To ni napaka. Preverite tako, da pošljete sporočilo na svoj drugi naslov in pogledate prejeto različico, ne poslano.</p>
+
+<h3>5. Slike blokira prejemnik</h3>
+<p>Logotip pogosto manjka samo pri prejemniku, ne pri vas. Veliko odjemalcev privzeto ne naloži zunanjih slik. Slika mora biti na javno dostopnem naslovu, ne na notranjem strežniku, in mora imeti nadomestno besedilo, da je sporočilo razumljivo tudi brez nje.</p>
+
+<h3>6. Sporočilo je v obliki navadnega besedila</h3>
+<p>V navadnem besedilu ni oblikovanja, barv ne slik, zato se podpis pokaže kot gola vrstica ali sploh ne. Preverite obliko sporočila v zavihku <i>Oblikovanje besedila</i> in jo preklopite na HTML.</p>
+
+<h3>7. Telefon ima svoj podpis</h3>
+<p>Aplikacija Outlook na telefonu ima ločeno nastavitev, privzeto pogosto »Poslano iz Outlooka za iOS«. Nastavitev v namizni različici nanjo ne vpliva, razen če podpis vstavlja dodatek ali je shranjen v nabiralniku. Več v vodiču <a href="/vodici/podpis-outlook-telefon/">Podpis v Outlooku na telefonu</a>.</p>
+
+<h3>8. Več računov ali profilov</h3>
+<p>Podpis je vezan na račun. Če imate v Outlooku več nabiralnikov, preverite, da je podpis nastavljen prav za tistega, s katerega pišete, in da je v oknu za podpise izbran pravi račun.</p>
+
+<h3>9. Podpis v oblaku prepiše lokalnega</h3>
+<p>Novejše različice Outlooka podpise shranjujejo v nabiralnik in ne več v datoteke. Če je orodje ali skripta zapisala datoteke, lokalni podpis izgine, ko odjemalec preide na podpise iz nabiralnika. Rešitev ni vračanje k datotekam, ampak orodje, ki podpis nastavi v nabiralniku ali ga vstavi z dodatkom.</p>
+
+<h3>10. Podpis je bil vstavljen, a ga je nekdo izbrisal iz osnutka</h3>
+<p>Zveni nesmiselno, a je pogosto: če nekdo odgovarja na sporočilo in izbriše vse pod svojim besedilom, odstrani tudi podpis. Pri dolgih nitih se to zgodi samodejno, ko se podpis izbriše skupaj s citiranim besedilom.</p>
+
+<h2>Kako to rešite enkrat za vse</h2>
+<p>Večina zgornjih vzrokov izhaja iz tega, da podpis nastavlja vsak zaposleni sam, na svojem računalniku. Centralno orodje to odpravi: podpis je ena predloga, podatki pridejo iz imenika, odjemalec pa ga dobi prek dodatka ali iz nabiralnika, zato je enak v klasičnem in novem Outlooku, na spletu in na telefonu. Primerjava orodij je v vodiču <a href="/vodici/orodja-za-podpise-microsoft-365/">Orodja za e-poštne podpise v Microsoft 365</a>.</p>
+
+<h2>Pogosta vprašanja</h2>
+<h3>Zakaj se moj podpis v Outlooku ne prikaže?</h3>
+<p>Najpogosteje zato, ker uporabljate novi Outlook, podpis pa je bil nastavljen na način, ki velja samo za klasičnega — na primer s skripto, ki zapiše datoteke. Drugi pogosti vzroki so podpis, nastavljen samo za nova sporočila in ne za odgovore, dodatek, ki uporabniku ni dodeljen, in slike, ki jih blokira prejemnik.</p>
+<h3>Zakaj podpisa ni v odgovorih, v novih sporočilih pa je?</h3>
+<p>To sta ločeni nastavitvi. V oknu za podpise je poleg polja za nova sporočila še polje za odgovore in posredovanja, ki je pogosto nastavljeno na »brez«.</p>
+<h3>Zakaj prejemnik ne vidi logotipa v mojem podpisu?</h3>
+<p>Ker njegov odjemalec ni naložil slike. Slika mora biti na javno dostopnem naslovu, ne na notranjem strežniku, in mora imeti nadomestno besedilo. Nekateri prejemniki slik ne naložijo nikoli, zato naj podpis deluje tudi brez njih.</p>
+<h3>Zakaj svojega podpisa ne vidim, prejemnik pa ga vidi?</h3>
+<p>Ker ga dodaja pravilo na strežniku, ko sporočilo zapusti vaš nabiralnik. Med pisanjem ga zato ne vidite. To je pričakovano vedenje pravil v Exchange Online in ne napaka.</p>
+<div class="cta"><div><h2>Preizkusite SignetMail brezplačno</h2><p>Med javno beto brezplačno, z vsemi funkcijami in brez kartice. Pilotnim podjetjem pomagamo pri postavitvi.</p></div><div class="btns"><a class="btn primary" href="/hvala/?d=exe">Prenesite SignetMail</a><a class="btn" href="/">Kako deluje</a></div></div>
+<nav class="more" aria-label="Več vodičev"><h2>Več vodičev</h2><ul><li><a href="/vodici/orodja-za-podpise-microsoft-365/">7 orodij za e-poštne podpise v Microsoft 365</a></li><li><a href="/vodici/codetwo-alternativa/">Alternativa za CodeTwo</a></li><li><a href="/vodici/exclaimer-alternativa/">Alternativa za Exclaimer</a></li><li><a href="/vodici/gmail-podpisi-servisni-racun/">Gmail podpisi prek Gmail API: nastavitev po korakih</a></li><li><a href="/vodici/enoten-podpis-gmail-vsi-uporabniki/">Enoten podpis v Gmailu za vse zaposlene</a></li><li><a href="/vodici/noga-sporocila-google-workspace/">Noga sporočila v Google Workspace</a></li><li><a href="/vodici/orodja-za-podpise-google-workspace/">Orodja za e-poštne podpise v Google Workspace</a></li><li><a href="/vodici/podpisi-google-workspace/">Enotni e-poštni podpisi v Google Workspace</a></li><li><a href="/vodici/obvezni-podatki-v-e-postnem-podpisu/">Obvezni podatki v poslovnem e-poštnem podpisu</a></li><li><a href="/vodici/podpisi-novi-outlook/">Podpisi v novem Outlooku za Windows</a></li><li><a href="/vodici/podpis-outlook-telefon/">Podpis v Outlooku na telefonu</a></li><li><a href="/vodici/signature-365-alternativa/">Alternativa za Signature 365</a></li><li><a href="/vodici/pasice-v-e-postnem-podpisu/">Pasice v e-poštnem podpisu</a></li><li><a href="/vodici/primeri-e-postnih-podpisov/">10 primerov poslovnih e-poštnih podpisov</a></li><li><a href="/vodici/pravilnik-o-e-postnih-podpisih/">Pravilnik o e-poštnih podpisih</a></li></ul></nav>
+</article>
+</main>
+
+<footer><div class="wrap">© SignetMail, <a href="/">Na glavno stran</a>, <a href="/vodici/">Vodiči</a>, <a href="/primerjava/">Primerjava</a>, <a href="/generator-podpisov/">Generator podpisov</a></div></footer>
+</body>
+</html>

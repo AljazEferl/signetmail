@@ -43,6 +43,7 @@ Key facts:
 - [A Signature 365 alternative](https://signetmail.si/en/guides/signature-365-alternative/): How SignetMail differs from Signature 365 (Symprex): Google Workspace support, self-hosting or EU hosting, how the signature is delivered, and free use for up to 50 users.
 - [Email signature banners](https://signetmail.si/en/guides/email-signature-banners/): How to use a banner in your email signature for a trade fair, webinar or new service: size, copy, end dates, targeting by department, and measuring clicks without tracking message opens.
 - [10 business email signature examples](https://signetmail.si/en/guides/business-email-signature-examples/): Ten B2B email signature examples: minimal, with a logo, with a photo, with a banner, with a legal footer, bilingual, for internal mail and for phones. With tips on when to use each.
+- [Email signature not showing in Outlook](https://signetmail.si/en/guides/email-signature-not-showing-outlook/): Why your signature is missing in Outlook, in replies, on the phone or for the recipient: classic versus new Outlook, add-ins, images, transport rules and cloud-stored signatures. Ordered from the most common cause.
 - [Email signature policy template](https://signetmail.si/en/guides/email-signature-policy-template/): A ready-to-adapt email signature policy for your company: what a signature contains and what it doesn't, who manages it, banners, phones and internal mail.
 
 ## Vodiči (slovenščina)
@@ -61,6 +62,7 @@ Key facts:
 - [Alternativa za Signature 365](https://signetmail.si/vodici/signature-365-alternativa/): Kako se SignetMail razlikuje od Signature 365 (Symprex): podpora za Google Workspace, namestitev na lastni strežnik ali gostovanje v EU, način dostave podpisa in brezplačna uporaba do 50 uporabnikov.
 - [Pasice v e-poštnem podpisu](https://signetmail.si/vodici/pasice-v-e-postnem-podpisu/): Kako uporabiti pasico v e-poštnem podpisu za sejem, webinar ali novo storitev: velikost, besedilo, rok veljavnosti, ciljanje po oddelkih in merjenje klikov brez sledenja odpiranju sporočil.
 - [10 primerov poslovnih e-poštnih podpisov](https://signetmail.si/vodici/primeri-e-postnih-podpisov/): Deset primerov poslovnih e-poštnih podpisov za B2B: minimalen, z logotipom, s fotografijo, s pasico, z zakonsko nogo, dvojezičen, za interno pošto in za telefon. Z nasveti, kdaj kaj uporabiti.
+- [Podpis se ne prikaže v Outlooku](https://signetmail.si/vodici/podpis-se-ne-prikaze-outlook/): Zakaj podpisa ni v Outlooku, v odgovorih, na telefonu ali pri prejemniku: razlike med klasičnim in novim Outlookom, dodatki, slike, pravila na strežniku in podpisi v oblaku. Po vrsti, od najpogostejšega vzroka naprej.
 - [Pravilnik o e-poštnih podpisih](https://signetmail.si/vodici/pravilnik-o-e-postnih-podpisih/): Predloga pravilnika o e-poštnih podpisih, ki jo lahko prilagodite in sprejmete v podjetju: kaj podpis vsebuje, česa ne, kdo ga ureja, pasice, telefoni in interna pošta.
 
 ## Optional
