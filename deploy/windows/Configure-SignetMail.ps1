@@ -48,9 +48,18 @@ Stop-IfRunning
 New-Item -ItemType Directory -Force -Path $DataDir, (Join-Path $DataDir 'data'), (Join-Path $DataDir 'certs') | Out-Null
 $configPath = Join-Path $DataDir 'config.json'
 
-# --- TLS certifikat: kopija v mapo s podatki (da je berljiva za storitev) ---
-$tlsTarget = Join-Path $DataDir 'certs\https.pfx'
-Copy-Item -LiteralPath $TlsPfx -Destination $tlsTarget -Force
+# --- TLS certifikat v strojno shrambo ---
+# Schannel pri strežniškem rokovanju potrebuje zasebni ključ v imeniku ključev. Nalaganje .pfx iz datoteke
+# zato ne zadošča: pod navideznim računom brez profila pade, z efemernim ključem pa rokovanje ne uspe.
+# Certifikat gre v LocalMachine\My, storitvenemu računu pa spodaj dodelimo pravico branja ključa.
+$tlsCert = if ($TlsPfxPassword) {
+  Import-PfxCertificate -FilePath $TlsPfx -CertStoreLocation 'Cert:\LocalMachine\My' `
+    -Password (ConvertTo-SecureString $TlsPfxPassword -AsPlainText -Force)
+} else {
+  Import-PfxCertificate -FilePath $TlsPfx -CertStoreLocation 'Cert:\LocalMachine\My'
+}
+$tlsThumbprint = $tlsCert.Thumbprint
+if (-not $tlsThumbprint) { throw "Certifikata iz $TlsPfx ni bilo mogoče uvoziti v LocalMachine\My." }
 
 # --- Certifikat za branje imenika (Microsoft Graph): ustvari se enkrat, obstoječega ne prepišemo ---
 $graphPfx = Join-Path $DataDir 'certs\graph.pfx'
@@ -78,7 +87,7 @@ $config = [ordered]@{
   SignetMail = [ordered]@{
     # TLS nastavi aplikacija sama (SignetMail:Tls), ne Kestrel iz nastavitev: storitev teče pod
     # navideznim računom brez profila, kjer Kestrelovo nalaganje .pfx pade z "Access denied".
-    Tls = @{ CertificatePath = $tlsTarget; CertificatePassword = $TlsPfxPassword; Port = $Port }
+    Tls = @{ CertificateThumbprint = $tlsThumbprint; Port = $Port }
     AcceptEula = $true   # pogoje je uporabnik sprejel v namestitvenem programu
     PublicUrl = $(if ($Port -eq 443) { "https://$HostName" } else { "https://${HostName}:$Port" })
     Portal = @{ TenantId = $EntraTenantId; ClientId = $EntraClientId; ApiScope = "api://$EntraClientId/access_as_user"; Owners = @($PortalOwner) }
@@ -98,6 +107,19 @@ if (Get-Service -Name $serviceName -ErrorAction SilentlyContinue) { & sc.exe del
 & sc.exe description $serviceName 'SignetMail: strežnik za e-poštne podpise' | Out-Null
 & sc.exe failure $serviceName reset= 86400 actions= restart/5000/restart/30000/restart/60000 | Out-Null
 & icacls.exe $DataDir /grant:r "NT SERVICE\${serviceName}:(OI)(CI)M" | Out-Null
+
+# Storitveni račun mora brati zasebni ključ TLS certifikata; račun obstaja šele, ko je storitev ustvarjena.
+$tlsKey = [System.Security.Cryptography.X509Certificates.RSACertificateExtensions]::GetRSAPrivateKey($tlsCert)
+$tlsKeyFile = if ($tlsKey -is [System.Security.Cryptography.RSACng]) {
+  Join-Path $env:ProgramData "Microsoft\Crypto\Keys\$($tlsKey.Key.UniqueName)"
+} else {
+  Join-Path $env:ProgramData "Microsoft\Crypto\RSA\MachineKeys\$($tlsKey.CspKeyContainerInfo.UniqueKeyContainerName)"
+}
+if (Test-Path -LiteralPath $tlsKeyFile) {
+  & icacls.exe $tlsKeyFile /grant "NT SERVICE\${serviceName}:(R)" | Out-Null
+} else {
+  Write-Warning "Datoteke z zasebnim ključem certifikata ni bilo mogoče najti ($tlsKeyFile); storitev ga morda ne bo mogla prebrati."
+}
 
 Get-NetFirewallRule -DisplayName $ruleName -ErrorAction SilentlyContinue | Remove-NetFirewallRule
 New-NetFirewallRule -DisplayName $ruleName -Direction Inbound -Protocol TCP -LocalPort $Port -Action Allow | Out-Null
