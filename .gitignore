@@ -24,6 +24,9 @@ mono_crash.*
 [Dd]ebugPublic/
 [Rr]elease/
 [Rr]eleases/
+# Izjema: deploy/releases ni rezultat gradnje, ampak vsebina javnega repozitorija za izdaje
+# (README, predloge za Issues, opombe k izdajam, ki jih prebere delovni tok release).
+!deploy/releases/
 x64/
 x86/
 [Ww][Ii][Nn]32/
