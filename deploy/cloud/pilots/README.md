@@ -43,6 +43,14 @@ Za svojo domeno stranke: `./new-pilot.sh acme --host podpisi.acme.si` (CNAME na 
 Rok pilota se zapiše v `PILOT_ENDS` (privzeto 30 dni, `--days N` za drugače). Vgrajena licenca
 neodvisno od tega omeji preizkus na 30 dni in 50 aktivnih uporabnikov.
 
+## Omrežje
+
+Instanca pilota se priklopi na omrežje glavne namestitve (`cloud_default`, torej `<ime mape>_default`)
+kot na zunanje omrežje — isto počne `gtest/setup.sh`. Tega omrežja **ne preimenujemo**: Docker ga ne
+more odstraniti, dokler je nanj priklopljen tuj vsebnik, zato bi preimenovanje ustavilo produkcijo
+na pol poti. Če glavna namestitev stoji v drugače imenovani mapi, `new-pilot.sh` pravo ime zapiše v
+`EDGE_NETWORK` v `.env` pilota.
+
 ## Vzdrževanje
 
 ```bash

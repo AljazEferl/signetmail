@@ -140,10 +140,14 @@ if [ "${ACCEPT_EULA:-false}" != "true" ]; then
   exit 1
 fi
 
-if ! "${docker[@]}" network inspect signetmail-edge >/dev/null 2>&1; then
-  echo "Omrežje signetmail-edge ne obstaja. V tej mapi najprej poženi: ${docker[*]} compose up -d" >&2
+# Pilot se priklopi na omrežje glavne namestitve. Njegovo ime je <ime mape>_default (npr. cloud_default);
+# omrežja namenoma ne preimenujemo, ker so nanj po imenu priklopljene tudi druge instance (gtest).
+edge="${EDGE_NETWORK:-$(basename "$PWD")_default}"
+if ! "${docker[@]}" network inspect "$edge" >/dev/null 2>&1; then
+  echo "Omrežja $edge ni. Preveri '${docker[*]} network ls' in po potrebi nastavi EDGE_NETWORK v $dir/.env." >&2
   exit 1
 fi
+grep -q '^EDGE_NETWORK=' "$dir/.env" || echo "EDGE_NETWORK=$edge" >> "$dir/.env"
 
 # --- 3. Poddomena v Caddyju in zagon vsebnika ------------------------------------------------
 

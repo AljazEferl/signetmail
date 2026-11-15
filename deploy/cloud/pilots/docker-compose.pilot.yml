@@ -4,7 +4,7 @@
 # Konec pilota je zato dejanski izbris: ../remove-pilot.sh <ime> odstrani vsebnik, volume in mapo.
 #
 # Caddy iz glavne namestitve (../docker-compose.yml) usmerja poddomeno na ta vsebnik prek
-# skupnega omrežja signetmail-edge. Datoteko za Caddy napiše ../new-pilot.sh v ../caddy-sites/.
+# omrežja glavne namestitve (cloud_default). Datoteko za Caddy napiše ../new-pilot.sh v ../caddy-sites/.
 
 # Ime projekta ni ime mape, da se ne more zaleteti z drugim projektom na istem strežniku.
 name: signetmail-pilot-${PILOT_SLUG}
@@ -62,7 +62,10 @@ services:
     networks:
       - edge
 
+# Priklop na omrežje glavne namestitve (privzeto ime projekta v /opt/signetmail/cloud je "cloud").
+# Isto počne gtest/setup.sh. Če glavna namestitev stoji v drugače imenovani mapi, nastavi
+# EDGE_NETWORK v .env pilota na pravo ime (docker network ls).
 networks:
   edge:
     external: true
-    name: signetmail-edge
+    name: ${EDGE_NETWORK:-cloud_default}

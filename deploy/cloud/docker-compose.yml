@@ -107,8 +107,7 @@ volumes:
   caddy_data:
   caddy_config:
 
-# Omrežju damo stabilno ime, da se lahko instance pilotov (pilots/docker-compose.pilot.yml) priklopijo
-# nanj kot na zunanje omrežje in jih Caddy doseže po imenu vsebnika. Brez pilotov se nič ne spremeni.
-networks:
-  default:
-    name: signetmail-edge
+# Omrežja namenoma ne preimenujemo. Privzeto ime (<ime mape>_default, na strežniku ponudnika
+# cloud_default) uporabljajo tudi druge instance na istem strežniku — gtest/setup.sh in
+# pilots/docker-compose.pilot.yml se priklopijo nanj kot na zunanje omrežje in jih Caddy
+# doseže po imenu vsebnika. Preimenovanje bi te priklope podrlo.
