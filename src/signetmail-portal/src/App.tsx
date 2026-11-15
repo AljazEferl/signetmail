@@ -573,7 +573,7 @@ function LoginPage({ auth, onSignedIn }: { auth: AuthClient; onSignedIn: () => v
           <LanguageSwitcher />
         </div>
       </div>
-      <LoginSample caption={t("app.login.sample")} />
+      <LoginSample caption={t("app.login.sample")} name={t("app.login.sampleName")} title={t("app.login.sampleTitle")} email={t("app.login.sampleEmail")} phone={t("app.login.samplePhone")} />
     </div>
   );
 }
@@ -595,21 +595,21 @@ function MicrosoftMark() {
  * Prvo, kar skrbnik vidi, je torej rezultat, ne obrazec. Podatki so izmišljeni.
  * Na ozkih zaslonih je skrita (glej .login-sample v styles.css).
  */
-function LoginSample({ caption }: { caption: string }) {
+function LoginSample({ caption, name, title, email, phone }: { caption: string; name: string; title: string; email: string; phone: string }) {
   return (
     <aside className="login-sample" aria-hidden="true">
       <div className="login-card">
-        <div className="login-card-name">Jure Kovač</div>
-        <div className="login-card-title">Prodajni svetovalec</div>
+        <div className="login-card-name">{name}</div>
+        <div className="login-card-title">{title}</div>
         <div className="login-card-rule" />
         <div className="login-card-company">
           <img src="/portal/favicon.svg" alt="" />
           SignetMail
         </div>
         <div className="login-card-contact">
-          jure.kovac@example.com
+          {email}
           <br />
-          +386 1 555 01 14 &nbsp;<span>signetmail.si</span>
+          {phone} &nbsp;<span>signetmail.si</span>
         </div>
       </div>
       <p className="login-sample-caption">{caption}</p>
