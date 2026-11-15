@@ -23,6 +23,7 @@ public sealed class SignetMailDbContext(DbContextOptions<SignetMailDbContext> op
     public DbSet<ClientActivity> ClientActivity => Set<ClientActivity>();
     public DbSet<UploadedImage> Images => Set<UploadedImage>();
     public DbSet<PersonalFieldValue> PersonalFields => Set<PersonalFieldValue>();
+    public DbSet<PilotRequest> PilotRequests => Set<PilotRequest>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

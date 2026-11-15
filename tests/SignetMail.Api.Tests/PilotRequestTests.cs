@@ -1,0 +1,156 @@
+using System.Net;
+using System.Net.Http.Json;
+using Microsoft.Extensions.DependencyInjection;
+using SignetMail.Api.Data;
+
+namespace SignetMail.Api.Tests;
+
+public sealed class PilotRequestTests
+{
+    private static ApiFactory PilotFactory() => new()
+    {
+        Settings = new()
+        {
+            ["SignetMail:Pilots:Enabled"] = "true",
+            ["SignetMail:Pilots:BaseDomain"] = "signetmail.si",
+            ["SignetMail:Legal:OperatorName"] = "Test s.p.",
+            ["SignetMail:Legal:Address"] = "Ulica 1, 2000 Maribor",
+            ["SignetMail:Legal:RegistrationNumber"] = "1234567000",
+            ["SignetMail:Legal:ContactEmail"] = "info@test.example",
+        },
+    };
+
+    private static object Valid(string slug = "acme", bool accept = true) => new
+    {
+        company = "Acme d.o.o.",
+        domain = "acme.si",
+        contactName = "Ana Novak",
+        contactEmail = "ana@acme.si",
+        slug,
+        acceptTerms = accept,
+    };
+
+    [Fact]
+    public async Task Request_is_stored_and_answers_with_an_onboarding_link()
+    {
+        using var factory = PilotFactory();
+        var client = factory.CreateClient();
+
+        var response = await client.PostAsJsonAsync("/api/public/pilot-request", Valid());
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<Dictionary<string, string>>();
+        Assert.Equal("acme.signetmail.si", body!["host"]);
+        Assert.Contains("/uvod/", body["onboardingUrl"], StringComparison.Ordinal);
+
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<SignetMailDbContext>();
+        var stored = db.PilotRequests.Single();
+        Assert.Equal(PilotRequestStatus.New, stored.Status);
+        Assert.NotEqual(default, stored.TermsAcceptedUtc);
+        Assert.True(stored.Token.Length >= 32);
+    }
+
+    [Fact]
+    public async Task Without_accepting_the_terms_nothing_is_stored()
+    {
+        using var factory = PilotFactory();
+
+        var response = await factory.CreateClient().PostAsJsonAsync("/api/public/pilot-request", Valid(accept: false));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        using var scope = factory.Services.CreateScope();
+        Assert.Empty(scope.ServiceProvider.GetRequiredService<SignetMailDbContext>().PilotRequests);
+    }
+
+    [Fact]
+    public async Task The_same_subdomain_cannot_be_taken_twice()
+    {
+        using var factory = PilotFactory();
+        var client = factory.CreateClient();
+
+        Assert.Equal(HttpStatusCode.OK, (await client.PostAsJsonAsync("/api/public/pilot-request", Valid())).StatusCode);
+        var second = await client.PostAsJsonAsync("/api/public/pilot-request", Valid());
+
+        Assert.Equal(HttpStatusCode.BadRequest, second.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("ACME d.o.o.")]
+    [InlineData("acme")]
+    public async Task An_invalid_domain_is_refused(string domain)
+    {
+        using var factory = PilotFactory();
+
+        var response = await factory.CreateClient().PostAsJsonAsync("/api/public/pilot-request",
+            new { company = "Acme", domain, contactName = "Ana Novak", contactEmail = "ana@acme.si", slug = "acme", acceptTerms = true });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task The_onboarding_page_shows_the_customers_own_redirect_uris()
+    {
+        using var factory = PilotFactory();
+        var client = factory.CreateClient();
+        await client.PostAsJsonAsync("/api/public/pilot-request", Valid());
+
+        string token;
+        using (var scope = factory.Services.CreateScope())
+        {
+            token = scope.ServiceProvider.GetRequiredService<SignetMailDbContext>().PilotRequests.Single().Token;
+        }
+
+        var page = await client.GetStringAsync($"/uvod/{token}");
+
+        Assert.Contains("https://acme.signetmail.si/portal/", page, StringComparison.Ordinal);
+        Assert.Contains("brk-multihub://acme.signetmail.si", page, StringComparison.Ordinal);
+        Assert.Contains("Acme d.o.o.", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_customer_can_write_the_two_identifiers_but_only_as_guids()
+    {
+        using var factory = PilotFactory();
+        var client = factory.CreateClient();
+        await client.PostAsJsonAsync("/api/public/pilot-request", Valid());
+        string token;
+        using (var scope = factory.Services.CreateScope())
+        {
+            token = scope.ServiceProvider.GetRequiredService<SignetMailDbContext>().PilotRequests.Single().Token;
+        }
+
+        var bad = await client.PostAsJsonAsync($"/api/public/pilot-request/{token}/entra", new { tenantId = "ni-guid", clientId = "tudi-ne" });
+        Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);
+
+        var tenant = Guid.NewGuid().ToString();
+        var app = Guid.NewGuid().ToString();
+        var good = await client.PostAsJsonAsync($"/api/public/pilot-request/{token}/entra", new { tenantId = tenant, clientId = app });
+        Assert.Equal(HttpStatusCode.OK, good.StatusCode);
+
+        using var check = factory.Services.CreateScope();
+        var stored = check.ServiceProvider.GetRequiredService<SignetMailDbContext>().PilotRequests.Single();
+        Assert.Equal(tenant, stored.EntraTenantId);
+        Assert.Equal(app, stored.EntraClientId);
+    }
+
+    [Fact]
+    public async Task An_unknown_token_is_not_found()
+    {
+        using var factory = PilotFactory();
+
+        var response = await factory.CreateClient().GetAsync("/uvod/0123456789abcdef0123456789abcdef");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Without_the_switch_the_form_does_not_exist()
+    {
+        using var factory = new ApiFactory();
+
+        var response = await factory.CreateClient().PostAsJsonAsync("/api/public/pilot-request", Valid());
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+}

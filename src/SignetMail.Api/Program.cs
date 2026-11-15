@@ -18,6 +18,7 @@ using SignetMail.Api.Security;
 using SignetMail.Api.Signatures;
 using SignetMail.Api.Telemetry;
 using SignetMail.Api.Legal;
+using SignetMail.Api.Pilots;
 using SignetMail.Api.Platform;
 using SignetMail.Api.Tenancy;
 using SignetMail.Api.Google;
@@ -220,6 +221,11 @@ builder.Services.AddRateLimiter(limiter =>
         ClientKey(context), _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromHours(1) }));
     limiter.AddPolicy("telemetry", context => System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
         ClientKey(context), _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromHours(1) }));
+    // Prijava na pilot: oddaja je redka, strani za uvajanje pa se med postavljanjem osveži večkrat.
+    limiter.AddPolicy("pilot", context => System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+        ClientKey(context), _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromHours(1) }));
+    limiter.AddPolicy("pilot-onboarding", context => System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+        ClientKey(context), _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions { PermitLimit = 120, Window = TimeSpan.FromHours(1) }));
     limiter.AddPolicy("mcp", context => System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
         ClientKey(context), _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions { PermitLimit = 600, Window = TimeSpan.FromMinutes(1) }));
 });
@@ -409,6 +415,7 @@ app.MapOnboarding();
 app.MapPlatform();
 app.MapTelemetryIngest();
 app.MapLegal();
+app.MapPilots();
 
 // Nastavitve prijave za spletni portal (SPA je enak za vsa okolja; kaj uporabi, pove ta datoteka).
 app.MapGet("/portal/config.json", (IOptions<SignetMailOptions> options) =>

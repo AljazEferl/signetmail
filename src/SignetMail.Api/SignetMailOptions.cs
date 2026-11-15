@@ -21,6 +21,7 @@ public sealed class SignetMailOptions
 
     /// <summary>Upravljanje storitve (SaaS): konzola ponudnika za stranke.</summary>
     public PlatformOptions Platform { get; set; } = new();
+    public PilotsOptions Pilots { get; set; } = new();
 
     public TelemetryOptions Telemetry { get; set; } = new();
 
@@ -253,6 +254,25 @@ public sealed class PlatformOptions
 
     /// <summary>Zasilno stikalo: ko je true, strežnik odgovarja samo na /health (vse ostalo 503). Nastavi in ponovno zaženi.</summary>
     public bool Lockdown { get; set; }
+}
+
+/// <summary>Prijava podjetij na pilot (samo strežnik ponudnika; drugod poti /api/public/pilot-request ni).</summary>
+public sealed class PilotsOptions
+{
+    /// <summary>false (privzeto) = obrazec in stran za uvajanje ne obstajata.</summary>
+    public bool Enabled { get; set; }
+
+    /// <summary>Domena, pod katero nastajajo poddomene pilotov, npr. signetmail.si → acme.signetmail.si.</summary>
+    public string BaseDomain { get; set; } = "";
+
+    /// <summary>Koliko dni traja pilot; izpiše se stranki, da rok pozna vnaprej.</summary>
+    public int Days { get; set; } = 30;
+
+    /// <summary>Koliko prijav, ki čakajo na odločitev, sprejmemo, preden obrazec zapremo.</summary>
+    public int MaxPending { get; set; } = 20;
+
+    /// <summary>Mapa z javnimi deli certifikatov pilotov (&lt;ime&gt;.cer); tja jih odloži new-pilot.sh.</summary>
+    public string CertificateDirectory { get; set; } = "data/pilots";
 }
 
 /// <summary>Kdo je ponudnik storitve (stranka pogodbe). Brez teh podatkov se nova stranka ne more vpisati.</summary>

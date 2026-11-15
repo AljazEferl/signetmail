@@ -16,6 +16,13 @@ public sealed record SetStatusInput(string? Status);
 
 public sealed record ExtendTrialInput(int Days);
 
+/// <param name="Status">new | approved | live | rejected</param>
+public sealed record PilotRequestDto(Guid Id, string Slug, string Host, string Company, string Domain, string ContactName,
+    string ContactEmail, DateTime TermsAcceptedUtc, string TermsVersion, string? EntraTenantId, string? EntraClientId,
+    string Status, DateTime CreatedUtc, string? Note);
+
+public sealed record PilotDecisionInput(string? Note);
+
 /// <summary>
 /// Konzola ponudnika (SaaS): seznam strank, ustavitev, podaljšanje preizkusa, licenčni ključ.
 /// Dostop imajo samo skrbniki storitve (<see cref="PlatformOptions.Admins"/>), prijavljeni v imenik ponudnika.
@@ -178,6 +185,52 @@ public static class PlatformEndpoints
                 await db.SaveChangesAsync(ct);
             }
 
+            return Results.NoContent();
+        });
+
+        // Prijave podjetij na pilot: ponudnik jih pregleda in potrdi. Potrditev ne zažene ničesar sama —
+        // instanco zažene new-pilot.sh na strežniku, kar je namerno: tam je tudi odločitev o pogodbi.
+        group.MapGet("/pilot-requests", async (HttpContext http, TenantContext tenants, SignetMailDbContext db,
+            IOptions<SignetMailOptions> options, CancellationToken ct) =>
+        {
+            if (!IsPlatformAdmin(http, tenants, options.Value))
+            {
+                return Results.NotFound();
+            }
+
+            var rows = await db.PilotRequests.AsNoTracking().OrderByDescending(r => r.CreatedUtc).Take(200).ToListAsync(ct);
+            return Results.Ok(rows.Select(r => new PilotRequestDto(r.Id, r.Slug, r.Host, r.Company, r.Domain, r.ContactName,
+                r.ContactEmail, r.TermsAcceptedUtc, r.TermsVersion, r.EntraTenantId, r.EntraClientId,
+                r.Status.ToString().ToLowerInvariant(), r.CreatedUtc, r.Note)));
+        });
+
+        group.MapPost("/pilot-requests/{id:guid}/{decision}", async (Guid id, string decision, PilotDecisionInput? input,
+            HttpContext http, TenantContext tenants, SignetMailDbContext db, IOptions<SignetMailOptions> options,
+            TimeProvider time, CancellationToken ct) =>
+        {
+            if (!IsPlatformAdmin(http, tenants, options.Value))
+            {
+                return Results.NotFound();
+            }
+
+            var status = decision switch
+            {
+                "approve" => PilotRequestStatus.Approved,
+                "reject" => PilotRequestStatus.Rejected,
+                "live" => PilotRequestStatus.Live,
+                _ => (PilotRequestStatus?)null,
+            };
+            if (status is null) return Results.NotFound();
+
+            var request = await db.PilotRequests.FirstOrDefaultAsync(r => r.Id == id, ct);
+            if (request is null) return Results.NotFound();
+
+            request.Status = status.Value;
+            request.DecidedUtc = time.GetUtcNow().UtcDateTime;
+            if (!string.IsNullOrWhiteSpace(input?.Note)) request.Note = input.Note.Trim();
+            db.AddAudit($"platform:{PortalUser.From(http.User)!.Upn}", $"pilot.{decision}", "PilotRequest", id, null,
+                $"{request.Company} ({request.Host})");
+            await db.SaveChangesAsync(ct);
             return Results.NoContent();
         });
     }

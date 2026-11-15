@@ -124,6 +124,18 @@ public sealed partial class DatabaseInitializer(
                 """,
                 """CREATE UNIQUE INDEX IF NOT EXISTS "IX_Images_TenantId_FileName" ON "Images" ("TenantId", "FileName")""",
                 """
+                CREATE TABLE IF NOT EXISTS "PilotRequests" (
+                  "Id" uuid NOT NULL PRIMARY KEY, "Slug" character varying(32) NOT NULL, "Host" character varying(255) NOT NULL,
+                  "Company" character varying(200) NOT NULL, "Domain" character varying(255) NOT NULL,
+                  "ContactName" character varying(200) NOT NULL, "ContactEmail" character varying(256) NOT NULL,
+                  "TermsAcceptedUtc" timestamp with time zone NOT NULL, "TermsVersion" character varying(32) NOT NULL,
+                  "Token" character varying(64) NOT NULL, "EntraTenantId" character varying(64) NULL,
+                  "EntraClientId" character varying(64) NULL, "Status" integer NOT NULL,
+                  "CreatedUtc" timestamp with time zone NOT NULL, "DecidedUtc" timestamp with time zone NULL, "Note" text NULL)
+                """,
+                """CREATE UNIQUE INDEX IF NOT EXISTS "IX_PilotRequests_Token" ON "PilotRequests" ("Token")""",
+                """CREATE UNIQUE INDEX IF NOT EXISTS "IX_PilotRequests_Slug" ON "PilotRequests" ("Slug")""",
+                """
                 CREATE TABLE IF NOT EXISTS "PersonalFields" (
                   "TenantId" uuid NOT NULL, "Upn" character varying(256) NOT NULL, "Key" character varying(32) NOT NULL,
                   "Value" character varying(200) NOT NULL, PRIMARY KEY ("TenantId", "Upn", "Key"))
@@ -177,6 +189,16 @@ public sealed partial class DatabaseInitializer(
                   "OriginalName" TEXT NULL, "Kind" TEXT NOT NULL, "Size" INTEGER NOT NULL, "UploadedUtc" TEXT NOT NULL, "UploadedBy" TEXT NOT NULL)
                 """,
                 """CREATE UNIQUE INDEX IF NOT EXISTS "IX_Images_TenantId_FileName" ON "Images" ("TenantId", "FileName")""",
+                """
+                CREATE TABLE IF NOT EXISTS "PilotRequests" (
+                  "Id" TEXT NOT NULL CONSTRAINT "PK_PilotRequests" PRIMARY KEY, "Slug" TEXT NOT NULL, "Host" TEXT NOT NULL,
+                  "Company" TEXT NOT NULL, "Domain" TEXT NOT NULL, "ContactName" TEXT NOT NULL, "ContactEmail" TEXT NOT NULL,
+                  "TermsAcceptedUtc" TEXT NOT NULL, "TermsVersion" TEXT NOT NULL, "Token" TEXT NOT NULL,
+                  "EntraTenantId" TEXT NULL, "EntraClientId" TEXT NULL, "Status" INTEGER NOT NULL,
+                  "CreatedUtc" TEXT NOT NULL, "DecidedUtc" TEXT NULL, "Note" TEXT NULL)
+                """,
+                """CREATE UNIQUE INDEX IF NOT EXISTS "IX_PilotRequests_Token" ON "PilotRequests" ("Token")""",
+                """CREATE UNIQUE INDEX IF NOT EXISTS "IX_PilotRequests_Slug" ON "PilotRequests" ("Slug")""",
                 """
                 CREATE TABLE IF NOT EXISTS "PersonalFields" (
                   "TenantId" TEXT NOT NULL, "Upn" TEXT NOT NULL, "Key" TEXT NOT NULL, "Value" TEXT NOT NULL,

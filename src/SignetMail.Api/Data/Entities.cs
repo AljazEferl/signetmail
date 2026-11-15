@@ -379,3 +379,51 @@ public sealed class PersonalFieldValue : ITenantOwned
     public string Key { get; set; } = "";
     public string Value { get; set; } = "";
 }
+
+/// <summary>
+/// Prijava podjetja na pilot (samo na strežniku ponudnika). Oddaja obrazca ne ustvari ničesar — zapiše se zahteva,
+/// ki jo ponudnik pregleda in potrdi. Žeton je naslov strani za uvajanje, ki jo stranka odpre, preden sploh
+/// lahko kam vstopi: do prijave v portal pride šele, ko v svojem najemniku naredi registracijo aplikacije.
+/// </summary>
+public sealed class PilotRequest
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    /// <summary>Kratko ime instance: mapa, ime vsebnika in poddomena.</summary>
+    public string Slug { get; set; } = "";
+    public string Host { get; set; } = "";
+
+    public string Company { get; set; } = "";
+    public string Domain { get; set; } = "";
+    public string ContactName { get; set; } = "";
+    public string ContactEmail { get; set; } = "";
+
+    /// <summary>Dokazilo o privolitvi: kdaj in katero različico pogojev in DPA je oseba potrdila.</summary>
+    public DateTime TermsAcceptedUtc { get; set; }
+    public string TermsVersion { get; set; } = "";
+
+    /// <summary>Naključni žeton v naslovu strani za uvajanje; edino, kar varuje to stran, zato ga ne izpisujemo v dnevnik.</summary>
+    public string Token { get; set; } = "";
+
+    /// <summary>Vpiše ju skrbnik stranke na strani za uvajanje, ko naredi registracijo aplikacije.</summary>
+    public string? EntraTenantId { get; set; }
+    public string? EntraClientId { get; set; }
+
+    public PilotRequestStatus Status { get; set; } = PilotRequestStatus.New;
+    public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
+    public DateTime? DecidedUtc { get; set; }
+    public string? Note { get; set; }
+}
+
+public enum PilotRequestStatus
+{
+    /// <summary>Oddana, čaka na ponudnika.</summary>
+    New = 0,
+
+    /// <summary>Ponudnik je potrdil; instanco je mogoče zagnati (new-pilot.sh --from-request).</summary>
+    Approved = 1,
+
+    /// <summary>Instanca teče.</summary>
+    Live = 2,
+    Rejected = 3,
+}
