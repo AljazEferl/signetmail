@@ -1,7 +1,6 @@
 /** Ogrodje portala: prijava, navigacija, izbira jezika, napake ob zagonu. */
 export const en = {
   "app.documentTitle": "SignetMail",
-  "app.tagline": "Manage e-mail signatures for all your organizations in one place.",
   "app.loading": "Loading …",
   "app.signOut": "Sign out",
   "app.feedback": "Ideas and bugs",
@@ -10,6 +9,10 @@ export const en = {
   "app.noAccess.title": "No access",
   "app.noAccess.body": "You are signed in as {upn}, but you have no role in the SignetMail portal. Ask the owner or an admin of your organization for access.",
   "app.login.entra": "Sign in with Microsoft Entra ID",
+  "app.login.headline": "Every employee's signature in one place.",
+  "app.login.lead": "Sign in with your work account. Names, job titles and phone numbers are read from the directory you already use.",
+  "app.login.sample": "What a signature looks like once everyone gets it.",
+  "app.login.beta": "Public beta",
   "app.login.devWarning": "Development sign-in without a password — only works when the API runs in the Development environment.",
   "app.login.upn": "Sign in as (UPN)",
   "app.login.submit": "Sign in",
@@ -31,7 +34,6 @@ export const en = {
 
 export const sl: Record<keyof typeof en, string> = {
   "app.documentTitle": "SignetMail",
-  "app.tagline": "Upravljanje e-poštnih podpisov za vse organizacije na enem mestu.",
   "app.loading": "Nalagam …",
   "app.signOut": "Odjava",
   "app.feedback": "Predlogi in napake",
@@ -40,6 +42,10 @@ export const sl: Record<keyof typeof en, string> = {
   "app.noAccess.title": "Nimate dostopa",
   "app.noAccess.body": "Prijavljeni ste kot {upn}, vendar nimate nobene vloge v portalu SignetMail. Za dostop prosite lastnika ali admina svoje organizacije.",
   "app.login.entra": "Prijava z Microsoft Entra ID",
+  "app.login.headline": "Podpisi vseh zaposlenih na enem mestu.",
+  "app.login.lead": "Prijavite se s službenim računom. Imena, nazivi in telefoni se berejo iz imenika, ki ga že uporabljate.",
+  "app.login.sample": "Tako izgleda podpis, ko ga dobijo vsi zaposleni.",
+  "app.login.beta": "Javna beta",
   "app.login.devWarning": "Razvojna prijava brez gesla — deluje samo, ko API teče v okolju Development.",
   "app.login.upn": "Prijavi se kot (UPN)",
   "app.login.submit": "Prijava",

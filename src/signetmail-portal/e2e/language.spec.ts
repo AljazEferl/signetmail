@@ -9,7 +9,7 @@ test("portal je privzeto v angleščini, jezik se da zamenjati in si ga zapomni"
 
   await page.goto("/portal/");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.getByText("Manage e-mail signatures for all your organizations in one place.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Every employee's signature in one place." })).toBeVisible();
   await page.getByLabel("Sign in as (UPN)").fill("ana.novak@primer.si");
   await page.getByRole("button", { name: "Sign in" }).click();
 

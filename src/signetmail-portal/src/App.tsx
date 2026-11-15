@@ -525,14 +525,16 @@ function LoginPage({ auth, onSignedIn }: { auth: AuthClient; onSignedIn: () => v
   };
 
   return (
-    <div className="login panel">
-      <div className="brand">
-        <img src="/portal/favicon.svg" alt="" />
-        <Title2>SignetMail</Title2>
-      </div>
-      <Body1>{t("app.tagline")}</Body1>
+    <div className="login">
+      <div className="login-form">
+        <div className="brand">
+          <img src="/portal/favicon.svg" alt="" />
+          <Title2>SignetMail</Title2>
+        </div>
+        <h1 className="login-headline">{t("app.login.headline")}</h1>
+        <p className="login-lead">{t("app.login.lead")}</p>
       {auth.mode === "entra" && (
-        <Button appearance="primary" size="large" onClick={() => void signIn()}>
+        <Button appearance="primary" size="large" className="login-button" icon={<MicrosoftMark />} onClick={() => void signIn()}>
           {t("app.login.entra")}
         </Button>
       )}
@@ -566,7 +568,51 @@ function LoginPage({ auth, onSignedIn }: { auth: AuthClient; onSignedIn: () => v
           <MessageBarBody>{error}</MessageBarBody>
         </MessageBar>
       )}
-      <LanguageSwitcher />
+        <div className="login-foot">
+          <span>{t("app.login.beta")}</span>
+          <LanguageSwitcher />
+        </div>
+      </div>
+      <LoginSample caption={t("app.login.sample")} />
     </div>
+  );
+}
+
+/** Znak Microsoft ob gumbu za prijavo: prepoznaven brez branja. */
+function MicrosoftMark() {
+  return (
+    <svg viewBox="0 0 23 23" width="17" height="17" aria-hidden="true">
+      <rect width="10" height="10" x="1" y="1" fill="#f25022" />
+      <rect width="10" height="10" x="12" y="1" fill="#7fba00" />
+      <rect width="10" height="10" x="1" y="12" fill="#00a4ef" />
+      <rect width="10" height="10" x="12" y="12" fill="#ffb900" />
+    </svg>
+  );
+}
+
+/**
+ * Desna polovica prijavne strani: primer podpisa, ki ga orodje izdela.
+ * Prvo, kar skrbnik vidi, je torej rezultat, ne obrazec. Podatki so izmišljeni.
+ * Na ozkih zaslonih je skrita (glej .login-sample v styles.css).
+ */
+function LoginSample({ caption }: { caption: string }) {
+  return (
+    <aside className="login-sample" aria-hidden="true">
+      <div className="login-card">
+        <div className="login-card-name">Jure Kovač</div>
+        <div className="login-card-title">Prodajni svetovalec</div>
+        <div className="login-card-rule" />
+        <div className="login-card-company">
+          <img src="/portal/favicon.svg" alt="" />
+          SignetMail
+        </div>
+        <div className="login-card-contact">
+          jure.kovac@example.com
+          <br />
+          +386 1 555 01 14 &nbsp;<span>signetmail.si</span>
+        </div>
+      </div>
+      <p className="login-sample-caption">{caption}</p>
+    </aside>
   );
 }
