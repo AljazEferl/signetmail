@@ -26,7 +26,26 @@ Zakaj tako in ne ena skupna večnajemniška instanca:
   client ID; preklic consenta v Entri je njihova odločitev in ne potrebuje nas. Nikoli nimamo ene
   aplikacije z dostopom v imenike več podjetij.
 
-## Nov pilot
+## Prijava z obrazca
+
+Podjetje se prijavi na signetmail.si. Oddaja ne ustvari ničesar — zapiše se zahteva s potrjenimi pogoji in DPA,
+podjetje pa takoj dobi naslov strani za uvajanje (`/uvod/<žeton>`), kjer so koraki za Entro izpisani z njihovimi
+vrednostmi. Prijave pregledaš z:
+
+```bash
+./pilot-requests.sh          # tiste, ki čakajo na odločitev
+./pilot-requests.sh --all    # vse
+./new-pilot.sh acme --from-request   # zagon s podatki iz prijave
+```
+
+`--from-request` vzame poddomeno, kontakt in — ko ju stranka vpiše na strani za uvajanje — ID najemnika in
+aplikacije. Prvi zagon jih prepiše, kolikor jih je, drugi zagon pa ju osveži, preden dvigne instanco.
+Javni del certifikata se ob tem skopira v `data/pilots/<ime>.cer`, da ga stran za uvajanje ponudi v prenos.
+
+Na strežniku ponudnika mora biti v `.env` vklopljeno `SIGNETMAIL_PILOTS=true`; brez tega obrazca in strani
+za uvajanje ni.
+
+## Nov pilot (brez obrazca)
 
 ```bash
 cd /opt/signetmail/cloud

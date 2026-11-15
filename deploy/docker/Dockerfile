@@ -65,7 +65,7 @@ COPY deploy/cloud/update.sh /opt/signetmail/deploy/update.sh
 COPY deploy/cloud/backup.sh /opt/signetmail/deploy/backup.sh
 COPY deploy/cloud/gtest/setup.sh /opt/signetmail/deploy/gtest-setup.sh
 # Skripte in predlogi za ločene instance pilotov; update.sh jih na strežniku ponudnika osveži iz slike.
-COPY deploy/cloud/new-pilot.sh deploy/cloud/remove-pilot.sh deploy/cloud/update-pilots.sh /opt/signetmail/deploy/
+COPY deploy/cloud/new-pilot.sh deploy/cloud/remove-pilot.sh deploy/cloud/update-pilots.sh deploy/cloud/pilot-requests.sh /opt/signetmail/deploy/
 COPY deploy/cloud/pilots /opt/signetmail/deploy/pilots
 COPY deploy/cloud/caddy-sites /opt/signetmail/deploy/caddy-sites
 

@@ -328,7 +328,7 @@ jobs:
           cd deploy/cloud
           cp docker-compose.yml docker-compose.google.yml Caddyfile .env.example setup.sh harden.sh backup.sh update.sh README.md ../../out/bundle/
           # Ločene instance za pilote: skripte, predlogi in mapa s poddomenami za Caddy.
-          cp new-pilot.sh remove-pilot.sh update-pilots.sh ../../out/bundle/
+          cp new-pilot.sh remove-pilot.sh update-pilots.sh pilot-requests.sh ../../out/bundle/
           mkdir -p ../../out/bundle/pilots ../../out/bundle/caddy-sites
           cp pilots/docker-compose.pilot.yml pilots/site.caddy.template pilots/README.md ../../out/bundle/pilots/
           cp caddy-sites/000-brez-pilotov.caddy ../../out/bundle/caddy-sites/

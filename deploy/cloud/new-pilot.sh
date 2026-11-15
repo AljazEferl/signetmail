@@ -5,6 +5,7 @@
 #   ./new-pilot.sh acme                        prvi zagon: naredi mapo, certifikat in .env, izpiše navodila za Entro
 #   ./new-pilot.sh acme                        drugi zagon (ko je .env izpolnjen): zažene instanco in poddomeno
 #   ./new-pilot.sh acme --host podpisi.acme.si  svoja domena namesto acme.signetmail.si (CNAME na ta strežnik)
+#   ./new-pilot.sh acme --from-request         podatke vzame iz prijave z obrazca (glej ./pilot-requests.sh)
 #
 # Skripta je idempotentna: certifikata in .env ne povozi, ponovni zagon samo nadaljuje tam, kjer je obstal.
 # Konec pilota: ./remove-pilot.sh acme
@@ -14,23 +15,46 @@ cd "$(dirname "$0")"
 slug=""
 host=""
 days=30
+from_request=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --host) host="${2:?--host potrebuje vrednost}"; shift 2 ;;
     --days) days="${2:?--days potrebuje vrednost}"; shift 2 ;;
+    --from-request) from_request=1; shift ;;
     -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
     -*) echo "Neznana možnost: $1" >&2; exit 2 ;;
     *) [ -z "$slug" ] || { echo "Ime pilota navedite samo enkrat." >&2; exit 2; }; slug="$1"; shift ;;
   esac
 done
 
-[ -n "$slug" ] || { echo "Uporaba: ./new-pilot.sh <ime> [--host domena] [--days 30]" >&2; exit 2; }
+[ -n "$slug" ] || { echo "Uporaba: ./new-pilot.sh <ime> [--host domena] [--days 30] [--from-request]" >&2; exit 2; }
 # Ime konča v imenu vsebnika in v poddomeni, zato dovolimo samo male črke, številke in vezaj.
 [[ "$slug" =~ ^[a-z0-9][a-z0-9-]{1,30}$ ]] || {
   echo "Ime '$slug' ni veljavno: male črke, številke in vezaj, 2–31 znakov." >&2; exit 2; }
 
 : "${host:=${slug}.signetmail.si}"
 dir="pilots/$slug"
+db="${SIGNETMAIL_DB:-data/signetmail.db}"
+
+# Iz prijave preberemo eno polje; brez prijave ali baze vrne prazno in skripta teče naprej kot prej.
+request_field() {
+  [ "$from_request" = 1 ] && [ -f "$db" ] || return 0
+  python3 - "$db" "$slug" "$1" <<'SQL' 2>/dev/null || true
+import sqlite3, sys
+db, slug, field = sys.argv[1], sys.argv[2], sys.argv[3]
+try:
+    con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    row = con.execute(f'SELECT "{field}" FROM "PilotRequests" WHERE "Slug" = ?', (slug,)).fetchone()
+except sqlite3.Error:
+    row = None
+print((row[0] if row and row[0] else "") or "")
+SQL
+}
+
+if [ "$from_request" = 1 ]; then
+  from_host=$(request_field Host | tr -d "[:space:]")
+  [ -n "$from_host" ] && host="$from_host"
+fi
 docker=(docker); [ "$(id -u)" = 0 ] || docker=(sudo docker)
 as_root() { if [ "$(id -u)" = 0 ]; then "$@"; else sudo "$@"; fi; }
 
@@ -92,10 +116,25 @@ ENV
   umask 022
 
   # Vsebnik teče kot uid 1654 ("app"): baza mora biti zapisljiva zanj, pfx berljiv samo zanj.
+  # Javni del certifikata dobi še glavna instanca, da ga stran za uvajanje (/uvod/<žeton>) ponudi v prenos.
+  as_root mkdir -p data/pilots
+  as_root cp "$dir/certs/graph.cer" "data/pilots/$slug.cer"
+  as_root chmod 644 "data/pilots/$slug.cer"
+
   as_root chown 1654 "$dir/data"
   as_root chmod 755 "$dir/certs"
   as_root chown 1654 "$dir/certs/graph.pfx"
   as_root chmod 600 "$dir/certs/graph.pfx"
+
+  if [ "$from_request" = 1 ]; then
+    tenant=$(request_field EntraTenantId | tr -d "[:space:]")
+    client=$(request_field EntraClientId | tr -d "[:space:]")
+    owner=$(request_field ContactEmail | tr -d "[:space:]")
+    [ -n "$tenant" ] && sed -i "s|^ENTRA_TENANT_ID=.*|ENTRA_TENANT_ID=$tenant|" "$dir/.env"
+    [ -n "$client" ] && sed -i "s|^ENTRA_CLIENT_ID=.*|ENTRA_CLIENT_ID=$client|" "$dir/.env"
+    [ -n "$owner" ] && sed -i "s|^PORTAL_OWNER=.*|PORTAL_OWNER=$owner|" "$dir/.env"
+    echo "Iz prijave prepisano: $( [ -n "$tenant" ] && echo -n "ID najemnika, " )$( [ -n "$client" ] && echo -n "ID aplikacije, " )kontakt."
+  fi
 
   cat <<INFO
 
@@ -126,6 +165,14 @@ fi
 # --- 2. Preverjanje .env ---------------------------------------------------------------------
 
 [ -f "$dir/.env" ] || { echo "Manjka $dir/.env — mapo odstrani in poženi skripto znova." >&2; exit 1; }
+
+# Ob ponovnem zagonu z --from-request osvežimo ID-ja: stranka ju je vpisala na strani za uvajanje po prvem zagonu.
+if [ "$from_request" = 1 ]; then
+  tenant=$(request_field EntraTenantId | tr -d "[:space:]")
+  client=$(request_field EntraClientId | tr -d "[:space:]")
+  [ -n "$tenant" ] && sed -i "s|^ENTRA_TENANT_ID=.*|ENTRA_TENANT_ID=$tenant|" "$dir/.env"
+  [ -n "$client" ] && sed -i "s|^ENTRA_CLIENT_ID=.*|ENTRA_CLIENT_ID=$client|" "$dir/.env"
+fi
 # shellcheck disable=SC1090
 set -a && . "./$dir/.env" && set +a
 

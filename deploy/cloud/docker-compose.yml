@@ -90,6 +90,9 @@ services:
       SignetMail__Telemetry__AcceptPings: ${ACCEPT_TELEMETRY:-false}
       # Samo strežnik ponudnika: nalaganje slik za brezplačni generator podpisov na signetmail.si
       SignetMail__Generator__Enabled: ${GENERATOR_UPLOADS:-false}
+      # Prijava podjetij na pilot (obrazec na signetmail.si in stran /uvod/<žeton>); samo strežnik ponudnika.
+      SignetMail__Pilots__Enabled: ${SIGNETMAIL_PILOTS:-false}
+      SignetMail__Pilots__BaseDomain: ${PILOT_BASE_DOMAIN:-}
       SignetMail__Platform__Admins__0: ${PLATFORM_ADMIN:-}
       SignetMail__Platform__AutoApprove: ${PLATFORM_AUTOAPPROVE:-false}
       # Zasilno stikalo ob incidentu: true = strežnik odgovarja samo na /health
