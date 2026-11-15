@@ -225,7 +225,17 @@ td:first-child { font: 600 1rem var(--display); white-space: nowrap; }
 .pilot p { color: var(--graphite); }
 .pilot ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; align-content: start; border-top: 1px solid var(--rule); }
 .pilot li { padding: 11px 0; border-bottom: 1px solid var(--rule); }
-.mailline { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.mailline { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: .95rem; color: var(--graphite); }
+.pilot-form { display: grid; gap: 10px; max-width: 32rem; margin: 18px 0 14px; }
+.pilot-form label { display: grid; gap: 4px; font: 500 .9rem/1.4 var(--display); color: var(--graphite); }
+.pilot-form input[type=text], .pilot-form input[type=email], .pilot-form input:not([type]) {
+  font: 400 1rem/1.5 var(--text); padding: 9px 11px; border: 1px solid var(--rule); border-radius: 6px;
+  background: var(--sheet); color: var(--ink); }
+.pilot-form .tog { grid-template-columns: auto 1fr; align-items: start; gap: 8px; font-weight: 400; }
+.pilot-form .tog input { margin-top: 5px; }
+.pilot-form button { justify-self: start; }
+.pilot-form input:disabled { opacity: .6; }
+.pilot-msg { margin: 2px 0 0; font-size: .95rem; color: var(--graphite); overflow-wrap: anywhere; }
 .mail-addr { font: 600 1rem var(--display); overflow-wrap: anywhere; }
 
 /* Skupnost */
@@ -712,18 +722,27 @@ footer .ph img { display: block; width: 250px; height: 54px; }
         <div>
           <h2 data-i="pil.title">Iščemo prva podjetja, ki bi SignetMail preizkusila</h2>
           <p data-i="pil.lead">Povežemo vaš imenik, skupaj pripravimo prvi podpis in ga preizkusite na izbranih zaposlenih. Poročate nam, kaj manjka, mi pa to dopolnimo.</p>
-          <div class="mailline">
-            <a class="btn primary" id="mail-link" href="mailto:info@signetmail.si" data-i="pil.cta">Pošljite sporočilo</a>
-            <span class="mail-addr" id="mail-text">info@signetmail.si</span>
-            <button class="btn small" type="button" id="mail-copy" data-i="pil.copy">Kopiraj naslov</button>
-          </div>
+          <form class="pilot-form" id="pilot-form" autocomplete="on" novalidate>
+            <label><span data-i="pil.fCompany">Podjetje</span><input name="company" required maxlength="200" autocomplete="organization"></label>
+            <label><span data-i="pil.fDomain">E-poštna domena</span><input name="domain" required maxlength="255" placeholder="acme.si" inputmode="url"></label>
+            <label><span data-i="pil.fName">Ime in priimek</span><input name="contactName" required maxlength="200" autocomplete="name"></label>
+            <label><span data-i="pil.fEmail">Službeni e-naslov</span><input name="contactEmail" type="email" required maxlength="256" autocomplete="email"></label>
+            <label class="tog"><input type="checkbox" name="acceptTerms" required><span><span data-i="pil.fTerms1">Sprejemam</span> <a href="https://app.signetmail.si/legal/terms?lang=__L__" data-i="pil.fTerms2">pogoje uporabe</a> <span data-i="pil.fTerms3">in</span> <a href="https://app.signetmail.si/legal/dpa?lang=__L__" data-i="pil.fTerms4">pogodbo o obdelavi osebnih podatkov</a>.</span></label>
+            <button class="btn primary" type="submit" data-i="pil.fSend">Prijavi podjetje</button>
+            <p class="pilot-msg" id="pilot-msg" role="status"></p>
+          </form>
+          <p class="mailline">
+            <span data-i="pil.orMail">Raje po e-pošti?</span>
+            <a id="mail-link" href="mailto:info@signetmail.si">info@signetmail.si</a>
+            <span class="mail-addr" id="mail-text" hidden>info@signetmail.si</span>
+          </p>
         </div>
         <ul>
           <li data-i="pil.l1">Med beto brezplačno, vse funkcije.</li>
           <li data-i="pil.l2">Namestitev in nastavitev opravimo skupaj z vami.</li>
           <li data-i="pil.l3">Aktivni uporabnik je oseba, ki je v zadnjih 30 dneh dobila podpis.</li>
           <li data-i="pil.l4">Povratne informacije pilotnih podjetij usmerjajo razvoj.</li>
-          <li data-i="pil.l5">Strežnik zaženete pri sebi; pri namestitvi vam pomagamo.</li>
+          <li data-i="pil.l5">Preizkus teče na našem strežniku; če ga želite pri sebi, pomagamo pri namestitvi.</li>
         </ul>
       </div>
     </section>
@@ -882,7 +901,13 @@ footer .ph img { display: block; width: 250px; height: 54px; }
       "pil.eyebrow": "Pilot program", "pil.title": "We are looking for the first companies to try SignetMail",
       "pil.lead": "We connect your directory, prepare the first signature together and you try it on a few employees. You tell us what is missing and we add it.",
       "pil.cta": "Send a message", "pil.copy": "Copy address", "pil.copied": "Copied",
-      "pil.l1": "Free during the beta, every feature.", "pil.l2": "We do the installation and setup together with you.", "pil.l3": "An active user is a person who received a signature in the last 30 days.", "pil.l4": "Feedback from pilot companies steers development.", "pil.l5": "You run the server yourselves; we help with installation.",
+      "pil.fCompany": "Company", "pil.fDomain": "E-mail domain", "pil.fName": "Your name", "pil.fEmail": "Work e-mail",
+      "pil.fTerms1": "I accept the", "pil.fTerms2": "terms of service", "pil.fTerms3": "and the", "pil.fTerms4": "data processing agreement",
+      "pil.fSend": "Apply", "pil.orMail": "Prefer e-mail?", "pil.fTermsNeeded": "Please accept the terms and the data processing agreement.",
+      "pil.sending": "Sending …", "pil.sent": "Thank you. Open the page below and we will set your trial up from there:",
+      "pil.failed": "The application could not be sent. Write to us at info@signetmail.si and we will sort it out.",
+      "pil.full": "We are currently running as many trials as we can look after. Write to us and we will put you in the queue.",
+      "pil.l1": "Free during the beta, every feature.", "pil.l2": "We do the installation and setup together with you.", "pil.l3": "An active user is a person who received a signature in the last 30 days.", "pil.l4": "Feedback from pilot companies steers development.", "pil.l5": "The trial runs on our server; if you want it on yours, we help with the installation.",
       "faq.title": "Frequently asked questions",
       "hero.letter": "… I'll send the offer by Friday so you can review it before the meeting.", "hero.greet": "Kind regards,",
       "n.1": "name from Entra ID", "n.2": "job title from the directory; change it below", "n.3": "people without a phone don't get this line", "n.4": "banner for sales only, until 14 November",
@@ -922,15 +947,17 @@ footer .ph img { display: block; width: 250px; height: 54px; }
   if (saved === "en" || (!saved && /^en/i.test(navigator.language || ""))) apply("en");
 
   var copy = document.getElementById("mail-copy");
-  copy.addEventListener("click", function () {
-    var text = document.getElementById("mail-text").textContent;
-    var done = function () {
-      copy.textContent = dict[lang]["pil.copied"];
-      setTimeout(function () { copy.textContent = dict[lang]["pil.copy"]; }, 1500);
-    };
-    try {
-      navigator.clipboard.writeText(text).then(done, function () {});
-    } catch (e) {}
-  });
+  if (copy) {
+    copy.addEventListener("click", function () {
+      var text = document.getElementById("mail-text").textContent;
+      var done = function () {
+        copy.textContent = dict[lang]["pil.copied"];
+        setTimeout(function () { copy.textContent = dict[lang]["pil.copy"]; }, 1500);
+      };
+      try {
+        navigator.clipboard.writeText(text).then(done, function () {});
+      } catch (e) {}
+    });
+  }
 })();
 </script>

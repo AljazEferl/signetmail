@@ -272,7 +272,17 @@ td:first-child { font: 600 1rem var(--display); white-space: nowrap; }
 .pilot p { color: var(--graphite); }
 .pilot ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; align-content: start; border-top: 1px solid var(--rule); }
 .pilot li { padding: 11px 0; border-bottom: 1px solid var(--rule); }
-.mailline { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.mailline { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: .95rem; color: var(--graphite); }
+.pilot-form { display: grid; gap: 10px; max-width: 32rem; margin: 18px 0 14px; }
+.pilot-form label { display: grid; gap: 4px; font: 500 .9rem/1.4 var(--display); color: var(--graphite); }
+.pilot-form input[type=text], .pilot-form input[type=email], .pilot-form input:not([type]) {
+  font: 400 1rem/1.5 var(--text); padding: 9px 11px; border: 1px solid var(--rule); border-radius: 6px;
+  background: var(--sheet); color: var(--ink); }
+.pilot-form .tog { grid-template-columns: auto 1fr; align-items: start; gap: 8px; font-weight: 400; }
+.pilot-form .tog input { margin-top: 5px; }
+.pilot-form button { justify-self: start; }
+.pilot-form input:disabled { opacity: .6; }
+.pilot-msg { margin: 2px 0 0; font-size: .95rem; color: var(--graphite); overflow-wrap: anywhere; }
 .mail-addr { font: 600 1rem var(--display); overflow-wrap: anywhere; }
 
 /* Skupnost */
@@ -761,18 +771,27 @@ footer .ph img { display: block; width: 250px; height: 54px; }
         <div>
           <h2 data-i="pil.title">Iščemo prva podjetja, ki bi SignetMail preizkusila</h2>
           <p data-i="pil.lead">Povežemo vaš imenik, skupaj pripravimo prvi podpis in ga preizkusite na izbranih zaposlenih. Poročate nam, kaj manjka, mi pa to dopolnimo.</p>
-          <div class="mailline">
-            <a class="btn primary" id="mail-link" href="mailto:info@signetmail.si" data-i="pil.cta">Pošljite sporočilo</a>
-            <span class="mail-addr" id="mail-text">info@signetmail.si</span>
-            <button class="btn small" type="button" id="mail-copy" data-copied="Kopirano" data-i="pil.copy">Kopiraj naslov</button>
-          </div>
+          <form class="pilot-form" id="pilot-form" autocomplete="on" novalidate>
+            <label><span data-i="pil.fCompany">Podjetje</span><input name="company" required maxlength="200" autocomplete="organization"></label>
+            <label><span data-i="pil.fDomain">E-poštna domena</span><input name="domain" required maxlength="255" placeholder="acme.si" inputmode="url"></label>
+            <label><span data-i="pil.fName">Ime in priimek</span><input name="contactName" required maxlength="200" autocomplete="name"></label>
+            <label><span data-i="pil.fEmail">Službeni e-naslov</span><input name="contactEmail" type="email" required maxlength="256" autocomplete="email"></label>
+            <label class="tog"><input type="checkbox" name="acceptTerms" required><span><span data-i="pil.fTerms1">Sprejemam</span> <a href="https://app.signetmail.si/legal/terms?lang=sl" data-i="pil.fTerms2">pogoje uporabe</a> <span data-i="pil.fTerms3">in</span> <a href="https://app.signetmail.si/legal/dpa?lang=sl" data-i="pil.fTerms4">pogodbo o obdelavi osebnih podatkov</a>.</span></label>
+            <button class="btn primary" type="submit" data-i="pil.fSend">Prijavi podjetje</button>
+            <p class="pilot-msg" id="pilot-msg" role="status"></p>
+          </form>
+          <p class="mailline">
+            <span data-i="pil.orMail">Raje po e-pošti?</span>
+            <a id="mail-link" href="mailto:info@signetmail.si">info@signetmail.si</a>
+            <span class="mail-addr" id="mail-text" hidden>info@signetmail.si</span>
+          </p>
         </div>
         <ul>
           <li data-i="pil.l1">Med beto brezplačno, vse funkcije.</li>
           <li data-i="pil.l2">Namestitev in nastavitev opravimo skupaj z vami.</li>
           <li data-i="pil.l3">Aktivni uporabnik je oseba, ki je v zadnjih 30 dneh dobila podpis.</li>
           <li data-i="pil.l4">Povratne informacije pilotnih podjetij usmerjajo razvoj.</li>
-          <li data-i="pil.l5">Strežnik zaženete pri sebi; pri namestitvi vam pomagamo.</li>
+          <li data-i="pil.l5">Preizkus teče na našem strežniku; če ga želite pri sebi, pomagamo pri namestitvi.</li>
         </ul>
       </div>
     </section>
@@ -1035,6 +1054,47 @@ footer .ph img { display: block; width: 250px; height: 54px; }
   })();
 })();
 
+</script>
+<script>
+(function () {
+  var form = document.getElementById("pilot-form");
+  if (!form) return;
+  var T = {"sending":"Pošiljam …","sent":"Hvala. Odprite spodnjo stran in od tam naprej postavimo vaš preizkus:","failed":"Prijave ni bilo mogoče poslati. Pišite nam na info@signetmail.si in uredimo.","full":"Trenutno teče toliko pilotov, kolikor jih zmoremo spremljati. Pišite nam in vas uvrstimo na vrsto.","terms":"Potrdite pogoje in pogodbo o obdelavi osebnih podatkov."};
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var msg = document.getElementById("pilot-msg");
+    var button = form.querySelector("button[type=submit]");
+    if (!form.acceptTerms.checked) { msg.textContent = T.terms; return; }
+    msg.textContent = T.sending;
+    button.disabled = true;
+    fetch("https://app.signetmail.si/api/public/pilot-request", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        company: form.company.value.trim(),
+        domain: form.domain.value.trim(),
+        contactName: form.contactName.value.trim(),
+        contactEmail: form.contactEmail.value.trim(),
+        acceptTerms: true
+      })
+    }).then(function (r) {
+      if (r.status === 503) { msg.textContent = T.full; button.disabled = false; return null; }
+      if (!r.ok) { msg.textContent = T.failed; button.disabled = false; return null; }
+      return r.json();
+    }).then(function (data) {
+      if (!data) return;
+      msg.textContent = T.sent + " ";
+      var a = document.createElement("a");
+      a.href = data.onboardingUrl;
+      a.textContent = data.onboardingUrl;
+      msg.appendChild(a);
+      Array.prototype.forEach.call(form.querySelectorAll("input"), function (i) { i.disabled = true; });
+    }).catch(function () {
+      msg.textContent = T.failed;
+      button.disabled = false;
+    });
+  });
+})();
 </script>
 </body>
 </html>

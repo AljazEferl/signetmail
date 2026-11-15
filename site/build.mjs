@@ -253,6 +253,67 @@ const copyScript = `<script>
 
 const demoScript = `<script>\n${readFileSync(resolve(here, "demo.js"), "utf8")}\n</script>`;
 
+// Prijava na pilot: oddaja ne ustvari instance, samo zahtevo, ki jo pregledamo. Stranka takoj dobi
+// naslov strani za uvajanje, zato ga pokažemo kot povezavo in je ne skrijemo v e-pošto.
+const pilotText = {
+  sl: {
+    sending: "Pošiljam …",
+    sent: "Hvala. Odprite spodnjo stran in od tam naprej postavimo vaš preizkus:",
+    failed: "Prijave ni bilo mogoče poslati. Pišite nam na info@signetmail.si in uredimo.",
+    full: "Trenutno teče toliko pilotov, kolikor jih zmoremo spremljati. Pišite nam in vas uvrstimo na vrsto.",
+    terms: "Potrdite pogoje in pogodbo o obdelavi osebnih podatkov.",
+  },
+  en: {
+    sending: "Sending …",
+    sent: "Thank you. Open the page below and we will set your trial up from there:",
+    failed: "The application could not be sent. Write to us at info@signetmail.si and we will sort it out.",
+    full: "We are currently running as many trials as we can look after. Write to us and we will put you in the queue.",
+    terms: "Please accept the terms and the data processing agreement.",
+  },
+};
+
+const pilotScript = (lang) => `<script>
+(function () {
+  var form = document.getElementById("pilot-form");
+  if (!form) return;
+  var T = ${JSON.stringify(pilotText[lang])};
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var msg = document.getElementById("pilot-msg");
+    var button = form.querySelector("button[type=submit]");
+    if (!form.acceptTerms.checked) { msg.textContent = T.terms; return; }
+    msg.textContent = T.sending;
+    button.disabled = true;
+    fetch("${cfg.pilotRequest || "https://app.signetmail.si/api/public/pilot-request"}", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        company: form.company.value.trim(),
+        domain: form.domain.value.trim(),
+        contactName: form.contactName.value.trim(),
+        contactEmail: form.contactEmail.value.trim(),
+        acceptTerms: true
+      })
+    }).then(function (r) {
+      if (r.status === 503) { msg.textContent = T.full; button.disabled = false; return null; }
+      if (!r.ok) { msg.textContent = T.failed; button.disabled = false; return null; }
+      return r.json();
+    }).then(function (data) {
+      if (!data) return;
+      msg.textContent = T.sent + " ";
+      var a = document.createElement("a");
+      a.href = data.onboardingUrl;
+      a.textContent = data.onboardingUrl;
+      msg.appendChild(a);
+      Array.prototype.forEach.call(form.querySelectorAll("input"), function (i) { i.disabled = true; });
+    }).catch(function () {
+      msg.textContent = T.failed;
+      button.disabled = false;
+    });
+  });
+})();
+</script>`;
+
 function bodyFor(lang) {
   const m = meta[lang];
   const d = dict[lang];
@@ -274,7 +335,7 @@ function bodyFor(lang) {
     return existsSync(path) ? `/shots/${lang}/${file}?v=${createHash("sha256").update(readFileSync(path)).digest("hex").slice(0, 8)}` : whole;
   });
   body = body.replace("__PH_BADGE__", phBadge).replaceAll("__L__", lang).replace("__BMC_CLASS__", cfg.buyMeACoffee ? "" : "hidden").replaceAll("__CMP__", lang === "sl" ? "/primerjava/" : "/en/compare/").replaceAll("__GUIDES__", lang === "sl" ? "/vodici/" : "/en/guides/").replaceAll("__GEN__", lang === "sl" ? "/generator-podpisov/" : "/en/email-signature-generator/").replaceAll("__GW_TOOLS__", lang === "sl" ? "/vodici/orodja-za-podpise-google-workspace/" : "/en/guides/google-workspace-email-signature-software/").replaceAll("__GW_WIDE__", lang === "sl" ? "/vodici/enoten-podpis-gmail-vsi-uporabniki/" : "/en/guides/company-wide-gmail-signature/").replace("__BMC__", cfg.buyMeACoffee ? `https://buymeacoffee.com/${cfg.buyMeACoffee}` : "#");
-  return `${body}\n${copyScript}\n${demoScript}`;
+  return `${body}\n${copyScript}\n${demoScript}\n${pilotScript(lang)}`;
 }
 
 function page(lang) {
