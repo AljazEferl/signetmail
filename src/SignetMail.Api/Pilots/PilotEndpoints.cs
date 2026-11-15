@@ -36,7 +36,7 @@ public static class PilotEndpoints
         IOptions<SignetMailOptions> options, TimeProvider time, CancellationToken ct)
     {
         var pilots = options.Value.Pilots;
-        if (!pilots.Enabled || !options.Value.Legal.IsComplete)
+        if (!pilots.Enabled)
         {
             return Results.NotFound();
         }

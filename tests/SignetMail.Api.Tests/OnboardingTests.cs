@@ -160,8 +160,12 @@ public sealed class OnboardingTests
         using var missing = await client.GetAsync("/legal/unknown");
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
 
+        // Brez vpisanih podatkov ponudnika strani ostanejo na voljo, le da o ponudniku govorijo opisno
+        // in ne razkrijejo imena, naslova ali matične številke.
         using var bare = new ApiFactory();
-        using var hidden = await (await bare.CreateReadyClientAsync()).GetAsync("/legal/terms");
-        Assert.Equal(HttpStatusCode.NotFound, hidden.StatusCode);
+        var bareHtml = await (await bare.CreateReadyClientAsync()).GetStringAsync("/legal/terms");
+        Assert.Contains("ponudnik storitve SignetMail", bareHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("Test s.p.", bareHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("{{", bareHtml, StringComparison.Ordinal);
     }
 }

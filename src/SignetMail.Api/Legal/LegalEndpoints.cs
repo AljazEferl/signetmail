@@ -11,8 +11,9 @@ public static class LegalEndpoints
         // Javne pravne strani. Dokler podatki ponudnika niso izpolnjeni, jih ni (ne objavljamo besedil brez znanega ponudnika).
         app.MapGet("/legal/{page}", (string page, string? lang, HttpContext http, IOptions<SignetMailOptions> options) =>
         {
+            // Strani so na voljo tudi brez vpisanih podatkov ponudnika; takrat besedilo govori o ponudniku opisno.
             var legal = options.Value.Legal;
-            if (!LegalPages.IsKnown(page) || !legal.IsComplete)
+            if (!LegalPages.IsKnown(page))
             {
                 return Results.NotFound();
             }

@@ -144,6 +144,19 @@ public sealed class PilotRequestTests
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
+    /// <summary>Podatki ponudnika so neobvezni: prijava deluje tudi brez njih, zapis o privolitvi pa še vedno nastane.</summary>
+    [Fact]
+    public async Task The_form_works_without_the_providers_company_details()
+    {
+        using var factory = new ApiFactory { Settings = new() { ["SignetMail:Pilots:Enabled"] = "true", ["SignetMail:Pilots:BaseDomain"] = "signetmail.si" } };
+
+        var response = await factory.CreateClient().PostAsJsonAsync("/api/public/pilot-request", Valid());
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var scope = factory.Services.CreateScope();
+        Assert.Single(scope.ServiceProvider.GetRequiredService<SignetMailDbContext>().PilotRequests);
+    }
+
     [Fact]
     public async Task Without_the_switch_the_form_does_not_exist()
     {

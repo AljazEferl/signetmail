@@ -26,15 +26,31 @@ public static class LegalPages
         };
 
         string Enc(string? value) => WebUtility.HtmlEncode(value ?? "");
-        var operatorLine = new StringBuilder(Enc(legal.OperatorName)).Append(", ").Append(Enc(legal.Address));
-        if (!string.IsNullOrWhiteSpace(legal.RegistrationNumber))
-        {
-            operatorLine.Append(en ? ", registration no. " : ", matična št. ").Append(Enc(legal.RegistrationNumber));
-        }
 
-        if (!string.IsNullOrWhiteSpace(legal.VatId))
+        // Podatki ponudnika so neobvezni: kadar niso nastavljeni, besedila govorijo o ponudniku opisno,
+        // namesto da bi strani sploh ne bilo. Vsak podatek se izpiše le, če obstaja.
+        var operatorLine = new StringBuilder();
+        if (string.IsNullOrWhiteSpace(legal.OperatorName))
         {
-            operatorLine.Append(en ? ", tax / VAT ID " : ", davčna št. / ID za DDV ").Append(Enc(legal.VatId));
+            operatorLine.Append(en ? "the provider of the SignetMail service" : "ponudnik storitve SignetMail");
+        }
+        else
+        {
+            operatorLine.Append(Enc(legal.OperatorName));
+            if (!string.IsNullOrWhiteSpace(legal.Address))
+            {
+                operatorLine.Append(", ").Append(Enc(legal.Address));
+            }
+
+            if (!string.IsNullOrWhiteSpace(legal.RegistrationNumber))
+            {
+                operatorLine.Append(en ? ", registration no. " : ", matična št. ").Append(Enc(legal.RegistrationNumber));
+            }
+
+            if (!string.IsNullOrWhiteSpace(legal.VatId))
+            {
+                operatorLine.Append(en ? ", tax / VAT ID " : ", davčna št. / ID za DDV ").Append(Enc(legal.VatId));
+            }
         }
 
         var html = body
