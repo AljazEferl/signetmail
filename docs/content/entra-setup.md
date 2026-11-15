@@ -25,7 +25,9 @@ You need an account that can register applications and grant admin consent.
 | `brk-multihub://<host>` | The Outlook add-in (Nested App Auth). Required for the add-in to sign in silently. |
 | `brk-9199bf20-a13f-4107-85dc-02114787ef48://<host>` | The Outlook add-in, Outlook desktop broker. Without it the task pane shows `AADSTS700046`. |
 
-Click **Configure**. Do not tick any *Implicit grant* boxes. Remove any other redirect URIs (for example leftovers from testing) that you do not need.
+Click **Configure**. Do not tick any *Implicit grant* boxes.
+
+> **The new Entra experience rejects the third address.** *Authentication (Preview)* validates redirect URIs and refuses anything that does not start with `https://` or `http://localhost`, so `brk-9199bf20-…` cannot be added there. Either switch to the old experience with the link in the blue banner, or open **Manifest** and add the address to `spa.redirectUris` by hand. The manifest is not validated the same way. Remove any other redirect URIs (for example leftovers from testing) that you do not need.
 
 For the **Windows agent** with Entra sign-in (classic Outlook on PCs joined to Entra ID, or a hosted server), also add **Add a platform → Mobile and desktop applications** with the redirect URI `ms-appx-web://microsoft.aad.brokerplugin/<client-id>` (your application's client ID). The agent then signs in silently with the account the user is signed in to Windows with. Agents that use Kerberos (domain PCs and a server in the same domain) do not need it.
 

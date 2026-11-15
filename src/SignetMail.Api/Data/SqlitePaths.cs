@@ -22,4 +22,24 @@ public static class SqlitePaths
 
         return builder.ToString();
     }
+
+    /// <summary>
+    /// Mapa za ključe Data Protection poleg baze, da preživijo ponovni zagon tudi takrat,
+    /// ko storitev teče pod računom brez uporabniškega profila. Null, če poti ni mogoče določiti.
+    /// </summary>
+    public static string? KeyRingDirectory(string connectionString, string contentRoot)
+    {
+        var builder = new SqliteConnectionStringBuilder(connectionString);
+        if (string.IsNullOrWhiteSpace(builder.DataSource)
+            || builder.DataSource == ":memory:"
+            || builder.DataSource.StartsWith("file:", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        var dataSource = Path.IsPathRooted(builder.DataSource) ? builder.DataSource : Path.Combine(contentRoot, builder.DataSource);
+        var directory = Path.Combine(Path.GetDirectoryName(dataSource)!, "keys");
+        Directory.CreateDirectory(directory);
+        return directory;
+    }
 }

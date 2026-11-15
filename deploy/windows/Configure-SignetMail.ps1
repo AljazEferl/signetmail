@@ -74,12 +74,11 @@ if (-not (Test-Path -LiteralPath $graphPfx) -or -not $graphPassword) {
 
 # --- Nastavitve (zapis v JSON, ki ga aplikacija prebere ob zagonu) ---
 $config = [ordered]@{
-  Kestrel = @{ Endpoints = @{ Https = @{
-    Url = "https://*:$Port"
-    Certificate = @{ Path = $tlsTarget; Password = $TlsPfxPassword }
-  } } }
   AzureAd = @{ TenantId = $EntraTenantId; ClientId = $EntraClientId }
   SignetMail = [ordered]@{
+    # TLS nastavi aplikacija sama (SignetMail:Tls), ne Kestrel iz nastavitev: storitev teče pod
+    # navideznim računom brez profila, kjer Kestrelovo nalaganje .pfx pade z "Access denied".
+    Tls = @{ CertificatePath = $tlsTarget; CertificatePassword = $TlsPfxPassword; Port = $Port }
     AcceptEula = $true   # pogoje je uporabnik sprejel v namestitvenem programu
     PublicUrl = $(if ($Port -eq 443) { "https://$HostName" } else { "https://${HostName}:$Port" })
     Portal = @{ TenantId = $EntraTenantId; ClientId = $EntraClientId; ApiScope = "api://$EntraClientId/access_as_user"; Owners = @($PortalOwner) }
@@ -109,4 +108,9 @@ Write-Host 'SignetMail teče kot storitev.'
 Write-Host "  Portal:        https://$HostName/portal/"
 Write-Host "  Preverjanje:   https://$HostName/health"
 Write-Host "  V Entra naloži certifikat: $graphCer (App registrations → SignetMail → Certificates & secrets)"
-Write-Host "  Redirect URI (SPA): https://$HostName/portal/  in  brk-multihub://$HostName"
+Write-Host '  Redirect URI (SPA), vsi trije:'
+Write-Host "    https://$HostName/portal/"
+Write-Host "    brk-multihub://$HostName"
+Write-Host "    brk-9199bf20-a13f-4107-85dc-02114787ef48://$HostName"
+Write-Host '    (zadnjega nova različica Entre zavrne; uporabite stari vmesnik ali Manifest)'
+

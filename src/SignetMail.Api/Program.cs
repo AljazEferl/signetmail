@@ -1,4 +1,6 @@
 using System.Net;
+using System.Security.Cryptography.X509Certificates;
+using Microsoft.AspNetCore.DataProtection;
 using System.Text;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication;
@@ -35,6 +37,19 @@ if (OperatingSystem.IsWindows())
     builder.Host.UseWindowsService(o => o.ServiceName = "SignetMail");
     var machineConfig = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "SignetMail", "config.json");
     builder.Configuration.AddJsonFile(machineConfig, optional: true, reloadOnChange: false);
+
+    // TLS certifikat naložimo sami. Storitev teče pod navideznim računom "NT SERVICE\\SignetMail", ki nima
+    // uporabniškega profila; Kestrelovo nalaganje iz nastavitev zasebni ključ zapiše v uporabniško shrambo
+    // ključev in pade z "Access denied". EphemeralKeySet ključ obdrži v pomnilniku, zato račun ne potrebuje
+    // nobenih dodatnih pravic in nič ne ostane na disku. V oblaku TLS prevzame Caddy, zato se to ne zgodi.
+    var tlsPath = builder.Configuration["SignetMail:Tls:CertificatePath"];
+    if (!string.IsNullOrWhiteSpace(tlsPath))
+    {
+        var tlsPassword = builder.Configuration["SignetMail:Tls:CertificatePassword"] ?? string.Empty;
+        var tlsPort = int.TryParse(builder.Configuration["SignetMail:Tls:Port"], out var port) ? port : 443;
+        var certificate = X509CertificateLoader.LoadPkcs12FromFile(tlsPath, tlsPassword, X509KeyStorageFlags.EphemeralKeySet);
+        builder.WebHost.ConfigureKestrel(options => options.ListenAnyIP(tlsPort, listen => listen.UseHttps(certificate)));
+    }
 }
 
 // ---------- Nastavitve ----------
@@ -109,6 +124,23 @@ builder.Services.AddDbContext<SignetMailDbContext>((services, options) =>
     }
 });
 builder.Services.AddScoped<DatabaseInitializer>();
+
+// Ključi za Data Protection (z njimi je podpisano stanje pri uvajanju najemnika) gredo poleg baze.
+// Brez tega jih .NET pod storitvenim računom brez profila ne more trajno shraniti in se ob vsakem
+// ponovnem zagonu ustvarijo novi, s čimer odpre soglasje, ki je v teku, ne bi bilo več mogoče zaključiti.
+var databaseSection = builder.Configuration.GetSection($"{SignetMailOptions.SectionName}:Database");
+if ((databaseSection["Provider"] ?? "Sqlite").Equals("Sqlite", StringComparison.OrdinalIgnoreCase))
+{
+    var keyRing = SqlitePaths.KeyRingDirectory(
+        databaseSection["ConnectionString"] ?? "Data Source=data/signetmail.db",
+        builder.Environment.ContentRootPath);
+    if (keyRing is not null)
+    {
+        builder.Services.AddDataProtection()
+            .PersistKeysToFileSystem(new DirectoryInfo(keyRing))
+            .SetApplicationName("SignetMail");
+    }
+}
 
 // ---------- Predloge in podpisi ----------
 builder.Services.AddSingleton<LiquidSignatureRenderer>();
