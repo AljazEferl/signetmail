@@ -494,6 +494,11 @@ deploy/docker/krb5/
 deploy/cloud/.env
 deploy/cloud/certs/
 deploy/cloud/data/
+# Instance pilotov nastanejo na strežniku (vsaka ima svoj .env, certifikat in bazo);
+# v repozitoriju sta samo predlogi v deploy/cloud/pilots/.
+deploy/cloud/pilots/*/
+deploy/cloud/caddy-sites/*.caddy
+!deploy/cloud/caddy-sites/000-brez-pilotov.caddy
 deploy/local/.env
 deploy/local/certs/
 

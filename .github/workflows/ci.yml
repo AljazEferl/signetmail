@@ -155,6 +155,11 @@ jobs:
         shell: pwsh
         run: ./.github/scripts/test-powershell.ps1
 
+      # Skripte za namestitev in pilote so edino, kar na strežniku teče zunaj aplikacije; shellcheck
+      # je na ubuntu-latest že nameščen, zato je to preverjanje praktično zastonj.
+      - name: Bash scripts (shellcheck)
+        run: shellcheck --severity=warning deploy/cloud/*.sh
+
   docker:
     needs: changes
     if: needs.changes.outputs.code == 'true'
@@ -322,6 +327,11 @@ jobs:
           mkdir -p out/bundle
           cd deploy/cloud
           cp docker-compose.yml docker-compose.google.yml Caddyfile .env.example setup.sh harden.sh backup.sh update.sh README.md ../../out/bundle/
+          # Ločene instance za pilote: skripte, predlogi in mapa s poddomenami za Caddy.
+          cp new-pilot.sh remove-pilot.sh update-pilots.sh ../../out/bundle/
+          mkdir -p ../../out/bundle/pilots ../../out/bundle/caddy-sites
+          cp pilots/docker-compose.pilot.yml pilots/site.caddy.template pilots/README.md ../../out/bundle/pilots/
+          cp caddy-sites/000-brez-pilotov.caddy ../../out/bundle/caddy-sites/
           cd ../../out/bundle && chmod +x *.sh
           tar czf ../signetmail-deploy.tar.gz .
 

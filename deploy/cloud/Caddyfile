@@ -76,3 +76,7 @@ signetmail.si {
 www.signetmail.si {
 	redir https://signetmail.si{uri} permanent
 }
+
+# Poddomene pilotov: po ena datoteka na pilot v ./caddy-sites (napiše jih ./new-pilot.sh).
+# Vsak pilot je svoja instanca s svojo bazo; glej pilots/README.md.
+import /etc/caddy/pilots/*.caddy

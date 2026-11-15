@@ -78,6 +78,19 @@ node site/build.mjs          # v korenu repozitorija; zapiše v deploy/cloud/sit
 
 Na strežnik prenesi celotno mapo (z `scp -r deploy/cloud/site/*` v `/opt/signetmail/cloud/site/`), `Caddyfile` in `sudo docker compose up -d`. Pisave so lokalne (brez Google Fonts). Sliki `og.png` in `apple-touch-icon.png` se ponovno ustvarita z `python3 site/make-images.py`.
 
+## Piloti: ločena instanca za vsako stranko (priporočeno)
+
+Stranka, ki hoče produkt preizkusiti brez namestitve pri sebi, dobi svojo instanco na tem strežniku: svoj vsebnik, svojo bazo, svojo poddomeno in svoj certifikat. Registracijo aplikacije naredi stranka v svojem najemniku, zato poverilnica ostane pri njej in jo lahko kadar koli prekliče. Konec pilota je dejanski izbris.
+
+```
+./new-pilot.sh acme          # pripravi mapo, certifikat in .env; izpiše navodila za Entro
+./new-pilot.sh acme          # po izpolnjenem .env zažene instanco in poddomeno
+./update-pilots.sh           # posodobi vse pilote in preveri /health
+./remove-pilot.sh acme       # konec pilota: kopija, nato izbris
+```
+
+Podrobno (razporeditev map, zakaj ločeno in ne skupno, pravila glede rokov in DPA): [`pilots/README.md`](pilots/README.md).
+
 ## Večnajemniški način (SaaS) — spremenljivke v `.env`
 
-Privzeto vse ostane enonajemniško. Za več strank dodaj v `.env`: `SIGNETMAIL_MULTITENANT=true`, `AUTH_TENANT=organizations`, `PLATFORM_ADMIN=<tvoj UPN>`, podatke ponudnika `LEGAL_OPERATOR`, `LEGAL_ADDRESS`, `LEGAL_REG` ali `LEGAL_VAT`, `LEGAL_EMAIL`. Nove stranke čakajo na tvojo odobritev v portalu (Stranke). Ob incidentu: `LOCKDOWN=true` in `docker compose up -d`.
+Za pilote tega ni treba vklapljati — ločene instance so varnejša pot. Smiselno postane šele, ko je strank toliko, da je ena instanca na stranko predrago vzdrževati. Privzeto vse ostane enonajemniško. Za več strank dodaj v `.env`: `SIGNETMAIL_MULTITENANT=true`, `AUTH_TENANT=organizations`, `PLATFORM_ADMIN=<tvoj UPN>`, podatke ponudnika `LEGAL_OPERATOR`, `LEGAL_ADDRESS`, `LEGAL_REG` ali `LEGAL_VAT`, `LEGAL_EMAIL`. Nove stranke čakajo na tvojo odobritev v portalu (Stranke). Ob incidentu: `LOCKDOWN=true` in `docker compose up -d`.

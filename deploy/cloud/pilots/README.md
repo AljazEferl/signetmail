@@ -1,0 +1,62 @@
+# Piloti: ločena instanca za vsako stranko
+
+Stranka, ki hoče SignetMail preizkusiti brez namestitve pri sebi, dobi **svojo instanco** na našem
+strežniku: svoj vsebnik, svojo bazo, svojo poddomeno in svoj certifikat. Nič si ne delijo.
+
+```
+/opt/signetmail/cloud/
+├─ docker-compose.yml        Caddy + naša produkcijska instanca (app.signetmail.si)
+├─ caddy-sites/              po ena datoteka na pilot (poddomena → vsebnik)
+└─ pilots/
+   ├─ docker-compose.pilot.yml   predloga za instanco pilota
+   ├─ site.caddy.template        predloga za poddomeno
+   └─ acme/                      pilot "acme"
+      ├─ .env                    njegove nastavitve in geslo za pfx (chmod 600)
+      ├─ docker-compose.yml      kopija predloge
+      ├─ certs/graph.pfx         zasebni ključ za branje njihovega imenika
+      └─ data/                   njihova baza
+```
+
+Zakaj tako in ne ena skupna večnajemniška instanca:
+
+- **Obseg škode je ena stranka.** Napaka v filtriranju po najemniku ali vdor ne dosežeta drugih.
+- **Teče po preizkušeni poti.** Enonajemniški način poganja našo produkcijo in Windows namestitev.
+- **Izbris je dejanski.** Konec pilota je `down -v` in izbrisana mapa, ne poizvedba po skupni bazi.
+- **Poverilnica ostane pri stranki.** Registracijo aplikacije naredijo v svojem najemniku in nam dajo
+  client ID; preklic consenta v Entri je njihova odločitev in ne potrebuje nas. Nikoli nimamo ene
+  aplikacije z dostopom v imenike več podjetij.
+
+## Nov pilot
+
+```bash
+cd /opt/signetmail/cloud
+./new-pilot.sh acme                 # naredi mapo, certifikat in .env; izpiše navodila za Entro
+# stranka naredi registracijo aplikacije in naloži certs/graph.cer
+# v pilots/acme/.env vpiši ENTRA_TENANT_ID, ENTRA_CLIENT_ID, PORTAL_OWNER
+# po podpisu pogojev in DPA: ACCEPT_EULA=true
+./new-pilot.sh acme                 # zažene instanco in poddomeno
+```
+
+Prvi zagon samo pripravi; drugi zažene. Skripta je idempotentna in certifikata ne povozi.
+Za svojo domeno stranke: `./new-pilot.sh acme --host podpisi.acme.si` (CNAME na ta strežnik).
+
+Rok pilota se zapiše v `PILOT_ENDS` (privzeto 30 dni, `--days N` za drugače). Vgrajena licenca
+neodvisno od tega omeji preizkus na 30 dni in 50 aktivnih uporabnikov.
+
+## Vzdrževanje
+
+```bash
+./update-pilots.sh            # posodobi vse in preveri /health; opozori na potekle roke
+./update-pilots.sh acme       # samo enega
+./remove-pilot.sh acme        # konec pilota: kopija, nato izbris vsebnika, baze in poddomene
+```
+
+## Pravila, ki si jih postavimo
+
+1. **Največ pet hkratnih pilotov.** Omejitev ni tehnična, ampak zato, da jih zmoremo podpirati.
+2. **Brez `ACCEPT_EULA=true` se instanca ne zažene.** Pogoji in DPA so podpisani pred prvim zagonom,
+   ne po njem.
+3. **Rok je zapisan vnaprej.** Po `PILOT_ENDS` se pilot bodisi podaljša zavestno bodisi odstrani.
+4. **Kopije pilotov ne hranimo dlje, kot je treba.** Ob izbrisu na zahtevo stranke odstranimo tudi
+   `backups/pilot-*.tar.gz`.
+5. **V `.env` in `certs/` sta geslo in zasebni ključ.** Ne gresta v kopije, ne v dnevnike, ne v klepet.

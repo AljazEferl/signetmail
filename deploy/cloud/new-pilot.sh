@@ -1,0 +1,171 @@
+#!/usr/bin/env bash
+# Pripravi in zažene LOČENO instanco za en pilot: svoj vsebnik, svoja baza, svoj certifikat.
+#
+# Uporaba:
+#   ./new-pilot.sh acme                        prvi zagon: naredi mapo, certifikat in .env, izpiše navodila za Entro
+#   ./new-pilot.sh acme                        drugi zagon (ko je .env izpolnjen): zažene instanco in poddomeno
+#   ./new-pilot.sh acme --host podpisi.acme.si  svoja domena namesto acme.signetmail.si (CNAME na ta strežnik)
+#
+# Skripta je idempotentna: certifikata in .env ne povozi, ponovni zagon samo nadaljuje tam, kjer je obstal.
+# Konec pilota: ./remove-pilot.sh acme
+set -euo pipefail
+cd "$(dirname "$0")"
+
+slug=""
+host=""
+days=30
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --host) host="${2:?--host potrebuje vrednost}"; shift 2 ;;
+    --days) days="${2:?--days potrebuje vrednost}"; shift 2 ;;
+    -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+    -*) echo "Neznana možnost: $1" >&2; exit 2 ;;
+    *) [ -z "$slug" ] || { echo "Ime pilota navedite samo enkrat." >&2; exit 2; }; slug="$1"; shift ;;
+  esac
+done
+
+[ -n "$slug" ] || { echo "Uporaba: ./new-pilot.sh <ime> [--host domena] [--days 30]" >&2; exit 2; }
+# Ime konča v imenu vsebnika in v poddomeni, zato dovolimo samo male črke, številke in vezaj.
+[[ "$slug" =~ ^[a-z0-9][a-z0-9-]{1,30}$ ]] || {
+  echo "Ime '$slug' ni veljavno: male črke, številke in vezaj, 2–31 znakov." >&2; exit 2; }
+
+: "${host:=${slug}.signetmail.si}"
+dir="pilots/$slug"
+docker=(docker); [ "$(id -u)" = 0 ] || docker=(sudo docker)
+as_root() { if [ "$(id -u)" = 0 ]; then "$@"; else sudo "$@"; fi; }
+
+# --- 1. Mapa, certifikat in .env (samo prvič) ------------------------------------------------
+
+if [ ! -d "$dir" ]; then
+  echo "== Pripravljam $dir =="
+  mkdir -p "$dir/data" "$dir/certs"
+  cp pilots/docker-compose.pilot.yml "$dir/docker-compose.yml"
+
+  # Certifikat za branje imenika prek Microsoft Graph. Zasebni ključ ostane na tem strežniku,
+  # javni del (graph.cer) naloži STRANKA v svojo registracijo aplikacije.
+  password=$(openssl rand -hex 24)
+  tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' EXIT
+  openssl req -x509 -newkey rsa:2048 -nodes -days 730 -subj "/CN=SignetMail $slug" \
+    -keyout "$tmp/key.pem" -out "$tmp/cert.pem" 2>/dev/null
+  openssl pkcs12 -export -out "$dir/certs/graph.pfx" -inkey "$tmp/key.pem" -in "$tmp/cert.pem" -passout "pass:$password"
+  openssl x509 -in "$tmp/cert.pem" -outform der -out "$dir/certs/graph.cer"
+  thumbprint=$(openssl x509 -in "$tmp/cert.pem" -noout -fingerprint -sha1 | cut -d= -f2 | tr -d :)
+
+  # Podeduj pravne podatke ponudnika iz glavnega .env, da jih ni treba prepisovati za vsak pilot.
+  legal=""
+  if [ -f .env ]; then
+    legal=$(grep -E '^(LEGAL_[A-Z]+)=' .env || true)
+  fi
+
+  umask 077
+  cat > "$dir/.env" <<ENV
+# Pilot: $slug · poddomena: $host · nastavljeno: $(date +%F)
+# Pilot se po dogovoru konča: $(date -d "+$days days" +%F 2>/dev/null || date -v "+${days}d" +%F)
+PILOT_SLUG=$slug
+PILOT_HOST=$host
+PILOT_ENDS=$(date -d "+$days days" +%F 2>/dev/null || date -v "+${days}d" +%F)
+SIGNETMAIL_VERSION=latest
+
+# Izpolni iz registracije aplikacije, ki jo naredi STRANKA v svojem najemniku (navodila spodaj v izpisu).
+ENTRA_TENANT_ID=
+ENTRA_CLIENT_ID=
+# Prvi lastnik portala (UPN osebe pri stranki, ki bo upravljala podpise)
+PORTAL_OWNER=
+
+# Geslo za certs/graph.pfx (ustvarjeno samodejno, ne spreminjaj)
+GRAPH_CERT_PASSWORD=$password
+
+# Licenčni pogoji in pogodba o obdelavi osebnih podatkov (DPA).
+# Nastavi na true šele, ko jih je stranka res sprejela — brez tega se instanca ne zažene.
+ACCEPT_EULA=false
+
+# Omejitve vira za ta vsebnik (da en pilot ne poje strežnika)
+PILOT_MEMORY=768m
+PILOT_CPUS=1.0
+
+# Zasilno stikalo ob incidentu: true = instanca odgovarja samo na /health
+LOCKDOWN=false
+
+$legal
+ENV
+  umask 022
+
+  # Vsebnik teče kot uid 1654 ("app"): baza mora biti zapisljiva zanj, pfx berljiv samo zanj.
+  as_root chown 1654 "$dir/data"
+  as_root chmod 755 "$dir/certs"
+  as_root chown 1654 "$dir/certs/graph.pfx"
+  as_root chmod 600 "$dir/certs/graph.pfx"
+
+  cat <<INFO
+
+Mapa $dir je pripravljena. Certifikat za Graph je ustvarjen; odtis (SHA-1):
+  $thumbprint
+
+Stranka v SVOJEM najemniku naredi registracijo aplikacije (Entra ID → App registrations → New):
+  1. Certificates & secrets → Certificates → Upload: $dir/certs/graph.cer
+  2. Authentication → Add a platform → Single-page application, tri preusmeritve:
+       https://$host/portal/
+       brk-multihub://$host
+       brk-9199bf20-a13f-4107-85dc-02114787ef48://$host
+  3. Expose an API → Application ID URI: api://<client-id>, doda scope access_as_user
+  4. Manifest → "requestedAccessTokenVersion": 2
+  5. API permissions → Microsoft Graph → Application permissions:
+       User.Read.All, Group.Read.All, GroupMember.Read.All → Grant admin consent
+     (vse so samo za branje; consent lahko kadar koli prekličejo v Entri)
+
+Nato v $dir/.env vpiši ENTRA_TENANT_ID, ENTRA_CLIENT_ID in PORTAL_OWNER,
+po podpisu pogojev in DPA nastavi ACCEPT_EULA=true in znova poženi:
+  ./new-pilot.sh $slug
+
+Ne pozabi na zapis v DNS: $host → ta strežnik (A oziroma CNAME).
+INFO
+  exit 0
+fi
+
+# --- 2. Preverjanje .env ---------------------------------------------------------------------
+
+[ -f "$dir/.env" ] || { echo "Manjka $dir/.env — mapo odstrani in poženi skripto znova." >&2; exit 1; }
+# shellcheck disable=SC1090
+set -a && . "./$dir/.env" && set +a
+
+missing=""
+for v in ENTRA_TENANT_ID ENTRA_CLIENT_ID PORTAL_OWNER; do
+  [ -n "${!v:-}" ] || missing="$missing $v"
+done
+[ -z "$missing" ] || { echo "V $dir/.env manjka:$missing" >&2; exit 1; }
+
+if [ "${ACCEPT_EULA:-false}" != "true" ]; then
+  echo "ACCEPT_EULA v $dir/.env ni true. Instanco zaženi šele, ko je stranka sprejela licenčne pogoje in DPA." >&2
+  exit 1
+fi
+
+if ! "${docker[@]}" network inspect signetmail-edge >/dev/null 2>&1; then
+  echo "Omrežje signetmail-edge ne obstaja. V tej mapi najprej poženi: ${docker[*]} compose up -d" >&2
+  exit 1
+fi
+
+# --- 3. Poddomena v Caddyju in zagon vsebnika ------------------------------------------------
+
+echo "== Poddomena $host =="
+mkdir -p caddy-sites
+sed -e "s/__SLUG__/$slug/g" -e "s/__HOST__/$host/g" pilots/site.caddy.template > "caddy-sites/$slug.caddy"
+
+echo "== Zagon instance =="
+(cd "$dir" && "${docker[@]}" compose pull -q && "${docker[@]}" compose up -d)
+
+# Caddy prebere mapo s poddomenami ob vsakem reloadu; datoteka je priklopljena kot mapa, zato zadostuje reload.
+"${docker[@]}" compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile >/dev/null
+
+echo "== Preverjanje /health =="
+for _ in $(seq 1 30); do
+  if curl -fsS --max-time 5 "https://$host/health" >/dev/null 2>&1; then
+    echo "Pilot $slug teče na https://$host/portal/ (preizkus do ${PILOT_ENDS:-?}, vgrajeni trial: 30 dni, do 50 uporabnikov)."
+    exit 0
+  fi
+  sleep 3
+done
+
+echo "Instanca se ni odzvala na https://$host/health." >&2
+echo "Preveri: zapis v DNS za $host, dnevnik z (cd $dir && ${docker[*]} compose logs --tail 50)." >&2
+exit 1

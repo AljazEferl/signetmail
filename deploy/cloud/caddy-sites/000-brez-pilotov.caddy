@@ -1,0 +1,4 @@
+# Ta mapa drži po eno datoteko za vsak pilot; napiše jih ../new-pilot.sh, odstrani ../remove-pilot.sh.
+# Datoteka s samimi komentarji je tu zato, da mapa obstaja tudi v paketu izdaje in da jo Docker
+# priklopi kot mapo (ne ustvari prazne, ki je ne bi bilo v tarballu). Prazen glob v
+# import /etc/caddy/pilots/*.caddy Caddyju ne povzroča napake (preverjeno s caddy validate).

@@ -1,0 +1,33 @@
+# Poddomena pilota __SLUG__ → vsebnik signetmail-__SLUG__.
+# Datoteko napiše ../new-pilot.sh; ročno je ni treba urejati. Glavni Caddyfile jo pobere z
+# import /etc/caddy/pilots/*.caddy, zato po spremembi zadostuje: docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
+__HOST__ {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		-Server
+		-X-Powered-By
+	}
+
+	request_body {
+		max_size 2MB
+	}
+
+	# Portal pilota je dostopen stranki, zato tu ni omejitve po IP (drugače kot na našem portalu).
+	# Instanca pilota nima razvojnih poti in ne sodi v iskalnike.
+	@dev path /dev /dev/*
+	respond @dev "Not found" 404
+
+	header X-Robots-Tag "noindex, nofollow"
+
+	reverse_proxy signetmail-__SLUG__:8080 {
+		lb_try_duration 30s
+		lb_try_interval 500ms
+		transport http {
+			dial_timeout 5s
+			response_header_timeout 30s
+		}
+	}
+}
