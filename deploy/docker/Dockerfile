@@ -64,6 +64,10 @@ COPY deploy/cloud/site /opt/signetmail/landing
 COPY deploy/cloud/update.sh /opt/signetmail/deploy/update.sh
 COPY deploy/cloud/backup.sh /opt/signetmail/deploy/backup.sh
 COPY deploy/cloud/gtest/setup.sh /opt/signetmail/deploy/gtest-setup.sh
+# Skripte in predlogi za ločene instance pilotov; update.sh jih na strežniku ponudnika osveži iz slike.
+COPY deploy/cloud/new-pilot.sh deploy/cloud/remove-pilot.sh deploy/cloud/update-pilots.sh /opt/signetmail/deploy/
+COPY deploy/cloud/pilots /opt/signetmail/deploy/pilots
+COPY deploy/cloud/caddy-sites /opt/signetmail/deploy/caddy-sites
 
 # SQLite baza portala (privzeto data/signetmail.db): mapa mora biti zapisljiva za uporabnika "app".
 # V produkciji jo priklopi kot volume ali uporabi PostgreSQL (SignetMail__Database__Provider=Postgres).

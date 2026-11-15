@@ -60,6 +60,18 @@ if [ "$ok" = 1 ]; then
       chmod +x backup.sh.new && mv backup.sh.new backup.sh
       [ -n "${SUDO_USER:-}" ] && chown "$SUDO_USER": backup.sh update.sh 2>/dev/null || true
     fi
+    # Skripte za pilote: osvežimo samo te datoteke, mape posameznih pilotov (pilots/<ime>/) se ne dotaknemo.
+    for s in new-pilot.sh remove-pilot.sh update-pilots.sh; do
+      if "${docker[@]}" cp "$cid:/opt/signetmail/deploy/$s" "$s.new" 2>/dev/null; then
+        chmod +x "$s.new" && mv "$s.new" "$s"
+        [ -n "${SUDO_USER:-}" ] && chown "$SUDO_USER": "$s" 2>/dev/null || true
+      fi
+    done
+    mkdir -p pilots caddy-sites
+    for f in docker-compose.pilot.yml site.caddy.template README.md; do
+      "${docker[@]}" cp "$cid:/opt/signetmail/deploy/pilots/$f" "pilots/$f" 2>/dev/null || true
+    done
+    "${docker[@]}" cp "$cid:/opt/signetmail/deploy/caddy-sites/000-brez-pilotov.caddy" caddy-sites/ 2>/dev/null || true
     "${docker[@]}" rm "$cid" >/dev/null
     echo "Stran posodobljena."
   fi
