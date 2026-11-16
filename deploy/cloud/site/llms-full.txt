@@ -5,7 +5,7 @@
 # 7 email signature tools for Microsoft 365
 
 URL: https://signetmail.si/en/guides/best-email-signature-software-microsoft-365/
-Updated: 2026-11-06
+Updated: 2026-11-16
 
 What each tool offers, how it adds the signature, whether it also covers Google Workspace, and roughly what it costs.
 
@@ -20,6 +20,30 @@ Before comparing prices, answer four questions:
 - How should the signature reach the message? A tool can add it on the server as mail leaves the company (works from every device, but the sender doesn't see it while writing), or with an Outlook add-in while composing (visible, but limited to supported clients).
 - Where does the data live? Most tools are a vendor cloud service. If you have strict data rules, check where it runs and whether it can run on your side.
 - How many users? Pricing is per user, often with a minimum number of licenses.
+
+## Three ways a signature reaches the message
+
+This is the hardest decision to reverse later, and the one most often skipped while comparing price lists. Tools use three methods:
+
+| Server-side | Outlook add-in | Agent on the PC | 
+
+Where it is applied | As the message leaves the organization | While composing | Written into Outlook's settings | 
+
+Sender sees it | No | Yes | Yes | 
+
+In Sent Items | No | Yes | Yes | 
+
+Phones | Yes | Yes, in the Outlook app | No | 
+
+New Outlook | Yes | Yes | No | 
+
+Mail flow change | Often yes | No | No | 
+
+On replies | At the bottom, below the quoted thread | At the top of the reply | At the top of the reply | 
+
+With the server-side method, find out whether mail travels through the vendor's cloud or stays with Microsoft. The first means an outside service sees the content of every outgoing message, which for many security teams is the start of a longer conversation. The second means a rule in Exchange Online; how it works and where it breaks is covered in Company-wide signatures with an Exchange Online transport rule.
+
+An agent on the PC is the oldest approach and the only one that no longer works in new Outlook for Windows. If a tool leans mainly on it, check what it offers for new Outlook — see Signatures in new Outlook.
 
 ## Comparison at a glance
 
@@ -67,6 +91,26 @@ A managed service that always adds the signature on the server. It supports Micr
 
 A product from Slovenia that you install on your own server (Docker or a Windows installer) or use in the EU cloud. It takes data from Entra ID or Google Workspace and adds the signature with an Outlook add-in (phones included), an agent for classic Outlook on Windows, and the Gmail API. Mail flow stays unchanged. It is free for up to 50 active users. It is a younger product without certifications such as ISO 27001 or SOC 2.
 
+## What to test during the trial
+
+Fourteen days is plenty if you know what to look at. Most post-purchase disappointment comes from these eight things:
+- A reply to a reply to a reply. Send a message, have someone bounce it back, reply again. See whether signatures stack and where they land.
+- A phone. Send from the Outlook app. This is where most tools quietly fail.
+- New Outlook. Flip the toggle in the top right and repeat the test.
+- A recipient with images off. View the message in a client that does not load external images. Is the signature still readable?
+- A user with incomplete data. Someone with no mobile number or job title — does the signature leave an empty line or a stray comma?
+- A shared mailbox. Send from something like info@. Many tools do not know whose signature to insert there.
+- Automatic replies and system messages. Does the tool sign those too? Usually you don't want that.
+- Time from a directory change to a signature change. Change a job title in Entra ID and measure. For some it is minutes, for others hours.
+
+## Switching from one tool to another
+
+Less carries over than people expect. Templates are generally stored in each vendor's own format, so there is nothing to export and import — the HTML you get out is the finished result, not a template with fields. Plan to rebuild the template; for one or two, that is an hour of work.
+
+The data carries over, because it lives in the directory and not in the tool. That is also the only real preparation worth doing: before you switch anything, make sure job titles and phone numbers in Entra ID or Google Workspace are correct. Signature quality depends entirely on that.
+
+One thing to watch when turning the old tool off: if it added signatures through its own cloud, remove the connector and the Exchange Online rule as well, or you end up with two signatures or, worse, mail still routed through a service you no longer pay for. For an Outlook add-in, having the admin unassign it is enough.
+
 ## Which tool fits you?
 - Microsoft 365 only, mid-size or large company: CodeTwo or Exclaimer.
 - Microsoft 365 and Google Workspace: Exclaimer, Rocketseed or SignetMail.
@@ -92,6 +136,22 @@ Partly. An admin can set up an Exchange Online rule that appends text to every o
 ### Which is better: a server-side signature or one in Outlook?
 
 A server-side signature works from every device, but the sender doesn't see it and mail flow has to change. An Outlook add-in signature is visible while writing and leaves mail flow alone, but works only in supported clients: Outlook for Windows, Mac, the web, iOS and Android.
+
+### Are there signature tools that don't send your mail through their cloud?
+
+Yes. An Outlook add-in and an agent apply the signature before the message leaves your environment, so mail flow is unchanged and no outside service sees the content. Letsignit, WiseStamp and SignetMail work this way; Exclaimer, CodeTwo and Signature 365 offer an add-in alongside their cloud path. Rocketseed is server-side by design. If this is a requirement for you, settle it before anything else, because the delivery method cannot be swapped later without rolling the tool out again.
+
+### What should I look for in a tool that manages several Microsoft 365 tenants?
+
+Three things: whether all tenants can be run from one console or each needs its own subscription; whether templates are shared and can be inherited between tenants; and how consent works — every tenant has to grant its own in Entra, which in a group of companies means a separate conversation with each admin. With several tenants, pricing is often per tenant rather than per total user count.
+
+### Why did our PowerShell signature script stop working in new Outlook?
+
+Because classic Outlook reads signatures from files in the user profile, while new Outlook reads them from the mailbox in the cloud. A logon script or group policy writes a file that new Outlook never looks at. The same applies to COM add-ins. Only web add-ins and server-side signatures still work.
+
+### What does a tool cost for a company with 25 employees?
+
+At roughly $1 to $2 per user per month, that is about $300 to $600 a year, though some vendors have a license minimum that may be higher than your headcount. At that size the annual difference between vendors is less than one working day spent fixing signatures by hand, so choose on the delivery method rather than the price.
 
 ### Is there a free signature tool for Microsoft 365?
 
