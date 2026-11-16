@@ -334,7 +334,7 @@ function bodyFor(lang) {
     const path = resolve(here, "static", "shots", lang, file);
     return existsSync(path) ? `/shots/${lang}/${file}?v=${createHash("sha256").update(readFileSync(path)).digest("hex").slice(0, 8)}` : whole;
   });
-  body = body.replace("__PH_BADGE__", phBadge).replaceAll("__L__", lang).replace("__BMC_CLASS__", cfg.buyMeACoffee ? "" : "hidden").replaceAll("__CMP__", lang === "sl" ? "/primerjava/" : "/en/compare/").replaceAll("__GUIDES__", lang === "sl" ? "/vodici/" : "/en/guides/").replaceAll("__GEN__", lang === "sl" ? "/generator-podpisov/" : "/en/email-signature-generator/").replaceAll("__GW_TOOLS__", lang === "sl" ? "/vodici/orodja-za-podpise-google-workspace/" : "/en/guides/google-workspace-email-signature-software/").replaceAll("__GW_WIDE__", lang === "sl" ? "/vodici/enoten-podpis-gmail-vsi-uporabniki/" : "/en/guides/company-wide-gmail-signature/").replace("__BMC__", cfg.buyMeACoffee ? `https://buymeacoffee.com/${cfg.buyMeACoffee}` : "#");
+  body = body.replace("__PH_BADGE__", phBadge).replaceAll("__L__", lang).replace("__BMC_CLASS__", cfg.buyMeACoffee ? "" : "hidden").replaceAll("__CMP__", lang === "sl" ? "/primerjava/" : "/en/compare/").replaceAll("__GUIDES__", lang === "sl" ? "/vodici/" : "/en/guides/").replaceAll("__GEN__", lang === "sl" ? "/generator-podpisov/" : "/en/email-signature-generator/").replaceAll("__GW_TOOLS__", lang === "sl" ? "/vodici/orodja-za-podpise-google-workspace/" : "/en/guides/google-workspace-email-signature-software/").replaceAll("__GW_WIDE__", lang === "sl" ? "/vodici/podpisi-google-workspace/" : "/en/guides/google-workspace-email-signatures/").replace("__BMC__", cfg.buyMeACoffee ? `https://buymeacoffee.com/${cfg.buyMeACoffee}` : "#");
   return `${body}\n${copyScript}\n${demoScript}\n${pilotScript(lang)}`;
 }
 
@@ -617,6 +617,28 @@ for (const lang of ["sl", "en"]) {
     eyebrow: ui.indexEyebrow, h1: ui.indexTitle, lead: ui.indexLead, meta: "",
     body: `<div class="guides">\n${cards}\n</div>`, slPath: guideUi.sl.guides, enPath: guideUi.en.guides,
   }));
+}
+
+// ---------- preusmeritve z združenih strani ----------
+// Caddy servira statične datoteke in ne pozna pravil za preusmeritve, zato stara pot ostane kot stran,
+// ki takoj odpelje na novo. Canonical in noindex povesta iskalniku, katera je prava.
+const REDIRECTS = {
+  "/vodici/enoten-podpis-gmail-vsi-uporabniki/": "/vodici/podpisi-google-workspace/",
+  "/en/guides/company-wide-gmail-signature/": "/en/guides/google-workspace-email-signatures/",
+};
+for (const [from, to] of Object.entries(REDIRECTS)) {
+  writePage(from, `<!doctype html>
+<html lang="${from.startsWith("/en/") ? "en" : "sl"}">
+<head>
+<meta charset="utf-8">
+<title>${esc(ORIGIN + to)}</title>
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="${ORIGIN}${to}">
+<meta http-equiv="refresh" content="0; url=${to}">
+</head>
+<body><p><a href="${to}">${esc(ORIGIN + to)}</a></p></body>
+</html>
+`);
 }
 
 const staticDir = resolve(here, "static");

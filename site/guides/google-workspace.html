@@ -1,6 +1,6 @@
 <script type="application/json" id="meta">
 {
-  "updated": "2026-10-30",
+  "updated": "2026-11-16",
   "sl": {
     "path": "/vodici/podpisi-google-workspace/",
     "title": "Upravljanje e-poštnih podpisov v Google Workspace (Gmail): enoten podpis za vse",
@@ -39,7 +39,7 @@
 <h3>2. Noga za vsa odhodna sporočila</h3>
 <p>V skrbniški konzoli (<i>Aplikacije → Google Workspace → Gmail → Skladnost → Dodaj nogo</i>) lahko skrbnik doda besedilo, ki se pripne na dno odhodnih sporočil. To je primerno za pravno obvestilo, ni pa podpis: besedilo je za vse enako, ne more vsebovati imena ali telefona posameznika in se doda pod citirano besedilo v odgovorih.</p>
 <h3>3. Gmail API</h3>
-<p>Nogo v Admin konzoli in njene omejitve opisuje vodič <a href="/vodici/noga-sporocila-google-workspace/">Noga sporočila v Google Workspace</a>, vse tri načine za enoten podpis pa primerja <a href="/vodici/enoten-podpis-gmail-vsi-uporabniki/">Enoten podpis v Gmailu za vse zaposlene</a>.</p>
+<p>Nogo v Admin konzoli in njene omejitve opisuje vodič <a href="/vodici/noga-sporocila-google-workspace/">Noga sporočila v Google Workspace</a>.</p>
 <p>Google omogoča, da aplikacija s pooblastilom skrbnika (storitveni račun z <i>domain-wide delegation</i>) zapiše podpis v nastavitve vsakega uporabnika. To je edini način za pravi, osebni podpis za vse, in tako delujejo vsa orodja za upravljanje podpisov v Google Workspace.</p>
 
 <div class="tablewrap"><table>
@@ -49,6 +49,17 @@
 <tr><td>Noga v skrbniški konzoli</td><td>ne</td><td>da</td><td>da</td></tr>
 <tr><td>Orodje prek Gmail API</td><td>da, iz imenika</td><td>da</td><td>da</td></tr>
 </tbody></table></div>
+
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>Vsak sam</th><th>Noga v Admin konzoli</th><th>Gmail API</th></tr></thead>
+<tbody>
+<tr><td>Osebni podatki (ime, naziv, telefon)</td><td>ročno</td><td>ne</td><td>da, iz imenika</td></tr>
+<tr><td>Enoten videz</td><td>ne</td><td>da</td><td>da</td></tr>
+<tr><td>Pošiljatelj podpis vidi</td><td>da</td><td>ne</td><td>da</td></tr>
+<tr><td>V odgovorih nad citatom</td><td>po izbiri</td><td>ne</td><td>po izbiri</td></tr>
+<tr><td>Delo za zaposlene</td><td>veliko</td><td>nič</td><td>nič</td></tr>
+</tbody></table></div>
+<p>Noga v Admin konzoli je primerna za pravno obvestilo, ne za podpis; razliko pojasnjuje vodič <a href="/vodici/noga-sporocila-google-workspace/">Noga sporočila v Google Workspace</a>. Postopek s servisnim računom po korakih je v vodiču <a href="/vodici/gmail-podpisi-servisni-racun/">Gmail podpisi prek Gmail API</a>.</p>
 
 <h2>Kako to deluje s SignetMailom</h2>
 <p>Povezavo z Google Workspace smo preizkusili na resničnem okolju: prijava v portal z Googlom, branje imenika, pošiljanje podpisov v Gmail in posodobitev ob spremembi podatkov. Nastavitev servisnega računa po korakih je v vodiču <a href="/vodici/gmail-podpisi-servisni-racun/">Gmail podpisi prek Gmail API</a>, primerjava z drugimi orodji pa v vodiču <a href="/vodici/orodja-za-podpise-google-workspace/">Orodja za e-poštne podpise v Google Workspace</a>.</p>
@@ -69,11 +80,30 @@
 <li><b>Aliasi:</b> razmislite, ali potrebujete podpis tudi za dodatne naslove (<i>Pošlji kot</i>). SignetMail nastavi primarni naslov.</li>
 </ul>
 
+<h2>Pogoste napake pri Gmail podpisih</h2>
+<ul>
+<li><b>Slike kot priloge ali base64.</b> Logotip naj bo na javnem naslovu HTTPS, z določeno širino. Gmail vgrajenih slik v nastavitvah podpisa ne obdrži zanesljivo.</li>
+<li><b>Bloki <code>&lt;style&gt;</code>.</b> Gmail jih odstrani, zato morajo biti slogi zapisani v vrstici (inline).</li>
+<li><b>Predolg podpis.</b> Gmail sprejme največ 10.000 znakov HTML; z vgrajeno sliko je ta meja hitro dosežena.</li>
+<li><b>Pozabljeni vzdevki.</b> Če zaposleni pošiljajo tudi z dodatnih naslovov (<i>Pošlji pošto kot</i>), se odločite, ali potrebujejo podpis tudi tam — Gmail ga hrani ločeno za vsak naslov.</li>
+<li><b>Prazna polja v imeniku.</b> Zaposleni brez naziva ali telefona dobi podpis s prazno vrstico ali vejico brez besede. Imenik uredite, preden objavite.</li>
+</ul>
+
 <h2>Pogosta vprašanja</h2>
 <h3>Ali lahko zaposleni podpis še vedno spremeni?</h3>
 <p>Lahko, a ob naslednji spremembi predloge ali ob ročni ponovni objavi ga SignetMail znova nastavi. Tako ostane enoten brez blokiranja nastavitev.</p>
+<h3>Ali podpis deluje tudi na telefonu?</h3>
+<p>Večinoma da. Od aprila 2025 aplikacija Gmail za iOS in Android uporabi spletni podpis s slikami in oblikovanjem, če uporabnik v aplikaciji nima nastavljenega svojega podpisa za telefon. Če ga ima, ima ta prednost. Kot varovalka lahko hkrati teče noga v Admin konzoli.</p>
 <h3>Kaj pa podjetja, ki imajo Microsoft 365 in Google Workspace?</h3>
 <p>Portal in predloge so enaki. Ena namestitev uporablja en imenik, zato za oba sistema potrebujete dve namestitvi.</p>
+<h3>Ali lahko skrbnik nadzoruje podpise zaposlenih?</h3>
+<p>Delno. Skrbnik lahko vsem v organizacijski enoti doda enako nogo in lahko prek Gmail API zapiše podpis v nastavitve vsakega uporabnika, ne more pa uporabniku preprečiti, da ga pozneje spremeni — Google nastavitve podpisa ne zaklene. V praksi to ni težava: orodje podpis ob naslednji objavi ali spremembi predloge zapiše znova, zato se stanje samo popravi.</p>
+<h3>Ali je mogoče podpise dodeliti po skupinah?</h3>
+<p>Z nogo v Admin konzoli po organizacijskih enotah, ne po skupinah. Prek Gmail API pa po čemer koli, kar je v imeniku: po skupini, oddelku, lokaciji ali posamezniku. Ta razlika je pogosto razlog, da podjetje preide z noge na orodje — organizacijske enote so namenjene politikam in jih nihče ne želi preurejati zaradi podpisov.</p>
+<h3>Kaj če imamo več domen ali več podjetij v istem najemniku?</h3>
+<p>Gmail API tu ni ovira, ker podpis zapiše po uporabniku. Vprašanje je, kako ločite, kdo spada v katero podjetje — najpogosteje po domeni e-naslova ali po polju v imeniku. Preden izberete orodje, preverite, ali zna pravila pisati po teh poljih in ali zna imeti več logotipov.</p>
+<h3>Kje so meje podpisov v Google Workspace?</h3>
+<p>Tri so pomembne: Google nima predlog s polji iz imenika, zato brez orodja ali skripte osebnih podatkov ne morete vstaviti vsem; noga v Admin konzoli je enaka za vse v enoti in se pri odgovorih doda na dno; podpis v Gmailu je omejen na 10.000 znakov HTML in brez blokov <code>&lt;style&gt;</code>. Vse tri so razlog, zakaj podjetja nad približno dvajsetimi zaposlenimi sežejo po orodju.</p>
 <h3>Ali lahko podpis za vse uporabnike nastavim v skrbniški konzoli Google?</h3>
 <p>Osebnega ne. Skrbniška konzola zna vsem sporočilom dodati le enako nogo (<i>Aplikacije → Google Workspace → Gmail → Skladnost → Dodaj nogo</i>). Enoten podpis z imenom, nazivom in telefonom vsakega posameznika zahteva orodje za upravljanje podpisov, ki uporablja Gmail API.</p>
 <h3>Ali to deluje tudi za G Suite?</h3>
@@ -101,7 +131,7 @@
 <h3>2. A footer for all outgoing mail</h3>
 <p>In the Admin console (<i>Apps → Google Workspace → Gmail → Compliance → Append footer</i>) an administrator can add text appended to outgoing messages. That suits a legal notice, but it is not a signature: the text is the same for everyone, cannot contain a person's name or phone, and is added below the quoted text in replies.</p>
 <h3>3. The Gmail API</h3>
-<p>The admin footer and its limits are covered in <a href="/en/guides/google-workspace-email-footer/">Google Workspace email footer vs. signature</a>; the three ways to set one signature for everyone are compared in <a href="/en/guides/company-wide-gmail-signature/">Company-wide Gmail signature for all users</a>.</p>
+<p>The admin footer and its limits are covered in <a href="/en/guides/google-workspace-email-footer/">Google Workspace email footer vs. signature</a>.</p>
 <p>Google lets an application with administrator authorization (a service account with <i>domain-wide delegation</i>) write the signature into every user's settings. It is the only way to give everyone a real, personal signature, and it is how every signature management tool for Google Workspace works.</p>
 
 <div class="tablewrap"><table>
@@ -111,6 +141,17 @@
 <tr><td>Footer in the Admin console</td><td>no</td><td>yes</td><td>yes</td></tr>
 <tr><td>Tool using the Gmail API</td><td>yes, from the directory</td><td>yes</td><td>yes</td></tr>
 </tbody></table></div>
+
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>By hand</th><th>Admin console footer</th><th>Gmail API</th></tr></thead>
+<tbody>
+<tr><td>Personal details (name, title, phone)</td><td>by hand</td><td>no</td><td>yes, from the directory</td></tr>
+<tr><td>Consistent look</td><td>no</td><td>yes</td><td>yes</td></tr>
+<tr><td>Sender sees the signature</td><td>yes</td><td>no</td><td>yes</td></tr>
+<tr><td>Above the quote in replies</td><td>optional</td><td>no</td><td>optional</td></tr>
+<tr><td>Work for employees</td><td>a lot</td><td>none</td><td>none</td></tr>
+</tbody></table></div>
+<p>The Admin console footer suits a legal notice, not a signature; the difference is explained in <a href="/en/guides/google-workspace-email-footer/">Google Workspace email footer vs. signature</a>. The service-account setup is covered step by step in <a href="/en/guides/gmail-signature-api-domain-wide-delegation/">Gmail signatures through the Gmail API</a>.</p>
 
 <h2>How it works with SignetMail</h2>
 <p>We tested the Google Workspace integration on a real tenant: Google sign-in to the portal, reading the directory, pushing signatures to Gmail and updating them when details change. The service account setup is described step by step in <a href="/en/guides/gmail-signature-api-domain-wide-delegation/">Gmail signatures through the Gmail API</a>, and other tools are compared in <a href="/en/guides/google-workspace-email-signature-software/">Email signature software for Google Workspace</a>.</p>
@@ -131,11 +172,30 @@
 <li><b>Aliases:</b> decide whether you also need signatures for extra addresses (<i>Send mail as</i>). SignetMail sets the primary address.</li>
 </ul>
 
+<h2>Common mistakes with Gmail signatures</h2>
+<ul>
+<li><b>Images as attachments or base64.</b> Host the logo at a public HTTPS address with a set width. Gmail does not reliably keep embedded images in signature settings.</li>
+<li><b><code>&lt;style&gt;</code> blocks.</b> Gmail strips them, so styles have to be inline.</li>
+<li><b>Too long.</b> Gmail accepts at most 10,000 characters of HTML, and an embedded image reaches that limit quickly.</li>
+<li><b>Forgotten aliases.</b> If people also send from extra addresses (<i>Send mail as</i>), decide whether those need a signature too — Gmail stores one per address.</li>
+<li><b>Empty directory fields.</b> Someone with no job title or phone gets a signature with a blank line or a stray comma. Clean the directory before you publish.</li>
+</ul>
+
 <h2>Frequently asked questions</h2>
 <h3>Can employees still change their signature?</h3>
 <p>They can, but SignetMail sets it again on the next template change or when you re-publish. It stays consistent without locking settings.</p>
+<h3>Does the signature work on phones?</h3>
+<p>Mostly, yes. Since April 2025 the Gmail app for iOS and Android uses the web signature, with images and formatting, when the user has not set their own mobile signature in the app. If they have, that one wins. As a safety net the Admin console footer can run alongside it.</p>
 <h3>What about companies with both Microsoft 365 and Google Workspace?</h3>
 <p>The portal and templates are the same. One installation uses one directory, so you need two installations for both.</p>
+<h3>Does Google Workspace let admins control employee email signatures?</h3>
+<p>Partly. An admin can append the same footer for everyone in an organizational unit and can write a signature into each user's settings through the Gmail API, but cannot stop a user from changing it afterwards — Google does not lock the signature setting. In practice this is not a problem: the tool writes the signature again on the next publish or template change, so the state repairs itself.</p>
+<h3>Can Google Workspace assign signatures based on groups?</h3>
+<p>The Admin console footer works by organizational unit, not by group. The Gmail API works by anything in the directory: group, department, location or individual. That difference is often why a company moves from the footer to a tool — organizational units exist for policies, and nobody wants to restructure them for signatures.</p>
+<h3>Can it handle several domains or companies in one tenant?</h3>
+<p>The Gmail API is not the obstacle, because it writes per user. The question is how you tell which company someone belongs to — usually by e-mail domain or a directory field. Before choosing a tool, check that it can build rules from those fields and hold more than one logo.</p>
+<h3>What are the limitations of Google Workspace email signatures?</h3>
+<p>Three matter: Google has no templates with directory fields, so without a tool or a script you cannot give everyone their own details; the Admin console footer is identical for everyone in a unit and lands at the bottom of replies; and a Gmail signature is capped at 10,000 characters of HTML with no <code>&lt;style&gt;</code> blocks. All three are why companies above roughly twenty employees reach for a tool.</p>
 <h3>Can I apply an email signature for all users from the Google Admin console?</h3>
 <p>Not a personal one. The Admin console can only append the same footer to every outgoing message (<i>Apps → Google Workspace → Gmail → Compliance → Append footer</i>). A company-wide signature with each person's name, title and phone needs a signature management tool that uses the Gmail API. This is also what people mean by <i>G Suite email signature management</i>.</p>
 <h3>Does this work for G Suite?</h3>
