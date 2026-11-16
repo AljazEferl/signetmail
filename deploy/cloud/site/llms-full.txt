@@ -1112,7 +1112,7 @@ Signatures stored in the mailbox reach the client with a delay, sometimes ten mi
 
 ### 4. A transport rule is invisible to the sender
 
-If a rule in Exchange Online adds the signature or footer, you don't see it while writing. It is added once the message leaves the server. That is not a fault. Check by sending to another address of yours and looking at the received copy, not the sent one.
+If a rule in Exchange Online adds the signature or footer, you don't see it while writing. It is added once the message leaves the server. That is not a fault. Check by sending to another address of yours and looking at the received copy, not the sent one. How to set such a rule up, and where it breaks, is covered in Company-wide signatures with an Exchange Online transport rule.
 
 ### 5. The recipient's client blocks images
 
@@ -1248,3 +1248,111 @@ That is a company decision. If you allow them, add them as an optional field in 
 ### How do I check that employees follow the policy?
 
 By hand it is close to impossible. With a central signature tool the question goes away, because the tool inserts the signature, not the employee.
+
+---
+
+# Company-wide signatures with an Exchange Online transport rule
+
+URL: https://signetmail.si/en/guides/exchange-online-transport-rule-signature/
+Updated: 2026-11-16
+
+The fastest way to put a company footer on every outgoing message — and the four places this approach disappoints.
+
+In short: A mail flow rule appends a footer to every outgoing message with nothing installed on user devices. You can set it up in five minutes and pull directory values into it with tokens such as %%DisplayName%%. It disappoints in four places: the sender never sees the footer, it stacks at the bottom of reply chains, images are often blocked, and anything beyond one footer for everyone means multiplying rules.
+
+## What the rule actually does
+
+A mail flow rule (formerly a transport rule) is a condition and an action on the server. A message passes through Exchange Online, the rule checks the condition — for example "the sender is inside the organization" — and performs the action, here "apply a disclaimer". Because this happens on the server, it does not matter which Outlook the user has, whether they are on a phone, or whether the machine is domain-joined.
+
+That is the real advantage: it works for classic Outlook, new Outlook, the web, phones, and for messages sent by an application or a document scanner. Nothing is installed.
+
+## Setting it up
+- In the Exchange admin center open Mail flow → Rules and add a rule with Apply disclaimers.
+- Condition: The sender is located → Inside the organization. Optionally add The recipient is located → Outside the organization to limit the footer to external mail.
+- Action: Append the disclaimer and paste your HTML. Use a simple table and no external stylesheets — clients will not load them.
+- Under Select one, pick a fallback. It decides what happens when the footer cannot be applied, for instance to an encrypted message: Wrap sends the original as an attachment with the footer outside, Ignore sends it without the footer, Reject bounces it. For signatures, Ignore is usually the least disruptive.
+- Save the rule in Test with Policy Tips mode, or scope it to one pilot group, before turning it on for everyone.
+
+### Directory values in the footer
+
+You can insert fields belonging to the sender; Exchange substitutes them as the message is sent:
+
+Token | Inserts | 
+
+%%DisplayName%% | Display name | 
+
+%%Title%% | Job title | 
+
+%%Department%% | Department | 
+
+%%PhoneNumber%% | Work phone | 
+
+%%MobileNumber%% | Mobile phone | 
+
+%%Email%% | E-mail address | 
+
+%%Company%%, %%Street%%, %%City%% | Company details from the directory | 
+
+If a field is empty in the directory, Exchange leaves a gap — a label with no number after it, or a stray comma. Check that the fields are populated for everyone before you switch the rule on. Which details a footer must carry by law is covered in Legally required details in a business e-mail signature.
+
+### Avoiding a doubled footer
+
+The most common mistake is leaving users' own Outlook signatures in place while the rule adds a footer as well. Either clear the client-side signatures and let the rule do everything, or add an exception on The subject or body includes with a distinctive phrase from the footer. The second option is brittle, because the wording changes over time.
+
+## Four places this approach breaks
+
+### 1. The sender never sees it
+
+The footer is added after the message leaves the server, so it is neither in the compose window nor in Sent Items. Nobody can check how it will look, which hurts most in sales correspondence. It is also why this gets reported as a bug — it is cause number four in Email signature not showing in Outlook.
+
+### 2. It stacks at the bottom of replies
+
+The footer is appended at the very end, below the entire quoted thread. After three exchanges the recipient has three footers, the newest one ten screens down. What you actually want is a signature at the top of the reply and a shorter version for follow-ups, which a rule cannot do.
+
+### 3. Images are often blocked
+
+A logo cannot be embedded as an attachment; it has to sit at a public URL. Many clients do not load external images by default, so the recipient sees an empty frame — a blank rectangle as the first impression of your company. This is why teams using this approach often drop the logo entirely.
+
+### 4. Different signatures mean more rules
+
+One footer for everyone is simple. The moment you want one for sales, another for support, a banner for the duration of a trade fair and an exception for system notifications, each becomes its own rule with its own conditions. Rules run in sequence and overlap; by the fifth or sixth, maintaining them costs more than the tool they were meant to replace.
+
+## When a rule is enough
+
+Requirement | Exchange Online rule | 
+
+Legally required details on outgoing mail | Entirely sufficient | 
+
+A consistent footer with nothing installed | Sufficient | 
+
+Name and job title at the top of a reply | Cannot do it | 
+
+Preview for the sender and in Sent Items | Cannot do it | 
+
+A photo or logo that reliably renders | Limited | 
+
+Per-department signatures and seasonal banners | Possible, but with many rules | 
+
+A sensible combination is often both at once: the rule guarantees the legal footer on everything leaving the organization, while a tool inserts the personal signature where it belongs and can show a preview. In that case the footer text must differ from the signature, so the reader does not see the same thing twice.
+
+## Questions people ask
+
+### Does the rule work for new Outlook and phones?
+
+Yes. It runs on the server, so the client is irrelevant. That is its main advantage over logon scripts and group policy, which have no effect in new Outlook.
+
+### Why is the footer missing from Sent Items?
+
+Because it is added after the copy has already been saved to Sent Items. This is not a fault and cannot be configured away. Check by sending to an external address and looking at what arrives.
+
+### Can I put an image in the footer?
+
+You can, with an <img> tag pointing at a public URL. Expect a good share of recipients not to load it. Add alt text and make sure the message reads correctly without the image.
+
+### What happens to encrypted messages?
+
+A footer cannot be added to an encrypted message. The Select one fallback decides: Wrap sends the original as an attachment, Ignore sends it without the footer, Reject bounces it. For signatures, Ignore is usually right.
+
+### Does the footer go on internal mail too?
+
+Only if you set it up that way. Add The recipient is located → Outside the organization to limit it to external mail, which is usually enough for mandatory details.

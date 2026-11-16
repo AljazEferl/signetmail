@@ -1,0 +1,179 @@
+<script type="application/json" id="meta">
+{
+  "updated": "2026-11-16",
+  "sl": {
+    "path": "/vodici/podpis-vsem-pravilo-exchange-online/",
+    "title": "Podpis vsem zaposlenim s pravilom v Exchange Online: kako in kje odpove",
+    "description": "Pravilo pretoka pošte (transport rule) doda nogo vsakemu poslanemu sporočilu brez namestitve pri uporabnikih. Po korakih, s polji iz imenika, in štiri omejitve, ki jih je treba poznati, preden se zanesete nanj.",
+    "eyebrow": "Microsoft 365",
+    "h1": "Podpis vsem zaposlenim s pravilom v Exchange Online",
+    "lead": "Najhitrejši način, da ima vsako odhodno sporočilo nogo podjetja — in štiri mesta, kjer ta pristop razočara."
+  },
+  "en": {
+    "path": "/en/guides/exchange-online-transport-rule-signature/",
+    "title": "Company-wide signatures with an Exchange Online transport rule: how it works and where it breaks",
+    "description": "A mail flow rule appends a disclaimer to every outgoing message with nothing installed on user devices. Step by step, with directory fields, plus the four limitations to understand before you rely on it.",
+    "eyebrow": "Microsoft 365",
+    "h1": "Company-wide signatures with an Exchange Online transport rule",
+    "lead": "The fastest way to put a company footer on every outgoing message — and the four places this approach disappoints."
+  }
+}
+</script>
+
+<article lang="sl">
+<div class="tldr"><b>Na kratko</b><p>Pravilo pretoka pošte doda nogo vsakemu odhodnemu sporočilu, brez nameščanja česarkoli pri uporabnikih. Postavite ga v petih minutah in z oznakami tipa <code>%%DisplayName%%</code> vanj potegnete podatke iz imenika. Odpove pri štirih stvareh: pošiljatelj noge ne vidi med pisanjem, pri odgovorih se nabira na dnu niti, slike pogosto ostanejo blokirane, uporabnik pa podpisa ne more imeti drugačnega za zunanje in notranje prejemnike brez množenja pravil.</p></div>
+
+<h2>Kaj pravilo sploh naredi</h2>
+<p>Pravilo pretoka pošte (angleško <i>mail flow rule</i>, starejše ime <i>transport rule</i>) je pogoj in dejanje na strežniku. Sporočilo gre skozi Exchange Online, pravilo preveri pogoj — na primer »pošiljatelj je član organizacije« — in izvede dejanje, v našem primeru »dodaj izjavo o omejitvi odgovornosti«. Ker se zgodi na strežniku, ni odvisno od tega, kateri Outlook ima uporabnik, ali je na telefonu in ali je računalnik v domeni.</p>
+<p>Prav to je največja prednost: deluje za klasični Outlook, novi Outlook, splet, telefon in za sporočila, ki jih pošlje aplikacija ali skener dokumentov. Nič ni treba namestiti.</p>
+
+<h2>Postavitev po korakih</h2>
+<ol>
+<li>V skrbniškem središču Exchange odprite <i>Mail flow → Rules</i> in dodajte novo pravilo z <i>Apply disclaimers</i>.</li>
+<li>Pogoj: <i>The sender is located → Inside the organization</i>. Po želji dodajte še <i>The recipient is located → Outside the organization</i>, če naj noga velja samo za zunanjo pošto.</li>
+<li>Dejanje: <i>Append the disclaimer</i> in vnesite HTML. Uporabite preprosto tabelo brez zunanjih slogovnih datotek — odjemalci jih ne naložijo.</li>
+<li>Pri <i>Select one</i> izberite <i>Wrap</i>. Ta izbira odloči, kaj se zgodi, če noge ni mogoče dodati (na primer pri šifriranem sporočilu): <i>Wrap</i> pošlje sporočilo kot prilogo z nogo zunaj, <i>Ignore</i> ga pošlje brez noge, <i>Reject</i> ga zavrne. Za podpise je <i>Ignore</i> navadno najmanj moteč.</li>
+<li>Pravilo najprej shranite v načinu <i>Test with Policy Tips</i> ali ga omejite na eno testno skupino, preden ga vklopite za vse.</li>
+</ol>
+
+<h3>Podatki iz imenika v nogi</h3>
+<p>V besedilo noge lahko vstavite polja uporabnika, ki pošilja. Exchange jih zamenja ob pošiljanju:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Oznaka</th><th>Kaj vstavi</th></tr></thead>
+<tbody>
+<tr><td><code>%%DisplayName%%</code></td><td>Prikazno ime</td></tr>
+<tr><td><code>%%Title%%</code></td><td>Naziv delovnega mesta</td></tr>
+<tr><td><code>%%Department%%</code></td><td>Oddelek</td></tr>
+<tr><td><code>%%PhoneNumber%%</code></td><td>Službeni telefon</td></tr>
+<tr><td><code>%%MobileNumber%%</code></td><td>Mobilni telefon</td></tr>
+<tr><td><code>%%Email%%</code></td><td>E-naslov</td></tr>
+<tr><td><code>%%Company%%</code>, <code>%%Street%%</code>, <code>%%City%%</code></td><td>Podatki podjetja iz imenika</td></tr>
+</tbody></table></div>
+<p>Če je polje v imeniku prazno, Exchange pusti prazen prostor — zato bo v nogi vrstica z naslovom brez številke ali vejica brez besede za njo. Pred vklopom preverite, da so polja izpolnjena pri vseh. Katere podatke mora noga po zakonu vsebovati, piše v vodiču <a href="/vodici/obvezni-podatki-v-e-postnem-podpisu/">Obvezni podatki v poslovnem e-poštnem podpisu</a>.</p>
+
+<h3>Da se noga ne podvoji</h3>
+<p>Najpogostejša napaka je, da uporabniki hkrati obdržijo svoj podpis v Outlooku, pravilo pa doda še nogo. Rešitev je eno od dvojega: uporabnikom podpise pobrišete in vse prepustite pravilu, ali pa v pravilo dodate izjemo <i>The subject or body includes</i> z značilno besedo iz noge, da se ne doda drugič. Druga rešitev je krhka, ker se besedilo sčasoma spremeni.</p>
+
+<h2>Štiri mesta, kjer ta pristop odpove</h2>
+
+<h3>1. Pošiljatelj noge ne vidi</h3>
+<p>Dodana je šele, ko sporočilo zapusti strežnik, zato je ni ne v oknu za pisanje ne v mapi Poslano. Uporabnik ne more preveriti, kako bo videti, kar pri prodajni pošti moti najbolj. To je tudi razlog, zakaj se ta vzrok pogosto prijavi kot napaka — opisan je kot četrti v vodiču <a href="/vodici/podpis-se-ne-prikaze-outlook/">Podpis se ne prikaže v Outlooku</a>.</p>
+
+<h3>2. Pri odgovorih se nabira na dnu</h3>
+<p>Noga se doda na konec sporočila, torej pod celotno citirano nit. Po treh izmenjavah ima prejemnik tri noge, zadnjo na dnu desetih zaslonov zgodovine. Prava rešitev je podpis, ki se vstavi na vrh odgovora, in krajša različica za nadaljnje izmenjave — česar pravilo ne zna.</p>
+
+<h3>3. Slike so pogosto blokirane</h3>
+<p>Logotipa ni mogoče vgraditi kot priponko, ampak mora biti na javnem naslovu. Veliko odjemalcev zunanjih slik privzeto ne naloži, zato prejemnik vidi prazen okvir, prvi stik s podjetjem pa je prazen pravokotnik. Zato je pri tem pristopu pogosta odločitev, da se logotipu odpoveste.</p>
+
+<h3>4. Različni podpisi pomenijo več pravil</h3>
+<p>Ena noga za vse je preprosta. Ko želite drugačno za prodajo, drugačno za podporo, pasico samo za čas sejma in izjemo za obvestila sistema, se vsako od teh prevede v svoje pravilo s svojimi pogoji. Pravila se izvajajo po vrsti in se med seboj prekrivajo; pri petih ali šestih postane vzdrževanje bolj zamudno kot orodje, ki bi mu bilo namenjeno.</p>
+
+<h2>Kdaj je pravilo dovolj in kdaj ne</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Potreba</th><th>Pravilo v Exchange Online</th></tr></thead>
+<tbody>
+<tr><td>Zakonsko obvezni podatki na odhodni pošti</td><td>Povsem zadostuje</td></tr>
+<tr><td>Enotna noga brez nameščanja pri uporabnikih</td><td>Zadostuje</td></tr>
+<tr><td>Podpis z imenom in nazivom na vrhu odgovora</td><td>Ne zmore</td></tr>
+<tr><td>Predogled pri pošiljatelju in v mapi Poslano</td><td>Ne zmore</td></tr>
+<tr><td>Fotografija ali logotip, ki se zanesljivo prikaže</td><td>Omejeno</td></tr>
+<tr><td>Različni podpisi po oddelkih in pasice po obdobjih</td><td>Zmore, a z veliko pravili</td></tr>
+</tbody></table></div>
+<p>Pogosta razumna kombinacija je oboje hkrati: pravilo poskrbi za zakonsko nogo na vsem, kar zapusti organizacijo, podpis z imenom in nazivom pa vstavlja orodje, ki zna na vrh odgovora in zna prikazati predogled. Takrat mora biti besedilo noge drugačno od podpisa, da bralec ne vidi istega dvakrat.</p>
+
+<h2>Pogosta vprašanja</h2>
+
+<h3>Ali pravilo deluje tudi za novi Outlook in telefone?</h3>
+<p>Da. Ker se izvede na strežniku, je odjemalec nepomemben. To je glavna prednost pred skriptami in skupinskimi politikami, ki v novem Outlooku nimajo učinka.</p>
+
+<h3>Zakaj noge ni v mapi Poslano?</h3>
+<p>Ker se doda po tem, ko je kopija že shranjena v Poslano. To ni napaka in se ne da nastaviti drugače. Preverite tako, da pošljete sporočilo na zunanji naslov in pogledate prejeto različico.</p>
+
+<h3>Ali lahko v nogo vstavim sliko?</h3>
+<p>Lahko, z oznako <code>&lt;img&gt;</code> na javno dostopen naslov. Računajte, da je marsikateri prejemnik ne bo naložil. Dodajte nadomestno besedilo in poskrbite, da je sporočilo razumljivo tudi brez slike.</p>
+
+<h3>Kaj se zgodi s šifriranimi sporočili?</h3>
+<p>Noge v šifrirano sporočilo ni mogoče dodati. Odloči izbira pri <i>Select one</i>: <i>Wrap</i> pošlje izvirnik kot prilogo, <i>Ignore</i> ga pošlje brez noge, <i>Reject</i> ga zavrne. Za podpise je <i>Ignore</i> navadno pravi odgovor.</p>
+
+<h3>Ali se noga doda tudi notranji pošti?</h3>
+<p>Samo če tako nastavite. S pogojem <i>The recipient is located → Outside the organization</i> jo omejite na zunanjo pošto, kar je pri obveznih podatkih običajno dovolj.</p>
+</article>
+
+<article lang="en">
+<div class="tldr"><b>In short</b><p>A mail flow rule appends a footer to every outgoing message with nothing installed on user devices. You can set it up in five minutes and pull directory values into it with tokens such as <code>%%DisplayName%%</code>. It disappoints in four places: the sender never sees the footer, it stacks at the bottom of reply chains, images are often blocked, and anything beyond one footer for everyone means multiplying rules.</p></div>
+
+<h2>What the rule actually does</h2>
+<p>A mail flow rule (formerly a transport rule) is a condition and an action on the server. A message passes through Exchange Online, the rule checks the condition — for example "the sender is inside the organization" — and performs the action, here "apply a disclaimer". Because this happens on the server, it does not matter which Outlook the user has, whether they are on a phone, or whether the machine is domain-joined.</p>
+<p>That is the real advantage: it works for classic Outlook, new Outlook, the web, phones, and for messages sent by an application or a document scanner. Nothing is installed.</p>
+
+<h2>Setting it up</h2>
+<ol>
+<li>In the Exchange admin center open <i>Mail flow → Rules</i> and add a rule with <i>Apply disclaimers</i>.</li>
+<li>Condition: <i>The sender is located → Inside the organization</i>. Optionally add <i>The recipient is located → Outside the organization</i> to limit the footer to external mail.</li>
+<li>Action: <i>Append the disclaimer</i> and paste your HTML. Use a simple table and no external stylesheets — clients will not load them.</li>
+<li>Under <i>Select one</i>, pick a fallback. It decides what happens when the footer cannot be applied, for instance to an encrypted message: <i>Wrap</i> sends the original as an attachment with the footer outside, <i>Ignore</i> sends it without the footer, <i>Reject</i> bounces it. For signatures, <i>Ignore</i> is usually the least disruptive.</li>
+<li>Save the rule in <i>Test with Policy Tips</i> mode, or scope it to one pilot group, before turning it on for everyone.</li>
+</ol>
+
+<h3>Directory values in the footer</h3>
+<p>You can insert fields belonging to the sender; Exchange substitutes them as the message is sent:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Token</th><th>Inserts</th></tr></thead>
+<tbody>
+<tr><td><code>%%DisplayName%%</code></td><td>Display name</td></tr>
+<tr><td><code>%%Title%%</code></td><td>Job title</td></tr>
+<tr><td><code>%%Department%%</code></td><td>Department</td></tr>
+<tr><td><code>%%PhoneNumber%%</code></td><td>Work phone</td></tr>
+<tr><td><code>%%MobileNumber%%</code></td><td>Mobile phone</td></tr>
+<tr><td><code>%%Email%%</code></td><td>E-mail address</td></tr>
+<tr><td><code>%%Company%%</code>, <code>%%Street%%</code>, <code>%%City%%</code></td><td>Company details from the directory</td></tr>
+</tbody></table></div>
+<p>If a field is empty in the directory, Exchange leaves a gap — a label with no number after it, or a stray comma. Check that the fields are populated for everyone before you switch the rule on. Which details a footer must carry by law is covered in <a href="/en/guides/email-signature-legal-requirements-eu/">Legally required details in a business e-mail signature</a>.</p>
+
+<h3>Avoiding a doubled footer</h3>
+<p>The most common mistake is leaving users' own Outlook signatures in place while the rule adds a footer as well. Either clear the client-side signatures and let the rule do everything, or add an exception on <i>The subject or body includes</i> with a distinctive phrase from the footer. The second option is brittle, because the wording changes over time.</p>
+
+<h2>Four places this approach breaks</h2>
+
+<h3>1. The sender never sees it</h3>
+<p>The footer is added after the message leaves the server, so it is neither in the compose window nor in Sent Items. Nobody can check how it will look, which hurts most in sales correspondence. It is also why this gets reported as a bug — it is cause number four in <a href="/en/guides/email-signature-not-showing-outlook/">Email signature not showing in Outlook</a>.</p>
+
+<h3>2. It stacks at the bottom of replies</h3>
+<p>The footer is appended at the very end, below the entire quoted thread. After three exchanges the recipient has three footers, the newest one ten screens down. What you actually want is a signature at the top of the reply and a shorter version for follow-ups, which a rule cannot do.</p>
+
+<h3>3. Images are often blocked</h3>
+<p>A logo cannot be embedded as an attachment; it has to sit at a public URL. Many clients do not load external images by default, so the recipient sees an empty frame — a blank rectangle as the first impression of your company. This is why teams using this approach often drop the logo entirely.</p>
+
+<h3>4. Different signatures mean more rules</h3>
+<p>One footer for everyone is simple. The moment you want one for sales, another for support, a banner for the duration of a trade fair and an exception for system notifications, each becomes its own rule with its own conditions. Rules run in sequence and overlap; by the fifth or sixth, maintaining them costs more than the tool they were meant to replace.</p>
+
+<h2>When a rule is enough</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Requirement</th><th>Exchange Online rule</th></tr></thead>
+<tbody>
+<tr><td>Legally required details on outgoing mail</td><td>Entirely sufficient</td></tr>
+<tr><td>A consistent footer with nothing installed</td><td>Sufficient</td></tr>
+<tr><td>Name and job title at the top of a reply</td><td>Cannot do it</td></tr>
+<tr><td>Preview for the sender and in Sent Items</td><td>Cannot do it</td></tr>
+<tr><td>A photo or logo that reliably renders</td><td>Limited</td></tr>
+<tr><td>Per-department signatures and seasonal banners</td><td>Possible, but with many rules</td></tr>
+</tbody></table></div>
+<p>A sensible combination is often both at once: the rule guarantees the legal footer on everything leaving the organization, while a tool inserts the personal signature where it belongs and can show a preview. In that case the footer text must differ from the signature, so the reader does not see the same thing twice.</p>
+
+<h2>Questions people ask</h2>
+
+<h3>Does the rule work for new Outlook and phones?</h3>
+<p>Yes. It runs on the server, so the client is irrelevant. That is its main advantage over logon scripts and group policy, which have no effect in new Outlook.</p>
+
+<h3>Why is the footer missing from Sent Items?</h3>
+<p>Because it is added after the copy has already been saved to Sent Items. This is not a fault and cannot be configured away. Check by sending to an external address and looking at what arrives.</p>
+
+<h3>Can I put an image in the footer?</h3>
+<p>You can, with an <code>&lt;img&gt;</code> tag pointing at a public URL. Expect a good share of recipients not to load it. Add alt text and make sure the message reads correctly without the image.</p>
+
+<h3>What happens to encrypted messages?</h3>
+<p>A footer cannot be added to an encrypted message. The <i>Select one</i> fallback decides: <i>Wrap</i> sends the original as an attachment, <i>Ignore</i> sends it without the footer, <i>Reject</i> bounces it. For signatures, <i>Ignore</i> is usually right.</p>
+
+<h3>Does the footer go on internal mail too?</h3>
+<p>Only if you set it up that way. Add <i>The recipient is located → Outside the organization</i> to limit it to external mail, which is usually enough for mandatory details.</p>
+</article>

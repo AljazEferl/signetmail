@@ -45,6 +45,7 @@ Key facts:
 - [10 business email signature examples](https://signetmail.si/en/guides/business-email-signature-examples/): Ten B2B email signature examples: minimal, with a logo, with a photo, with a banner, with a legal footer, bilingual, for internal mail and for phones. With tips on when to use each.
 - [Email signature not showing in Outlook](https://signetmail.si/en/guides/email-signature-not-showing-outlook/): Why your signature is missing in Outlook, in replies, on the phone or for the recipient: classic versus new Outlook, add-ins, images, transport rules and cloud-stored signatures. Ordered from the most common cause.
 - [Email signature policy template](https://signetmail.si/en/guides/email-signature-policy-template/): A ready-to-adapt email signature policy for your company: what a signature contains and what it doesn't, who manages it, banners, phones and internal mail.
+- [Company-wide signatures with an Exchange Online transport rule](https://signetmail.si/en/guides/exchange-online-transport-rule-signature/): A mail flow rule appends a disclaimer to every outgoing message with nothing installed on user devices. Step by step, with directory fields, plus the four limitations to understand before you rely on it.
 
 ## Vodiči (slovenščina)
 
@@ -64,6 +65,7 @@ Key facts:
 - [10 primerov poslovnih e-poštnih podpisov](https://signetmail.si/vodici/primeri-e-postnih-podpisov/): Deset primerov poslovnih e-poštnih podpisov za B2B: minimalen, z logotipom, s fotografijo, s pasico, z zakonsko nogo, dvojezičen, za interno pošto in za telefon. Z nasveti, kdaj kaj uporabiti.
 - [Podpis se ne prikaže v Outlooku](https://signetmail.si/vodici/podpis-se-ne-prikaze-outlook/): Zakaj podpisa ni v Outlooku, v odgovorih, na telefonu ali pri prejemniku: razlike med klasičnim in novim Outlookom, dodatki, slike, pravila na strežniku in podpisi v oblaku. Po vrsti, od najpogostejšega vzroka naprej.
 - [Pravilnik o e-poštnih podpisih](https://signetmail.si/vodici/pravilnik-o-e-postnih-podpisih/): Predloga pravilnika o e-poštnih podpisih, ki jo lahko prilagodite in sprejmete v podjetju: kaj podpis vsebuje, česa ne, kdo ga ureja, pasice, telefoni in interna pošta.
+- [Podpis vsem zaposlenim s pravilom v Exchange Online](https://signetmail.si/vodici/podpis-vsem-pravilo-exchange-online/): Pravilo pretoka pošte (transport rule) doda nogo vsakemu poslanemu sporočilu brez namestitve pri uporabnikih. Po korakih, s polji iz imenika, in štiri omejitve, ki jih je treba poznati, preden se zanesete nanj.
 
 ## Optional
 

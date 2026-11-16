@@ -183,6 +183,16 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/email-signature-policy-template/"/>
   </url>
   <url>
+    <loc>https://signetmail.si/vodici/podpis-vsem-pravilo-exchange-online/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/podpis-vsem-pravilo-exchange-online/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/exchange-online-transport-rule-signature/"/>
+  </url>
+  <url>
+    <loc>https://signetmail.si/en/guides/exchange-online-transport-rule-signature/</loc>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/vodici/podpis-vsem-pravilo-exchange-online/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/guides/exchange-online-transport-rule-signature/"/>
+  </url>
+  <url>
     <loc>https://signetmail.si/generator-podpisov/</loc>
     <xhtml:link rel="alternate" hreflang="sl" href="https://signetmail.si/generator-podpisov/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://signetmail.si/en/email-signature-generator/"/>
