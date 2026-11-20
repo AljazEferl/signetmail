@@ -13,7 +13,22 @@ db="${SIGNETMAIL_DB:-data/signetmail.db}"
 [ -f "$db" ] || { echo "Baze $db ni. Če uporabljaš PostgreSQL, prijave poglej v portalu (Stranke)." >&2; exit 1; }
 
 all=0
-[ "${1:-}" = "--all" ] && all=1
+case "${1:-}" in
+  --all) all=1 ;;
+  --delete)
+    slug="${2:?Uporaba: ./pilot-requests.sh --delete <ime>}"
+    # Instanca pilota je ločena od prijave: če teče, jo odstrani remove-pilot.sh, tu brišemo samo zapis.
+    [ -d "pilots/$slug" ] && echo "Opozorilo: mapa pilots/$slug obstaja — instanco odstrani z ./remove-pilot.sh $slug"
+    python3 - "$db" "$slug" <<'PY'
+import sqlite3, sys
+db, slug = sys.argv[1], sys.argv[2]
+con = sqlite3.connect(db)
+n = con.execute('DELETE FROM "PilotRequests" WHERE "Slug" = ?', (slug,)).rowcount
+con.commit()
+print(f"Izbrisanih prijav: {n}" if n else f"Prijave '{slug}' ni.")
+PY
+    exit 0 ;;
+esac
 
 python3 - "$db" "$all" <<'PY'
 import sqlite3, sys
