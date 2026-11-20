@@ -30,13 +30,13 @@ public static class OnboardingPage
 
         var certStep = thumbprint is null
             ? (en
-                ? "<p class=\"wait\">The certificate is being prepared. Reload this page in a few minutes.</p>"
-                : "<p class=\"wait\">Certifikat še nastaja. Stran čez nekaj minut osvežite.</p>")
+                ? "<p class=\"wait\">The certificate appears here once we have reviewed your application. We will let you know; you can also reload this page later.</p>"
+                : "<p class=\"wait\">Certifikat se tu pojavi, ko pregledamo vašo prijavo. Sporočimo vam; stran lahko tudi pozneje osvežite.</p>")
             : (en
                 ? $"<p><a class=\"btn\" href=\"/api/public/pilot-request/{E(request.Token)}/cert\">Download certificate (.cer)</a></p><p class=\"hint\">Thumbprint (SHA-1): <code>{E(thumbprint)}</code></p>"
                 : $"<p><a class=\"btn\" href=\"/api/public/pilot-request/{E(request.Token)}/cert\">Prenesi certifikat (.cer)</a></p><p class=\"hint\">Odtis (SHA-1): <code>{E(thumbprint)}</code></p>");
 
-        var steps = en ? $"""
+        string steps = en ? $"""
             <ol class="steps">
               <li>
                 <h2>Register an application in your tenant</h2>
@@ -120,6 +120,92 @@ public static class OnboardingPage
             </ol>
             """;
 
+
+        var googleSteps = $$"""
+            <ol class="steps">
+              <li>
+                <h2>Create a service account</h2>
+                <p>In Google Cloud, create a project (or use an existing one), enable the <b>Admin SDK API</b> and the
+                   <b>Gmail API</b>, then create a service account and a JSON key for it. The key stays in your hands:
+                   send it to us over a channel we agree on, never through this page.</p>
+              </li>
+              <li>
+                <h2>Authorize it in your Admin console</h2>
+                <p>admin.google.com → Security → Access and data control → API controls → <b>Domain-wide delegation</b> →
+                   Add new. Paste the service account's Client ID and these four scopes:</p>
+                <ul class="uris">
+                  <li><code>https://www.googleapis.com/auth/admin.directory.user.readonly</code></li>
+                  <li><code>https://www.googleapis.com/auth/admin.directory.group.readonly</code></li>
+                  <li><code>https://www.googleapis.com/auth/admin.directory.group.member.readonly</code></li>
+                  <li><code>https://www.googleapis.com/auth/gmail.settings.basic</code></li>
+                </ul>
+                <p>The first three are read-only. <code>gmail.settings.basic</code> writes the signature into Gmail settings;
+                   it does not allow reading mail.</p>
+              </li>
+              <li>
+                <h2>Create an OAuth client for sign-in</h2>
+                <p>Google Cloud → APIs &amp; Services → Credentials → Create credentials → <b>OAuth client ID</b> → Web application.
+                   Under Authorized JavaScript origins add:</p>
+                <ul class="uris"><li><code>https://{{host}}</code></li></ul>
+                <p>This is what lets your people sign in to the portal with their Google account.</p>
+              </li>
+              <li>
+                <h2>Tell us two things</h2>
+                <p>The e-mail of a super admin whose directory the service account reads, and the OAuth client ID from the previous step.</p>
+                <form id="ids">
+                  <label>Super admin e-mail<input name="adminEmail" value="{{E(request.GoogleAdminEmail)}}" placeholder="admin@{{E(request.Domain)}}" required></label>
+                  <label>OAuth client ID<input name="clientId" value="{{E(request.GoogleClientId)}}" placeholder="…apps.googleusercontent.com" required></label>
+                  <button type="submit">Save</button>
+                  <span id="saved" role="status"></span>
+                </form>
+              </li>
+            </ol>
+            """;
+
+        var googleStepsSl = $$"""
+            <ol class="steps">
+              <li>
+                <h2>Ustvarite servisni račun</h2>
+                <p>V Google Cloud naredite projekt (ali uporabite obstoječega), vklopite <b>Admin SDK API</b> in
+                   <b>Gmail API</b>, nato ustvarite servisni račun in zanj ključ JSON. Ključ ostane pri vas:
+                   pošljite nam ga po dogovorjeni poti, nikoli prek te strani.</p>
+              </li>
+              <li>
+                <h2>Pooblastite ga v svoji skrbniški konzoli</h2>
+                <p>admin.google.com → Varnost → Nadzor dostopa in podatkov → Nadzor API → <b>Pooblastilo za celotno domeno</b> →
+                   Dodaj novo. Prilepite Client ID servisnega računa in te štiri obsege:</p>
+                <ul class="uris">
+                  <li><code>https://www.googleapis.com/auth/admin.directory.user.readonly</code></li>
+                  <li><code>https://www.googleapis.com/auth/admin.directory.group.readonly</code></li>
+                  <li><code>https://www.googleapis.com/auth/admin.directory.group.member.readonly</code></li>
+                  <li><code>https://www.googleapis.com/auth/gmail.settings.basic</code></li>
+                </ul>
+                <p>Prvi trije so samo za branje. <code>gmail.settings.basic</code> zapiše podpis v nastavitve Gmaila;
+                   branja pošte ne dovoli.</p>
+              </li>
+              <li>
+                <h2>Ustvarite odjemalca OAuth za prijavo</h2>
+                <p>Google Cloud → API-ji in storitve → Poverilnice → Ustvari poverilnice → <b>ID odjemalca OAuth</b> → Spletna aplikacija.
+                   Pod Authorized JavaScript origins dodajte:</p>
+                <ul class="uris"><li><code>https://{{host}}</code></li></ul>
+                <p>To omogoči vašim ljudem prijavo v portal z Google računom.</p>
+              </li>
+              <li>
+                <h2>Sporočite nam dvoje</h2>
+                <p>E-naslov super skrbnika, v imenu katerega servisni račun bere imenik, in ID odjemalca OAuth iz prejšnjega koraka.</p>
+                <form id="ids">
+                  <label>E-naslov super skrbnika<input name="adminEmail" value="{{E(request.GoogleAdminEmail)}}" placeholder="admin@{{E(request.Domain)}}" required></label>
+                  <label>ID odjemalca OAuth<input name="clientId" value="{{E(request.GoogleClientId)}}" placeholder="…apps.googleusercontent.com" required></label>
+                  <button type="submit">Shrani</button>
+                  <span id="saved" role="status"></span>
+                </form>
+              </li>
+            </ol>
+            """;
+
+        // Pri Google Workspace so koraki drugi: servisni račun, pooblastilo za celotno domeno in odjemalec OAuth.
+        if (request.Platform == "google") steps = en ? googleSteps : googleStepsSl;
+
         var title = en ? "Setting up your trial" : "Postavitev vašega preizkusa";
         var intro = en
             ? $"<p class=\"lead\">{E(request.Company)} gets its own instance at <b>{host}</b> — its own container, its own database, its own certificate. It runs for {days} days and is then deleted in full.</p>"
@@ -140,7 +226,8 @@ public static class OnboardingPage
             .Replace("@@other@@", other, StringComparison.Ordinal)
             .Replace("@@otherName@@", otherName, StringComparison.Ordinal)
             .Replace("@@contact@@", E(options.Legal.ContactEmail), StringComparison.Ordinal)
-            .Replace("@@en@@", en ? "1" : "0", StringComparison.Ordinal);
+            .Replace("@@en@@", en ? "1" : "0", StringComparison.Ordinal)
+            .Replace("@@endpoint@@", request.Platform == "google" ? "google" : "entra", StringComparison.Ordinal);
     }
 
     private const string Template = """
@@ -205,10 +292,10 @@ public static class OnboardingPage
         (function () {
           var en = @@en@@, token = "@@token@@", host = "@@host@@";
           var T = en
-            ? { saved: "Saved.", failed: "Could not save: ", waiting: "Your instance is not running yet. We start it once the identifiers are in — you will get an e-mail.",
+            ? { saved: "Saved.", failed: "Could not save: ", waiting: "Your instance is not running yet. We start it once the identifiers are in and we have reviewed the application; we will write to you at the address from the form.",
                 starting: "The instance is running but cannot read your directory yet. The usual cause is missing admin consent (step 5).",
                 ok: "Everything works. Sign in at ", error: "The instance answered with an error. Write to us and we will look at it." }
-            : { saved: "Shranjeno.", failed: "Shranjevanje ni uspelo: ", waiting: "Vaša instanca še ne teče. Zaženemo jo, ko sta identifikatorja vpisana — obvestilo dobite po e-pošti.",
+            : { saved: "Shranjeno.", failed: "Shranjevanje ni uspelo: ", waiting: "Vaša instanca še ne teče. Zaženemo jo, ko so podatki vpisani in ko prijavo pregledamo; pišemo vam na naslov iz obrazca.",
                 starting: "Instanca teče, a vašega imenika še ne more prebrati. Navadno manjka admin consent (korak 5).",
                 ok: "Vse deluje. Prijavite se na ", error: "Instanca je odgovorila z napako. Pišite nam in pogledamo." };
 
@@ -217,9 +304,11 @@ public static class OnboardingPage
             e.preventDefault();
             var out = document.getElementById("saved");
             out.textContent = "…";
-            fetch("/api/public/pilot-request/" + token + "/entra", {
+            fetch("/api/public/pilot-request/" + token + "/@@endpoint@@", {
               method: "POST", headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ tenantId: form.tenantId.value.trim(), clientId: form.clientId.value.trim() })
+              body: JSON.stringify(form.tenantId
+                ? { tenantId: form.tenantId.value.trim(), clientId: form.clientId.value.trim() }
+                : { adminEmail: form.adminEmail.value.trim(), clientId: form.clientId.value.trim() })
             }).then(function (r) {
               out.textContent = r.ok ? T.saved : T.failed + r.status;
             }).catch(function (err) { out.textContent = T.failed + err; });

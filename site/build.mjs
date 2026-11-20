@@ -292,6 +292,7 @@ const pilotScript = (lang) => `<script>
         domain: form.domain.value.trim(),
         contactName: form.contactName.value.trim(),
         contactEmail: form.contactEmail.value.trim(),
+        platform: (form.querySelector("input[name=platform]:checked") || {}).value || "entra",
         acceptTerms: true
       })
     }).then(function (r) {

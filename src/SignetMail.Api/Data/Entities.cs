@@ -405,9 +405,18 @@ public sealed class PilotRequest
     /// <summary>Naključni žeton v naslovu strani za uvajanje; edino, kar varuje to stran, zato ga ne izpisujemo v dnevnik.</summary>
     public string Token { get; set; } = "";
 
-    /// <summary>Vpiše ju skrbnik stranke na strani za uvajanje, ko naredi registracijo aplikacije.</summary>
+    /// <summary>entra (Microsoft 365) ali google (Google Workspace); odloči, katera navodila dobi stranka.</summary>
+    public string Platform { get; set; } = "entra";
+
+    /// <summary>Vpiše ju skrbnik stranke na strani za uvajanje, ko naredi registracijo aplikacije (Microsoft 365).</summary>
     public string? EntraTenantId { get; set; }
     public string? EntraClientId { get; set; }
+
+    /// <summary>Super skrbnik, v imenu katerega servisni račun bere imenik (Google Workspace).</summary>
+    public string? GoogleAdminEmail { get; set; }
+
+    /// <summary>OAuth Client ID za prijavo v portal z Google računom.</summary>
+    public string? GoogleClientId { get; set; }
 
     public PilotRequestStatus Status { get; set; } = PilotRequestStatus.New;
     public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;

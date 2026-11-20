@@ -11,7 +11,7 @@ namespace SignetMail.Api.Pilots;
 /// <param name="Domain">Glavna e-poštna domena, npr. acme.si.</param>
 /// <param name="Slug">Želena poddomena; če je prazna, jo izpeljemo iz domene.</param>
 /// <param name="AcceptTerms">Mora biti true: brez tega prijave ne zapišemo.</param>
-public sealed record PilotRequestInput(string Company, string Domain, string ContactName, string ContactEmail, string? Slug, bool AcceptTerms);
+public sealed record PilotRequestInput(string Company, string Domain, string ContactName, string ContactEmail, string? Slug, string? Platform, bool AcceptTerms);
 
 /// <summary>
 /// Prijava podjetja na pilot. Oddaja obrazca NE ustvari instance — zapiše se zahteva, ki jo ponudnik pregleda.
@@ -31,6 +31,7 @@ public static class PilotEndpoints
         app.MapPost("/api/public/pilot-request", Submit).AllowAnonymous().RequireRateLimiting("pilot").RequireCors(FormCorsPolicy);
         app.MapGet("/uvod/{token}", OnboardingEndpoints.Page).AllowAnonymous();
         app.MapPost("/api/public/pilot-request/{token}/entra", OnboardingEndpoints.SaveEntra).AllowAnonymous().RequireRateLimiting("pilot-onboarding");
+        app.MapPost("/api/public/pilot-request/{token}/google", OnboardingEndpoints.SaveGoogle).AllowAnonymous().RequireRateLimiting("pilot-onboarding");
         app.MapGet("/api/public/pilot-request/{token}/cert", OnboardingEndpoints.Certificate).AllowAnonymous().RequireRateLimiting("pilot-onboarding");
         app.MapGet("/api/public/pilot-request/{token}/status", OnboardingEndpoints.Status).AllowAnonymous().RequireRateLimiting("pilot-onboarding");
     }
@@ -62,6 +63,10 @@ public static class PilotEndpoints
         if (contactName.Length is < 2 or > 200) errors["contactName"] = ["Vpišite ime in priimek."];
         if (!contactEmail.Contains('@', StringComparison.Ordinal) || contactEmail.Length > 256) errors["contactEmail"] = ["Vpišite veljaven e-naslov."];
 
+        // Platforma odloči, katera navodila dobi stranka na strani za uvajanje; privzeto Microsoft 365.
+        var platform = (input.Platform ?? "entra").Trim().ToLowerInvariant();
+        if (platform is not ("entra" or "google")) errors["platform"] = ["Izberite Microsoft 365 ali Google Workspace."];
+
         var slug = (input.Slug ?? "").Trim().ToLowerInvariant();
         if (slug.Length == 0)
         {
@@ -92,6 +97,7 @@ public static class PilotEndpoints
             Domain = domain,
             ContactName = contactName,
             ContactEmail = contactEmail,
+            Platform = platform,
             TermsAcceptedUtc = now,
             TermsVersion = options.Value.Legal.TermsVersion,
             Token = NewToken(),

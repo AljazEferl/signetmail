@@ -7,6 +7,10 @@ namespace SignetMail.Api.Pilots;
 
 public sealed record EntraInput(string TenantId, string ClientId);
 
+/// <param name="AdminEmail">Super skrbnik, v imenu katerega servisni račun bere imenik.</param>
+/// <param name="ClientId">OAuth Client ID za prijavo v portal z Google računom.</param>
+public sealed record GoogleInput(string AdminEmail, string ClientId);
+
 /// <summary>
 /// Stran za uvajanje stranke (/uvod/&lt;žeton&gt;). Skrbnik stranke je tu, preden se lahko kamor koli prijavi:
 /// prijava v portal je mogoča šele, ko v svojem najemniku naredi registracijo aplikacije. Zato stran ni za
@@ -45,11 +49,40 @@ public static class OnboardingEndpoints
     }
 
     /// <summary>Skrbnik stranke vpiše ID najemnika in aplikacije, ki ju dobi po registraciji; instanco zažene ponudnik.</summary>
+    public static async Task<IResult> SaveGoogle(string token, GoogleInput input, SignetMailDbContext db,
+        IOptions<SignetMailOptions> options, TimeProvider time, CancellationToken ct)
+    {
+        var request = await Find(token, db, options, ct);
+        if (request is null || request.Status == PilotRequestStatus.Rejected || request.Platform != "google")
+        {
+            return Results.NotFound();
+        }
+
+        var adminEmail = (input.AdminEmail ?? "").Trim();
+        var clientId = (input.ClientId ?? "").Trim();
+        var errors = new Dictionary<string, string[]>();
+        if (!adminEmail.Contains('@', StringComparison.Ordinal) || adminEmail.Length > 256)
+            errors["adminEmail"] = ["Vpišite e-naslov super skrbnika, npr. admin@podjetje.si."];
+        if (!clientId.EndsWith(".apps.googleusercontent.com", StringComparison.OrdinalIgnoreCase) || clientId.Length > 128)
+            errors["clientId"] = ["OAuth Client ID se konča z .apps.googleusercontent.com."];
+        if (errors.Count > 0) return Results.ValidationProblem(errors);
+
+        request.GoogleAdminEmail = adminEmail;
+        request.GoogleClientId = clientId;
+        if (request.Status == PilotRequestStatus.New)
+        {
+            request.Note = $"Stranka je vpisala podatke Google {time.GetUtcNow().UtcDateTime:yyyy-MM-dd HH:mm} UTC.";
+        }
+
+        await db.SaveChangesAsync(ct);
+        return Results.Ok(new { saved = true });
+    }
+
     public static async Task<IResult> SaveEntra(string token, EntraInput input, SignetMailDbContext db,
         IOptions<SignetMailOptions> options, TimeProvider time, CancellationToken ct)
     {
         var request = await Find(token, db, options, ct);
-        if (request is null || request.Status == PilotRequestStatus.Rejected)
+        if (request is null || request.Status == PilotRequestStatus.Rejected || request.Platform != "entra")
         {
             return Results.NotFound();
         }
@@ -95,7 +128,9 @@ public static class OnboardingEndpoints
         var request = await Find(token, db, options, ct);
         if (request is null) return Results.NotFound();
 
-        var entra = request.EntraTenantId is { Length: > 0 } && request.EntraClientId is { Length: > 0 };
+        var entra = request.Platform == "google"
+            ? request.GoogleAdminEmail is { Length: > 0 } && request.GoogleClientId is { Length: > 0 }
+            : request.EntraTenantId is { Length: > 0 } && request.EntraClientId is { Length: > 0 };
         var certificate = PilotCertificates.PublicPath(request.Slug, options.Value, environment.ContentRootPath) is { } p && File.Exists(p);
 
         string state = "waiting";

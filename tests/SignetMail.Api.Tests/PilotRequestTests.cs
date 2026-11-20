@@ -134,6 +134,66 @@ public sealed class PilotRequestTests
         Assert.Equal(app, stored.EntraClientId);
     }
 
+    /// <summary>Podjetje na Google Workspace mora dobiti svoja navodila, ne registracije aplikacije v Entri.</summary>
+    [Fact]
+    public async Task A_google_company_gets_google_instructions()
+    {
+        using var factory = PilotFactory();
+        var client = factory.CreateClient();
+        await client.PostAsJsonAsync("/api/public/pilot-request", new
+        {
+            company = "Acme d.o.o.",
+            domain = "acme.si",
+            contactName = "Ana Novak",
+            contactEmail = "ana@acme.si",
+            slug = "acme",
+            platform = "google",
+            acceptTerms = true,
+        });
+
+        string token;
+        using (var scope = factory.Services.CreateScope())
+        {
+            var stored = scope.ServiceProvider.GetRequiredService<SignetMailDbContext>().PilotRequests.Single();
+            Assert.Equal("google", stored.Platform);
+            token = stored.Token;
+        }
+
+        var page = await client.GetStringAsync($"/uvod/{token}");
+        Assert.Contains("gmail.settings.basic", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("brk-multihub", page, StringComparison.Ordinal);
+
+        var saved = await client.PostAsJsonAsync($"/api/public/pilot-request/{token}/google",
+            new { adminEmail = "admin@acme.si", clientId = "123-abc.apps.googleusercontent.com" });
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+
+        var wrongPlatform = await client.PostAsJsonAsync($"/api/public/pilot-request/{token}/entra",
+            new { tenantId = Guid.NewGuid().ToString(), clientId = Guid.NewGuid().ToString() });
+        Assert.Equal(HttpStatusCode.NotFound, wrongPlatform.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_google_client_id_must_look_like_one()
+    {
+        using var factory = PilotFactory();
+        var client = factory.CreateClient();
+        await client.PostAsJsonAsync("/api/public/pilot-request", new
+        {
+            company = "Acme", domain = "acme.si", contactName = "Ana Novak", contactEmail = "ana@acme.si",
+            slug = "acme", platform = "google", acceptTerms = true,
+        });
+        string token;
+        using (var scope = factory.Services.CreateScope())
+        {
+            token = scope.ServiceProvider.GetRequiredService<SignetMailDbContext>().PilotRequests.Single().Token;
+        }
+
+        var bad = await client.PostAsJsonAsync($"/api/public/pilot-request/{token}/google",
+            new { adminEmail = "admin@acme.si", clientId = "ni-google-odjemalec" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);
+    }
+
     [Fact]
     public async Task An_unknown_token_is_not_found()
     {

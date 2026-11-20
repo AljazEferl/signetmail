@@ -130,7 +130,8 @@ public sealed partial class DatabaseInitializer(
                   "ContactName" character varying(200) NOT NULL, "ContactEmail" character varying(256) NOT NULL,
                   "TermsAcceptedUtc" timestamp with time zone NOT NULL, "TermsVersion" character varying(32) NOT NULL,
                   "Token" character varying(64) NOT NULL, "EntraTenantId" character varying(64) NULL,
-                  "EntraClientId" character varying(64) NULL, "Status" integer NOT NULL,
+                  "EntraClientId" character varying(64) NULL, "Platform" character varying(16) NOT NULL DEFAULT 'entra',
+                  "GoogleAdminEmail" character varying(256) NULL, "GoogleClientId" character varying(128) NULL, "Status" integer NOT NULL,
                   "CreatedUtc" timestamp with time zone NOT NULL, "DecidedUtc" timestamp with time zone NULL, "Note" text NULL)
                 """,
                 """CREATE UNIQUE INDEX IF NOT EXISTS "IX_PilotRequests_Token" ON "PilotRequests" ("Token")""",
@@ -194,7 +195,8 @@ public sealed partial class DatabaseInitializer(
                   "Id" TEXT NOT NULL CONSTRAINT "PK_PilotRequests" PRIMARY KEY, "Slug" TEXT NOT NULL, "Host" TEXT NOT NULL,
                   "Company" TEXT NOT NULL, "Domain" TEXT NOT NULL, "ContactName" TEXT NOT NULL, "ContactEmail" TEXT NOT NULL,
                   "TermsAcceptedUtc" TEXT NOT NULL, "TermsVersion" TEXT NOT NULL, "Token" TEXT NOT NULL,
-                  "EntraTenantId" TEXT NULL, "EntraClientId" TEXT NULL, "Status" INTEGER NOT NULL,
+                  "EntraTenantId" TEXT NULL, "EntraClientId" TEXT NULL, "Platform" TEXT NOT NULL DEFAULT 'entra',
+                  "GoogleAdminEmail" TEXT NULL, "GoogleClientId" TEXT NULL, "Status" INTEGER NOT NULL,
                   "CreatedUtc" TEXT NOT NULL, "DecidedUtc" TEXT NULL, "Note" TEXT NULL)
                 """,
                 """CREATE UNIQUE INDEX IF NOT EXISTS "IX_PilotRequests_Token" ON "PilotRequests" ("Token")""",

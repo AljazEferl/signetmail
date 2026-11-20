@@ -232,6 +232,9 @@ td:first-child { font: 600 1rem var(--display); white-space: nowrap; }
   font: 400 1rem/1.5 var(--text); padding: 9px 11px; border: 1px solid var(--rule); border-radius: 6px;
   background: var(--sheet); color: var(--ink); }
 .pilot-form .tog { grid-template-columns: auto 1fr; align-items: start; gap: 8px; font-weight: 400; }
+.pilot-platform { border: 1px solid var(--rule); border-radius: 6px; padding: 10px 12px; margin: 0; display: grid; gap: 6px; }
+.pilot-platform legend { padding: 0 4px; font: 500 .9rem/1.4 var(--display); color: var(--graphite); }
+.pilot-platform .tog { align-items: center; }
 .pilot-form .tog input { margin-top: 5px; }
 .pilot-form button { justify-self: start; }
 .pilot-form input:disabled { opacity: .6; }
@@ -725,6 +728,11 @@ footer .ph img { display: block; width: 250px; height: 54px; }
           <form class="pilot-form" id="pilot-form" autocomplete="on" novalidate>
             <label><span data-i="pil.fCompany">Podjetje</span><input name="company" required maxlength="200" autocomplete="organization"></label>
             <label><span data-i="pil.fDomain">E-poštna domena</span><input name="domain" required maxlength="255" placeholder="acme.si" inputmode="url"></label>
+            <fieldset class="pilot-platform">
+              <legend data-i="pil.fPlatform">Kaj uporabljate za pošto?</legend>
+              <label class="tog"><input type="radio" name="platform" value="entra" checked><span>Microsoft 365</span></label>
+              <label class="tog"><input type="radio" name="platform" value="google"><span>Google Workspace</span></label>
+            </fieldset>
             <label><span data-i="pil.fName">Ime in priimek</span><input name="contactName" required maxlength="200" autocomplete="name"></label>
             <label><span data-i="pil.fEmail">Službeni e-naslov</span><input name="contactEmail" type="email" required maxlength="256" autocomplete="email"></label>
             <label class="tog"><input type="checkbox" name="acceptTerms" required><span><span data-i="pil.fTerms1">Sprejemam</span> <a href="https://app.signetmail.si/legal/terms?lang=__L__" data-i="pil.fTerms2">pogoje uporabe</a> <span data-i="pil.fTerms3">in</span> <a href="https://app.signetmail.si/legal/dpa?lang=__L__" data-i="pil.fTerms4">pogodbo o obdelavi osebnih podatkov</a>.</span></label>
@@ -903,7 +911,7 @@ footer .ph img { display: block; width: 250px; height: 54px; }
       "pil.cta": "Send a message", "pil.copy": "Copy address", "pil.copied": "Copied",
       "pil.fCompany": "Company", "pil.fDomain": "E-mail domain", "pil.fName": "Your name", "pil.fEmail": "Work e-mail",
       "pil.fTerms1": "I accept the", "pil.fTerms2": "terms of service", "pil.fTerms3": "and the", "pil.fTerms4": "data processing agreement",
-      "pil.fSend": "Apply", "pil.orMail": "Prefer e-mail?", "pil.fTermsNeeded": "Please accept the terms and the data processing agreement.",
+      "pil.fPlatform": "What do you use for mail?", "pil.fSend": "Apply", "pil.orMail": "Prefer e-mail?", "pil.fTermsNeeded": "Please accept the terms and the data processing agreement.",
       "pil.sending": "Sending …", "pil.sent": "Thank you. Open the page below and we will set your trial up from there:",
       "pil.failed": "The application could not be sent. Write to us at info@signetmail.si and we will sort it out.",
       "pil.full": "We are currently running as many trials as we can look after. Write to us and we will put you in the queue.",

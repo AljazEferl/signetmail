@@ -51,10 +51,14 @@ print((row[0] if row and row[0] else "") or "")
 SQL
 }
 
+platform=entra
 if [ "$from_request" = 1 ]; then
   from_host=$(request_field Host | tr -d "[:space:]")
   [ -n "$from_host" ] && host="$from_host"
+  from_platform=$(request_field Platform | tr -d "[:space:]")
+  [ -n "$from_platform" ] && platform="$from_platform"
 fi
+[ "${PILOT_PLATFORM:-}" = "" ] || platform="$PILOT_PLATFORM"
 docker=(docker); [ "$(id -u)" = 0 ] || docker=(sudo docker)
 as_root() { if [ "$(id -u)" = 0 ]; then "$@"; else sudo "$@"; fi; }
 
@@ -65,8 +69,11 @@ if [ ! -d "$dir" ]; then
   mkdir -p "$dir/data" "$dir/certs"
   cp pilots/docker-compose.pilot.yml "$dir/docker-compose.yml"
 
+  mkdir -p "$dir/google"
+
   # Certifikat za branje imenika prek Microsoft Graph. Zasebni ključ ostane na tem strežniku,
-  # javni del (graph.cer) naloži STRANKA v svojo registracijo aplikacije.
+  # javni del (graph.cer) naloži STRANKA v svojo registracijo aplikacije. Pri Google Workspace
+  # tega ni: tam imenik bere servisni račun, katerega ključ JSON nam pošlje stranka.
   password=$(openssl rand -hex 24)
   tmp=$(mktemp -d)
   trap 'rm -rf "$tmp"' EXIT
@@ -88,6 +95,8 @@ if [ ! -d "$dir" ]; then
 # Pilot se po dogovoru konča: $(date -d "+$days days" +%F 2>/dev/null || date -v "+${days}d" +%F)
 PILOT_SLUG=$slug
 PILOT_HOST=$host
+# entra = Microsoft 365, google = Google Workspace
+PILOT_PLATFORM=$platform
 PILOT_ENDS=$(date -d "+$days days" +%F 2>/dev/null || date -v "+${days}d" +%F)
 SIGNETMAIL_VERSION=latest
 
@@ -103,6 +112,15 @@ GRAPH_CERT_PASSWORD=$password
 # Licenčni pogoji in pogodba o obdelavi osebnih podatkov (DPA).
 # Nastavi na true šele, ko jih je stranka res sprejela — brez tega se instanca ne zažene.
 ACCEPT_EULA=false
+
+# Google Workspace (pri Microsoft 365 pusti prazno): ključ servisnega računa prilepi v
+# google/service-account.json, oboje spodaj pa vpiše stranka na strani za uvajanje.
+DIRECTORY_SOURCE=$([ "$platform" = google ] && echo Google || echo Graph)
+GOOGLE_KEY_FILE=$([ "$platform" = google ] && echo /google/service-account.json || echo "")
+GOOGLE_ADMIN_EMAIL=
+GOOGLE_CLIENT_ID=
+GOOGLE_DOMAIN=
+GOOGLE_PUSH=$([ "$platform" = google ] && echo true || echo false)
 
 # Omejitve vira za ta vsebnik (da en pilot ne poje strežnika)
 PILOT_MEMORY=768m
@@ -134,6 +152,33 @@ ENV
     [ -n "$client" ] && sed -i "s|^ENTRA_CLIENT_ID=.*|ENTRA_CLIENT_ID=$client|" "$dir/.env"
     [ -n "$owner" ] && sed -i "s|^PORTAL_OWNER=.*|PORTAL_OWNER=$owner|" "$dir/.env"
     echo "Iz prijave prepisano: $( [ -n "$tenant" ] && echo -n "ID najemnika, " )$( [ -n "$client" ] && echo -n "ID aplikacije, " )kontakt."
+  fi
+
+  if [ "$platform" = google ]; then
+    : > "$dir/google/service-account.json"
+    as_root chown 1654 "$dir/google/service-account.json"
+    as_root chmod 600 "$dir/google/service-account.json"
+    cat <<INFO
+
+Mapa $dir je pripravljena za Google Workspace.
+
+Stranka v SVOJEM okolju naredi (koraki so izpisani tudi na strani za uvajanje):
+  1. Google Cloud: projekt, vklop Admin SDK API in Gmail API, servisni račun in zanj ključ JSON
+  2. admin.google.com → Varnost → Nadzor API → Pooblastilo za celotno domeno: Client ID servisnega
+     računa in obsegi admin.directory.user/group/group.member (branje) ter gmail.settings.basic
+  3. Google Cloud → Poverilnice → ID odjemalca OAuth (spletna aplikacija),
+     Authorized JavaScript origins: https://$host
+
+Ko ti pošlje ključ JSON, ga prilepi v:
+  $dir/google/service-account.json
+
+V $dir/.env vpiši GOOGLE_ADMIN_EMAIL, GOOGLE_CLIENT_ID in GOOGLE_DOMAIN (ali počakaj, da jih
+stranka vpiše na strani za uvajanje in uporabi --from-request), nastavi ACCEPT_EULA=true in poženi:
+  ./new-pilot.sh $slug${from_request:+ --from-request}
+
+Ne pozabi na zapis v DNS: $host → ta strežnik.
+INFO
+    exit 0
   fi
 
   cat <<INFO
@@ -168,19 +213,37 @@ fi
 
 # Ob ponovnem zagonu z --from-request osvežimo ID-ja: stranka ju je vpisala na strani za uvajanje po prvem zagonu.
 if [ "$from_request" = 1 ]; then
-  tenant=$(request_field EntraTenantId | tr -d "[:space:]")
-  client=$(request_field EntraClientId | tr -d "[:space:]")
-  [ -n "$tenant" ] && sed -i "s|^ENTRA_TENANT_ID=.*|ENTRA_TENANT_ID=$tenant|" "$dir/.env"
-  [ -n "$client" ] && sed -i "s|^ENTRA_CLIENT_ID=.*|ENTRA_CLIENT_ID=$client|" "$dir/.env"
+  if [ "${PILOT_PLATFORM:-entra}" = google ]; then
+    admin=$(request_field GoogleAdminEmail | tr -d "[:space:]")
+    client=$(request_field GoogleClientId | tr -d "[:space:]")
+    domain=$(request_field Domain | tr -d "[:space:]")
+    [ -n "$admin" ] && sed -i "s|^GOOGLE_ADMIN_EMAIL=.*|GOOGLE_ADMIN_EMAIL=$admin|" "$dir/.env"
+    [ -n "$client" ] && sed -i "s|^GOOGLE_CLIENT_ID=.*|GOOGLE_CLIENT_ID=$client|" "$dir/.env"
+    [ -n "$domain" ] && sed -i "s|^GOOGLE_DOMAIN=.*|GOOGLE_DOMAIN=$domain|" "$dir/.env"
+  else
+    tenant=$(request_field EntraTenantId | tr -d "[:space:]")
+    client=$(request_field EntraClientId | tr -d "[:space:]")
+    [ -n "$tenant" ] && sed -i "s|^ENTRA_TENANT_ID=.*|ENTRA_TENANT_ID=$tenant|" "$dir/.env"
+    [ -n "$client" ] && sed -i "s|^ENTRA_CLIENT_ID=.*|ENTRA_CLIENT_ID=$client|" "$dir/.env"
+  fi
+  # shellcheck disable=SC1090
+  set -a && . "./$dir/.env" && set +a
 fi
 # shellcheck disable=SC1090
 set -a && . "./$dir/.env" && set +a
 
 missing=""
-for v in ENTRA_TENANT_ID ENTRA_CLIENT_ID PORTAL_OWNER; do
-  [ -n "${!v:-}" ] || missing="$missing $v"
-done
-[ -z "$missing" ] || { echo "V $dir/.env manjka:$missing" >&2; exit 1; }
+if [ "${PILOT_PLATFORM:-entra}" = google ]; then
+  for v in GOOGLE_ADMIN_EMAIL GOOGLE_CLIENT_ID PORTAL_OWNER; do
+    [ -n "${!v:-}" ] || missing="$missing $v"
+  done
+  [ -s "$dir/google/service-account.json" ] || missing="$missing google/service-account.json"
+else
+  for v in ENTRA_TENANT_ID ENTRA_CLIENT_ID PORTAL_OWNER; do
+    [ -n "${!v:-}" ] || missing="$missing $v"
+  done
+fi
+[ -z "$missing" ] || { echo "V $dir manjka:$missing" >&2; exit 1; }
 
 if [ "${ACCEPT_EULA:-false}" != "true" ]; then
   echo "ACCEPT_EULA v $dir/.env ni true. Instanco zaženi šele, ko je stranka sprejela licenčne pogoje in DPA." >&2

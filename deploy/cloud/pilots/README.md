@@ -62,6 +62,20 @@ Za svojo domeno stranke: `./new-pilot.sh acme --host podpisi.acme.si` (CNAME na 
 Rok pilota se zapiše v `PILOT_ENDS` (privzeto 30 dni, `--days N` za drugače). Vgrajena licenca
 neodvisno od tega omeji preizkus na 30 dni in 50 aktivnih uporabnikov.
 
+## Google Workspace
+
+Prijava na obrazcu vpraša, ali podjetje uporablja Microsoft 365 ali Google Workspace, in stran za uvajanje
+izpiše ustrezne korake. Pri Googlu certifikata za Graph ni; imenik bere servisni račun stranke:
+
+1. stranka naredi servisni račun in ključ JSON v svojem Google Cloud projektu,
+2. v skrbniški konzoli mu da pooblastilo za celotno domeno s štirimi obsegi (trije za branje imenika,
+   `gmail.settings.basic` za zapis podpisa),
+3. naredi odjemalca OAuth za prijavo v portal,
+4. na strani za uvajanje vpiše e-naslov super skrbnika in ID odjemalca OAuth.
+
+Ključ JSON **ne gre prek obrazca** — stranka ti ga pošlje po dogovorjeni poti, ti pa ga prilepiš v
+`pilots/<ime>/google/service-account.json`. Brez te datoteke se instanca ne zažene.
+
 ## Omrežje
 
 Instanca pilota se priklopi na omrežje glavne namestitve (`cloud_default`, torej `<ime mape>_default`)

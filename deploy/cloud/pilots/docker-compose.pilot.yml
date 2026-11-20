@@ -36,17 +36,24 @@ services:
       SignetMail__PublicUrl: https://${PILOT_HOST}
       # Prijava in imenik: registracija aplikacije je v najemniku STRANKE, ne v našem.
       # Poverilnica tako živi pri njih in jo lahko kadar koli prekličejo brez nas.
-      AzureAd__TenantId: ${ENTRA_TENANT_ID}
-      AzureAd__ClientId: ${ENTRA_CLIENT_ID}
-      SignetMail__Portal__TenantId: ${ENTRA_TENANT_ID}
-      SignetMail__Portal__ClientId: ${ENTRA_CLIENT_ID}
+      AzureAd__TenantId: ${ENTRA_TENANT_ID:-}
+      AzureAd__ClientId: ${ENTRA_CLIENT_ID:-}
+      SignetMail__Portal__TenantId: ${ENTRA_TENANT_ID:-}
+      SignetMail__Portal__ClientId: ${ENTRA_CLIENT_ID:-}
       SignetMail__Portal__ApiScope: api://${ENTRA_CLIENT_ID}/access_as_user
       SignetMail__Portal__Owners__0: ${PORTAL_OWNER}
       SignetMail__Directory__Source: ${DIRECTORY_SOURCE:-Graph}
-      SignetMail__Graph__TenantId: ${ENTRA_TENANT_ID}
-      SignetMail__Graph__ClientId: ${ENTRA_CLIENT_ID}
+      # Google Workspace: ključ servisnega računa leži v google/service-account.json, prijava v portal
+      # pa teče prek odjemalca OAuth stranke. Pri Microsoft 365 ostanejo te vrstice prazne in brez učinka.
+      SignetMail__Google__ServiceAccountKeyFile: ${GOOGLE_KEY_FILE:-}
+      SignetMail__Google__AdminEmail: ${GOOGLE_ADMIN_EMAIL:-}
+      SignetMail__Google__ClientId: ${GOOGLE_CLIENT_ID:-}
+      SignetMail__Google__AllowedDomains__0: ${GOOGLE_DOMAIN:-}
+      SignetMail__Google__PushSignatures: ${GOOGLE_PUSH:-false}
+      SignetMail__Graph__TenantId: ${ENTRA_TENANT_ID:-}
+      SignetMail__Graph__ClientId: ${ENTRA_CLIENT_ID:-}
       SignetMail__Graph__CertificatePath: /certs/graph.pfx
-      SignetMail__Graph__CertificatePassword: ${GRAPH_CERT_PASSWORD}
+      SignetMail__Graph__CertificatePassword: ${GRAPH_CERT_PASSWORD:-}
       # Pilot je ena organizacija: večnajemniškega načina tu ne rabimo in ga ne vklapljamo.
       SignetMail__MultiTenant: "false"
       # Zasilno stikalo ob incidentu: true = instanca odgovarja samo na /health.
@@ -59,6 +66,7 @@ services:
     volumes:
       - ./data:/app/data
       - ./certs:/certs:ro
+      - ./google:/google:ro
     networks:
       - edge
 
