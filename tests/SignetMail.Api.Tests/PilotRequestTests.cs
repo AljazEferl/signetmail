@@ -194,6 +194,54 @@ public sealed class PilotRequestTests
         Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);
     }
 
+    /// <summary>
+    /// Baza iz starejše različice ima tabelo prijav brez novih stolpcev; tabele nastajajo s
+    /// CREATE TABLE IF NOT EXISTS, zato ne nastanejo sami. Prav to je na strežniku pomenilo 500 pri vsaki oddaji.
+    /// </summary>
+    [Fact]
+    public async Task A_database_from_an_older_version_gets_the_new_columns()
+    {
+        var file = Path.Combine(Path.GetTempPath(), $"signetmail-{Guid.NewGuid():N}.db");
+        Dictionary<string, string?> settings = new()
+        {
+            ["SignetMail:Pilots:Enabled"] = "true",
+            ["SignetMail:Pilots:BaseDomain"] = "signetmail.si",
+            ["SignetMail:Database:ConnectionString"] = $"Data Source={file}",
+        };
+
+        try
+        {
+            using (var first = new ApiFactory { Settings = settings })
+            {
+                using var warmUp = first.CreateClient();
+                await warmUp.GetAsync("/health");
+            }
+
+            // Stanje pred to izdajo: tabela brez stolpcev, ki so prišli z Google potjo.
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            await using (var old = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={file}"))
+            {
+                await old.OpenAsync();
+                foreach (var column in new[] { "Platform", "GoogleAdminEmail", "GoogleClientId" })
+                {
+                    await using var drop = old.CreateCommand();
+                    drop.CommandText = $"ALTER TABLE \"PilotRequests\" DROP COLUMN \"{column}\"";
+                    await drop.ExecuteNonQueryAsync();
+                }
+            }
+
+            using var factory = new ApiFactory { Settings = settings };
+            var response = await factory.CreateClient().PostAsJsonAsync("/api/public/pilot-request", Valid());
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            if (File.Exists(file)) File.Delete(file);
+        }
+    }
+
     [Fact]
     public async Task An_unknown_token_is_not_found()
     {

@@ -24,6 +24,7 @@ public sealed partial class DatabaseInitializer(
         await AddMissingColumnsAsync(cancellationToken);
         await AddMissingTablesAsync(cancellationToken);
         await AddAudienceColumnsAsync(cancellationToken);
+        await AddPilotRequestColumnsAsync(cancellationToken);
         var defaultTenant = await EnsureTenantsAsync(cancellationToken);
         tenants.SetDefault(defaultTenant);
 
@@ -306,6 +307,36 @@ public sealed partial class DatabaseInitializer(
         await db.Database.ExecuteSqlRawAsync(
             $"UPDATE \"Settings\" SET \"Key\" = '{tenant.Id}:' || \"Key\" WHERE \"Key\" LIKE 'license.%'", cancellationToken);
         return tenant.Id;
+    }
+
+    /// <summary>
+    /// Stolpci prijav na pilot, ki so prišli pozneje. Tabele nastajajo z CREATE TABLE IF NOT EXISTS,
+    /// zato na bazi, ki tabelo že ima, nov stolpec ne nastane sam in zapis prijave odpove.
+    /// </summary>
+    private async Task AddPilotRequestColumnsAsync(CancellationToken cancellationToken)
+    {
+        var postgres = db.Database.ProviderName?.Contains("Npgsql", StringComparison.OrdinalIgnoreCase) == true;
+        var existing = postgres
+            ? await db.Database
+                .SqlQueryRaw<string>("SELECT column_name AS \"Value\" FROM information_schema.columns WHERE table_name = 'PilotRequests'")
+                .ToListAsync(cancellationToken)
+            : await db.Database
+                .SqlQueryRaw<string>("SELECT name AS Value FROM pragma_table_info('PilotRequests')")
+                .ToListAsync(cancellationToken);
+
+        if (existing.Count == 0) return;
+
+        var text = postgres ? "text" : "TEXT";
+        var columns = new (string Name, string Definition)[]
+        {
+            ("Platform", $"{text} NOT NULL DEFAULT 'entra'"),
+            ("GoogleAdminEmail", $"{text} NULL"),
+            ("GoogleClientId", $"{text} NULL"),
+        };
+        foreach (var (name, definition) in columns.Where(c => !existing.Contains(c.Name, StringComparer.OrdinalIgnoreCase)))
+        {
+            await db.Database.ExecuteSqlRawAsync($"ALTER TABLE \"PilotRequests\" ADD COLUMN \"{name}\" {definition}", cancellationToken);
+        }
     }
 
     /// <summary>Stolpca za imenovane osebe in skupine v pravilih in kampanjah (obstoječe baze jih nimajo).</summary>
