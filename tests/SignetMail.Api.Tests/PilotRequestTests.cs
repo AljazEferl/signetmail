@@ -157,6 +157,50 @@ public sealed class PilotRequestTests
         Assert.Single(scope.ServiceProvider.GetRequiredService<SignetMailDbContext>().PilotRequests);
     }
 
+    /// <summary>
+    /// Obrazec stoji na predstavitveni strani, API pa na poddomeni. Brez teh glav brskalnik POST zavrne,
+    /// še preden pride do strežnika — kar se je zgodilo pri prvem pravem poskusu oddaje.
+    /// </summary>
+    [Fact]
+    public async Task The_form_may_be_submitted_from_the_marketing_site()
+    {
+        using var factory = PilotFactory();
+        var client = factory.CreateClient();
+
+        using var preflight = new HttpRequestMessage(HttpMethod.Options, "/api/public/pilot-request");
+        preflight.Headers.Add("Origin", "https://signetmail.si");
+        preflight.Headers.Add("Access-Control-Request-Method", "POST");
+        using var answer = await client.SendAsync(preflight);
+
+        Assert.Equal(HttpStatusCode.NoContent, answer.StatusCode);
+        Assert.Equal("https://signetmail.si", answer.Headers.GetValues("Access-Control-Allow-Origin").Single());
+        Assert.Contains("POST", answer.Headers.GetValues("Access-Control-Allow-Methods").Single(), StringComparison.Ordinal);
+        Assert.Contains("Content-Type", answer.Headers.GetValues("Access-Control-Allow-Headers").Single(), StringComparison.OrdinalIgnoreCase);
+
+        using var post = new HttpRequestMessage(HttpMethod.Post, "/api/public/pilot-request")
+        {
+            Content = JsonContent.Create(Valid()),
+        };
+        post.Headers.Add("Origin", "https://signetmail.si");
+        using var created = await client.SendAsync(post);
+
+        Assert.Equal(HttpStatusCode.OK, created.StatusCode);
+        Assert.Equal("https://signetmail.si", created.Headers.GetValues("Access-Control-Allow-Origin").Single());
+    }
+
+    [Fact]
+    public async Task An_unknown_site_gets_no_cors_headers()
+    {
+        using var factory = PilotFactory();
+
+        using var preflight = new HttpRequestMessage(HttpMethod.Options, "/api/public/pilot-request");
+        preflight.Headers.Add("Origin", "https://nekdo-drug.example");
+        preflight.Headers.Add("Access-Control-Request-Method", "POST");
+        using var answer = await factory.CreateClient().SendAsync(preflight);
+
+        Assert.False(answer.Headers.Contains("Access-Control-Allow-Origin"));
+    }
+
     [Fact]
     public async Task Without_the_switch_the_form_does_not_exist()
     {

@@ -273,6 +273,12 @@ public sealed class PilotsOptions
 
     /// <summary>Mapa z javnimi deli certifikatov pilotov (&lt;ime&gt;.cer); tja jih odloži new-pilot.sh.</summary>
     public string CertificateDirectory { get; set; } = "data/pilots";
+
+    /// <summary>
+    /// Strani, s katerih sme obrazec oddati prijavo (CORS). Obrazec stoji na predstavitveni strani,
+    /// API pa na poddomeni, zato gre za zahtevo čez izvora in brskalnik brez teh glav POST zavrne.
+    /// </summary>
+    public string[] AllowedOrigins { get; set; } = ["https://signetmail.si", "https://www.signetmail.si"];
 }
 
 /// <summary>Kdo je ponudnik storitve (stranka pogodbe). Brez teh podatkov se nova stranka ne more vpisati.</summary>

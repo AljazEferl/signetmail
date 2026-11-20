@@ -20,12 +20,15 @@ public sealed record PilotRequestInput(string Company, string Domain, string Con
 /// </summary>
 public static class PilotEndpoints
 {
+    /// <summary>Politika CORS za obrazec na predstavitveni strani; registrira jo Program.cs.</summary>
+    public const string FormCorsPolicy = "SignetMailPilotForm";
+
     public static readonly Regex SlugPattern = new("^[a-z0-9][a-z0-9-]{1,30}$", RegexOptions.Compiled);
     private static readonly Regex DomainPattern = new(@"^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$", RegexOptions.Compiled);
 
     public static void MapPilots(this IEndpointRouteBuilder app)
     {
-        app.MapPost("/api/public/pilot-request", Submit).AllowAnonymous().RequireRateLimiting("pilot");
+        app.MapPost("/api/public/pilot-request", Submit).AllowAnonymous().RequireRateLimiting("pilot").RequireCors(FormCorsPolicy);
         app.MapGet("/uvod/{token}", OnboardingEndpoints.Page).AllowAnonymous();
         app.MapPost("/api/public/pilot-request/{token}/entra", OnboardingEndpoints.SaveEntra).AllowAnonymous().RequireRateLimiting("pilot-onboarding");
         app.MapGet("/api/public/pilot-request/{token}/cert", OnboardingEndpoints.Certificate).AllowAnonymous().RequireRateLimiting("pilot-onboarding");
@@ -40,6 +43,7 @@ public static class PilotEndpoints
         {
             return Results.NotFound();
         }
+
 
         // Privolitev je razlog, da zahtevo sploh zapišemo; brez nje ni ne pogodbe ne podatkov.
         if (!input.AcceptTerms)

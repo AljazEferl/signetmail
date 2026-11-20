@@ -237,6 +237,13 @@ builder.Services.AddCors(options => options.AddPolicy(CorsPolicy, policy => poli
     .WithMethods("GET")
     .WithHeaders("Authorization", DevHeaderAuthenticationHandler.HeaderName)
     .SetPreflightMaxAge(TimeSpan.FromHours(1))));
+// Obrazec za prijavo na pilot stoji na predstavitveni strani in pošilja JSON, zato brskalnik najprej
+// pošlje predpreverjanje. To prestreže vmesna plast CORS, zato mora politika viseti na sami poti.
+builder.Services.AddCors(options => options.AddPolicy(PilotEndpoints.FormCorsPolicy, policy => policy
+    .WithOrigins([.. signetmail.Pilots.AllowedOrigins])
+    .WithMethods("POST")
+    .WithHeaders("Content-Type")
+    .SetPreflightMaxAge(TimeSpan.FromHours(24))));
 
 var app = builder.Build();
 

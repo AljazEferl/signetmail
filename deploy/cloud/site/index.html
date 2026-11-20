@@ -1079,6 +1079,16 @@ footer .ph img { display: block; width: 250px; height: 54px; }
       })
     }).then(function (r) {
       if (r.status === 503) { msg.textContent = T.full; button.disabled = false; return null; }
+      if (r.status === 400) {
+        // Napake preverjanja povemo po imenu, da uporabnik ve, kaj popraviti.
+        return r.json().then(function (p) {
+          var e = p && p.errors, first = null;
+          for (var k in e) { if (e[k] && e[k].length) { first = e[k][0]; break; } }
+          msg.textContent = first || T.failed;
+          button.disabled = false;
+          return null;
+        }, function () { msg.textContent = T.failed; button.disabled = false; return null; });
+      }
       if (!r.ok) { msg.textContent = T.failed; button.disabled = false; return null; }
       return r.json();
     }).then(function (data) {
