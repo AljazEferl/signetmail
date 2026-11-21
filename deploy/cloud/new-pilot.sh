@@ -120,7 +120,8 @@ GOOGLE_KEY_FILE=$([ "$platform" = google ] && echo /google/service-account.json 
 GOOGLE_ADMIN_EMAIL=
 GOOGLE_CLIENT_ID=
 GOOGLE_DOMAIN=
-GOOGLE_PUSH=$([ "$platform" = google ] && echo true || echo false)
+# Pisanje podpisov v Gmail povozi, kar imajo uporabniki nastavljeno. Vklopi sele, ko se stranka odloci.
+GOOGLE_PUSH=false
 
 # Omejitve vira za ta vsebnik (da en pilot ne poje strežnika)
 PILOT_MEMORY=768m
