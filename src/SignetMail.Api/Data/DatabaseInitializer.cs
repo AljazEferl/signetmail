@@ -448,7 +448,9 @@ public sealed partial class DatabaseInitializer(
             });
         }
 
-        // Brez pravil nihče ne bi dobil podpisa: privzeta predloga za vse.
+        // Privzeta predloga za vse, a IZKLOPLJENA. Nova namestitev nastane v tujem okolju, kjer ljudje
+        // podpise že imajo; dokler skrbnik pravila ne vklopi, se ne sme zgoditi nič. Pravilo vseeno
+        // ustvarimo, da ima pred sabo nekaj, kar samo pregleda in vklopi.
         if (settings.Rules.Count == 0 && templatesBySlug.TryGetValue(settings.DefaultTemplate, out var fallback))
         {
             db.Rules.Add(new AssignmentRule
@@ -456,7 +458,8 @@ public sealed partial class DatabaseInitializer(
                 OrganizationId = root.Id,
                 TemplateId = fallback.Id,
                 Priority = 1000,
-                Description = "Privzeti podpis za vse",
+                Enabled = false,
+                Description = "Privzeti podpis za vse (izklopljeno — vklopite, ko ste pripravljeni)",
             });
         }
 

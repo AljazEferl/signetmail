@@ -90,12 +90,14 @@ public sealed class TenantProvisioner(IServiceScopeFactory scopes, TenantContext
 
         if (fallback is not null)
         {
+            // Izklopljeno: nova organizacija pride v okolje, kjer ljudje podpise že imajo.
             db.Rules.Add(new AssignmentRule
             {
                 OrganizationId = root.Id,
                 TemplateId = fallback.Id,
                 Priority = 1000,
-                Description = "Privzeti podpis za vse",
+                Enabled = false,
+                Description = "Privzeti podpis za vse (izklopljeno — vklopite, ko ste pripravljeni)",
             });
         }
 

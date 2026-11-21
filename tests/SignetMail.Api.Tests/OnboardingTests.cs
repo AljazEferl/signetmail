@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using SignetMail.Api.Tenancy;
 
@@ -42,6 +43,16 @@ public sealed class OnboardingTests
         Assert.Equal(HttpStatusCode.OK, me.StatusCode);
         var organizations = JsonNode.Parse(await boss.GetStringAsync("/api/portal/organizations"))!.AsArray();
         Assert.Equal("Acme d.o.o.", organizations.Single()!["name"]!.GetValue<string>());
+
+        // Nova organizacija pride v okolje, kjer ljudje podpise že imajo: privzeto pravilo mora obstajati,
+        // da ga ima skrbnik kaj pregledati, ne sme pa biti vklopljeno.
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<SignetMail.Api.Data.SignetMailDbContext>();
+            var seeded = db.Rules.IgnoreQueryFilters().Where(r => r.Description != null && r.Description.StartsWith("Privzeti podpis za vse")).ToList();
+            Assert.NotEmpty(seeded);
+            Assert.All(seeded, r => Assert.False(r.Enabled));
+        }
 
         // Drug uporabnik iste organizacije ne more znova vpisati organizacije.
         using var again = await Client(factory, "other@acme.example", tid).PostAsJsonAsync("/api/onboarding/register", new { acceptTerms = true, companyName = "X" });
