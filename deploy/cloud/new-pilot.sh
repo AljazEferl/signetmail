@@ -245,8 +245,20 @@ else
 fi
 [ -z "$missing" ] || { echo "V $dir manjka:$missing" >&2; exit 1; }
 
+# Pri prijavi prek obrazca je potrditev pogojev in DPA že zapisana z datumom in različico,
+# zato je ročno prepisovanje v .env samo še korak, ki uči klikati brez branja.
+if [ "$from_request" = 1 ] && [ "${ACCEPT_EULA:-false}" != "true" ]; then
+  accepted=$(request_field TermsAcceptedUtc)
+  if [ -n "$accepted" ]; then
+    sed -i "s|^ACCEPT_EULA=.*|ACCEPT_EULA=true|" "$dir/.env"
+    ACCEPT_EULA=true
+    echo "Pogoji in DPA: potrjeni ob oddaji prijave (${accepted%%.*})."
+  fi
+fi
+
 if [ "${ACCEPT_EULA:-false}" != "true" ]; then
   echo "ACCEPT_EULA v $dir/.env ni true. Instanco zaženi šele, ko je stranka sprejela licenčne pogoje in DPA." >&2
+  echo "Pri pilotu, ki je nastal iz prijave na obrazcu, to uredi --from-request." >&2
   exit 1
 fi
 
