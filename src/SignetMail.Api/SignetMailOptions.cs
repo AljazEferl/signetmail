@@ -197,7 +197,7 @@ public sealed class LicenseOptions
     /// <summary>Javni ključ za preverjanje licenc (base64, SubjectPublicKeyInfo). Prazno = vgrajeni ključ izdajatelja.</summary>
     public string? PublicKey { get; set; }
 
-    /// <summary>Brez ključa velja brezplačni načrt Community (do 50 aktivnih uporabnikov, brez poteka in zaklepa). false = stari 30-dnevni preizkus.</summary>
+    /// <summary>Brez ključa velja brezplačni načrt Community (vse funkcije, brez omejitve uporabnikov, brez poteka in zaklepa). false = stari 30-dnevni preizkus.</summary>
     public bool Community { get; set; } = true;
 }
 

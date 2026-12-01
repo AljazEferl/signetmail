@@ -44,7 +44,7 @@ public static partial class PortalEndpoints
                     var pro = await context.HttpContext.RequestServices.GetRequiredService<Licensing.LicenseService>().GetStatusAsync(context.HttpContext.RequestAborted);
                     if (!pro.ProFeatures)
                     {
-                        return Problem(402, $"This is a Pro feature (campaigns, AI connections, overview and users). Above {SignetMail.Core.Licensing.LicenseEvaluator.FreeUsers} active users it needs a license (info@signetmail.si). Published signatures and existing campaigns keep working.");
+                        return Problem(402, "This feature is not included in the license on this installation (info@signetmail.si). Published signatures and existing campaigns keep working.");
                     }
                 }
 

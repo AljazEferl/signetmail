@@ -28,7 +28,7 @@ Signatures are chosen by the identity of the person signed in to Outlook. Test s
 
 ## Licensing
 
-**Is there a free trial?** Yes: 30 days, all features, up to 50 active users, starting automatically. See [Licensing](licensing.md).
+**Is there a free trial?** You do not need one: self-hosting is free under the AGPL-3.0, with every feature and no user limit. A trial applies only to hosting by us. See [Licensing](licensing.md).
 
 **What happens when the license expires?** Published signatures keep working; only changes in the portal are locked until a new key is applied.
 

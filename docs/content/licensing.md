@@ -17,7 +17,7 @@ A key is **not needed** to run SignetMail. Keys exist for two things:
 - customers of a **commercial license**, whose terms are recorded in the key (end date, number of users, support);
 - **trial keys** issued by the vendor for a pilot.
 
-Without a key the installation runs the built-in **Community** plan: every feature, no expiry, no lock. Above 50 active users the portal shows a reminder and the **Pro features** (campaigns, AI connections, the Overview and Users pages) are not shown. Signature delivery is never affected and every other change in the portal stays possible.
+Without a key the installation runs the built-in **Community** plan: every feature, no user limit, no expiry and no lock. That is the normal way to run SignetMail.
 
 A person counts as an **active user** when they actually received a signature in the last 30 days. Accounts that never send mail, shared mailboxes nobody uses and stale directory entries cost nothing.
 
@@ -62,7 +62,7 @@ Alternatively an administrator can place the key in the `SignetMail__License__Ke
 
 | Plan | Meaning |
 |---|---|
-| **Community** (built-in, no key) | Free under the AGPL, no expiry; Pro features shown up to 50 active users. |
+| **Community** (built-in, no key) | Free under the AGPL: every feature, no user limit, no expiry. |
 | **Trial** (issued key) | An extended trial issued by the vendor with its own end date and user limit. |
 | **Paid** | Valid until a date, with a maximum number of active users. |
 | **Internal use** | For the product owner's own use: no expiry, no user limit. |

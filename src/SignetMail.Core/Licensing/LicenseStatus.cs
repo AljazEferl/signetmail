@@ -38,12 +38,15 @@ public static class LicenseEvaluator
     public const int TrialMaxUsers = 50;
     public const int GraceDays = 14;
 
-    /// <summary>Brezplačna meja aktivnih uporabnikov v načrtu Community.</summary>
-    public const int FreeUsers = 50;
+    /// <summary>
+    /// Brezplačna meja aktivnih uporabnikov v načrtu Community. 0 = brez omejitve: SignetMail je odprta koda
+    /// pod AGPL-3.0, zato lastna namestitev nima ne meje ne zaklepa. Ključi so samo za komercialne stranke in preizkuse.
+    /// </summary>
+    public const int FreeUsers = 0;
 
     /// <summary>
-    /// Funkcije Pro (kampanje, povezave z UI, Pregled in Uporabniki) so v načrtu Community na voljo do <see cref="FreeUsers"/>
-    /// aktivnih uporabnikov; nad mejo brez licence se zaklenejo (obstoječe deluje naprej, podpisi vedno).
+    /// Imena funkcij, ki jih je mogoče vezati na licenco. V načrtu Community so vse na voljo brez omejitve;
+    /// polje ostaja za izdane licence, ki bi obseg omejile po dogovoru.
     /// </summary>
     public static readonly string[] ProFeatureNames = ["campaigns", "connections", "overview"];
 
@@ -58,7 +61,7 @@ public static class LicenseEvaluator
         var builtIn = claims is null;
         var kind = claims?.Kind ?? (community ? LicenseKind.Community : LicenseKind.Trial);
         var expires = claims is null ? (community ? null : trialStartedUtc.AddDays(TrialDays)) : claims.ExpiresUtc;
-        var maxUsers = claims is null ? (community ? FreeUsers : TrialMaxUsers) : claims.MaxUsers;
+        var maxUsers = claims is null ? (community ? 0 : TrialMaxUsers) : claims.MaxUsers;
         if (kind == LicenseKind.Internal)
         {
             maxUsers = 0;
@@ -79,12 +82,12 @@ public static class LicenseEvaluator
         var hardCap = maxUsers <= 0 ? int.MaxValue
             : kind == LicenseKind.Paid ? (int)Math.Ceiling(maxUsers * (1 + PaidOverageTolerance))
             : maxUsers;
-        // Community: nikoli zaklep, nad mejo samo opozorilo (mehka omejitev, v stilu WinRAR).
+        // Community: nikoli zaklep in nobene meje — koda je odprta, omejevati bi bilo le navidezno.
         var writesAllowed = kind == LicenseKind.Community || (state != LicenseState.Expired && activeUsers <= hardCap);
         int? daysLeft = expires is null ? null : (int)Math.Ceiling((expires.Value - now).TotalDays);
 
         return new LicenseStatus(
             state, kind, builtIn, claims?.Customer ?? "", expires, daysLeft, maxUsers, activeUsers, over, writesAllowed, keyConfigured, claims?.Id,
-            ProFeatures: kind != LicenseKind.Community || activeUsers <= FreeUsers);
+            ProFeatures: kind != LicenseKind.Community || FreeUsers <= 0 || activeUsers <= FreeUsers);
     }
 }

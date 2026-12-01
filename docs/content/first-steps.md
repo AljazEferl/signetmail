@@ -8,7 +8,7 @@ Open `https://<host>/portal/` and choose **Sign in with Microsoft**. The first s
 
 If you see *"You have no access to SignetMail"* your account has no role yet — ask an Owner to grant one under [Access](access.md).
 
-> **Note.** A new installation starts a free **30-day trial** (all features, up to 50 active users). A banner shows the days left; see [Licensing](licensing.md).
+> **Note.** A new installation needs no license key: self-hosting is free under the AGPL-3.0, with every feature and no user limit. See [Licensing](licensing.md).
 
 ## The portal at a glance
 

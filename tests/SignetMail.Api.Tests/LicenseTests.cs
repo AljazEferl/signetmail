@@ -53,12 +53,12 @@ public sealed class LicenseApiTests
         Assert.Equal("Community", license.Kind);
         Assert.Equal("Active", license.State);
         Assert.Null(license.DaysLeft);
-        Assert.Equal(50, license.MaxUsers);
+        Assert.Equal(0, license.MaxUsers);
         Assert.True(license.WritesAllowed);
     }
 
     [Fact]
-    public async Task Community_above_the_limit_locks_pro_features_only()
+    public async Task Community_keeps_every_feature_however_many_users()
     {
         using var factory = new ApiFactory { Community = true };
         var owner = await factory.CreateUserClientAsync(Owner);
@@ -74,8 +74,9 @@ public sealed class LicenseApiTests
 
         factory.Services.GetRequiredService<LicenseService>().Invalidate();
 
-        Assert.Equal(HttpStatusCode.PaymentRequired, (await owner.GetAsync("/api/portal/overview")).StatusCode);
-        Assert.Equal(HttpStatusCode.PaymentRequired, (await owner.GetAsync("/api/portal/users")).StatusCode);
+        // Odprta koda: nobene meje in nobenega zaklepa, tudi pri 60 aktivnih uporabnikih.
+        Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync("/api/portal/overview")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync("/api/portal/users")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync("/api/portal/campaigns")).StatusCode);
         using var org = await TryCreateOrganization(owner, "still-allowed");
         Assert.True(org.IsSuccessStatusCode);

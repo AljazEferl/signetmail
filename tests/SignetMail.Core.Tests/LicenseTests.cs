@@ -77,7 +77,7 @@ public class LicenseTests
     }
 
     [Fact]
-    public void Community_plan_is_free_up_to_50_users_without_expiry()
+    public void Community_plan_is_free_without_a_user_limit_or_expiry()
     {
         var status = LicenseEvaluator.Evaluate(null, Now.AddDays(-400), Now, 10, keyConfigured: true, community: true);
 
@@ -85,21 +85,22 @@ public class LicenseTests
         Assert.Equal(LicenseState.Active, status.State);
         Assert.Null(status.ExpiresUtc);
         Assert.Null(status.DaysLeft);
-        Assert.Equal(50, status.MaxUsers);
+        Assert.Equal(0, status.MaxUsers);
         Assert.False(status.OverLimit);
         Assert.True(status.WritesAllowed);
+        Assert.True(status.ProFeatures);
     }
 
     [Fact]
-    public void Community_plan_above_the_limit_only_warns_and_never_locks()
+    public void Community_plan_never_limits_or_locks_however_many_users()
     {
-        var status = LicenseEvaluator.Evaluate(null, Now.AddDays(-400), Now, 500, true, community: true);
+        // Odprta koda: pri lastni namestitvi ni ne meje ne zaklepa, tudi pri velikem podjetju.
+        var status = LicenseEvaluator.Evaluate(null, Now.AddDays(-400), Now, 5000, true, community: true);
 
-        Assert.True(status.OverLimit);
+        Assert.False(status.OverLimit);
         Assert.True(status.WritesAllowed);
         Assert.Equal(LicenseState.Active, status.State);
-        Assert.False(status.ProFeatures);
-        Assert.True(LicenseEvaluator.Evaluate(null, Now.AddDays(-400), Now, 50, true, community: true).ProFeatures);
+        Assert.True(status.ProFeatures);
     }
 
     [Fact]
