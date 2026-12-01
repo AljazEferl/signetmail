@@ -1,30 +1,25 @@
 # Licensing
 
-> **Public beta.** During the public beta SignetMail is free with every feature. Pilot companies with more than 50 active users get a free license key for the beta on request (info@signetmail.si). Pricing for after the beta — free self-hosting for smaller organizations, an annual license for larger ones and a monthly subscription for hosting by us — will be announced in advance.
+SignetMail is **open source under the [GNU AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html)**. The source code is at [github.com/AljazEferl/signetmail](https://github.com/AljazEferl/signetmail).
 
-SignetMail is proprietary software (the source code is not published) that is **free for organizations with up to 50 active users**, with every feature included, and it never expires. Above 50 active users, or to offer it to third parties as a hosted service, you need a commercial license: write to info@signetmail.si. The full terms are in the licence agreement (EULA) shipped with the installer.
+**Running it inside your own organization is free, with no user limit and no obligations.** Install it, change it, write your own templates — you owe nothing and you publish nothing, however many employees you have.
+
+The AGPL asks for something back only if you **modify SignetMail and then let people outside your organization use it over a network**, or if you **distribute it** as part of something else. Then your version has to be published under the AGPL too.
+
+A **commercial license** (info@signetmail.si) removes those obligations. You need one if you want to offer SignetMail to third parties as a closed hosted or managed service, ship it inside a closed-source product, or if your policy does not allow AGPL software — or if you need a warranty and contractual support, which the AGPL does not give.
+
+**Hosting by us** at `app.signetmail.si` is a separate, paid service: the price covers the server and its operation, not the software. Self-hosting is always free.
+
+## License keys
+
+A key is **not needed** to run SignetMail. Keys exist for two things:
+
+- customers of a **commercial license**, whose terms are recorded in the key (end date, number of users, support);
+- **trial keys** issued by the vendor for a pilot.
+
+Without a key the installation runs the built-in **Community** plan: every feature, no expiry, no lock. Above 50 active users the portal shows a reminder and the **Pro features** (campaigns, AI connections, the Overview and Users pages) are not shown. Signature delivery is never affected and every other change in the portal stays possible.
 
 A person counts as an **active user** when they actually received a signature in the last 30 days. Accounts that never send mail, shared mailboxes nobody uses and stale directory entries cost nothing.
-
-## Community plan (free)
-
-A new installation runs the **Community plan** automatically: no key, no card, no registration.
-
-- all features,
-- up to **50 active users**,
-- no expiry.
-
-Above 50 active users without a license the portal shows a reminder and the **Pro features** are locked: new or changed **campaigns**, new **AI connections** (MCP), and the **Overview** and **Users** pages. Everything else keeps working — signatures are delivered to every employee, existing campaigns and connections keep running, and signatures, rules and organizations can still be edited. A license key unlocks the Pro features immediately.
-
-## Commercial license
-
-For more than 50 active users (or to offer SignetMail to others as a hosted service). A commercial license includes, for its term:
-
-- all features for the licensed number of users,
-- **updates** to new versions,
-- **support by e-mail on working days, 8:00–16:00 (CET)**.
-
-Write to info@signetmail.si.
 
 ## What happens when a license key or trial ends
 
@@ -67,7 +62,7 @@ Alternatively an administrator can place the key in the `SignetMail__License__Ke
 
 | Plan | Meaning |
 |---|---|
-| **Community** (built-in) | Free, up to 50 active users, all features, no expiry. |
+| **Community** (built-in, no key) | Free under the AGPL, no expiry; Pro features shown up to 50 active users. |
 | **Trial** (issued key) | An extended trial issued by the vendor with its own end date and user limit. |
 | **Paid** | Valid until a date, with a maximum number of active users. |
 | **Internal use** | For the product owner's own use: no expiry, no user limit. |
@@ -78,7 +73,7 @@ Renewal is a new key with a later date: apply it on the License page. There is n
 
 ## Hosting models
 
-The same license works if you host SignetMail yourself or if a provider runs an instance for you. One installation serves one Entra tenant; companies inside one tenant are modelled as organizations and share the license.
+Self-hosting is free under the AGPL. A provider who runs an instance for you under their own name, with their own changes, needs either to publish those changes or to hold a commercial license. One installation serves one Entra tenant; companies inside one tenant are modelled as organizations and share the license.
 
 ## Frequently asked questions
 
@@ -88,4 +83,6 @@ The same license works if you host SignetMail yourself or if a provider runs an 
 
 **Will mail stop if the license expires?** No. Only changes in the portal are locked; signatures already published keep being delivered.
 
-**How do I get more than 50 users?** Write to info@signetmail.si for a commercial license key and apply it on the License page.
+**Do I have to pay above 50 users?** No. Self-hosting is free under the AGPL at any size. A key only brings back the Pro features and adds contractual support — write to info@signetmail.si.
+
+**Can I remove the license check from my own build?** Yes, the AGPL allows it. Then please also rename your build, see the trademark notice in the repository.

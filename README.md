@@ -4,9 +4,15 @@ Centralno upravljanje e-poštnih podpisov za Microsoft 365 in on-prem Exchange.
 Podatki pridejo iz Entra ID / AD, podpis se ustvari iz predloge in dostavi v Outlook
 prek treh kanalov: Outlook add-in, Windows agent in (kasneje) transportno pravilo.
 
-## Licenca in podpora
+## Licenca
 
-SignetMail je lastniški program (izvorna koda ni objavljena), ki je **brezplačen za manjša podjetja** po [licenčni pogodbi](LICENSE): vse funkcije, brez poteka in zaklepa; natančna meja je v licenci. Za večje organizacije in IT-partnerje je komercialna licenca po povpraševanju (info@signetmail.si). Gostovanje drugim kot storitve brez dovoljenja ni dovoljeno. Varnost: [SECURITY.md](SECURITY.md).
+SignetMail je **odprta koda pod [AGPL-3.0](LICENSE)**: uporaba v lastnem podjetju je brezplačna in brez omejitev — koliko zaposlenih imaš, ni pomembno in ni nobenega plačljivega nivoja. Če program spremeniš in ga prek omrežja ponudiš ljudem zunaj svoje organizacije, moraš svoje spremembe objaviti pod isto licenco.
+
+Za tiste, ki AGPL ne morejo sprejeti — ponudniki gostovanja, IT-partnerji, zaprti izdelki, podjetja s politiko proti copyleftu — je na voljo [komercialna licenca](LICENSE-COMMERCIAL.md) (info@signetmail.si).
+
+Avtorske pravice, ime in logotip: [COPYRIGHT.md](COPYRIGHT.md) in [TRADEMARK.md](TRADEMARK.md). Prispevki: [CONTRIBUTING.md](CONTRIBUTING.md). Podpora: [SUPPORT.md](SUPPORT.md). Varnost: [SECURITY.md](SECURITY.md).
+
+**Gostovanje** na `app.signetmail.si` je plačljiva storitev avtorja — plača se strežnik in njegovo delo, ne program. Sam ga lahko gostiš brezplačno.
 
 Če ti je projekt koristen, ga lahko podpreš z donacijo (povezava na spletni strani projekta).
 
