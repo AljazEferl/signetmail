@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using Fluid;
+using Fluid.Values;
 using SignetMail.Core.Html;
 using SignetMail.Core.Models;
 
