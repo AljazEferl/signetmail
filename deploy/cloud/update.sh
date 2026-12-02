@@ -10,11 +10,6 @@ cd "$(dirname "$0")"
 [ -f .env ] && set -a && . ./.env && set +a
 : "${SIGNETMAIL_HOST:?Nastavi SIGNETMAIL_HOST v .env}"
 
-if [ "${ACCEPT_EULA:-false}" != "true" ]; then
-  echo "Licenčni pogoji (EULA) niso potrjeni. Preberi jih (https://app.signetmail.si/docs/licensing.html) in dodaj ACCEPT_EULA=true v .env; brez tega se nova različica ne zažene."
-  exit 1
-fi
-
 version="${SIGNETMAIL_VERSION:-latest}"
 image="ghcr.io/aljazeferl/signetmail-api:${version}"
 docker=(docker); [ "$(id -u)" = 0 ] || docker=(sudo docker)

@@ -61,12 +61,6 @@ builder.Services.AddOptions<SignetMailOptions>()
     .ValidateOnStart();
 
 var signetmail = builder.Configuration.GetSection(SignetMailOptions.SectionName).Get<SignetMailOptions>() ?? new SignetMailOptions();
-if (!builder.Environment.IsDevelopment() && !signetmail.AcceptEula)
-{
-    Console.Error.WriteLine("SignetMail: licenčni pogoji (EULA) niso sprejeti. Preberite jih (https://app.signetmail.si/docs/licensing.html) in nastavite ACCEPT_EULA=true (SignetMail__AcceptEula=true). / Licence terms (EULA) not accepted: set ACCEPT_EULA=true to accept them.");
-    Environment.Exit(78);
-}
-
 var devAuthEnabled = builder.Environment.IsDevelopment() && signetmail.EnableDevelopmentAuth;
 var entraConfigured = !string.IsNullOrWhiteSpace(builder.Configuration["AzureAd:ClientId"]);
 var googleSignInConfigured = !string.IsNullOrWhiteSpace(signetmail.Google.ClientId);

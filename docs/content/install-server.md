@@ -76,7 +76,7 @@ Fill in these values:
 | `ENTRA_TENANT_ID` | Directory (tenant) ID from the Entra app registration. |
 | `ENTRA_CLIENT_ID` | Application (client) ID of the SignetMail app registration. |
 | `PORTAL_OWNER` | UPN of the first **Owner** of the portal, for example `jane.doe@example.com`. Further people are added in the portal under *Access*. |
-| `ACCEPT_EULA` | **Required.** Set to `true` to accept the [licence terms](licensing.md); without it the server does not start. |
+| `ACCEPT_EULA` | No longer used. SignetMail is open source under the AGPL-3.0 and starts without accepting anything; the variable is ignored, so existing `.env` files keep working. |
 | `GRAPH_CERT_PASSWORD` | Password for the Graph certificate; any long random string. |
 | `PORTAL_ALLOWED_IPS` | Optional. Space-separated IPs/CIDRs allowed to open the portal, for example `203.0.113.10 198.51.100.0/24`. Empty = everyone. |
 | `BACKUP_GIT_REMOTE` | Optional. SSH URL of a private repository for [encrypted backups](operations.md#backups). |
@@ -93,7 +93,7 @@ This creates `data/` and `certs/graph.pfx` (private key, password protected, rea
 
 ## 5. Pull and start
 
-By installing and using SignetMail you accept the licence terms (see [Licensing](licensing.md)). This is mandatory: set `ACCEPT_EULA=true` in `.env` (after reading the terms), otherwise the server refuses to start. The Windows installer asks you to accept the terms in the wizard. In addition, the Owner confirms them at first sign-in to the portal; until then changes in the portal are locked.
+SignetMail is open source under the AGPL-3.0 (see [Licensing](licensing.md)) and needs no acceptance to run: you may use, change and self-host it freely. On first sign-in the Owner registers the installation in the portal (company name and the choice about anonymous statistics); until that is done, changes in the portal are locked, while published signatures keep working.
 
 The container image is public (`ghcr.io/aljazeferl/signetmail-api`), so no registry login is needed:
 
