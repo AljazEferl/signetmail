@@ -7,9 +7,10 @@ public sealed class SignetMailOptions
     public const string SectionName = "SignetMail";
 
     /// <summary>
-    /// Potrditev licenčnih pogojev (EULA) ob namestitvi. Zunaj razvojnega okolja se strežnik brez nje ne zažene.
-    /// Windows namestitveni program jo nastavi sam (pogoje sprejmeš v čarovniku); pri Dockerju: ACCEPT_EULA=true v .env.
+    /// Ni več v uporabi: SignetMail je odprta koda pod AGPL-3.0 in se zažene brez potrjevanja pogojev.
+    /// Lastnost ostaja, da obstoječe namestitve z ACCEPT_EULA=true v .env še naprej delujejo brez spremembe.
     /// </summary>
+    [Obsolete("Ni več v uporabi: zagon ne zahteva potrditve pogojev.")]
     public bool AcceptEula { get; set; }
 
     public DirectoryOptions Directory { get; set; } = new();

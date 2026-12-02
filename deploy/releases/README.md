@@ -62,7 +62,7 @@ Community use is free with **all features** and no time limit for organizations 
 ```bash
 mkdir -p /opt/signetmail/cloud && cd /opt/signetmail/cloud
 curl -fsSL https://github.com/AljazEferl/signetmail-releases/releases/latest/download/signetmail-deploy.tar.gz | tar xz
-cp .env.example .env && nano .env      # host name, Entra IDs, ACCEPT_EULA=true
+cp .env.example .env && nano .env      # host name, Entra IDs
 ./setup.sh && docker compose up -d
 ```
 **Windows Server:** run `SignetMail-Setup.exe`; the wizard asks for the host name, tenant and client ID of your Entra app, the portal owner and an HTTPS certificate (`.pfx`). Then upload `%ProgramData%\SignetMail\certs\graph.cer` to the Entra app and open `https://<host>/portal/`.
@@ -141,7 +141,7 @@ Skupnostna uporaba je brezplačna z **vsemi funkcijami** in brez časovne omejit
 ```bash
 mkdir -p /opt/signetmail/cloud && cd /opt/signetmail/cloud
 curl -fsSL https://github.com/AljazEferl/signetmail-releases/releases/latest/download/signetmail-deploy.tar.gz | tar xz
-cp .env.example .env && nano .env      # ime gostitelja, ID-ji Entra, ACCEPT_EULA=true
+cp .env.example .env && nano .env      # ime gostitelja, ID-ji Entra
 ./setup.sh && docker compose up -d
 ```
 **Windows Server:** zaženite `SignetMail-Setup.exe`; čarovnik vpraša za ime gostitelja, ID imenika in aplikacije v Entra, lastnika portala in HTTPS certifikat (`.pfx`). Nato naložite `%ProgramData%\SignetMail\certs\graph.cer` v aplikacijo Entra in odprite `https://<gostitelj>/portal/`.
