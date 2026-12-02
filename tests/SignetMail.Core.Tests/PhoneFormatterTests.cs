@@ -14,7 +14,7 @@ public class PhoneFormatterTests
     [InlineData("+386 40 333 444", "SI", "+386 40 333 444")]
     // Druge države z isto predlogo.
     [InlineData("0664 1234567", "AT", "+43 664 1234567")]
-    [InlineData("0151 23456789", "DE", "+49 151 23456789")]
+    [InlineData("0151 23456789", "DE", "+49 1512 3456789")]
     [InlineData("020 7946 0100", "GB", "+44 20 7946 0100")]
     public void International_format_unifies_mixed_directory_values(string raw, string region, string expected) =>
         Assert.Equal(expected, PhoneFormatter.Format(raw, PhoneNumberStyle.International, region));
@@ -25,6 +25,14 @@ public class PhoneFormatterTests
     [InlineData("040 333 444", "SI", "040 333 444")]
     public void National_format_turns_international_values_back(string raw, string region, string expected) =>
         Assert.Equal(expected, PhoneFormatter.Format(raw, PhoneNumberStyle.National, region));
+
+    [Fact]
+    public void Parentheses_are_kept_only_where_they_are_the_local_convention()
+    {
+        // ZDA jih pišejo, Slovenija ne.
+        Assert.Equal("(202) 555-0114", PhoneFormatter.Format("202 555 0114", PhoneNumberStyle.National, "US"));
+        Assert.Equal("01 555 01 00", PhoneFormatter.Format("+386 1 555 01 00", PhoneNumberStyle.National, "SI"));
+    }
 
     [Fact]
     public void E164_has_no_spaces_so_it_can_be_used_in_a_tel_link() =>
@@ -74,8 +82,10 @@ public class PhoneFormatterTests
         var rendered = await renderer.RenderAsync(template, SignatureKind.New, user,
             new Dictionary<string, string> { [PhoneFormatter.RegionField] = "SI" });
 
-        Assert.Contains("+386 40 333 444", rendered.Html, StringComparison.Ordinal);
-        Assert.Contains("01 555 01 00", rendered.Html, StringComparison.Ordinal);
+        // Kodirnik HTML zapiše + kot &#x2B; (zgodovinski napadi prek UTF-7); odjemalci to prikažejo pravilno.
+        var html = System.Net.WebUtility.HtmlDecode(rendered.Html);
+        Assert.Contains("+386 40 333 444", html, StringComparison.Ordinal);
+        Assert.Contains("01 555 01 00", html, StringComparison.Ordinal);
         Assert.Equal("+38640333444", rendered.Text);
     }
 

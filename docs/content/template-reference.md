@@ -115,7 +115,7 @@ Directories are rarely consistent: the same company has `040 333 444`, `+386 40 
 | Example | Result |
 |---|---|
 | `{{ user.mobilePhone \| phone }}` | `+386 40 333 444` (international, the default) |
-| `{{ user.mobilePhone \| phone: "national" }}` | `040 333 444` |
+| `{{ user.mobilePhone \| phone: "national" }}` | `040 333 444` (brackets around the area code are kept only in the +1 plan, where they are the convention) |
 | `{{ user.mobilePhone \| phone: "e164" }}` | `+38640333444`, for `href="tel:…"` |
 | `{{ user.mobilePhone \| phone: "national", "AT" }}` | forces a country for this one value |
 

@@ -58,7 +58,7 @@ public static class PhoneFormatter
 
             return style switch
             {
-                PhoneNumberStyle.National => Util.Format(number, PhoneNumberFormat.NATIONAL),
+                PhoneNumberStyle.National => National(number),
                 PhoneNumberStyle.E164 => Util.Format(number, PhoneNumberFormat.E164),
                 _ => Util.Format(number, PhoneNumberFormat.INTERNATIONAL),
             };
@@ -68,6 +68,26 @@ public static class PhoneFormatter
             // Besedilo namesto številke ("pokliči me"), manjkajoča država, nesmiselna dolžina …
             return value;
         }
+    }
+
+    /// <summary>
+    /// Domači zapis. Knjižnica slovensko številko oblikuje kot "(01) 555 01 00", ker tak je uradni zapis,
+    /// podjetja pa pišejo "01 555 01 00". Oklepaji okoli omrežne skupine so dejanska navada samo v
+    /// načrtu +1 (ZDA, Kanada: "(202) 555-0114"), zato jih drugod odstranimo.
+    /// </summary>
+    private static string National(PhoneNumber number)
+    {
+        var national = Util.Format(number, PhoneNumberFormat.NATIONAL);
+
+        if (number.CountryCode == 1)
+        {
+            return national;
+        }
+
+        return national.Replace("(", "", StringComparison.Ordinal)
+            .Replace(")", "", StringComparison.Ordinal)
+            .Replace("  ", " ", StringComparison.Ordinal)
+            .Trim();
     }
 
     /// <summary>Oblika iz imena v predlogi; neznano ime pomeni mednarodni zapis.</summary>
