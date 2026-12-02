@@ -55,7 +55,7 @@ public static partial class PortalEndpoints
                         && await Telemetry.TelemetryStore.AcceptanceMissingAsync(services.GetRequiredService<SignetMailDbContext>(),
                             services.GetRequiredService<IOptions<SignetMailOptions>>().Value.Telemetry, context.HttpContext.RequestAborted))
                     {
-                        return Problem(403, "Licence terms not accepted. An Owner must accept the terms (shown at sign-in) before changes can be made. Published signatures keep working.");
+                        return Problem(403, "Setup not finished. An Owner must complete the one-time setup shown at sign-in (company name and the choice about anonymous statistics) before changes can be made. Published signatures keep working.");
                     }
 
                     var license = services.GetRequiredService<Licensing.LicenseService>();

@@ -75,14 +75,14 @@ public sealed class TelemetryTests
     }
 
     [Fact]
-    public async Task Changes_are_locked_until_the_owner_accepts_the_terms()
+    public async Task Changes_are_locked_until_the_owner_finishes_the_setup()
     {
         using var factory = new ApiFactory { Settings = new() { ["SignetMail:Telemetry:RequireAcceptance"] = "true" } };
         var owner = await factory.CreateUserClientAsync(Owner);
 
         using var locked = await owner.PostAsJsonAsync("/api/portal/organizations", new { name = "Acme", slug = "acme" });
         Assert.Equal(HttpStatusCode.Forbidden, locked.StatusCode);
-        Assert.Contains("terms", await locked.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("anonymous statistics", await locked.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
 
         (await owner.PutAsJsonAsync("/api/portal/telemetry", new { granted = true })).EnsureSuccessStatusCode();
         using var allowed = await owner.PostAsJsonAsync("/api/portal/organizations", new { name = "Acme", slug = "acme" });

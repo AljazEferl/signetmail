@@ -50,7 +50,7 @@ public static class OnboardingEndpoints
                 return Results.NotFound();
             }
 
-            // Nove stranke ni mogoče sprejeti, dokler ni znan ponudnik (pogodbena stranka) in ni sprejetih pogojev.
+            // Nove stranke ni mogoče sprejeti, dokler ni znan ponudnik in ni zaključena začetna nastavitev.
             if (!options.Value.Legal.IsComplete)
             {
                 return Results.Problem("Registracija še ni odprta.", statusCode: StatusCodes.Status503ServiceUnavailable);
@@ -58,7 +58,7 @@ public static class OnboardingEndpoints
 
             if (!request.AcceptTerms)
             {
-                return Results.Problem("Za vpis je treba sprejeti pogoje uporabe in pogodbo o obdelavi podatkov.", statusCode: StatusCodes.Status400BadRequest);
+                return Results.Problem("Za vpis je treba zaključiti začetno nastavitev (odločitev o anonimni statistiki).", statusCode: StatusCodes.Status400BadRequest);
             }
 
             var tid = TenantResolutionMiddleware.EntraTenantOf(http.User);

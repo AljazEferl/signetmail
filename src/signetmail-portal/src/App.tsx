@@ -386,7 +386,7 @@ function Shell({ children }: { children: ReactNode }) {
 /**
  * Obvezna okna ob odprtju portala:
  *  - nad brezplačno mejo (Community) se opozorilo pokaže ob vsakem odprtju in ga je treba zapreti ročno (ne zaklene nič),
- *  - lastnik mora ob prvem odprtju sprejeti licenčne pogoje (EULA), kar vključuje dnevno preverjanje licence.
+ *  - lastnik se mora ob prvem odprtju odločiti o anonimni statistiki (dnevno pošiljanje ID namestitve, različice in razpona uporabnikov).
  */
 function LicenseDialogs() {
   const { api, me } = usePortal();
