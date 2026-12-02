@@ -30,7 +30,7 @@ public static class TelemetryStore
         _ => "251+",
     };
 
-    /// <summary>true, če je treba sprejem licenčnih pogojev še počakati (spremembe so zaklenjene do sprejema).</summary>
+    /// <summary>true, če se lastnik o anonimni statistiki še ni odločil (spremembe so do odločitve zaklenjene).</summary>
     public static async Task<bool> AcceptanceMissingAsync(SignetMailDbContext db, TelemetryOptions options, CancellationToken ct) =>
         options.Enabled && options.RequireAcceptance && await GetAsync(db, ConsentKey, ct) != "granted";
 

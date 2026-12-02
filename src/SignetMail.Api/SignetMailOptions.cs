@@ -178,7 +178,7 @@ public sealed class TelemetryOptions
     public bool Enabled { get; set; } = true;
 
     /// <summary>
-    /// true = spremembe v portalu so zaklenjene, dokler lastnik ne sprejme licenčnih pogojev (EULA). Velja samo, ko je <see cref="Enabled"/> true.
+    /// true = spremembe v portalu so zaklenjene, dokler se lastnik ne odloči o anonimni statistiki. Velja samo, ko je <see cref="Enabled"/> true.
     /// Objavljeni podpisi delujejo vedno.
     /// </summary>
     public bool RequireAcceptance { get; set; } = true;

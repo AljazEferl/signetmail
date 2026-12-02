@@ -46,8 +46,8 @@ In the cloud setup you normally touch only `.env`; `docker-compose.yml` maps it 
 
 | Key | Default | Description |
 |---|---|---|
-| `Enabled` | `true` | When `true`, the portal asks an Owner to accept the licence terms at first sign-in; nothing is sent before they accept. Setting it to `false` is only possible with a commercial or offline licence agreement. |
-| `RequireAcceptance` | `true` | Changes in the portal stay locked until an Owner accepts the licence terms. Published signatures always keep working. |
+| `Enabled` | `true` | When `true`, the portal asks an Owner at first sign-in whether anonymous statistics may be sent; nothing is sent until they allow it. Set it to `false` to turn the whole thing off. |
+| `RequireAcceptance` | `true` | Changes in the portal stay locked until an Owner answers the question about anonymous statistics (either way). Published signatures always keep working. |
 | `Endpoint` | `https://app.signetmail.si/api/telemetry/ping` | Where the licence check is sent. |
 | `AcceptPings` | `false` | Only for the provider's own server: accept licence checks from other installations. |
 
