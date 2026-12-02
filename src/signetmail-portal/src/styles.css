@@ -646,7 +646,6 @@ details.more > summary {
 .designer-blank{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#6b7280;font-size:13px;background:repeating-linear-gradient(45deg,#fafafa,#fafafa 8px,#f4f4f5 8px,#f4f4f5 16px)}
 .designer-blank svg{width:28px;height:28px}
 
-.beta-chip{display:inline-block;margin-left:8px;padding:0 6px;border-radius:2px;font:600 11px/17px var(--sm-display);color:var(--sm-seal);border:1.5px solid var(--sm-seal);transform:rotate(-4deg);vertical-align:middle}
 
 /* Prvi koraki na začetni strani */
 .getting-started { margin-bottom: 16px; }

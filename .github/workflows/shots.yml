@@ -1,4 +1,7 @@
-# Posnetki zaslona portala za stran in imenike (ročni zagon). Rezultat: veja ci-artifacts, mapa marketing/.
+# Posnetki zaslona portala za stran in imenike (ročni zagon). Rezultat: veja ci-artifacts,
+# mapi marketing/sl in marketing/en. Vsak jezik dobi svoje izmišljene podatke, da v angleških
+# posnetkih ni slovenskih imen: slovenski tek uporablja sample-users.json (Primer d.o.o.),
+# angleški pa sample-users.en.json (Example Ltd).
 name: shots
 
 on:
@@ -29,37 +32,73 @@ jobs:
       - name: Build portal
         run: npm ci && npm run build
 
-      - name: Start API (Development, izmišljeni podatki)
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      # Oba jezika zaporedoma v enem opravilu: API se za vsak jezik zažene na novo s svojimi
+      # podatki, zato ni tekmovanja za vejo ci-artifacts in ni dveh baz hkrati.
+      - name: Screenshots (sl in en)
         working-directory: .
         run: |
-          ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://localhost:5180 SignetMail__Telemetry__Enabled=false \
-            SignetMail__Security__RateLimitPerMinute=100000 \
-            SignetMail__Organization__logoUrl=http://localhost:5180/assets/logo-primer.png \
-            SignetMail__Organization__linkedinUrl=https://www.linkedin.com/ \
-            SignetMail__Organization__facebookUrl=https://www.facebook.com/ \
-            dotnet run --project src/SignetMail.Api --no-launch-profile > api.log 2>&1 &
-          for i in $(seq 1 90); do
-            curl -sf http://localhost:5180/health > /dev/null && exit 0
-            sleep 2
-          done
-          tail -n 40 api.log
-          exit 1
+          set -u
+          run_api() {
+            rm -f src/SignetMail.Api/data/signetmail.db
+            env ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://localhost:5180 \
+              SignetMail__Telemetry__Enabled=false \
+              SignetMail__Security__RateLimitPerMinute=100000 \
+              SignetMail__Organization__logoUrl=http://localhost:5180/assets/logo-primer.png \
+              SignetMail__Organization__linkedinUrl=https://www.linkedin.com/ \
+              SignetMail__Organization__facebookUrl=https://www.facebook.com/ \
+              "$@" \
+              dotnet run --project src/SignetMail.Api --no-launch-profile > api.log 2>&1 &
+            API_PID=$!
+            for i in $(seq 1 90); do
+              curl -sf http://localhost:5180/health > /dev/null && return 0
+              sleep 2
+            done
+            tail -n 40 api.log
+            return 1
+          }
 
-      - name: Screenshots
-        run: |
-          npx playwright install --with-deps chromium
-          MARKETING=1 npx playwright test e2e/marketing.spec.ts
+          stop_api() {
+            kill "$API_PID" 2>/dev/null || true
+            wait "$API_PID" 2>/dev/null || true
+            for i in $(seq 1 30); do
+              curl -sf http://localhost:5180/health > /dev/null || return 0
+              sleep 1
+            done
+          }
+
+          # Slovenski posnetki: privzeti podatki (Primer d.o.o., Ana Novak).
+          run_api SignetMail__Directory__LocalSampleFile=
+          (cd src/signetmail-portal && MARKETING=1 SHOTS_LANG=sl npx playwright test e2e/marketing.spec.ts)
+          stop_api
+
+          # Angleški posnetki: angleška imena in angleško podjetje.
+          run_api \
+            SignetMail__Directory__LocalSampleFile=sample-users.en.json \
+            SignetMail__Organization__name="Example Ltd" \
+            SignetMail__Organization__address="12 Sample Street, London EC1A 1BB" \
+            SignetMail__Organization__website=www.example.com \
+            SignetMail__Organization__websiteUrl=https://www.example.com \
+            SignetMail__Organizations__primer-trgovina__name="Example Retail Ltd" \
+            SignetMail__Organizations__primer-trgovina__address="5 Trial Road, Manchester M1 2AB" \
+            SignetMail__Organizations__primer-trgovina__website=www.example.com \
+            SignetMail__Organizations__primer-trgovina__websiteUrl=https://www.example.com
+          (cd src/signetmail-portal && MARKETING=1 SHOTS_LANG=en npx playwright test e2e/marketing.spec.ts)
+          stop_api
 
       - name: Publish to ci-artifacts/marketing
         if: always()
         run: |
-          mkdir -p /tmp/shots
-          [ -d e2e/marketing ] && cp e2e/marketing/*.png /tmp/shots/ || true
+          mkdir -p /tmp/shots/sl /tmp/shots/en
+          [ -d e2e/marketing/sl ] && cp e2e/marketing/sl/*.png /tmp/shots/sl/ || true
+          [ -d e2e/marketing/en ] && cp e2e/marketing/en/*.png /tmp/shots/en/ || true
           [ -d test-results ] && find test-results -name '*.png' -exec cp --backup=numbered {} /tmp/shots/ \; || true
           cd "$RUNNER_TEMP"
           git init -q artifacts && cd artifacts
           git config user.name "github-actions" && git config user.email "actions@github.com"
           git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           git fetch -q --depth 1 origin ci-artifacts && git checkout -q ci-artifacts || git checkout -q --orphan ci-artifacts
-          rm -rf marketing && mkdir -p marketing && cp /tmp/shots/* marketing/ 2>/dev/null || true
+          rm -rf marketing && mkdir -p marketing && cp -r /tmp/shots/. marketing/ 2>/dev/null || true
           git add -A && git commit -qm "Marketing screenshots (${GITHUB_SHA::7})" && git push -q origin ci-artifacts
