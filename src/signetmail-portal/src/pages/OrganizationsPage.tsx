@@ -32,6 +32,7 @@ const knownFields: { key: string; label: MessageKey; hint?: MessageKey; rawHint?
   { key: "logoUrl", label: "organizations.field.logoUrl", hint: "organizations.field.logoUrlHint" },
   { key: "accentColor", label: "organizations.field.accentColor", hint: "organizations.field.accentColorHint" },
   { key: "phone", label: "organizations.field.phone", rawHint: "+386 1 555 01 00" },
+  { key: "phoneRegion", label: "organizations.field.phoneRegion", hint: "organizations.field.phoneRegionHint", rawHint: "SI" },
   { key: "linkedinUrl", label: "organizations.field.linkedin", rawHint: "https://www.linkedin.com/company/…" },
   { key: "facebookUrl", label: "organizations.field.facebook", rawHint: "https://www.facebook.com/…" },
   { key: "instagramUrl", label: "organizations.field.instagram", rawHint: "https://www.instagram.com/…" },
