@@ -1,6 +1,6 @@
 # SignetMail
 
-> SignetMail is central email signature management software for Microsoft 365 (Outlook) and Google Workspace (Gmail). Administrators design signatures once; SignetMail fills in each employee's details from the directory and delivers the signature to Outlook and Gmail automatically. It runs on your own server (Docker or Windows) or hosted in the EU. Public beta, free during the beta.
+> SignetMail is central email signature management software for Microsoft 365 (Outlook) and Google Workspace (Gmail). Administrators design signatures once; SignetMail fills in each employee's details from the directory and delivers the signature to Outlook and Gmail automatically. It runs on your own server (Docker or Windows) or hosted in the EU. Open source under the AGPL-3.0: free to self-host, with hosting offered as a paid service.
 
 Key facts:
 - Central email signature management for Microsoft 365 (Outlook) and Google Workspace (Gmail)
