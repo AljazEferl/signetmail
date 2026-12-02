@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SignetMail: e-mail signatures for Microsoft 365 and Google Workspace</title>
-<meta name="description" content="Central e-mail signature management for Outlook and Gmail. Directory data, rules, banner campaigns, optional self-hosting. Free for smaller companies, self-hosted.">
+<meta name="description" content="Central e-mail signature management for Outlook and Gmail. Directory data, rules, banner campaigns. Open source under the AGPL-3.0: free to self-host, with no user limit.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#eef0eb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121815" media="(prefers-color-scheme: dark)">
@@ -17,7 +17,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SignetMail">
 <meta property="og:title" content="SignetMail: e-mail signatures for Microsoft 365 and Google Workspace">
-<meta property="og:description" content="Central e-mail signature management for Outlook and Gmail. Directory data, rules, banner campaigns, optional self-hosting. Free for smaller companies, self-hosted.">
+<meta property="og:description" content="Central e-mail signature management for Outlook and Gmail. Directory data, rules, banner campaigns. Open source under the AGPL-3.0: free to self-host, with no user limit.">
 <meta property="og:url" content="https://signetmail.si/en/">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="sl_SI">
@@ -27,7 +27,7 @@
 <meta property="og:image:alt" content="SignetMail: consistent e-mail signatures from your directory">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="SignetMail: e-mail signatures for Microsoft 365 and Google Workspace">
-<meta name="twitter:description" content="Central e-mail signature management for Outlook and Gmail. Directory data, rules, banner campaigns, optional self-hosting. Free for smaller companies, self-hosted.">
+<meta name="twitter:description" content="Central e-mail signature management for Outlook and Gmail. Directory data, rules, banner campaigns. Open source under the AGPL-3.0: free to self-host, with no user limit.">
 <meta name="twitter:image" content="https://signetmail.si/og.png">
 <link rel="preload" href="/fonts/familjen-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/newsreader-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -426,7 +426,7 @@ footer .ph img { display: block; width: 250px; height: 54px; }
   .nav { border-bottom: 0; }
 }
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://signetmail.si/#organization","name":"SignetMail","alternateName":["Signet Mail"],"url":"https://signetmail.si/","logo":"https://signetmail.si/apple-touch-icon.png","email":"info@signetmail.si","areaServed":"Europe","sameAs":["https://github.com/AljazEferl/signetmail-releases"]},{"@type":"WebSite","@id":"https://signetmail.si/#website","url":"https://signetmail.si/","name":"SignetMail","publisher":{"@id":"https://signetmail.si/#organization"},"inLanguage":["sl","en"]},{"@type":"SoftwareApplication","@id":"https://signetmail.si/en/#software","name":"SignetMail","url":"https://signetmail.si/en/","description":"Central e-mail signature management for Outlook and Gmail. Directory data, rules, banner campaigns, optional self-hosting. Free for smaller companies, self-hosted.","alternateName":"Signet Mail","applicationCategory":"BusinessApplication","applicationSubCategory":"Email signature management","operatingSystem":"Web, Windows, Linux (Docker)","isAccessibleForFree":true,"featureList":["Central email signature management for Microsoft 365 (Outlook) and Google Workspace (Gmail)","Signature designer with layouts, or custom HTML and CSS","Employee details from Microsoft Entra ID or the Google Workspace directory","Rules by group, department or person; campaign banners with start and end dates","Outlook add-in for new Outlook, Outlook on the web and Mac","Windows agent for classic Outlook","Gmail signatures set server-side through the Gmail API","Exchange Online transport rule as a fallback for phones","Self-hosted (Docker or Windows installer) or hosted in the EU"],"screenshot":["https://signetmail.si/shots/en/editor-light.webp","https://signetmail.si/shots/en/sig-light.webp","https://signetmail.si/shots/en/rules-light.webp"],"softwareHelp":{"@type":"CreativeWork","url":"https://app.signetmail.si/docs/"},"inLanguage":"en","publisher":{"@id":"https://signetmail.si/#organization"},"offers":[{"@type":"Offer","name":"Beta","price":"0","priceCurrency":"EUR","description":"Public beta: free with every feature"}]},{"@type":"FAQPage","@id":"https://signetmail.si/en/#faq","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Does it work with Microsoft 365 and Google Workspace at the same time?","acceptedAnswer":{"@type":"Answer","text":"One installation uses one directory: Entra ID or Google Workspace. A company that uses both needs two installations."}},{"@type":"Question","name":"What happens when the license expires?","acceptedAnswer":{"@type":"Answer","text":"Published signatures keep working. Only changes in the portal are locked until you enter a new key."}},{"@type":"Question","name":"Do employees have to install anything?","acceptedAnswer":{"@type":"Answer","text":"For Outlook with the add-in, the administrator deploys it centrally through Microsoft 365. Gmail needs no installation. Classic Outlook for Windows uses an agent."}},{"@type":"Question","name":"Where is the data?","acceptedAnswer":{"@type":"Answer","text":"In your own installation, which we host or you run yourselves. User data is read from the directory and cached on the server. The server does not see mail content."}},{"@type":"Question","name":"Is there documentation?","acceptedAnswer":{"@type":"Answer","text":"Yes. Detailed documentation with installation and setup steps is at app.signetmail.si/docs/."}},{"@type":"Question","name":"How do I set up one consistent e-mail signature for everyone in Microsoft 365?","acceptedAnswer":{"@type":"Answer","text":"Connect the directory (Entra ID), design the template and rules in the portal, and let the administrator deploy the add-in centrally through Microsoft 365. The signature is then inserted into new messages and replies by itself, with data read from the directory."}},{"@type":"Question","name":"Is SignetMail an alternative to Exclaimer, CodeTwo or Signature 365?","acceptedAnswer":{"@type":"Answer","text":"It solves the same task: consistent signatures from the directory for the whole company. With SignetMail the signature is added in the client or in the mailbox settings and the server is not in the mail path. You can run it on your own side, and published signatures keep working after the license expires."}},{"@type":"Question","name":"How do I set up one consistent e-mail signature for all users in Google Workspace?","acceptedAnswer":{"@type":"Answer","text":"You connect Google Workspace (a service account with delegated access), design the template and rules in the portal, and the server writes the signature into each user's Gmail. Users install nothing, data is read from the directory, and changes show up within minutes."}},{"@type":"Question","name":"Can SignetMail read Gmail messages?","acceptedAnswer":{"@type":"Answer","text":"No. For Gmail the server needs only the permission to change settings (gmail.settings.basic) and to read the directory. It does not see message content."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://signetmail.si/#organization","name":"SignetMail","alternateName":["Signet Mail"],"url":"https://signetmail.si/","logo":"https://signetmail.si/apple-touch-icon.png","email":"info@signetmail.si","areaServed":"Europe","sameAs":["https://github.com/AljazEferl/signetmail-releases","https://github.com/AljazEferl/signetmail"]},{"@type":"WebSite","@id":"https://signetmail.si/#website","url":"https://signetmail.si/","name":"SignetMail","publisher":{"@id":"https://signetmail.si/#organization"},"inLanguage":["sl","en"]},{"@type":"SoftwareApplication","@id":"https://signetmail.si/en/#software","name":"SignetMail","url":"https://signetmail.si/en/","description":"Central e-mail signature management for Outlook and Gmail. Directory data, rules, banner campaigns. Open source under the AGPL-3.0: free to self-host, with no user limit.","alternateName":"Signet Mail","applicationCategory":"BusinessApplication","applicationSubCategory":"Email signature management","operatingSystem":"Web, Windows, Linux (Docker)","isAccessibleForFree":true,"featureList":["Central email signature management for Microsoft 365 (Outlook) and Google Workspace (Gmail)","Signature designer with layouts, or custom HTML and CSS","Employee details from Microsoft Entra ID or the Google Workspace directory","Rules by group, department or person; campaign banners with start and end dates","Outlook add-in for new Outlook, Outlook on the web and Mac","Windows agent for classic Outlook","Gmail signatures set server-side through the Gmail API","Exchange Online transport rule as a fallback for phones","Self-hosted (Docker or Windows installer) or hosted in the EU"],"screenshot":["https://signetmail.si/shots/en/editor-light.webp","https://signetmail.si/shots/en/sig-light.webp","https://signetmail.si/shots/en/rules-light.webp"],"softwareHelp":{"@type":"CreativeWork","url":"https://app.signetmail.si/docs/"},"inLanguage":"en","publisher":{"@id":"https://signetmail.si/#organization"},"offers":[{"@type":"Offer","name":"Self-hosted","price":"0","priceCurrency":"EUR","description":"Open source (AGPL-3.0): free with every feature and no user limit"}]},{"@type":"FAQPage","@id":"https://signetmail.si/en/#faq","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Does it work with Microsoft 365 and Google Workspace at the same time?","acceptedAnswer":{"@type":"Answer","text":"One installation uses one directory: Entra ID or Google Workspace. A company that uses both needs two installations."}},{"@type":"Question","name":"What happens when the license expires?","acceptedAnswer":{"@type":"Answer","text":"Published signatures keep working. Only changes in the portal are locked until you enter a new key."}},{"@type":"Question","name":"Do employees have to install anything?","acceptedAnswer":{"@type":"Answer","text":"For Outlook with the add-in, the administrator deploys it centrally through Microsoft 365. Gmail needs no installation. Classic Outlook for Windows uses an agent."}},{"@type":"Question","name":"Where is the data?","acceptedAnswer":{"@type":"Answer","text":"In your own installation, which we host or you run yourselves. User data is read from the directory and cached on the server. The server does not see mail content."}},{"@type":"Question","name":"Is there documentation?","acceptedAnswer":{"@type":"Answer","text":"Yes. Detailed documentation with installation and setup steps is at app.signetmail.si/docs/."}},{"@type":"Question","name":"How do I set up one consistent e-mail signature for everyone in Microsoft 365?","acceptedAnswer":{"@type":"Answer","text":"Connect the directory (Entra ID), design the template and rules in the portal, and let the administrator deploy the add-in centrally through Microsoft 365. The signature is then inserted into new messages and replies by itself, with data read from the directory."}},{"@type":"Question","name":"Is SignetMail an alternative to Exclaimer, CodeTwo or Signature 365?","acceptedAnswer":{"@type":"Answer","text":"It solves the same task: consistent signatures from the directory for the whole company. With SignetMail the signature is added in the client or in the mailbox settings and the server is not in the mail path. You can run it on your own side, and published signatures keep working after the license expires."}},{"@type":"Question","name":"How do I set up one consistent e-mail signature for all users in Google Workspace?","acceptedAnswer":{"@type":"Answer","text":"You connect Google Workspace (a service account with delegated access), design the template and rules in the portal, and the server writes the signature into each user's Gmail. Users install nothing, data is read from the directory, and changes show up within minutes."}},{"@type":"Question","name":"Can SignetMail read Gmail messages?","acceptedAnswer":{"@type":"Answer","text":"No. For Gmail the server needs only the permission to change settings (gmail.settings.basic) and to read the directory. It does not see message content."}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -467,7 +467,7 @@ footer .ph img { display: block; width: 250px; height: 54px; }
   <div class="hero2">
     <div class="h2-head">
       <div class="h2-title">
-        <span class="stamp-beta" data-i="hero.beta">Public beta</span>
+        <span class="stamp-beta" data-i="hero.beta">Open source</span>
         <h1 data-i="v2.title">Change the directory. Signatures follow.</h1>
       </div>
       <div class="h2-act">
@@ -476,7 +476,7 @@ footer .ph img { display: block; width: 250px; height: 54px; }
           <a class="btn primary" href="/hvala/?d=exe" data-i="hero.cta1">Download for free</a>
           <a class="btn" href="#pilot" data-i="hero.cta2">Join the pilot</a>
         </div>
-        <p class="fine" data-i="v2.fine">Free during the public beta. Made in Slovenia (EU).</p>
+        <p class="fine" data-i="v2.fine">Open source, free to self-host. Made in Slovenia (EU).</p>
       </div>
     </div>
 
@@ -707,30 +707,30 @@ footer .ph img { display: block; width: 250px; height: 54px; }
 
     <section id="cenik">
       <div class="sec-head">
-        <h2 data-i="pr.title">Free during the beta</h2>
-        <p data-i="pr.lead">SignetMail is in public beta. You use it for free with every feature now. Prices for after the beta will be announced in advance, and pilot companies get better terms.</p>
+        <h2 data-i="pr.title">Free on your server, paid on ours</h2>
+        <p data-i="pr.lead">SignetMail is open source under the AGPL-3.0. Run it on your own server and it is free, with every feature and no user limit. You pay only if we take the server over.</p>
       </div>
       <div class="plans">
         <div class="plan featured">
-          <h3 data-i="pr.a.t">Beta</h3>
-          <div class="price">0 € <small data-i="pr.a.u">now</small></div>
+          <h3 data-i="pr.a.t">On your server</h3>
+          <div class="price">0 € <small data-i="pr.a.u">always</small></div>
           <ul>
-            <li data-i="pr.a.1">Every feature, no time limit.</li>
+            <li data-i="pr.a.1">Every feature, no user limit and no expiry.</li>
             <li data-i="pr.a.2">You run the server yourself: Docker or a Windows installer.</li>
-            <li data-i="pr.a.3">Documentation, guides and help on the forum.</li>
+            <li data-i="pr.a.3">The source code, documentation and guides are public.</li>
           </ul>
           <a class="btn primary" href="/hvala/?d=exe" data-i="pr.a.cta">Download</a>
         </div>
         <div class="plan">
-          <h3 data-i="pr.b.t">After the beta</h3>
-          <div class="price" data-i="pr.b.u">Planned</div>
+          <h3 data-i="pr.b.t">Hosted by us</h3>
+          <div class="price" data-i="pr.b.u">On request</div>
           <ul>
-            <li data-i="pr.b.1">On your own server: free for smaller companies.</li>
-            <li data-i="pr.b.2">Larger companies and IT partners: an annual license.</li>
-            <li data-i="pr.b.3">In the cloud (we host it, server in the EU): a monthly subscription.</li>
-            <li data-i="pr.b.4">Prices are announced in advance; no surprises.</li>
+            <li data-i="pr.b.1">We set up and maintain your instance; the server is in the EU.</li>
+            <li data-i="pr.b.2">Updates, backups, certificate renewal and monitoring.</li>
+            <li data-i="pr.b.3">You pay for the server and our work, not for the software.</li>
+            <li data-i="pr.b.4">A commercial licence is available for a closed hosted service or a closed product.</li>
           </ul>
-          <a class="btn" href="mailto:info@signetmail.si?subject=Obvestilo%20o%20cenah%20SignetMail" data-i="pr.b.cta">Notify me</a>
+          <a class="btn" href="mailto:info@signetmail.si?subject=Gostovanje%20SignetMail" data-i="pr.b.cta">Ask us</a>
         </div>
         <div class="plan">
           <h3 data-i="pr.c.t">Pilot program</h3>
@@ -795,7 +795,7 @@ footer .ph img { display: block; width: 250px; height: 54px; }
           </p>
         </div>
         <ul>
-          <li data-i="pil.l1">Free during the beta, every feature.</li>
+          <li data-i="pil.l1">The pilot is free, with every feature.</li>
           <li data-i="pil.l2">We do the installation and setup together with you.</li>
           <li data-i="pil.l3">An active user is a person who received a signature in the last 30 days.</li>
           <li data-i="pil.l4">Feedback from pilot companies steers development.</li>
@@ -822,7 +822,7 @@ footer .ph img { display: block; width: 250px; height: 54px; }
     <section id="faq">
       <div class="sec-head"><h2 data-i="faq.title">Frequently asked questions</h2></div>
       <div class="faq-list">
-      <details><summary data-i="q0">Is SignetMail ready to use?</summary><p data-i="a0">SignetMail is in public beta. The portal, signature designer, rules, campaigns, the Outlook add-in on the computer, in the browser and on phones, the agent for classic Outlook and Gmail all work. We help pilot companies with the setup and fix bugs as we go.</p></details>
+      <details><summary data-i="q0">Is SignetMail ready to use?</summary><p data-i="a0">Yes, and it is in production. The portal, signature designer, rules, campaigns, the Outlook add-in on the computer, in the browser and on phones, the agent for classic Outlook and Gmail all work. It is a young product maintained by one developer, so bugs are fixed as they are found; the source code is public, so you can see exactly what you are running.</p></details>
       <details><summary data-i="q1">Does it work with Microsoft 365 and Google Workspace at the same time?</summary><p data-i="a1">One installation uses one directory: Entra ID or Google Workspace. A company that uses both needs two installations.</p></details>
       <details><summary data-i="q2">What happens when the license expires?</summary><p data-i="a2">Published signatures keep working. Only changes in the portal are locked until you enter a new key.</p></details>
       <details><summary data-i="q3">Do employees have to install anything?</summary><p data-i="a3">For Outlook with the add-in, the administrator deploys it centrally through Microsoft 365. Gmail needs no installation. Classic Outlook for Windows uses an agent.</p></details>

@@ -3,7 +3,9 @@
   "exeAsset": "SignetMail-Setup.exe",
   "buyMeACoffee": "signetmail",
   "githubSponsors": "",
-  "sameAs": [],
+  "sameAs": [
+    "https://github.com/AljazEferl/signetmail"
+  ],
   "productHunt": {
     "url": "https://www.producthunt.com/products/signetmail?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-signetmail",
     "postId": "1305322"

@@ -57,7 +57,7 @@ const meta = {
     locale: "sl_SI",
     title: "SignetMail: e-poštni podpisi za Microsoft 365 in Google Workspace",
     description:
-      "Centralno upravljanje e-poštnih podpisov za Outlook in Gmail. Podatki iz imenika, pravila, kampanje s pasico, možna lastna namestitev. Brezplačno za manjša podjetja, lastna namestitev.",
+      "Centralno upravljanje e-poštnih podpisov za Outlook in Gmail. Podatki iz imenika, pravila, kampanje s pasico. Odprta koda pod AGPL-3.0: na lastnem strežniku brezplačno, brez omejitve uporabnikov.",
     ogAlt: "SignetMail: enotni e-poštni podpisi iz imenika",
     copied: "Kopirano",
     aria: {},
@@ -68,7 +68,7 @@ const meta = {
     locale: "en_US",
     title: "SignetMail: e-mail signatures for Microsoft 365 and Google Workspace",
     description:
-      "Central e-mail signature management for Outlook and Gmail. Directory data, rules, banner campaigns, optional self-hosting. Free for smaller companies, self-hosted.",
+      "Central e-mail signature management for Outlook and Gmail. Directory data, rules, banner campaigns. Open source under the AGPL-3.0: free to self-host, with no user limit.",
     ogAlt: "SignetMail: consistent e-mail signatures from your directory",
     copied: "Copied",
     aria: {
@@ -155,7 +155,7 @@ function structuredData(lang) {
         inLanguage: m.lang,
         publisher: { "@id": `${ORIGIN}/#organization` },
         offers: [
-          { "@type": "Offer", name: "Beta", price: "0", priceCurrency: "EUR", description: m.lang === "sl" ? "Javna beta: brezplačno z vsemi funkcijami" : "Public beta: free with every feature" },
+          { "@type": "Offer", name: m.lang === "sl" ? "Na svojem strežniku" : "Self-hosted", price: "0", priceCurrency: "EUR", description: m.lang === "sl" ? "Odprta koda (AGPL-3.0): brezplačno z vsemi funkcijami, brez omejitve uporabnikov" : "Open source (AGPL-3.0): free with every feature and no user limit" },
         ],
       },
       {
@@ -686,7 +686,7 @@ const plain = (html) => html
 const guideLinks = (lang) => guides.map((g) => `- [${g.info[lang].h1}](${ORIGIN}${g.info[lang].path}): ${g.info[lang].description}`).join("\n");
 const llms = `# SignetMail
 
-> SignetMail is central email signature management software for Microsoft 365 (Outlook) and Google Workspace (Gmail). Administrators design signatures once; SignetMail fills in each employee's details from the directory and delivers the signature to Outlook and Gmail automatically. It runs on your own server (Docker or Windows) or hosted in the EU. Public beta, free during the beta.
+> SignetMail is central email signature management software for Microsoft 365 (Outlook) and Google Workspace (Gmail). Administrators design signatures once; SignetMail fills in each employee's details from the directory and delivers the signature to Outlook and Gmail automatically. It runs on your own server (Docker or Windows) or hosted in the EU. Open source under the AGPL-3.0: free to self-host, with hosting offered as a paid service.
 
 Key facts:
 ${FEATURES.en.map((f) => `- ${f}`).join("\n")}
