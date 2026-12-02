@@ -1,18 +1,21 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 
-// Posnetki zaslona za imenike programske opreme in stran (angleščina, izmišljeni podatki Primer d.o.o.).
+// Posnetki zaslona za imenike programske opreme in stran. Jezik portala in prijavljeni uporabnik
+// se določita s SHOTS_LANG (sl ali en); angleški tek uporablja angleške izmišljene podatke
+// (sample-users.en.json, Example Ltd), da v angleških posnetkih ni slovenskih imen.
 // Teče samo ročno: MARKETING=1 npx playwright test e2e/marketing.spec.ts (delovni tok .github/workflows/shots.yml).
 test.skip(!process.env.MARKETING, "samo za posnetke zaslona (MARKETING=1)");
 
-const out = "e2e/marketing";
+const lang = process.env.SHOTS_LANG === "sl" ? "sl" : "en";
+const out = `e2e/marketing/${lang}`;
 mkdirSync(out, { recursive: true });
-const headers = { "X-SignetMail-Dev-User": "ana.novak@primer.si" };
+const headers = { "X-SignetMail-Dev-User": lang === "sl" ? "ana.novak@primer.si" : "emma.clarke@example.com" };
 
 test.use({
   viewport: { width: 1280, height: 800 },
   deviceScaleFactor: 2,
-  storageState: { cookies: [], origins: [{ origin: new URL(process.env.PORTAL_URL ?? "http://localhost:5180").origin, localStorage: [{ name: "signetmail.lang", value: "en" }] }] },
+  storageState: { cookies: [], origins: [{ origin: new URL(process.env.PORTAL_URL ?? "http://localhost:5180").origin, localStorage: [{ name: "signetmail.lang", value: lang }] }] },
 });
 
 const shot = async (page: Page, name: string) => {

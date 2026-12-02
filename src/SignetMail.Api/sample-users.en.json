@@ -1,0 +1,42 @@
+[
+  {
+    "id": "00000000-0000-0000-0000-000000000001",
+    "userPrincipalName": "emma.clarke@example.com",
+    "samAccountName": "emma.clarke",
+    "displayName": "Emma Clarke",
+    "givenName": "Emma",
+    "surname": "Clarke",
+    "jobTitle": "Head of IT",
+    "department": "IT",
+    "companyName": "Example Ltd",
+    "officeLocation": "London",
+    "streetAddress": "12 Sample Street",
+    "postalCode": "EC1A 1BB",
+    "city": "London",
+    "country": "United Kingdom",
+    "mail": "emma.clarke@example.com",
+    "mobilePhone": "+44 7700 900123",
+    "businessPhone": "+44 20 7946 0100",
+    "extensions": { "ext1": "Head of IT" }
+  },
+  {
+    "id": "00000000-0000-0000-0000-000000000002",
+    "userPrincipalName": "james.whitfield@example.com",
+    "samAccountName": "james.whitfield",
+    "displayName": "James Whitfield",
+    "jobTitle": "Systems engineer",
+    "department": "IT",
+    "mail": "james.whitfield@example.com",
+    "businessPhone": "+44 20 7946 0110"
+  },
+  {
+    "id": "00000000-0000-0000-0000-000000000003",
+    "userPrincipalName": "charlotte.osullivan@example.com",
+    "samAccountName": "charlotte.osullivan",
+    "displayName": "Charlotte O'Sullivan-Reid",
+    "jobTitle": "Specialist <for testing encoding & characters>",
+    "department": "Finance",
+    "mail": "charlotte.osullivan@example.com",
+    "mobilePhone": "   "
+  }
+]

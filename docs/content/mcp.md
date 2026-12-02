@@ -2,7 +2,7 @@
 
 SignetMail can be connected to AI tools such as **Claude** through the **Model Context Protocol (MCP)**, an open standard that lets an assistant call tools on your server. Once connected, you can ask in plain language:
 
-- *"Which signature does Ana Novak get, and why?"*
+- *"Which signature does Emma Clarke get, and why?"*
 - *"List the rules in the order they are evaluated and tell me which ones have expired."*
 - *"Show me the Liquid source of the `default` signature and suggest how to make it shorter."*
 - *"Which campaigns are running right now and how many clicks did they get?"*
@@ -38,7 +38,7 @@ When you create a token, tick **Can also prepare changes**. That token also gets
 
 The same checks as in the portal apply: templates must compile, HTML with scripts or event handlers is refused, campaign links must be `https://`, a rule can only use a signature of its own or a parent organization. When the license has expired, changes are locked (as in the portal) and these tools refuse to save.
 
-A typical conversation: *"Create a signature `sale-2026` for organization `primer` based on `default`, add a one-line promotion, preview it for Ana Novak, and submit it for review."* You then open the portal, look at the preview and press **Publish**.
+A typical conversation: *"Create a signature `sale-2026` for organization `primer` based on `default`, add a one-line promotion, preview it for Emma Clarke, and submit it for review."* You then open the portal, look at the preview and press **Publish**.
 
 Use a separate token for each person or tool, prefer **read-only** tokens when drafting is not needed, and review who has write tokens under **Connections**.
 
