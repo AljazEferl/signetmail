@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using Fluid;
+using Fluid.Values;
 using SignetMail.Core.Html;
 using SignetMail.Core.Models;
 
@@ -49,6 +50,33 @@ public sealed partial class LiquidSignatureRenderer
     // da zanka kot {% for i in (1..999999999) %} ne more zasesti strežnika. Navaden podpis porabi nekaj deset ukazov.
     private readonly TemplateOptions _options = new() { MaxSteps = 20_000, MaxRecursion = 20 };
 
+    private const string PhoneRegionKey = "signetmail.phoneRegion";
+
+    public LiquidSignatureRenderer()
+    {
+        // {{ user.mobilePhone | phone }}            → +386 40 333 444 (privzeto mednarodno)
+        // {{ user.mobilePhone | phone: "national" }} → 040 333 444
+        // {{ user.mobilePhone | phone: "e164" }}     → +38640333444 (za href="tel:…")
+        // Drugi argument je država, če se razlikuje od privzete na organizaciji: | phone: "national", "AT"
+        _options.Filters.AddFilter("phone", PhoneFilter);
+    }
+
+    private static ValueTask<FluidValue> PhoneFilter(FluidValue input, FilterArguments arguments, TemplateContext context)
+    {
+        var style = PhoneFormatter.ParseStyle(arguments.At(0).ToStringValue());
+        var region = arguments.At(1).ToStringValue();
+
+        if (string.IsNullOrWhiteSpace(region) && context.AmbientValues.TryGetValue(PhoneRegionKey, out var ambient))
+        {
+            region = ambient as string;
+        }
+
+        var formatted = PhoneFormatter.Format(input.ToStringValue(), style, region);
+
+        // Prazno polje ostane nil, da {% if user.mobilePhone %} deluje enako kot brez filtra.
+        return new ValueTask<FluidValue>(formatted.Length == 0 ? NilValue.Instance : new StringValue(formatted));
+    }
+
     public CompiledSignatureTemplate Compile(SignatureTemplateSource source)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -73,6 +101,14 @@ public sealed partial class LiquidSignatureRenderer
         var context = new TemplateContext(_options);
         context.SetValue("user", SignatureModel.FromUser(user));
         context.SetValue("org", SignatureModel.FromOrganization(organization));
+
+        // Privzeta država za filter phone; brez nje se preoblikujejo samo številke, ki se že začnejo s +.
+        if (organization is not null
+            && organization.TryGetValue(PhoneFormatter.RegionField, out var phoneRegion)
+            && !string.IsNullOrWhiteSpace(phoneRegion))
+        {
+            context.AmbientValues[PhoneRegionKey] = phoneRegion.Trim();
+        }
 
         var (htmlTemplate, textTemplate) = kind == SignatureKind.Reply
             ? (template.ReplyHtml, template.ReplyText)

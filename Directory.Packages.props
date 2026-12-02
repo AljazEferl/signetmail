@@ -13,6 +13,7 @@
   <ItemGroup>
     <!-- Core -->
     <PackageVersion Include="Fluid.Core" Version="2.*" />
+    <PackageVersion Include="libphonenumber-csharp" Version="9.*" />
     <!-- Api -->
     <PackageVersion Include="Microsoft.Graph" Version="5.*" />
     <PackageVersion Include="Azure.Identity" Version="1.*" />

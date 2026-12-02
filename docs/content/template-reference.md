@@ -58,6 +58,7 @@ Set in the portal under [Organizations](organizations.md) and inherited down the
 | `org.logoUrl` | Logo address (`https://…`) |
 | `org.accentColor` | Accent colour, for example `#0f766e` |
 | `org.phone` | Company phone |
+| `org.phoneRegion` | Country of phone numbers (`SI`, `AT`, `DE` …), used by the `phone` filter |
 | `org.linkedinUrl`, `org.facebookUrl`, `org.instagramUrl`, `org.youtubeUrl`, `org.xUrl` | Social profile links |
 | `org.disclaimer` | Disclaimer (legal notice); use `{{ org.disclaimer \| escape \| newline_to_br }}` to keep line breaks |
 | `org.<yourField>` | Any custom field you added |
@@ -104,6 +105,37 @@ Filters transform a value: `{{ value | filter: argument }}`. Commonly useful one
 | `strip`, `size` | `{{ user.displayName \| size }}` | trim, length |
 
 The standard Liquid filter set is available.
+
+### Tidying up phone numbers — `phone`
+
+Directories are rarely consistent: the same company has `040 333 444`, `+386 40 333 444`,
+`00386 40 333 444` and `(040) 333-444` side by side, and a signature puts that on display. The
+`phone` filter prints one agreed format without touching the directory.
+
+| Example | Result |
+|---|---|
+| `{{ user.mobilePhone \| phone }}` | `+386 40 333 444` (international, the default) |
+| `{{ user.mobilePhone \| phone: "national" }}` | `040 333 444` (brackets around the area code are kept only in the +1 plan, where they are the convention) |
+| `{{ user.mobilePhone \| phone: "e164" }}` | `+38640333444`, for `href="tel:…"` |
+| `{{ user.mobilePhone \| phone: "national", "AT" }}` | forces a country for this one value |
+
+The country comes from **`org.phoneRegion`** (set it per organization in the portal; it is
+inherited, so an Austrian subsidiary gets `+43` and the Slovenian parent `+386` from the same
+template). A second argument overrides it.
+
+Two rules worth knowing:
+
+- **A value that cannot be read is printed unchanged.** "pokličite me", `int. 125`, a number too
+  short to be real, or a national number with no country set: the filter never guesses a missing
+  area code or country, because a wrong number in a signature is worse than an untidy one.
+- **The directory is not modified.** Only the printed signature changes; SignetMail never writes
+  back to Entra ID or AD.
+
+For a `tel:` link, `phone: "e164"` is the correct form:
+
+```liquid
+<a href="tel:{{ user.mobilePhone | phone: "e164" }}">{{ user.mobilePhone | phone }}</a>
+```
 
 ## What is not allowed
 

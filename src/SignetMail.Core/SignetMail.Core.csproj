@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <PackageReference Include="Fluid.Core" />
+    <PackageReference Include="libphonenumber-csharp" />
   </ItemGroup>
 
   <ItemGroup>
