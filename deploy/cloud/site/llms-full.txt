@@ -61,7 +61,7 @@ WiseStamp | Microsoft 365, Google Workspace | No mail flow changes | 14 days | $
 
 Rocketseed | Microsoft 365, Google Workspace, Exchange | On the server, as a managed service | 14 days, 50+ employees | about $1.25 | 
 
-SignetMail | Microsoft 365, Google Workspace | Outlook add-in, agent for classic Outlook, Gmail API | free for up to 50 users | free during the public beta | 
+SignetMail | Microsoft 365, Google Workspace | Outlook add-in, agent for classic Outlook, Gmail API | free, no limit | open source (AGPL-3.0), hosting is paid | 
 
 ## 1. Exclaimer
 
@@ -482,7 +482,7 @@ Admin console footer | n/a | Same text for everyone in an organizational unit, a
 
 ## When is SignetMail a good fit?
 
-When you run Google Workspace, Microsoft 365 or both and want one place to manage signatures, when you want to install the server yourself or use EU hosting, and when a product in public beta that is free during the beta works for you. Setting SignetMail up for Gmail is described in Gmail signatures through the Gmail API.
+When you run Google Workspace, Microsoft 365 or both and want one place to manage signatures, when you want to install the server yourself or use EU hosting, and when a younger open-source product, free to run on your own server, works for you. Setting SignetMail up for Gmail is described in Gmail signatures through the Gmail API.
 
 ## Frequently asked questions
 
@@ -621,7 +621,7 @@ Yes. G Suite is the former name of Google Workspace; the Admin console and the G
 
 ### How much does it cost?
 
-SignetMail is in public beta and free with every feature until the beta ends. You run the server yourself (Docker or Windows); we help pilot companies with the setup.
+SignetMail is open source under the AGPL-3.0 and free on your own server, with every feature and no user limit. You run the server yourself (Docker or Windows); we help pilot companies with the setup, and hosting by us is a paid service.
 
 ---
 
@@ -838,7 +838,7 @@ Yes, if the image is on a public HTTPS address. With the Exchange rule the logo 
 
 ### How much does it cost?
 
-SignetMail is in public beta and free with every feature until the beta ends, including the add-in and the Exchange rule.
+SignetMail is open source and free on your own server with every feature, including the add-in and the Exchange rule.
 
 ---
 
