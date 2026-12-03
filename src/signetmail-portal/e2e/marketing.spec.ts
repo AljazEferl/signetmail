@@ -10,7 +10,7 @@ test.skip(!process.env.MARKETING, "samo za posnetke zaslona (MARKETING=1)");
 
 const lang = process.env.SHOTS_LANG === "sl" ? "sl" : "en";
 const out = `e2e/marketing/${lang}`;
-mkdirSync(out, { recursive: true });
+mkdirSync(`${out}/site`, { recursive: true });
 // Izmišljene osebe za posnetke; angleški nabor je sample-users.en.json, slovenski sample-users.json.
 const people = lang === "sl"
   ? { owner: "ana.novak@primer.si", ownerName: "Ana Novak", second: "marko.kranjc@primer.si", secondName: "Marko Kranjc", secondSearch: "marko", adminEmail: "admin@primer.si" }
@@ -27,6 +27,22 @@ test.use({
 const shot = async (page: Page, name: string) => {
   await page.waitForTimeout(600);
   await page.screenshot({ path: `${out}/${name}.png` });
+};
+
+// Posnetki za predstavitveno stran: natanko 1200x750, svetla in temna različica,
+// ker <picture> na strani ponudi temno sliko obiskovalcem s temno temo.
+const siteShot = async (page: Page, name: string) => {
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: 1200, height: 750 });
+
+  for (const scheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: `${out}/site/${name}-${scheme}.png` });
+  }
+
+  await page.emulateMedia({ colorScheme: "light" });
+  if (viewport) await page.setViewportSize(viewport);
 };
 
 test("posnetki zaslona za imenike", async ({ page, request }) => {
@@ -65,6 +81,7 @@ test("posnetki zaslona za imenike", async ({ page, request }) => {
   const preview = page.frameLocator('iframe[title="Signature preview"]');
   await expect(preview.locator("body")).toContainText(people.ownerName);
   await shot(page, "01-designer");
+  await siteShot(page, "editor");
 
   await page.getByRole("button", { name: "Publish", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Publish" }).click();
@@ -79,11 +96,13 @@ test("posnetki zaslona za imenike", async ({ page, request }) => {
   await page.getByRole("link", { name: "Signatures" }).click();
   await expect(page.getByRole("heading", { name: "Signatures" })).toBeVisible();
   await shot(page, "02-signatures");
+  await siteShot(page, "sig");
 
   // 3. Pravila.
   await page.getByRole("link", { name: "Rules" }).click();
   await expect(page.getByRole("heading", { name: "Rules" })).toBeVisible();
   await shot(page, "03-rules");
+  await siteShot(page, "rules");
 
   // 4. Kdo dobi kateri podpis — predogled za drugo osebo.
   await page.getByRole("link", { name: "Who gets which signature" }).click();
