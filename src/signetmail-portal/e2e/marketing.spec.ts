@@ -11,7 +11,12 @@ test.skip(!process.env.MARKETING, "samo za posnetke zaslona (MARKETING=1)");
 const lang = process.env.SHOTS_LANG === "sl" ? "sl" : "en";
 const out = `e2e/marketing/${lang}`;
 mkdirSync(out, { recursive: true });
-const headers = { "X-SignetMail-Dev-User": lang === "sl" ? "ana.novak@primer.si" : "emma.clarke@example.com" };
+// Izmišljene osebe za posnetke; angleški nabor je sample-users.en.json, slovenski sample-users.json.
+const people = lang === "sl"
+  ? { owner: "ana.novak@primer.si", ownerName: "Ana Novak", second: "marko.kranjc@primer.si", secondName: "Marko Kranjc", secondSearch: "marko", adminEmail: "admin@primer.si" }
+  : { owner: "emma.clarke@example.com", ownerName: "Emma Clarke", second: "james.whitfield@example.com", secondName: "James Whitfield", secondSearch: "james", adminEmail: "admin@example.com" };
+
+const headers = { "X-SignetMail-Dev-User": people.owner };
 
 test.use({
   viewport: { width: 1280, height: 800 },
@@ -31,7 +36,7 @@ test("posnetki zaslona za imenike", async ({ page, request }) => {
   await page.route("**/api/portal/google", (route) =>
     route.fulfill({
       json: {
-        configured: true, pushEnabled: true, adminEmail: "admin@primer.si",
+        configured: true, pushEnabled: true, adminEmail: people.adminEmail,
         lastRunUtc: new Date(Date.now() - 4 * 60_000).toISOString(),
         pushed: 3, unchanged: 41, skipped: 0, failed: 0, errors: [],
       },
@@ -39,7 +44,7 @@ test("posnetki zaslona za imenike", async ({ page, request }) => {
   );
 
   await page.goto("/portal/");
-  await page.getByLabel("Sign in as (UPN)").fill(lang === "sl" ? "ana.novak@primer.si" : "emma.clarke@example.com");
+  await page.getByLabel("Sign in as (UPN)").fill(people.owner);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Signatures" })).toBeVisible();
 
@@ -58,7 +63,7 @@ test("posnetki zaslona za imenike", async ({ page, request }) => {
   const use = page.getByRole("button", { name: "Use this layout" });
   if (await use.isVisible().catch(() => false)) await use.click();
   const preview = page.frameLocator('iframe[title="Signature preview"]');
-  await expect(preview.locator("body")).toContainText("Ana Novak");
+  await expect(preview.locator("body")).toContainText(people.ownerName);
   await shot(page, "01-designer");
 
   await page.getByRole("button", { name: "Publish", exact: true }).click();
@@ -83,10 +88,10 @@ test("posnetki zaslona za imenike", async ({ page, request }) => {
   // 4. Kdo dobi kateri podpis — predogled za drugo osebo.
   await page.getByRole("link", { name: "Who gets which signature" }).click();
   const person = page.getByRole("main").getByRole("combobox");
-  await person.fill("marko");
-  await page.getByRole("option", { name: /marko\.kranjc@primer\.si/ }).click();
+  await person.fill(people.secondSearch);
+  await page.getByRole("option", { name: people.second, exact: false }).click();
   await page.getByRole("button", { name: "Check" }).click();
-  await expect(page.frameLocator("iframe").first().locator("body")).toContainText("Marko Kranjc");
+  await expect(page.frameLocator("iframe").first().locator("body")).toContainText(people.secondName);
   await shot(page, "04-who-gets");
 
   // 5. Google Workspace.
