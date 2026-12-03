@@ -1,9 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 
-// Posnetki zaslona za imenike programske opreme in stran. Jezik portala in prijavljeni uporabnik
-// se določita s SHOTS_LANG (sl ali en); angleški tek uporablja angleške izmišljene podatke
-// (sample-users.en.json, Example Ltd), da v angleških posnetkih ni slovenskih imen.
+// Posnetki zaslona za imenike programske opreme in stran. Test je pisan z angleškimi oznakami
+// gumbov in naslovov, zato dela samo v angleščini (SHOTS_LANG je pripravljen za primer, da bi
+// se oznake kdaj prevedle). Podatki so angleški (sample-users.en.json, Example Ltd), da v
+// posnetkih ni slovenskih imen.
 // Teče samo ročno: MARKETING=1 npx playwright test e2e/marketing.spec.ts (delovni tok .github/workflows/shots.yml).
 test.skip(!process.env.MARKETING, "samo za posnetke zaslona (MARKETING=1)");
 
@@ -38,7 +39,7 @@ test("posnetki zaslona za imenike", async ({ page, request }) => {
   );
 
   await page.goto("/portal/");
-  await page.getByLabel("Sign in as (UPN)").fill("ana.novak@primer.si");
+  await page.getByLabel("Sign in as (UPN)").fill(lang === "sl" ? "ana.novak@primer.si" : "emma.clarke@example.com");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Signatures" })).toBeVisible();
 
