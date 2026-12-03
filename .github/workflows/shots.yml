@@ -81,7 +81,8 @@ jobs:
             SignetMail__Organizations__primer-trgovina__name="Example Retail Ltd" \
             SignetMail__Organizations__primer-trgovina__address="5 Trial Road, Manchester M1 2AB" \
             SignetMail__Organizations__primer-trgovina__website=www.example.com \
-            SignetMail__Organizations__primer-trgovina__websiteUrl=https://www.example.com
+            SignetMail__Organizations__primer-trgovina__websiteUrl=https://www.example.com \
+            SignetMail__Rules__0__CompanyName="Example Retail Ltd"
           (cd src/signetmail-portal && MARKETING=1 SHOTS_LANG=en npx playwright test e2e/marketing.spec.ts)
           stop_api
 
