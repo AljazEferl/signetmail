@@ -95,6 +95,10 @@ test("posnetki zaslona za imenike", async ({ page, request }) => {
   // 2. Seznam podpisov.
   await page.getByRole("link", { name: "Signatures" }).click();
   await expect(page.getByRole("heading", { name: "Signatures" })).toBeVisible();
+
+  // Uvodni seznam korakov skrijemo: na predstavitveni strani izgleda kot nedokončana namestitev.
+  const hideStart = page.getByRole("button", { name: "Hide getting started" });
+  if (await hideStart.isVisible().catch(() => false)) await hideStart.click();
   await shot(page, "02-signatures");
   await siteShot(page, "sig");
 
