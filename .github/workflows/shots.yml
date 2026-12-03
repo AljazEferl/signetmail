@@ -88,8 +88,9 @@ jobs:
       - name: Publish to ci-artifacts/marketing
         if: always()
         run: |
-          mkdir -p /tmp/shots/en
+          mkdir -p /tmp/shots/en /tmp/shots/site
           [ -d e2e/marketing/en ] && cp e2e/marketing/en/*.png /tmp/shots/en/ || true
+          [ -d e2e/marketing/en/site ] && cp e2e/marketing/en/site/*.png /tmp/shots/site/ || true
           [ -d test-results ] && find test-results -name '*.png' -exec cp --backup=numbered {} /tmp/shots/ \; || true
           cd "$RUNNER_TEMP"
           git init -q artifacts && cd artifacts
