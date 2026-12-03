@@ -97,8 +97,11 @@ test("posnetki zaslona za imenike", async ({ page, request }) => {
   await expect(page.getByRole("heading", { name: "Signatures" })).toBeVisible();
 
   // Uvodni seznam korakov skrijemo: na predstavitveni strani izgleda kot nedokončana namestitev.
+  // Izriše se šele, ko se naložijo podatki o napredku, zato nanj počakamo in preverimo, da je res izginil.
   const hideStart = page.getByRole("button", { name: "Hide getting started" });
-  if (await hideStart.isVisible().catch(() => false)) await hideStart.click();
+  await hideStart.waitFor({ state: "visible", timeout: 15_000 });
+  await hideStart.click();
+  await expect(page.getByText("Getting started")).toHaveCount(0);
   await shot(page, "02-signatures");
   await siteShot(page, "sig");
 
