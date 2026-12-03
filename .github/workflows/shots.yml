@@ -73,6 +73,7 @@ jobs:
           # obnavljati — obstoječi kažejo slovenski portal s slovenskimi imeni in so pravilni.
           run_api \
             SignetMail__Directory__LocalSampleFile=sample-users.en.json \
+            SignetMail__Portal__Owners__0=emma.clarke@example.com \
             SignetMail__Organization__name="Example Ltd" \
             SignetMail__Organization__address="12 Sample Street, London EC1A 1BB" \
             SignetMail__Organization__website=www.example.com \
