@@ -1,7 +1,6 @@
 # Posnetki zaslona portala za stran in imenike (ročni zagon). Rezultat: veja ci-artifacts,
-# mapi marketing/sl in marketing/en. Vsak jezik dobi svoje izmišljene podatke, da v angleških
-# posnetkih ni slovenskih imen: slovenski tek uporablja sample-users.json (Primer d.o.o.),
-# angleški pa sample-users.en.json (Example Ltd).
+# mapa marketing/en. Angleški posnetki uporabljajo angleške izmišljene podatke
+# (sample-users.en.json, Example Ltd), da v njih ni slovenskih imen.
 name: shots
 
 on:
@@ -37,7 +36,7 @@ jobs:
 
       # Oba jezika zaporedoma v enem opravilu: API se za vsak jezik zažene na novo s svojimi
       # podatki, zato ni tekmovanja za vejo ci-artifacts in ni dveh baz hkrati.
-      - name: Screenshots (sl in en)
+      - name: Screenshots (en)
         working-directory: .
         run: |
           set -u
@@ -69,12 +68,9 @@ jobs:
             done
           }
 
-          # Slovenski posnetki: privzeti podatki (Primer d.o.o., Ana Novak).
-          run_api SignetMail__Directory__LocalSampleFile=
-          (cd src/signetmail-portal && MARKETING=1 SHOTS_LANG=sl npx playwright test e2e/marketing.spec.ts)
-          stop_api
-
-          # Angleški posnetki: angleška imena in angleško podjetje.
+          # Samo angleški posnetki: test je pisan z angleškimi oznakami gumbov in naslovov,
+          # zato slovenski tek pade že pri prijavi. Slovenskih posnetkov tudi ni treba
+          # obnavljati — obstoječi kažejo slovenski portal s slovenskimi imeni in so pravilni.
           run_api \
             SignetMail__Directory__LocalSampleFile=sample-users.en.json \
             SignetMail__Organization__name="Example Ltd" \
@@ -91,8 +87,7 @@ jobs:
       - name: Publish to ci-artifacts/marketing
         if: always()
         run: |
-          mkdir -p /tmp/shots/sl /tmp/shots/en
-          [ -d e2e/marketing/sl ] && cp e2e/marketing/sl/*.png /tmp/shots/sl/ || true
+          mkdir -p /tmp/shots/en
           [ -d e2e/marketing/en ] && cp e2e/marketing/en/*.png /tmp/shots/en/ || true
           [ -d test-results ] && find test-results -name '*.png' -exec cp --backup=numbered {} /tmp/shots/ \; || true
           cd "$RUNNER_TEMP"
