@@ -23,6 +23,6 @@
     "vitest": "^5.0.2"
   },
   "dependencies": {
-    "@azure/msal-browser": "^5.23.0"
+    "@azure/msal-browser": "^5.32.0"
   }
 }
