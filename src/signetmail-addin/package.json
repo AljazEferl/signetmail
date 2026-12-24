@@ -15,12 +15,12 @@
     "validate": "office-addin-manifest validate dist/manifest.xml"
   },
   "devDependencies": {
-    "@types/office-js": "^1.0.610",
+    "@types/office-js": "^1.0.618",
     "esbuild": "^0.28.2",
     "office-addin-dev-certs": "^3.0.1",
     "office-addin-manifest": "^3.0.1",
-    "typescript": "^7.0.2",
-    "vitest": "^5.0.2"
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@azure/msal-browser": "^5.23.0"
