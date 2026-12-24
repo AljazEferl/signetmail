@@ -1,6 +1,41 @@
 {
   "version": 2,
   "dependencies": {
-    "net10.0": {}
+    "net10.0": {
+      "Fluid.Core": {
+        "type": "Direct",
+        "requested": "[3.*, )",
+        "resolved": "3.0.1",
+        "contentHash": "x5knMz0M5stAbae8GEeXnxgBvj48Eza4J1VPo3jCKI5hohcYokuNY4vUXCAu7cK/W8RA5GPIe5aLew8b+6CmrQ==",
+        "dependencies": {
+          "Microsoft.Extensions.FileProviders.Abstractions": "10.0.0",
+          "Parlot": "2.5.1"
+        }
+      },
+      "libphonenumber-csharp": {
+        "type": "Direct",
+        "requested": "[9.*, )",
+        "resolved": "9.0.46",
+        "contentHash": "H2iTSg4edWLoO1r2Uu6HwE0fiP6mmyfayjDlFOLTZCE2XVGioY7J3Z6nbq6SgmrnlXs+IA1erQELpBQJR6CmDg=="
+      },
+      "Microsoft.Extensions.FileProviders.Abstractions": {
+        "type": "Transitive",
+        "resolved": "10.0.0",
+        "contentHash": "/ppSdehKk3fuXjlqCDgSOtjRK/pSHU8eWgzSHfHdwVm5BP4Dgejehkw+PtxKG2j98qTDEHDst2Y99aNsmJldmw==",
+        "dependencies": {
+          "Microsoft.Extensions.Primitives": "10.0.0"
+        }
+      },
+      "Microsoft.Extensions.Primitives": {
+        "type": "Transitive",
+        "resolved": "10.0.0",
+        "contentHash": "inRnbpCS0nwO/RuoZIAqxQUuyjaknOOnCEZB55KSMMjRhl0RQDttSmLSGsUJN3RQ3ocf5NDLFd2mOQViHqMK5w=="
+      },
+      "Parlot": {
+        "type": "Transitive",
+        "resolved": "2.5.1",
+        "contentHash": "85yu455mmWgH6p/5LZhKDFqCC41+1fACeS3r2ruTO1AmsjrxEnZ9A9ly6NBlX8eRONQSGyjCB3XlWSD1mbYgRw=="
+      }
+    }
   }
 }
