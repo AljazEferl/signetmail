@@ -1,0 +1,53 @@
+# Dependabot sporoči, ko odvisnost dobi varnostni popravek, in odpre pull request.
+# Projekt vzdržuje en človek, zato so posodobitve združene v eno zahtevo na ekosistem:
+# deset ločenih zahtev na teden nihče ne pregleda, ena pa se da.
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directories:
+      - /src/signetmail-portal
+      - /src/signetmail-addin
+      - /docs
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Ljubljana
+    open-pull-requests-limit: 3
+    groups:
+      razvojne-odvisnosti:
+        dependency-type: development
+        update-types: [minor, patch]
+      produkcijske-odvisnosti:
+        dependency-type: production
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "npm"
+
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Ljubljana
+    open-pull-requests-limit: 3
+    groups:
+      paketi-dotnet:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "nuget"
+
+  # Delovni tokovi uporabljajo oznake (actions/checkout@v4). Oznako lahko lastnik premakne,
+  # zato Dependabot tu javi, ko izide nova različica.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 2
+    groups:
+      github-actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "actions"
